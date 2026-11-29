@@ -7,7 +7,8 @@
 const IND = { aberto: false, ano: null, tag: null, det: null, tick: null };
 const anoAtual = () => new Date().getFullYear();
 // linha que conta como emenda: tem município ou valor (objeto solto é rascunho, não entra em total, alerta nem documento)
-const cheia = (x) => !!(x && (x.municipio || +x.valor));
+// emenda desativada (29/11/2026, migração 123) não conta: sai da cota, dos totais, do quadro, do documento e dos links
+const cheia = (x) => !!(x && !x.desativado_em && (x.municipio || +x.valor));
 // cotas fixas do administrador (COTAS_LEGAIS) viram etiquetas laranja; a lista do gabinete ligada a ela é criada no 1º item
 const cotaNome = { EX: "Excesso · Saúde", "0,55": "Adicional 0,55%", AN: "Impositivas LOA" };
 function listaDaCota(ano, t) { return AD.listas.find((l) => anoLista(l) === ano && tipoLista(l) === t); }
@@ -176,10 +177,13 @@ function planInd(T) {
   if (!edita) return `<div class="iinf">${inf}</div><div class="itw"><table class="itb"><thead><tr><th></th><th>Município</th><th>Objeto</th><th>Instr.</th><th class="r">Valor</th><th class="hm">Status</th><th></th></tr></thead><tbody>
     ${R.map((x, i) => `<tr class="ir${IND.det === x.id ? " on" : ""}" data-ir="${esc(x.id)}"><td class="n">${i + 1}</td><td>${esc(x.mun || "—")}</td><td class="ob">${esc(frase(x.obj || ""))}</td><td>${esc(x.ins)}</td><td class="r">${ni(Math.round(x.v))}</td><td class="hm st">${esc(x.st)}</td><td class="ar">›</td></tr>`).join("")}
     <tr class="itt"><td></td><td colspan="3">Total · ${R.length} itens</td><td class="r">${ni(Math.round(tot))}</td><td colspan="2" class="hm"></td></tr></tbody></table></div>`;
-  const it = R.map((x) => AD.itens.find((y) => "a:" + y.id === x.id)), vaz = Math.max(0, Math.min(g.max ? Math.max(0, g.max - it.length) : 999, (g.max ? Math.min(g.max > 10 ? 1 : g.max, Math.max(0, g.max - it.length)) : 1)) - it.filter((x) => x && !cheia(x)).length); // linha começada (só ente/modalidade/função, sem município nem valor) já é a linha em branco: não abre outra (24/11/2026) · cota grande (LOA, 120): 1 linha em branco (era 3 até 24/11/2026) + as incluídas no botão; linha em branco não é gravada
+  const it0 = R.map((x) => AD.itens.find((y) => "a:" + y.id === x.id)), des = it0.filter((x) => x && x.desativado_em), it = it0.filter((x) => !x || !x.desativado_em),
+    vaz = Math.max(0, Math.min(g.max ? Math.max(0, g.max - it.length) : 999, (g.max ? Math.min(g.max > 10 ? 1 : g.max, Math.max(0, g.max - it.length)) : 1)) - it.filter((x) => x && !cheia(x)).length);
+  // desativadas (29/11/2026): saem da relação e da contagem; ficam numa faixa no fim da tabela, que abre para reativar
+  const desH = des.length ? `<tr class="idest"><td></td><td colspan="${nColInd() - 1}"><button type="button" data-ides-ver>${IND.verDes ? "▾" : "▸"} ${des.length} ${des.length === 1 ? "emenda desativada" : "emendas desativadas"} · ${rc(des.reduce((t, x) => t + (+x.valor || 0), 0))} · fora da contagem</button></td></tr>${IND.verDes ? des.map((x) => linhaInd(T, g, x, it0.indexOf(x)).replace('<tr class="iw', '<tr class="iw ides')).join("") : ""}` : ""; // linha começada (só ente/modalidade/função, sem município nem valor) já é a linha em branco: não abre outra (24/11/2026) · cota grande (LOA, 120): 1 linha em branco (era 3 até 24/11/2026) + as incluídas no botão; linha em branco não é gravada
   return `<div class="iinf">${inf}${trava}${outras}${acs}</div>${typeof faixaGestor === "function" ? faixaGestor(T) : ""}<datalist id="indPes">${pessoas().map((n) => `<option value="${esc(n)}">`).join("")}</datalist><datalist id="indMun">${BASE.mun.map((m) => `<option value="${esc(m.n)}">`).join("")}</datalist>
     <div class="itw${IND.vis === "c" ? " icards" : ""}"><table class="itb ied"><thead><tr><th></th><th data-col="ent">${thFx("ent", "Ente · mod. · função", T)}</th><th data-col="mun">${thFx("mun", "Município", T)}</th><th data-col="obj">${thFx("obj", "Objeto", T)}</th><th class="r" data-col="val">Valor (R$)</th><th data-col="etq">${thFx("etq", "Etiqueta", T)}</th><th data-col="lid">${thFx("lid", "Líder · contato", T)}</th><th data-col="obs" title="Observações">${thFx("obs", "Obs.", T)}</th><th data-col="etp">${thFx("etp", "Etapa", T)}</th></tr></thead><tbody>
-    ${it.map((x, i) => [x, i]).filter(([x]) => passaFx(x, T)).map(([x, i]) => linhaInd(T, g, x, i)).join("")}${temFx() ? "" : Array.from({ length: vaz }, (_, i) => linhaInd(T, g, null, it.length + i)).join("")}
+    ${it.map((x, i) => [x, i]).filter(([x]) => passaFx(x, T)).map(([x, i]) => linhaInd(T, g, x, i)).join("")}${temFx() ? "" : Array.from({ length: vaz }, (_, i) => linhaInd(T, g, null, it.length + i)).join("")}${desH}
     ${(!g.max || it.length + (temFx() ? 0 : vaz) < g.max) ? `<tr class="iincr"><td></td><td colspan="${nColInd() - 1}"><button class="iinc" data-iinc>${ici("mais")}Incluir linha</button>${temFx() ? `<small class="mut" style="margin-left:8px">tira o filtro para abrir a linha nova</small>` : ""}</td></tr>` : ""}<tr class="itt" id="indRod">${rodapeInd(T, g, it)}</tr></tbody></table></div>`;
 }
 // ---------- edição direto na planilha: grava a célula e redesenha SÓ a linha (não perde o que está sendo digitado nas outras e não pula de campo) ----------
@@ -264,6 +268,7 @@ function ligarPlan(p, T) {
   p.querySelectorAll("tr.iw").forEach((tr) => ligarLinha(tr, T));
   // "+" verde no topo (23/11/2026): o mesmo "Incluir linha" do fim da tabela, sem precisar rolar até lá
   const inv = p.querySelector("[data-inov]"); if (inv) inv.onclick = () => { const b = p.querySelector("[data-iinc]"); if (b) b.click(); else alert("A lista já chegou ao número máximo de emendas."); };
+  const dv = p.querySelector("[data-ides-ver]"); if (dv) dv.onclick = () => { IND.verDes = !IND.verDes; desenharInd(); };
   const inc = p.querySelector("[data-iinc]"); if (inc) inc.onclick = () => { if (temFx()) { IND.fx = {}; fxSalva(); } IND.extra = 0; desenharInd(); /* sempre uma linha em branco só (24/11/2026): o botão leva até ela */ const v = [...document.querySelectorAll("#indPg tr.iw[data-iw='']")].pop(); if (v) { v.scrollIntoView({ block: "center" }); const m = v.querySelector('[data-c="municipio"]'); if (m) m.focus(); } };
   p.querySelectorAll("tr.iexp").forEach((r) => { const x = AD.itens.find((y) => y.id === r.dataset.iexpw); if (x) ligarDet(r, x, T); }); }
 // entidades já atendidas por emendas (portal da SEF, todos os deputados 2023-26): nome, CNPJ, município e quantas vezes recebeu
@@ -454,7 +459,7 @@ function detForm(x, T, g) {
       ${F("band", "Prioridade", S2("prioridade", PRIOR, x.prioridade), 2)}${F("lei", "Lei / PL", I("pl", x.pl, "PL nº 0633/2026"), 2)}
       ${(() => { const sg = !x.justificativa && sugJust(x); return F("doc", `Justificativa${sg ? `<button type="button" class="isug" data-isug title="Copia a sugestão para o campo">usar a sugestão</button>` : ""}`, `<textarea data-d="justificativa" rows="5" class="ijust${sg ? " sug" : ""}" placeholder="${esc(sg || "Por que esta indicação")}">${esc(x.justificativa || "")}</textarea>`, 4); })()}
       ${F("doc", "Observação", `<textarea data-d="observacao" rows="2">${esc(x.observacao || "")}</textarea>`, 4)}</div>
-      <datalist id="indPes">${pessoas().map((n) => `<option value="${esc(n)}">`).join("")}</datalist><div class="idrod"><span class="isv mut" data-dmsg></span><button class="ilix" data-ilimpa title="Excluir esta emenda">${ici("lixo")}Excluir emenda</button></div></div>`;
+      <datalist id="indPes">${pessoas().map((n) => `<option value="${esc(n)}">`).join("")}</datalist><div class="idrod"><span class="isv mut" data-dmsg></span><span class="idbt">${x.desativado_em ? `<span class="ides-i">Desativada em ${new Date(x.desativado_em).toLocaleDateString("pt-BR")} · fora da contagem</span><button class="iativ" data-iativ="1" title="Volta para a relação e para a contagem">Reativar</button>` : `<button class="iativ" data-iativ="0" title="Tira da relação e da contagem, sem apagar; dá para reativar">Desativar</button>`}<button class="ilix" data-ilimpa title="Excluir esta emenda">${ici("lixo")}Excluir emenda</button></span></div></div>`;
 }
 function ligarDet(d, x, T) {
     { const en = d.querySelector('[data-d="razao_social"]'), tr = document.querySelector(`#indPg tr.iw[data-iw="${x.id}"]`); if (en && tr) { en.placeholder = "Digite para buscar entidades já atendidas"; en.autocomplete = "off"; ligarEntidade(en, tr, T, d); } }
@@ -462,6 +467,9 @@ function ligarDet(d, x, T) {
     const lx = d.querySelector("[data-ilimpa]"); if (lx) lx.onclick = async () => {
       if (!(await confirmaVX("Excluir esta emenda?", `${x.municipio ? esc(x.municipio) : "A linha"}${+x.valor ? " · " + rc(+x.valor) : ""} sai da lista. Não dá para desfazer.${x.chave_emenda ? " A linha que já foi para o Controle de Recursos continua lá." : ""}`))) return;
       try { await apagar("gab_itens", x.id); IND.det = null; desenharInd(); } catch (er) { alert("Não foi possível excluir: " + (er.message || er)); } };
+    const at = d.querySelector("[data-iativ]"); if (at) at.onclick = async () => { const re = at.dataset.iativ === "1";
+      if (!re && !(await confirmaVX("Desativar esta emenda?", `${x.municipio ? esc(x.municipio) : "A linha"}${+x.valor ? " · " + rc(+x.valor) : ""} sai da relação, da contagem e dos links do gestor e do líder. Nada é apagado: dá para reativar na faixa "desativadas", no fim da tabela.`))) return;
+      try { await gravar("gab_itens", { id: x.id, desativado_em: re ? null : new Date().toISOString() }); IND.det = null; desenharInd(); } catch (er) { alert("Não foi possível " + (re ? "reativar" : "desativar") + ": " + (er.message || er)); } };
     const msg = d.querySelector("[data-dmsg]");
     const su = d.querySelector("[data-isug]"); if (su) su.onclick = (e) => { e.preventDefault(); const ta = d.querySelector('[data-d="justificativa"]'); ta.value = ta.placeholder; ta.classList.remove("sug"); su.remove(); ta.dispatchEvent(new Event("change")); ta.focus(); };
     d.querySelectorAll("[data-d]").forEach((el) => { const ini = el.value; el.onchange = async () => { if (el.value === ini) return; const o = { [el.dataset.d]: el.value.trim() || null }; if (o.razao_social !== undefined) o.beneficiario = o.razao_social;

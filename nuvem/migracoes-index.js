@@ -2640,5 +2640,24 @@ const MIGRACOES_INDEX = [
     "gab_itens.num"
    ]
   ]
+ },
+ {
+  "num": 123,
+  "arquivo": "migracao-123-emenda-desativada.sql",
+  "descricao": "Migração 123 (29/11/2026): emenda desativada.",
+  "objetos": [
+   [
+    "function",
+    "link_itens_atuais"
+   ],
+   [
+    "function",
+    "gestor_abrir"
+   ],
+   [
+    "column",
+    "gab_itens.desativado_em"
+   ]
+  ]
  }
 ];
