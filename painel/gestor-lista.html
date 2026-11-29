@@ -180,13 +180,14 @@ td.ac{width:70px}
 /* cartões (botão cartão/tabela, 22/11) */
 .sheet.cards{overflow:visible;background:none;border:0}
 .sheet.cards table,.sheet.cards tbody,.sheet.cards tr,.sheet.cards td{display:block}.sheet.cards thead{display:none}
-.sheet.cards tr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"mu mu vl" "ob ob ob" "cl ld ac";gap:6px 10px;background:var(--tl);border:1px solid var(--bd);border-radius:14px;padding:12px 12px 8px;margin-bottom:8px}
+.sheet.cards tr{display:grid;grid-template-columns:30px 170px minmax(0,1fr) auto 120px 110px auto auto;grid-template-areas:"n mu ob cl vl ld cm ac";align-items:start;gap:6px 14px;background:var(--tl);border:1px solid var(--bd);border-radius:14px;padding:12px 12px 8px;margin-bottom:8px}
 .sheet.cards td{border:0;padding:0 !important;width:auto !important}
-.sheet.cards td.n{display:none}.sheet.cards td.mu{grid-area:mu}.sheet.cards td.vl{grid-area:vl;font-size:14px}.sheet.cards td.ob{grid-area:ob}
-.sheet.cards td.cl{grid-area:cl;text-align:left}.sheet.cards td.ld{grid-area:ld;align-self:center;color:var(--mu)}.sheet.cards td.ac{grid-area:ac}
-.sheet.cards td.mu small{display:inline;margin-left:6px}
+.sheet.cards td.n{grid-area:n;padding:2px 0 0 8px !important}.sheet.cards td.cm{grid-area:cm}.sheet.cards td.mu{grid-area:mu}.sheet.cards td.vl{grid-area:vl;font-size:14px}.sheet.cards td.ob{grid-area:ob}
+.sheet.cards td.cl{grid-area:cl;text-align:left}.sheet.cards td.ld{grid-area:ld;align-self:start;color:var(--mu)}.sheet.cards td.ac{grid-area:ac}
+.sheet.cards td.mu small{display:block;margin-left:0}.sheet.cards td.cl{display:flex;gap:4px}
 .sheet.cards tr.nova{background:#EEF8F0}.sheet.cards tr.nova td{background:none}
-@media(min-width:900px){.sheet.cards tbody{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}}
+/* cartão em uma linha só, um por linha (29/11/2026); em tela estreita volta a empilhar */
+@media (max-width:860px){.sheet.cards tr{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"mu mu vl" "ob ob ob" "cl ld ac" "cm cm cm"}.sheet.cards td.n{display:none}}
 .sheet:not(.cards) table{min-width:760px}
 /* cabeçalho com cronômetro na mesma linha; barra de ferramentas numa linha só; metas lado a lado */
 .cab{display:flex;align-items:center;gap:12px;margin-bottom:14px}.cabt{flex:1;min-width:0}.cab .ihd{margin:6px 0 0;flex-wrap:nowrap}.cab .ihd h2{min-width:0}
