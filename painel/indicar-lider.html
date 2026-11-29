@@ -339,7 +339,7 @@ function imprimirLider() { const w = window.open("", "_blank"); if (!w) return a
   const brl = (v) => "R$ " + (+v || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const lin = IT.map((x, i) => { const s = ST[i], ent = s.bt === "ent", ok = feito(s, i);
     const ce = typeof corEtq === "function" ? corEtq(x.etq) : null;   // cor da etiqueta do gabinete (27/11/2026)
-    return `<div class="em${ce ? " mk" : ""}"${ce ? ` style="--mk:${ce[1]};--mkf:${ce[0]}"` : ""}><div class="eh"><span class="n">${i + 1}</span><span class="m"><b>${esc(s.mun || x.municipio || "—")}</b><small>${ent ? "Entidade" + (s.ben ? " · " + esc(s.ben) : "") + (s.cnpj ? " · CNPJ " + esc(s.cnpj) : "") : "Município"}</small></span>
+    return `<div class="em${ce ? " mk" : ""}"${ce ? ` style="--mk:${ce[1]};--mkf:${ce[0]}"` : ""}><div class="eh"><span class="n">${x.num || i + 1}</span><span class="m"><b>${esc(s.mun || x.municipio || "—")}</b><small>${ent ? "Entidade" + (s.ben ? " · " + esc(s.ben) : "") + (s.cnpj ? " · CNPJ " + esc(s.cnpj) : "") : "Município"}</small></span>
       ${ce ? `<span class="et" style="background:${ce[0]};color:${ce[1]}">${esc(x.etq.n)}</span>` : ""}<span class="ch">${esc(grupo(x) === "Saúde" ? "Saúde" : "FUNDAM" + (x.area && x.area !== "FUNDAM" ? " · " + x.area : ""))}</span>${x.natureza ? `<span class="ch">${esc(x.natureza)}</span>` : ""}<span class="v">${brl(x.valor)}</span></div>
       <div class="eo"><span class="tk">Objeto</span>${s.obj ? esc(s.obj) : `<i>não escolhido</i>`}${!ok && s.obj && !convenio(i) ? ` <span class="fp">fora do Portfólio</span>` : ""}</div>
       ${x.nota_lider ? `<div class="eo rc"><span class="tk">Nota do gabinete</span>${esc(x.nota_lider).replace(/\n/g, "<br>")}</div>` : ""}
@@ -374,7 +374,7 @@ let VIS = (() => { try { return localStorage.getItem("lider_vis") || "c"; } catc
 function tabelaLider() {
   return `<div class="ltw"><table class="ltb"><thead><tr><th>#</th><th>Município</th><th>Objeto</th><th>Área · despesa</th><th class="r">Valor</th><th></th></tr></thead><tbody>${IT.map((x, i) => {
     const s = ST[i], ok = feito(s, i), inc = incomp(s, i), tv = trava(s), ce = corEtq(x.etq);
-    return `<tr class="${ok ? "feito" : ""}${ce ? " mk" : ""}"${ce ? ` style="--mk:${ce[1]};--mkf:${ce[0]}"` : ""}><td class="n">${ok ? "✓" : i + 1}</td>
+    return `<tr class="${ok ? "feito" : ""}${ce ? " mk" : ""}"${ce ? ` style="--mk:${ce[1]};--mkf:${ce[0]}"` : ""}><td class="n">${ok ? "✓" : x.num || i + 1}</td>
       <td class="mu"><b>${esc(s.mun || "—")}</b><small>${s.bt === "ent" ? "Entidade" + (s.ben ? " · " + esc(s.ben) : "") : "Município"}</small>${ce ? `<span class="etq" style="background:${ce[0]};color:${ce[1]}">${esc(x.etq.n)}</span>` : ""}</td>
       <td class="ob"><button class="sel pree" data-esc="${i}" ${tv ? "disabled" : ""}><span class="o${ok ? "" : inc ? " inc" : " vz"}">${s.obj ? esc(s.obj) : "Escolha o objeto"}</span><span class="ca">▾</span></button>${inc && !tv && !convenio(i) ? `<small class="fx">fora do Portfólio</small>` : ""}${x.nota_lider ? `<span class="rec2">${esc(x.nota_lider)}</span>` : ""}${x.nota_lider_resp ? `<span class="gct2" data-gcm="${i}" role="button"><b>Você:</b> ${esc(x.nota_lider_resp)}</span>` : ""}<span class="jtk">Justificativa</span>${jusCel(s, i, tv)}</td>
       <td class="ad"><span class="ch">${grupo(x) === "Saúde" ? "Saúde" : "FUNDAM" + (x.area && x.area !== "FUNDAM" ? " · " + esc(x.area) : "")}</span>${x.natureza ? `<span class="ch">${esc(x.natureza)}</span>` : ""}</td>

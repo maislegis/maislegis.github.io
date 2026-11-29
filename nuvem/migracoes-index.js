@@ -2609,5 +2609,36 @@ const MIGRACOES_INDEX = [
     "link_enviar"
    ]
   ]
+ },
+ {
+  "num": 122,
+  "arquivo": "migracao-122-numero-fixo-emenda.sql",
+  "descricao": "Migração 122 (29/11/2026): número fixo de cada emenda, pela ordem de criação.",
+  "objetos": [
+   [
+    "function",
+    "gab_itens_num"
+   ],
+   [
+    "trigger",
+    "gab_itens_num"
+   ],
+   [
+    "index",
+    "gab_itens_lista_num"
+   ],
+   [
+    "function",
+    "gestor_abrir"
+   ],
+   [
+    "function",
+    "link_abrir"
+   ],
+   [
+    "column",
+    "gab_itens.num"
+   ]
+  ]
  }
 ];
