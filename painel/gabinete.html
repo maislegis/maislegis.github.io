@@ -699,6 +699,8 @@ body.dm-escuro .iobs.tem{ color:#E6E9EB; }
 .groda li.on small{ display:inline; }
 .gescp{ display:flex; align-items:center; gap:16px; flex-wrap:wrap; margin-top:10px; } .gescp .dica{ font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--ter); }
 /* Indicação: o "+" dos objetos de referência aparece no canto do quadro do objeto só ao editar a linha */
+.i140{ margin:3px 0 0; padding:2px 7px; display:inline-block; border-radius:5px; font:600 11px Inter, sans-serif; color:#9A3412; background:#FFEDD5; } .i140[hidden]{ display:none; }
+.soet{ width:100%; border-collapse:collapse; margin:6px 0 8px; font-size:13px; } .soet th, .soet td{ padding:4px 6px; border-bottom:1px solid var(--bd); text-align:left; } .soet .r{ text-align:right; white-space:nowrap; } .soeav{ margin:6px 0; padding-left:18px; font-size:13px; } .soeav li{ margin:4px 0; }
 #indPg td.iob > div.iobw{ position:relative; display:flex; align-items:flex-start; gap:4px; }
 #indPg td.iob .imais{ position:absolute; top:-9px; right:-9px; width:22px; height:22px; min-width:0; padding:0; border-radius:50%; background:#fff; border:1px solid var(--bd); box-shadow:0 1px 3px rgba(0,0,0,.12); color:#1D2226; font-size:14px; line-height:1; display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none; transition:opacity .15s; z-index:1; }
 #indPg tr.iw:focus-within td.iob .imais, #indPg td.iob:hover .imais{ opacity:1; pointer-events:auto; }
@@ -958,14 +960,15 @@ body.dm-escuro .iobs.tem{ color:#E6E9EB; }
 <script src="gabinete-diario.js?cb=3"></script>
 <script src="gabinete-agenda.js?cb=1"></script>
 <script src="servidores-perfil.js?cb=10"></script>
-<script src="gabinete-adicionar.js?cb=22"></script>
+<script src="gabinete-adicionar.js?cb=23"></script>
 <script src="gabinete-equipe.js?cb=1"></script>
 <script src="gabinete-planilha.js?cb=3"></script>
 <script src="gabinete-cotas.js?cb=26"></script>
-<script src="gabinete-indicar.js?cb=132"></script>
+<script src="gabinete-indicar.js?cb=133"></script>
 <script src="gabinete-ind-links.js?cb=32"></script>
 <script src="gabinete-ind-gestor.js?cb=8"></script>
 <script src="gabinete-ind-planilha.js?cb=4"></script>
+<script src="gabinete-ind-soe.js?cb=1"></script>
 <script src="gabinete-caderno.js?cb=7"></script>
 <script src="gabinete-relatorio.js?cb=20"></script>
 <script src="gabinete-avisos.js?cb=1"></script>

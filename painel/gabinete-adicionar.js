@@ -129,7 +129,7 @@ function formItem(x) {
       ${F("pino", "Município", `<input data-f="municipio" list="adMuns" value="${esc(x.municipio || "")}" placeholder="Digite o município"><datalist id="adMuns">${muns.map((n) => `<option value="${esc(n)}">`).join("")}</datalist>`, 2)}
       ${F("moeda", "Valor (R$)", inp("valor", x.valor, r.min ? "mínimo " + ni(r.min) : "100000", "number"))}
       ${F("selo", "Instrumento", S2("modalidade", mods, x.modalidade))}
-      ${F("doc", "Objeto", `<textarea data-f="objeto" rows="2" placeholder="O que será feito com o recurso">${esc(x.objeto || "")}</textarea>`, 4)}
+      ${F("doc", "Objeto", `<textarea data-f="objeto" rows="2" placeholder="O que será feito com o recurso">${esc(x.objeto || "")}</textarea><div class="i140"${String(x.objeto || "").length > 140 ? "" : " hidden"}>+140 caracteres, não cabe no SOE</div>`, 4)}
       ${trava ? `<div class="tl2"><span class="tk">${ic("lei")}Área</span><span class="tv">${esc(trava)}<small>travada pela regra da cota</small></span><input type="hidden" data-f="area" value="${esc(trava)}"></div>` : F("lei", "Área", S2("area", areas, x.area))}
       ${F("moeda", "Natureza", S2("natureza", ["Investimento", "Custeio"], x.natureza))}
       ${F("pred", "Beneficiário", inp("beneficiario", x.beneficiario, "Prefeitura, hospital, APAE…"), 2)}
@@ -201,3 +201,5 @@ async function exportarOrcamento(L) {
   const ws = XLSX.utils.aoa_to_sheet(rows), wb = XLSX.utils.book_new(); ws["!cols"] = [8, 50, 14, 14, 22, 22, 10, 14, 20, 32].map((w) => ({ wch: w })); XLSX.utils.book_append_sheet(wb, ws, "Emendas");
   XLSX.writeFile(wb, `${(L.apelido || "lista").replace(/[^\w-]+/g, "_")}-${norm(PARL.u).replace(/ /g, "_")}.xlsx`);
 }
+// aviso "+140 caracteres, não cabe no SOE" no objeto (29/11/2026): o SOE aceita até 140 caracteres no objeto
+if (!window.__av140) { window.__av140 = 1; document.addEventListener("input", (e) => { const el = e.target; if (!el || el.dataset == null || el.dataset.f !== "objeto") return; const av = el.parentNode && el.parentNode.querySelector(".i140"); if (av) av.hidden = el.value.length <= 140; }); }
