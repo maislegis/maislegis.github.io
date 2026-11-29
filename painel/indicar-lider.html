@@ -211,6 +211,9 @@ textarea.ed{resize:vertical;min-height:58px;line-height:1.45;font-weight:400}
 .ltb td.ad{width:120px}.ltb td.ad .ch{display:inline-block;margin:0 4px 4px 0;font-size:11.5px}.ltb td.vl{width:100px;font-weight:700;white-space:nowrap;text-align:right}.ltb td.ju{min-width:220px}.ltb td.ju textarea{width:100%;font-size:12.5px}.ltb td.ac{width:120px}
 .ltb tr.mk td{background:color-mix(in srgb,var(--mkf) 45%,#fff)}.ltb tr.mk td.n{box-shadow:inset 3px 0 0 var(--mk)}
 .ihd .vsw{margin-left:auto}.ihd .vsw + .bxp{margin-left:6px}
+/* justificativa (29/11/2026): mesmo padrão da planilha do gabinete — 3 linhas, texto justificado, "ver mais" quando passa disso */
+textarea.ed.jx{min-height:0;height:calc(13px * 1.45 * 3 + 17px);resize:none;overflow:hidden;text-align:justify}
+.ijm{display:inline-block;align-self:flex-start;background:none;border:0;padding:0;margin:2px 8px 0;font:600 11px Inter,sans-serif;color:#2F5D8A;cursor:pointer}
 </style></head><body><main id="app"></main>
 <datalist id="muns"></datalist>
 <script>
@@ -371,7 +374,7 @@ function tabelaLider() {
       <td class="ob"><button class="sel pree" data-esc="${i}" ${tv ? "disabled" : ""}><span class="o${ok ? "" : inc ? " inc" : " vz"}">${s.obj ? esc(s.obj) : "Escolha o objeto"}</span><span class="ca">▾</span></button>${inc && !tv && !convenio(i) ? `<small class="fx">fora do Portfólio</small>` : ""}${x.nota_lider ? `<span class="rec2">${esc(x.nota_lider)}</span>` : ""}${x.nota_lider_resp ? `<span class="gct2" data-gcm="${i}" role="button"><b>Você:</b> ${esc(x.nota_lider_resp)}</span>` : ""}</td>
       <td class="ad"><span class="ch">${grupo(x) === "Saúde" ? "Saúde" : "FUNDAM" + (x.area && x.area !== "FUNDAM" ? " · " + esc(x.area) : "")}</span>${x.natureza ? `<span class="ch">${esc(x.natureza)}</span>` : ""}</td>
       <td class="r vl">${ni(x.valor)}</td>
-      <td class="ju"><textarea class="ed pree" data-com="${i}" rows="2" placeholder="Informe os detalhes" ${tv ? "disabled" : ""}>${esc(s.com)}</textarea></td>
+      <td class="ju"><textarea class="ed pree jx" data-com="${i}" rows="2" placeholder="Informe os detalhes" ${tv ? "disabled" : ""}>${esc(s.com)}</textarea></td>
       <td class="ac">${parBts(x, i)}</td></tr>`; }).join("")}</tbody></table></div>`; }
 function render() { const F = ST.filter(feito).length, COTA = IT.reduce((s, x) => s + (+x.valor || 0), 0), uso = IT.reduce((s, x, i) => s + (feito(ST[i], i) ? +x.valor || 0 : 0), 0);
   const [org, tit] = String(L.titulo || "").includes(" · ") ? L.titulo.split(" · ") : ["", L.titulo || "Emendas"];
@@ -387,7 +390,7 @@ function render() { const F = ST.filter(feito).length, COTA = IT.reduce((s, x) =
       <div class="cx"><span class="fl">Quem recebe</span><button class="sw trav${ent ? " ent" : ""}" data-bt="${i}" role="switch" aria-checked="${ent}" disabled title="Definido pelo gabinete"><span class="${ent ? "" : "on"}">Município</span><span class="tr"></span><span class="${ent ? "on" : ""}">Entidade</span></button></div></div>
     ${ent ? `<div class="lin" style="grid-template-columns:minmax(0,1fr) 190px"><label class="cx"><span class="fl">Entidade</span><input class="ed trav" data-ben="${i}" value="${esc(s.ben)}" placeholder="Razão social" disabled title="Definido pelo gabinete"></label><label class="cx"><span class="fl">CNPJ</span><input class="ed trav" data-cnpj="${i}" value="${esc(s.cnpj)}" placeholder="00.000.000/0000-00" inputmode="numeric" disabled title="Definido pelo gabinete"></label></div>` : ""}
     <div class="cx" style="margin-bottom:8px"><span class="fl">Objeto</span><button class="sel pree" data-esc="${i}" ${tv ? "disabled" : ""}><span class="o${ok ? "" : inc ? " inc" : " vz"}">${s.obj ? `${esc(s.obj)}${convenio(i) ? "" : inc ? `<span class="tg x">fora do Portfólio</span>` : `<span class="tg ok">Portfólio ✅</span>`}` : "Escolha o objeto"}</span><span class="ca">▾</span></button>${inc && !tv ? `<div class="avi">Este item não é compatível. Selecione um item do portfólio.</div>` : ""}</div>
-    <label class="cx"><span class="fl">Justificativa</span><textarea class="ed pree" data-com="${i}" rows="2" placeholder="Informe os detalhes" ${tv ? "disabled" : ""}>${esc(s.com)}</textarea></label>
+    <label class="cx"><span class="fl">Justificativa</span><textarea class="ed pree jx" data-com="${i}" rows="2" placeholder="Informe os detalhes" ${tv ? "disabled" : ""}>${esc(s.com)}</textarea></label>
   </div>`; }).join("")}`;
   document.getElementById("env")?.remove();
   const pend = ST.some((s) => s.obj && s.status === "rascunho");
@@ -421,12 +424,19 @@ function salvar(i) { clearTimeout(TM[i]); const sv = document.getElementById("sv
     try { await rpc("link_salvar", { p_token: TOKEN, p_item: IT[i].id, p_dados: { municipio: s.mun, benef_tipo: s.bt, beneficiario: s.bt === "ent" ? s.ben : "", cnpj: s.bt === "ent" ? s.cnpj : "", objeto: s.obj || "", objeto_fonte: s.fonte, justificativa: s.com } });
       s.status = "rascunho"; const v = document.getElementById("sv"); if (v) { v.className = "sv"; v.textContent = "· salvo"; } const b = document.getElementById("enviar"); if (b && L.enviado_em) b.textContent = "Enviar de novo";
     } catch (e) { const v = document.getElementById("sv"); if (v) { v.className = "sv er"; v.textContent = "· não salvou: " + e.message; } } }, 800); }
+// justificativa (29/11/2026): o campo mostra 3 linhas; "ver mais" abre o texto inteiro (e o campo cresce enquanto digita)
+function marcaJus(root) { root.querySelectorAll("textarea.jx").forEach((t) => { if (!t.offsetParent) return; if (t.nextElementSibling && t.nextElementSibling.classList.contains("ijm")) t.nextElementSibling.remove();
+  const ab = t.classList.contains("jab"); t.style.height = ""; if (ab) t.style.height = t.scrollHeight + 2 + "px";
+  if (!ab && t.scrollHeight <= t.clientHeight + 2) return; const b = document.createElement("button"); b.className = "ijm"; b.type = "button"; b.textContent = ab ? "ver menos" : "ver mais";
+  b.onclick = (e) => { e.preventDefault(); e.stopPropagation(); t.classList.toggle("jab"); marcaJus(t.parentElement); }; t.after(b); }); }
+if (!window.__mjus) { window.__mjus = 1; let tm; addEventListener("resize", () => { clearTimeout(tm); tm = setTimeout(() => { const a = document.getElementById("app"); if (a) marcaJus(a); }, 150); }); }
 function liga() { const A = document.getElementById("app");
   A.querySelectorAll("[data-mun]").forEach((e) => e.onchange = () => { ST[+e.dataset.mun].mun = e.value.trim(); salvar(+e.dataset.mun); render(); });
   A.querySelectorAll("[data-bt]").forEach((e) => e.onclick = () => { const i = +e.dataset.bt, s = ST[i]; s.bt = s.bt === "ent" ? "mun" : "ent"; salvar(i); render(); });
   A.querySelectorAll("[data-ben]").forEach((e) => e.oninput = () => { ST[+e.dataset.ben].ben = e.value; salvar(+e.dataset.ben); });
   A.querySelectorAll("[data-cnpj]").forEach((e) => e.oninput = () => { ST[+e.dataset.cnpj].cnpj = e.value; salvar(+e.dataset.cnpj); });
-  A.querySelectorAll("[data-com]").forEach((e) => e.oninput = () => { ST[+e.dataset.com].com = e.value; salvar(+e.dataset.com); });
+  A.querySelectorAll("[data-com]").forEach((e) => e.oninput = () => { ST[+e.dataset.com].com = e.value; salvar(+e.dataset.com); if (e.classList.contains("jab")) e.style.height = e.scrollHeight + 2 + "px"; else if (e.scrollHeight > e.clientHeight + 2 && !(e.nextElementSibling && e.nextElementSibling.classList.contains("ijm"))) marcaJus(e.parentElement); });
+  requestAnimationFrame(() => marcaJus(A)); setTimeout(() => marcaJus(A), 150);
   A.querySelectorAll("[data-esc]").forEach((e) => e.onclick = () => escolher(+e.dataset.esc));
   A.querySelectorAll("[data-gpv]").forEach((b) => b.onclick = async (e) => { e.stopPropagation(); const i = +b.dataset.i, x = IT[i], v = b.dataset.gpv;
     if (x.parecer_lider === v) { try { await gravaParecer(i, null); } catch (er) { alert("Não foi possível: " + (er.message || er)); } return; }

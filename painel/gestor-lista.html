@@ -90,7 +90,7 @@ td{padding:8px;border-bottom:1px solid var(--bd);font-size:12.5px;vertical-align
 td.n{color:var(--mu);width:34px;text-align:right;font-variant-numeric:tabular-nums}
 td.mu{width:140px;font-weight:500}td.mu small{display:block;color:var(--mu);font-weight:400;font-size:11px}
 td.ob{min-width:300px}
-.jus{display:block;margin-top:5px;font-size:11.5px;line-height:1.45;color:#5A6168;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}.jus b{font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#7A8085;margin-right:5px}.jus.jab{-webkit-line-clamp:unset;display:block;overflow:visible}.jus.sem{color:#9AA0A4;font-style:italic;cursor:default}
+.jus{display:block;margin-top:5px;font-size:11.5px;line-height:1.45;color:#5A6168;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;text-align:justify}.jtk{display:block;margin-top:6px;font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#7A8085}.jtk + .jus{margin-top:1px}.jus.jab{-webkit-line-clamp:unset;display:block;overflow:visible;white-space:pre-wrap}.ijm{display:inline-block;background:none;border:0;padding:0;margin:2px 0 0;font:600 11px Inter,sans-serif;color:#2F5D8A;cursor:pointer}.jus.sem{color:#9AA0A4;font-style:italic;cursor:default}
 td.vl{width:120px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 td.ld{width:110px}
 td.ic{width:44px;text-align:center}
@@ -577,7 +577,7 @@ function render() { const L = vivas(), tot = L.reduce((s, x) => s + (+x.v || 0),
   <div class="sheet${CARDS ? " cards" : ""}"><table><thead><tr><th data-o="n" style="text-align:right">Nº${ORD && ORD[0] === "n" ? (ORD[1] > 0 ? " ▲" : " ▼") : ""}</th><th data-o="mun">Município${ORD && ORD[0] === "mun" ? (ORD[1] > 0 ? " ▲" : " ▼") : ""}${thF("mun")}</th><th data-o="obj">Objeto${ORD && ORD[0] === "obj" ? (ORD[1] > 0 ? " ▲" : " ▼") : ""}${thF("obj")}</th><th data-o="area" style="text-align:center">Área · desp.${ORD && ORD[0] === "area" ? (ORD[1] > 0 ? " ▲" : " ▼") : ""}${thF("area")}</th><th data-o="v" style="text-align:right">Valor (R$)${ORD && ORD[0] === "v" ? (ORD[1] > 0 ? " ▲" : " ▼") : ""}</th><th data-o="lid">Líder${ORD && ORD[0] === "lid" ? (ORD[1] > 0 ? " ▲" : " ▼") : ""}${thF("lid")}</th>${COM ? `<th class="cm">Comentários</th>` : ""}<th></th></tr></thead><tbody>
   ${vis.map(([x, i]) => `<tr class="${x._st === "n" ? "nova" : x._st === "x" ? "exc" : ""}${COM && corEtq(x.etq) ? " mk" : ""}"${COM && corEtq(x.etq) ? ` style="--mk:${corEtq(x.etq)[1]};--mkf:${corEtq(x.etq)[0]}"` : ""} data-i="${i}"><td class="n">${x._st === "n" ? "+" : ORIG.findIndex((o) => o.id === x.id) + 1}</td>
     <td class="mu">${cel(x, "mun", esc(x.mun || "—"))}<small>${x.mun === "SC" ? "Estado" : esc(x.mun ? REG[x.mun] || "" : "")}${x.ben === "ent" ? ` · entidade${x.rs ? ": " + esc(x.rs) : ""}` : ""}</small>${x._st === "m" ? `<span class="tag m">alterada</span>` : x._st === "n" ? `<span class="tag nw">nova</span>` : x._st === "x" ? `<span class="tag x">excluir</span>` : ""}</td>
-    <td class="ob">${cel(x, "obj", esc(x.obj || "—"))}${x.jus ? `<span class="jus" data-jus title="Toque para ver a justificativa inteira"><b>Justificativa</b>${cel(x, "jus", esc(x.jus))}</span>` : `<span class="jus sem"><b>Justificativa</b>não informada</span>`}${(x._st === "n" || (x._st === "m" && ["obj", "area", "nat"].some((c) => mudou(x, c)))) && foraPort(x) ? FORA : ""}</td>
+    <td class="ob">${cel(x, "obj", esc(x.obj || "—"))}<span class="jtk">Justificativa</span>${x.jus ? `<span class="jus">${cel(x, "jus", esc(x.jus))}</span>` : `<span class="jus sem">não informada</span>`}${(x._st === "n" || (x._st === "m" && ["obj", "area", "nat"].some((c) => mudou(x, c)))) && foraPort(x) ? FORA : ""}</td>
     <td class="cl">${cel(x, "area", icArea(x))}${cel(x, "nat", icNat(x))}</td>
     <td class="vl">${cel(x, "v", moeda(x.v))}</td>
     <td class="ld">${cel(x, "lid", esc(x.lid || "—"))}</td>${COM ? `<td class="cm">${comCel(x)}</td>` : ""}
@@ -666,8 +666,13 @@ function card(i) { const x = i == null ? { area: null, nat: null } : ST[i], nova
     fecha(); redesenha(); };
   (nova ? $("#f_mun") : $("#f_obj")).focus(); }
 
+// justificativa (29/11/2026): mesmo padrão da planilha do gabinete — até 3 linhas, texto justificado e "ver mais" só quando passa disso
+function marcaJus(root) { root.querySelectorAll(".jus:not(.sem)").forEach((j) => { if (j.nextElementSibling && j.nextElementSibling.classList.contains("ijm")) j.nextElementSibling.remove();
+  if (j.scrollHeight <= j.clientHeight + 2 && !j.classList.contains("jab")) return; const b = document.createElement("button"); b.className = "ijm"; b.type = "button"; b.textContent = j.classList.contains("jab") ? "ver menos" : "ver mais";
+  b.onclick = (e) => { e.stopPropagation(); j.classList.toggle("jab"); b.textContent = j.classList.contains("jab") ? "ver menos" : "ver mais"; }; j.after(b); }); }
+if (!window.__mjus) { window.__mjus = 1; let tm; addEventListener("resize", () => { clearTimeout(tm); tm = setTimeout(() => { const a = document.getElementById("app"); if (a) marcaJus(a); }, 150); }); }
 function liga() { const A = document.getElementById("app");
-  A.querySelectorAll("[data-jus]").forEach((j) => { j.onclick = (ev) => { ev.stopPropagation(); j.classList.toggle("jab"); }; });
+  requestAnimationFrame(() => marcaJus(A)); setTimeout(() => marcaJus(A), 150);
   A.querySelectorAll("tr[data-i]").forEach((tr) => { const i = +tr.dataset.i, x = ST[i];
     const e = tr.querySelector("[data-ed]"); if (e) e.onclick = () => card(i);
     const d = tr.querySelector("[data-del]"); if (d) d.onclick = () => { if (x._st === "n") ST.splice(i, 1); else x._st = "x"; redesenha(); };
