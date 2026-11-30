@@ -438,7 +438,7 @@ async function baixarPortfolio() { try { const j = await (await fetch("../dados/
   } catch (e) { alert("Não foi possível baixar o Portfólio: " + (e.message || e)); } }
 const ICO_BX = '<svg viewBox="0 0 16 16" aria-hidden="true" class="ibx"><path d="M8 2.5v8M4.5 7L8 10.5 11.5 7M3 13.5h10"/></svg>';
 const ici = (k) => `<svg class="ici" viewBox="0 0 16 16">${ICI[k] || ""}</svg>`;
-let ORIG = [], ST = [];   // _st: "" | "m" alterado | "n" nova | "x" excluir
+let ORIG = [], ST = [], DESAT = [];   // _st: "" | "m" alterado | "n" nova | "x" excluir
 let FL = null, Q = "", DIST = false, ORD = null, MD = null, DP = [], verTodasR = false, verTodosL = false, nNova = 0;
 const moeda = (v) => (+v || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const rc = (v) => "R$ " + moeda(v);
@@ -714,13 +714,13 @@ function liga() { const A = document.getElementById("app");
 // ---------- impressão (padrão do relatório do Controle: relPDF / classes pt-* e di-*) ----------
 const ORG_OPC = [["tela", "Como está na tela"], ["n", "Nº da lista"], ["mun", "Município"], ["reg", "Região"], ["lid", "Líder"], ["v", "Valor (maior primeiro)"], ["area", "Área"]];
 const GRP_OPC = [["", "Sem agrupar"], ["reg", "Região"], ["lid", "Líder"], ["area", "Área"], ["nat", "Despesa"]];
-let IMP = { painel: true, dist: true, leg: true, com: true, mud: true, org: "tela", grp: "" };
+let IMP = { painel: true, det: true, pend: true, dist: true, leg: true, com: true, mud: true, desat: true, org: "tela", grp: "" };
 function opcImprimir() { const P = pend();
   const chk = (k, t, d) => `<label class="ck"><input type="checkbox" data-k="${k}"${IMP[k] ? " checked" : ""}><span><b>${t}</b>${d ? `<small>${d}</small>` : ""}</span></label>`;
   const sel = (k, L) => `<div class="opc" data-s="${k}">${L.map(([v, t]) => `<button type="button" data-v="${v}" class="${IMP[k] === v ? "on" : ""}">${t}</button>`).join("")}</div>`;
   document.body.insertAdjacentHTML("beforeend", `<div class="cfp" id="im"><div class="cfb lg"><b>Imprimir</b><p>O documento sai no padrão dos relatórios do gabinete. Escolha o que entra e como organizar.</p>
     <div class="fm"><div class="w sec">Incluir</div>
-      <div class="w ckg">${chk("painel", "Painel da cota", "cota, indicado, livre, emendas e as barras Saúde × FUNDAM e investimento × custeio, como na tela")}${chk("dist", "Distribuição", "por região e por líder")}${chk("com", "Comentários e cores", "a cor da etiqueta na linha, o recado do gabinete e o comentário do gestor")}${chk("leg", "Legenda", "ícones de área e etiquetas de despesa")}${P.length ? chk("mud", "Minhas mudanças", `${P.length} ainda não validada${P.length > 1 ? "s" : ""}, marcadas no documento`) : ""}</div>
+      <div class="w ckg">${chk("painel", "Painel da cota", "cota, indicado, livre, emendas e as barras Saúde × FUNDAM e investimento × custeio, como na tela")}${chk("det", "Detalhamento do painel", "valores exatos e o detalhamento de investimento × custeio, Saúde e FUNDAM")}${chk("pend", "Pendentes primeiro", "as emendas que não estão \"Pronto\" no começo da lista")}${DESAT.length ? chk("desat", "Emendas desativadas", `${DESAT.length} no fim do documento, fora das somas`) : ""}${chk("dist", "Distribuição", "por região e por líder")}${chk("com", "Comentários e cores", "a cor da etiqueta na linha, o recado do gabinete e o comentário do gestor")}${chk("leg", "Legenda", "ícones de área e etiquetas de despesa")}${P.length ? chk("mud", "Minhas mudanças", `${P.length} ainda não validada${P.length > 1 ? "s" : ""}, marcadas no documento`) : ""}</div>
       <div class="w sec">Organizar por</div><div class="w">${sel("org", ORG_OPC)}</div>
       <div class="w sec">Agrupar</div><div class="w">${sel("grp", GRP_OPC)}</div></div>
     <div class="bb"><button class="vxb" data-x title="Cancelar">✕</button><button class="vxb v" data-v title="Gerar o documento">✓</button></div></div></div>`);
@@ -742,9 +742,12 @@ function documento() { const win = window.open("", "_blank"); if (!win) return a
   const ordem = IMP.org === "tela" ? (ORD ? ORD : ["n", 1]) : [IMP.org, IMP.org === "v" ? -1 : 1];
   const kk = (x) => ordem[0] === "n" ? nOrig(x) : ordem[0] === "v" ? val(x) : ordem[0] === "reg" ? norm(regDe(x)) + norm(x.mun) : norm(x[ordem[0]] || "~");
   R.sort((a, b) => { const A = kk(a), B = kk(b); return (A > B ? 1 : A < B ? -1 : nOrig(a) - nOrig(b)) * (A === B ? 1 : ordem[1]); });
+  // pendentes primeiro (29/11/2026): o que não está "Pronto" (etiqueta vermelha/amarela ou sem etiqueta) vai para o começo
+  const pendE = (x) => !(x.etq && /pronto/i.test(x.etq.n || ""));
+  if (IMP.pend) R = [...R.filter(pendE), ...R.filter((x) => !pendE(x))];
   // grupos
   const gk = { reg: regDe, lid: (x) => x.lid || "Sem líder", area: areaDe, nat: natDe }[IMP.grp];
-  let blocos = [["", R]];
+  let blocos = IMP.pend && !gk && R.some(pendE) && R.some((x) => !pendE(x)) ? [["Pendentes", R.filter(pendE)], ["Prontas", R.filter((x) => !pendE(x))]] : [["", R]];
   if (gk) { const M = new Map(); R.forEach((x) => { const k = gk(x); if (!M.has(k)) M.set(k, []); M.get(k).push(x); });
     blocos = [...M].sort((a, b) => b[1].filter((x) => x._st !== "x").reduce((s, x) => s + val(x), 0) - a[1].filter((x) => x._st !== "x").reduce((s, x) => s + val(x), 0)); }
   // células
@@ -767,7 +770,7 @@ function documento() { const win = window.open("", "_blank"); if (!win) return a
   const seta = (k) => `<i>${ordem[0] === k ? (ordem[1] > 0 ? "↑" : "↓") : "↕"}</i>`;
   const thead = `<thead><tr><th class="c0">#</th><th class="c3">Município${seta(ordem[0] === "reg" ? "reg" : "mun")}</th><th class="c4">Objeto${seta("obj")}</th><th class="c5">Área${seta("area")}</th><th class="c2">Despesa${seta("nat")}</th><th class="c7">R${seta("v")}</th><th class="cl">Líder${seta("lid")}</th></tr></thead>`;
   const corpo = blocos.map(([g, A]) => { const viv = A.filter((x) => x._st !== "x"), s = viv.reduce((t, x) => t + val(x), 0);
-    return (g ? `<tr class="gh"><td colspan="7"><b>${esc(g)}</b><span>${viv.length} ${viv.length === 1 ? "emenda" : "emendas"} · R$ ${moeda(s)} · ${pc(s, tot)}</span></td></tr>` : "") + A.map(linha).join(""); }).join("");
+    return (g ? `<tr class="gh${g === "Pendentes" && IMP.pend && !gk ? " gp" : ""}"><td colspan="7"><b>${esc(g)}</b><span>${viv.length} ${viv.length === 1 ? "emenda" : "emendas"} · R$ ${moeda(s)} · ${pc(s, tot)}</span></td></tr>` : "") + A.map(linha).join(""); }).join("");
   // painel
   const sau = L.filter((x) => x.area === "Saúde").reduce((s, x) => s + val(x), 0), fun = tot - sau, cap = L.filter((x) => x.nat === "Capital").reduce((s, x) => s + val(x), 0), def = L.filter((x) => !x.nat).reduce((s, x) => s + val(x), 0), livre = COTA - tot;
   const okS = sau >= COTA * SAUDE - .005, okF = fun <= COTA * (1 - SAUDE) + .005, okC = COTA && cap / COTA >= META_CAP;
@@ -775,9 +778,13 @@ function documento() { const win = window.open("", "_blank"); if (!win) return a
   // quadro da cota igual ao da tela (27/11/2026): cota, indicado, livre, emendas e as duas barras coloridas (Saúde × FUNDAM,
   // investimento × custeio), com o CSS copiado da própria página — mudar o quadro da tela muda o do documento
   const painel = IMP.painel ? (() => { const m0 = MIN, d0 = MD; MIN = false; MD = null; let h; try { h = quadro(L); } finally { MIN = m0; MD = d0; }
-    return h.replace(/<button class="qmin"[\s\S]*?<\/button>/, "").replace(/ role="button"| title="Ver o detalhamento"/g, ""); })() : "";
+    h = h.replace(/<button class="qmin"[\s\S]*?<\/button>/, "").replace(/ role="button"| title="Ver o detalhamento"/g, "");
+    return IMP.det ? h.replace('<div class="q7v-det" hidden>', '<div class="q7v-det">') : h; })() : "";
   const qCss = IMP.painel ? [...document.querySelectorAll("style")].map((st) => st.textContent).join("\n").replace(/@media[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, "").split("}").filter((r) => /\.(qd|qn|qb|q7)/.test(r.split("{")[0]) && !/@media/.test(r)).map((r) => r.trim() + "}").join("\n") : "";
-  const tabD = (tit, G) => `<div class="di-bloco"><div class="di-st2">${tit}</div><div class="di-tl di-th"><span>Item</span><span>Emendas</span><span>Valor (R$)</span><span>%</span></div>${G.map(([k, o]) => `<div class="di-tl"><span>${esc(k)}<i style="width:${tot ? (o.v / tot * 100).toFixed(1) : 0}%"></i></span><span>${o.n}</span><span>${moeda(o.v)}</span><span>${pc(o.v, tot)}</span></div>`).join("")}</div>`;
+  const tabD = (tit, G, b = tot) => `<div class="di-bloco"><div class="di-st2">${tit}</div><div class="di-tl di-th"><span>Item</span><span>Emendas</span><span>Valor (R$)</span><span>%</span></div>${G.map(([k, o]) => `<div class="di-tl"><span>${esc(k)}<i style="width:${b ? (o.v / b * 100).toFixed(1) : 0}%"></i></span><span>${o.n}</span><span>${moeda(o.v)}</span><span>${pc(o.v, b)}</span></div>`).join("")}</div>`;
+  // detalhamento do painel (29/11/2026): as três leituras que a tela abre ao tocar nas barras
+  const ndD = (x) => x.nat === "Capital" ? "Investimento" : x.nat === "Custeio" ? "Custeio" : "Despesa a definir";
+  const detP = IMP.painel && IMP.det ? `<div class="di-grade di-g3">${tabD("Investimento × custeio · tudo o que foi indicado", grupoPor(L, ndD))}${tabD("Saúde por despesa", grupoPor(L.filter((x) => x.area === "Saúde"), ndD), sau)}${tabD("FUNDAM por área", grupoPor(L.filter((x) => x.area !== "Saúde"), (x) => x.area || "Área a definir"), fun)}</div>` : "";
   const dist = IMP.dist ? `<div class="di-grade">${tabD("Por região", grupoPor(L, regDe))}${tabD("Por líder", grupoPor(L, (x) => x.lid))}</div>` : "";
   const eU = [...new Map(L.filter((x) => corEtq(x.etq)).map((x) => [x.etq.n, x.etq])).values()], aU = [...new Set(L.map((x) => x.area).filter(Boolean))], nU = [...new Set(L.map((x) => x.nat || ""))];
   const leg = IMP.leg ? `<div class="di-lgs">${aU.length ? `<div class="pt-lg"><b>Área</b>${aU.map((a) => `<span><svg viewBox="0 0 16 16" class="di-fi">${ICI[AR[a]]}</svg>${esc(a)}</span>`).join("")}</div>` : ""}
@@ -801,6 +808,8 @@ function documento() { const win = window.open("", "_blank"); if (!win) return a
     .ap{font-size:7.5px;font-weight:700}.ap.ok{color:#17692F}.ap.nao{color:#9B2C20}
     .pt td.c4 .ar{display:block;margin-top:3px;font-size:8.5px;color:#B3261E;font-weight:600;line-height:1.35}.pt td.c4 .ag{display:block;margin-top:2px;font-size:8.5px;color:#2F5D8A;line-height:1.35}.ar b,.ag b{font-weight:800}
     .mk.n{background:#DDF3E1;color:#157A2B}
+    .di-g3{grid-template-columns:1fr 1fr 1fr}.dsat{margin-top:22px;page-break-inside:auto}.pt tr.dz td{color:#7A8086}.pt tr.dz .pt-val{background:#F3F5F6;color:#7A8086}.di-tot.dz b,.di-tot.dz span{color:#7A8086}
+    .pt tr.gh.gp td{background:#FBEAEA;border-bottom-color:#E7B4B0}.pt tr.gh.gp b{color:#B3261E}
     ${qCss}
     .qd{margin:4px 0 14px;padding:10px 12px;border-radius:10px;page-break-inside:avoid;background:#F8F9FA;border:1px solid #DEE2E5}.q7cota{padding-right:0}.q7ctop small{font-size:8px;color:#6E767D}.q7ctop b{font-size:13px}.q7ctop b em{font-size:9px}.q7ctr{height:10px;margin-top:28px}.q7cbo{bottom:calc(100% + 6px)}.q7cbo i{font-size:7.5px;padding:2px 6px;border-radius:5px}.q7cli{font-size:8px;margin-top:5px}.q7cli b{font-size:10px}.q7v{box-shadow:none;padding:2px 14px 4px;border-radius:12px}.q7v-bk{padding:10px 0 8px}.qd4 .q7v-bk:first-of-type .q7v-lb{padding-right:0}.q7v-tr{height:20px}.q7v-l,.q7v-r{font-size:8.5px}.q7v-l{padding-left:9px}.q7v-r{padding-right:9px}.q7v-lb{font-size:8px;margin-bottom:4px}.q7v-lb .q7v-lbr b{font-size:9px}.q7v-ag i{font-size:7px;padding:1px 5px}.q7v-ag,.q7v-end{top:-5px;bottom:-5px;width:3px;box-shadow:0 0 0 2px #fff}.q7v-vl{margin-top:5px;min-height:0}.q7v-ch,.q7v-mid{font-size:7.5px;padding:2px 7px}.q7v-mid b{font-size:8px}.q7v-vl small{font-size:7.5px}.qd4 .qmin{display:none}.q7v-bt{display:none}.q7v-det{gap:6px;padding:8px 0 2px}.q7v-dg{padding:6px 8px;border-radius:8px}.q7v-dg > b{font-size:7px;margin-bottom:3px}.q7v-dg > div{font-size:8px;padding:1px 0}.q7cro{margin-top:8px;gap:8px}.q7cro small{font-size:8px}.q7cro b{font-size:11.5px;margin-top:2px}.q7cro b em{font-size:8.5px}.q7cch{font-size:7.5px;padding:2px 7px;margin-top:4px}.q7cend{top:-5px;bottom:-5px;width:3px;box-shadow:0 0 0 2px #fff}.qd .qn{padding-right:0}.qn span{font-size:8px;color:#6E767D}.qn b{font-size:13px}.qn b em{font-size:9px}.qn small{font-size:7.5px}.qb{height:6px;margin:8px 0 4px}
     .q7g{margin-top:8px;padding:4px 16px 14px !important;border-radius:12px;box-shadow:none}.q7k:hover{background:none}.q7bk{padding-top:16px}.q7bk + .q7bk{margin-top:14px}.q7bk > .q7tr{margin-top:20px}
@@ -809,9 +818,10 @@ function documento() { const win = window.open("", "_blank"); if (!win) return a
   </style></head><body><div class="di-agua"><span>SimulaLEGIS</span></div><div class="di-folha">
   <div class="di-cab"><div><div class="di-wm">Simula<span>LEGIS</span></div><div class="di-wmsub">Gabinete · ${esc(NOMEL)}</div></div><div class="di-meta"><b>${esc(GAB)}</b><br>gerado em ${dt} às ${hr}</div></div><div class="di-regra"></div>
   <div class="di-tit">${esc(NOMEL)}</div><div class="di-sub"><b>Organização:</b> ${esc(org)} · <b>${comMud ? "com as mudanças ainda não validadas" : "lista oficial"}</b></div>
-  ${painel}${dist}
+  ${painel}${detP}${dist}
   <table class="pt">${thead}<tbody>${corpo}</tbody></table>
   <div class="di-tot"><span>Total · ${L.length} ${L.length === 1 ? "emenda" : "emendas"}</span><b>R$ ${moeda(tot)}</b></div>
+  ${IMP.desat && DESAT.length ? `<div class="di-bloco dsat"><div class="di-st2">Emendas desativadas · ${DESAT.length} · fora das somas</div><table class="pt">${thead}<tbody>${DESAT.map((x) => `<tr class="dz"><td class="c0">${x.num || "—"}</td><td class="c3"><b>${esc(x.mun || "—")}</b><small>${esc(x.mun ? REG[x.mun] || "" : "")}${x.dEm ? " · desativada em " + new Date(x.dEm).toLocaleDateString("pt-BR") : ""}</small></td><td class="c4">${esc(x.obj || "—")}${x.jus ? `<small class="pj"><b>Justificativa:</b> ${esc(x.jus)}</small>` : ""}</td><td class="c5">${areaC(x)}</td><td class="c2">${natC(x)}</td><td class="c7"><span class="pt-val ap">R$ ${moeda(x.v)}</span></td><td class="cl">${esc(x.lid || "—")}</td></tr>`).join("")}</tbody></table><div class="di-tot dz"><span>Desativadas · ${DESAT.length}</span><span>R$ ${moeda(DESAT.reduce((t, x) => t + (+x.v || 0), 0))}</span></div></div>` : ""}
   ${leg}
   <div class="di-pagfoot"><span><b>Simula</b>LEGIS · documento gerado pelo app · uso interno do gabinete</span><span>${dt} ${hr}</span></div></div><script>document.fonts.ready.then(()=>setTimeout(()=>print(),300))<\/script></body></html>`;
   win.document.open(); win.document.write(html); win.document.close(); }
@@ -835,7 +845,7 @@ function pendHtml() { if (!PEND.length) return "";
   return `<div class="pend"><b>Enviadas, aguardando o gabinete</b><span>${PEND.length} ${PEND.length === 1 ? "mudança" : "mudanças"} · o gabinete aceita ou recusa cada uma</span>${PEND.map((p) => `<div class="pl"><span class="tag ${p.acao === "incluir" ? "nw" : p.acao === "excluir" ? "x" : "m"}">${p.acao === "incluir" ? "nova" : p.acao === "excluir" ? "excluir" : "alterada"}</span><span class="pt">${nome(p)}</span>${ABERTO ? `<button class="ab lx" data-desiste="${p.id}" title="Desistir desta mudança">${ici("x")}</button>` : ""}</div>`).join("")}</div>`; }
 async function desistir(id) { if (!confirm("Desistir desta mudança enviada?")) return; try { await rpc("gestor_desistir", { p_token: TOKEN, p_id: id }); await carregar(); } catch (e) { alert("Não foi possível: " + (e.message || e)); } }
 async function carregar(junta) { const [l, pj] = await Promise.all([rpc("gestor_abrir", { p_token: TOKEN }), PORT.length ? null : fetch("../dados/painel/portfolio-objetos.json?v=3").then((r) => r.json()).catch(() => null)]); if (pj) { PORT = pj.O || []; NV = !pj.novoAte || new Date() <= new Date(pj.novoAte + "T23:59:59-03:00"); } if (!l) throw new Error("link inválido");
-  LK = l; ABERTO = !!l.aberto; PEND = l.pendentes || []; const c = l.cota || {}; COTA = +c.disp || 0; MAXE = +c.max || 0; SAUDE = c.saude != null ? +c.saude : .5;
+  LK = l; ABERTO = !!l.aberto; PEND = l.pendentes || []; DESAT = (l.desativadas || []).map((x) => ({ ...doBanco(x), dEm: x.desativado_em || null })); const c = l.cota || {}; COTA = +c.disp || 0; MAXE = +c.max || 0; SAUDE = c.saude != null ? +c.saude : .5;
   NOMEL = "Emendas " + (l.lista || ""); GAB = String(l.titulo || "").split(" · ")[0]; document.title = NOMEL + " · Link Gestor";
   // ao voltar para a aba (junta), a lista vem de novo do gabinete: o que o gestor está mexendo e ainda não enviou fica como está (23/11/2026)
   const NOVO = (l.itens || []).map(doBanco);

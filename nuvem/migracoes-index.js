@@ -2659,5 +2659,16 @@ const MIGRACOES_INDEX = [
     "gab_itens.desativado_em"
    ]
   ]
+ },
+ {
+  "num": 124,
+  "arquivo": "migracao-124-gestor-desativadas.sql",
+  "descricao": "Migração 124 (29/11/2026): o link do gestor recebe também as emendas desativadas, só para o relatório impresso",
+  "objetos": [
+   [
+    "function",
+    "gestor_abrir"
+   ]
+  ]
  }
 ];
