@@ -64,7 +64,7 @@ html{background:#E9ECEE}
 @media print{html{background:#fff}.barra{display:none}.doc{box-shadow:none;margin:0;padding:0;max-width:none;zoom:1}}
 
 /* padrão do relatório da Conjunta (01/12/2026): tabela da pauta primeiro, cartões depois em página nova */
-.topo{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin:0 0 6px;font-size:8.5px;color:#6B7178}.qtd{font-size:9.5px;font-weight:600;color:#3F454B}.topo .leg{margin:0}
+.topo .tgl{margin-left:auto}.topo{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin:0 0 6px;font-size:8.5px;color:#6B7178}.qtd{font-size:9.5px;font-weight:600;color:#3F454B}.topo .leg{margin:0}
 .tb td.c1{width:64px}.tb td.c3{width:120px}.tb td.c4{width:170px}.tb td.c2 b{font-weight:600}
 .itc{display:flex;flex-wrap:wrap;gap:3px;justify-content:flex-start}.itc .cm{margin:0}
 .tb tr.lk{cursor:pointer}.tb tr.lk:hover td{background:#F6F7F8}
@@ -73,7 +73,7 @@ html{background:#E9ECEE}
 .eto{display:inline-grid;grid-template-columns:1fr;width:52px;text-align:center;border-radius:5px;overflow:hidden;line-height:1;box-shadow:inset 0 0 0 1px #DCDFE2;vertical-align:middle}
 .eto b{font-size:7.5px;font-weight:800;letter-spacing:.06em;padding:3px 0 2px}.eto span{font-size:8.5px;font-weight:800;padding:4px 0;background:#F3F5F6;color:#111;font-variant-numeric:tabular-nums}
 .pjn{display:flex;gap:10px;align-items:center}.pjh{cursor:pointer}.pjv{font-size:14px;color:#9AA0A4;transition:transform .15s;margin-top:2px}.pj:not(.fx) .pjv{transform:rotate(90deg)}
-.pj{margin:0 0 16px}.pj.fx .pjc{display:none}.pj.fx{padding-bottom:10px}
+.pj{margin:0 0 16px;position:relative}.pj.fx .pjc{display:none}.pj.fx{padding-bottom:12px;margin-bottom:8px}.pj.fx .pjh{margin-bottom:0;padding-bottom:0;border-bottom:0}.pjv{position:absolute;left:50%;bottom:2px;line-height:1}
 .rsh{display:flex;justify-content:space-between;align-items:center}
 .tgl{display:flex;gap:6px}.tgl button{font:600 8.5px Inter,system-ui,sans-serif;border:1px solid #C9CDD1;background:#fff;color:#3F454B;border-radius:999px;padding:3px 10px;cursor:pointer;letter-spacing:0;text-transform:none}
 .grph{display:flex;justify-content:space-between;align-items:baseline;background:#1D2226;color:#fff;border-radius:8px;padding:10px 14px;margin:30px 0 12px;page-break-after:avoid}.grph:first-of-type{margin-top:4px}.grph span{font-size:14px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}.grph small{font-size:9px;font-weight:600;color:#C9CDD1;letter-spacing:.06em}
@@ -108,20 +108,14 @@ function desenhar(P) { const C = P.cartoes || [], so = P.tipo === "resumo" && C.
   document.title = (so ? C[0].n + " · " : "") + P.titulo + " · SimulaLEGIS";
   const NG = {}; C.forEach((c) => { if (c.grupo) NG[c.grupo] = (NG[c.grupo] || 0) + 1; });
   const qn = (n) => n + (n === 1 ? " proposição" : " proposições");
-  let g0 = null, g1 = null, k = 0;
-  const tab = C.map((c, i) => (c.grupo && c.grupo !== g0 ? `<tr class="grp"><td colspan="4"><span>${e(g0 = c.grupo)}</span><small>${qn(NG[c.grupo])}</small></td></tr>` : "") +
-    `<tr class="lk" data-ir="${i}"><td class="c1">${etq(c.n)}</td><td class="c3">${e(c.autor)}</td><td class="c2"><b>${e(c.tema)}</b></td><td class="c4"><span class="itc">${chips(c)}</span></td></tr>`).join("");
+  let g1 = null, k = 0;
   const cards = C.map((c, i) => (c.grupo && c.grupo !== g1 ? `<div class="grph${k++ ? " qb" : ""}"><span>${e(g1 = c.grupo)}</span><small>${qn(NG[c.grupo])}</small></div>` : "") + cartao(c, i, so)).join("");
   document.getElementById("doc").innerHTML = `<div class="agua"><span>SimulaLEGIS</span></div>
   <div class="cab"><div><div class="wm">Simula<span>LEGIS</span></div><div class="wms">Gabinete · Processo legislativo</div></div><div class="meta"><b>Gabinete do dep. ${e(P.parlamentar)}</b><br>gerado em ${br(P.gerado)} · fonte: e-Legis (ALESC)</div></div><div class="regra"></div>
   <div class="tit">${e(P.titulo)}</div>${P.subtitulo ? `<div class="sub">${e(P.subtitulo)}</div>` : ""}
-  ${so ? "" : `<div class="sec1">Pauta</div>
-  <div class="topo"><span class="qtd">${qn(C.length)}</span><span class="leg"><span><span class="cm ok">CCJ ✓</span> já deu parecer</span><span><span class="cm at">CCJ</span> está nesta comissão</span><span><span class="cm">CCJ</span> ainda vai</span></span></div>
-  <table class="tb"><thead><tr><th class="c1">Número</th><th class="c3">Autor</th><th class="c2">Ementa</th><th class="c4">Comissões</th></tr></thead><tbody>${tab}</tbody></table>
-  <div class="quebra"></div>`}
-  <div class="sec1 rsh"><span>${so ? "Resumo" : "Resumos"}</span>${so ? "" : `<span class="tgl"><button data-todos="1">Abrir todos</button><button data-todos="0">Fechar todos</button></span>`}</div>${cards}
+  ${so ? `<div class="sec1">Resumo</div>` : `<div class="topo"><span class="qtd">${qn(C.length)}</span><span class="leg"><span><span class="cm ok">CCJ ✓</span> já deu parecer</span><span><span class="cm at">CCJ</span> está nesta comissão</span><span><span class="cm">CCJ</span> ainda vai</span></span><span class="tgl"><button data-todos="1">Abrir todos</button><button data-todos="0">Fechar todos</button></span></div>`}${cards}
   <div class="pagfoot"><span><b>Simula</b>LEGIS · documento gerado pelo app · fonte: e-Legis (ALESC), exposições de motivos e emendas apresentadas</span><span>${br(P.gerado)}</span></div>`;
-  document.getElementById("info").textContent = so ? "Resumo de proposição" : "toque numa proposição para ver o resumo";
+  document.getElementById("info").textContent = so ? "Resumo de proposição" : "toque numa proposição para abrir ou fechar o resumo";
   const doc = document.getElementById("doc"), alt = (el, v) => el.classList.toggle("fx", !v);
   doc.addEventListener("click", (ev) => { const b = ev.target.closest("[data-todos]"); if (b) { doc.querySelectorAll(".pj").forEach((x) => alt(x, b.dataset.todos === "1")); return; }
     const r = ev.target.closest("tr.lk"); if (r) { const el = document.getElementById("m" + r.dataset.ir); alt(el, true); el.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
