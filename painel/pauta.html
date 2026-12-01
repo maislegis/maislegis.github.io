@@ -178,6 +178,11 @@ span.pb{cursor:default}.pb.lkel{width:auto;height:auto;display:inline-flex;place
 .grph .rl{display:flex;flex-direction:column;gap:3px;min-width:0}.grph .rl em{font-style:normal;font-size:8.5px;font-weight:700;letter-spacing:.16em;color:#E3E6E8}.grph .rl b{font-size:12px;font-weight:800;line-height:1.25}
 .grph small{display:flex;align-items:center;white-space:nowrap}.gpn{display:inline-block;min-width:38px;text-align:right}
 @media screen and (max-width:900px){.grph{padding:9px 10px 9px 12px;gap:4px 8px}.gpg{gap:6px;margin-right:0}.gpg .pgb{width:64px!important;height:8px!important}.gpn{min-width:32px}.grph .gmv{margin:0 0 0 8px}.grph small i{margin-left:6px}}
+.alc{display:inline-grid;place-items:center;width:24px;height:32px;color:#A9AEB3;cursor:grab;touch-action:none;border-radius:6px;-webkit-user-select:none;user-select:none}.alc:hover{color:#3F454B;background:rgba(0,0,0,.05)}
+.grph .alc{color:rgba(255,255,255,.75);margin-left:12px}.grph .alc:hover{color:#fff;background:rgba(255,255,255,.14)}
+.pj.arrastando,.gr.arrastando{position:relative;z-index:4;box-shadow:0 10px 28px rgba(0,0,0,.18);border-radius:8px;background:#fff}body.arrastando,body.arrastando *{cursor:grabbing!important;-webkit-user-select:none;user-select:none}
+.ith .te .ee,.dv>span,.em,.obs span,.pjf .nt,.dvl span{text-align:justify;-webkit-hyphens:auto;hyphens:auto}
+@media print{.alc{display:none!important}}
 .vazio{font:15px Inter,system-ui,sans-serif;color:#3F454B;text-align:center;padding:80px 20px}
 </style></head>
 <body>
@@ -220,7 +225,7 @@ function linhaTempo(T) { if (!T || !T.length) return "";
   return `<div class="tl"><b>Tramitação</b><div class="tlr"><ol class="${T.some(([, t]) => cima(t)) ? "" : "so1"}">${T.map(([d, t]) => { const up = cima(t);
     return `<li class="${up ? "up" : "dn"}${cls(t)}"><div class="tt">${up ? item(d, t) : ""}</div><div class="tm2"></div><div class="tb2">${up ? "" : item(d, t)}</div></li>`; }).join("")}</ol></div></div>`; }
 function cartao(c, so, n, hit) { const k = chave(c), a = ENC[k] || {}, aberto = so || TODOS || ABERTOS.has(k), st = ST_ALL.find((o) => o[0] === a.s);
-  return `<div class="pj it${aberto ? "" : " fx"}${a.s ? " st-" + a.s : ""}${a.fav ? " fav" : ""}${hit === 1 ? " hit" : hit === 0 ? " miss" : ""}" data-k="${e(k)}"><div class="pjh ith" role="button" tabindex="0">${etq(c.n)}<span class="te">${devVista(c) ? `<span class="dvb">Devolução de vista</span>` : ""}${st ? `<span class="eb e-${a.s} on mini">${st[1]}</span>` : ""}<b class="ee">${e(c.ementa || c.tema)}</b>${c.autor ? `<span class="aut">Autor: ${e(String(c.autor).replace(/^Governador do Estado$/, "Governador"))}</span>` : ""}</span><span class="ac">${EDITA && !so && !c.extra ? `<span class="mov"><button data-mov="-1" title="Subir">↑</button><button data-mov="1" title="Descer">↓</button></span>` : ""}<span class="pjv" aria-hidden="true">›</span></span></div>
+  return `<div class="pj it${aberto ? "" : " fx"}${a.s ? " st-" + a.s : ""}${a.fav ? " fav" : ""}${hit === 1 ? " hit" : hit === 0 ? " miss" : ""}"${c.extra ? ' data-x="1"' : ""} data-k="${e(k)}"><div class="pjh ith" role="button" tabindex="0">${etq(c.n)}<span class="te">${devVista(c) ? `<span class="dvb">Devolução de vista</span>` : ""}${st ? `<span class="eb e-${a.s} on mini">${st[1]}</span>` : ""}<b class="ee">${e(c.ementa || c.tema)}</b>${c.autor ? `<span class="aut">Autor: ${e(String(c.autor).replace(/^Governador do Estado$/, "Governador"))}</span>` : ""}</span><span class="ac">${EDITA && !so && !c.extra && !BUSCA.trim() ? `<span class="alc" data-arr="pj" title="Arraste para mudar a posição">${IC_ALCA}</span>` : ""}<span class="pjv" aria-hidden="true">›</span></span></div>
   <div class="pjc">${vistaHtml(c)}${c.com ? `<div class="cml"><b>Comissões em que tramita</b><span class="itc">${chips(c)}</span></div>` : ""}<div class="dvs">${c.ementa && c.tema ? `<div class="dv"><b>Resumo</b><span>${e(c.tema)}</span></div>` : ""}${(c.D || []).map(([t, x]) => `<div class="dv"><b>${e(t)}</b><span>${e(x)}</span></div>`).join("")}${emendas(c.emendas)}</div>
   ${c.extra ? (EDITA ? `<div class="pjf"><span class="nt">Incluído na reunião (extrapauta)</span><button class="xdel" data-xdel>Excluir</button></div>` : "") : `<div class="pjf"><span class="nt">${e(c.nota)}</span>${c.org ? `<span class="org">${e(c.org)}</span>` : ""}</div>`}${anot(k, a, c)}</div></div>`; }
 // devolução de vista: destaque no título; no corpo, o relator original e a data da relatoria (dados do e-Legis, campo dv)
@@ -228,6 +233,7 @@ function devVista(c) { return !!c.dv || (c.D || []).some(([t, x]) => /^Situa/.te
 function vistaHtml(c) { const v = c.dv; if (!v) return "";
   return `<div class="dvl"><b>Relator original</b><span>Dep. ${e(v.rel)} · relatoria desde ${dt(v.em)}</span>${v.vista ? `<b>Vista</b><span>Dep. ${e(v.vista)} · desde ${dt(v.vem)}</span>` : ""}</div>`; }
 // mini painel do item: encaminhamento · link do e-Legis · favoritar (o favorito destaca a etiqueta)
+const IC_ALCA = '<svg viewBox="0 0 12 18" width="10" height="16" fill="currentColor"><circle cx="3" cy="3" r="1.6"/><circle cx="9" cy="3" r="1.6"/><circle cx="3" cy="9" r="1.6"/><circle cx="9" cy="9" r="1.6"/><circle cx="3" cy="15" r="1.6"/><circle cx="9" cy="15" r="1.6"/></svg>';
 const IC_ESTRELA = '<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg>';
 function painel(c, a) { const lk = c.id ? `<a class="pb lkel" href="https://portalelegis.alesc.sc.gov.br/proposicoes/${encodeURIComponent(c.id)}" target="_blank" rel="noopener" title="Abrir o documento completo no e-Legis">${IC_LINK}</a>` : "";
   const vt = VETO_OP.some((o) => o[0] === a.s), vab = vt || VABERTO.has(chave(c));
@@ -272,7 +278,7 @@ function desenhar() { const C0 = todos(), so = P.tipo === "resumo" && C0.length 
   const blocos = []; if (achou) blocos.push({ g: "", L: C, busca: true }); else C.forEach((c) => { const g = c.grupo || ""; if (!blocos.length || blocos[blocos.length - 1].g !== g) blocos.push({ g, L: [] }); blocos[blocos.length - 1].L.push(c); });
   const cartaoB = (c, b) => cartao(c, so, num.get(c), b.busca ? (achou.includes(c) ? 1 : 0) : null);
   const cards = (achou ? `<div class="bres">${achou.length ? `${achou.length} ${achou.length === 1 ? "proposição tem" : "proposições têm"} “${e(BUSCA.trim())}” — aparecem primeiro` : `Nenhuma proposição tem “${e(BUSCA.trim())}”`}</div>` : "") +
-    blocos.map((b, ix) => b.g ? `<div class="gr${GFECH.has(b.g) ? " gfx" : ""}" data-g="${e(b.g)}"><div class="grph${ix ? " qb" : ""}" role="button" tabindex="0"><span class="rl">${/^Relator:\s*/i.test(b.g) ? `<em>Relator</em><b>${e(b.g.replace(/^Relator:\s*/i, ""))}</b>` : `<b>${e(b.g)}</b>`}</span><small>${progresso(b.L, false)}${EDITA && !so ? `<span class="mov gmv"><button data-gmov="-1" title="Subir este relator">↑</button><button data-gmov="1" title="Descer este relator">↓</button></span>` : ""}<i>›</i></small></div>${b.L.map((c) => cartaoB(c, b)).join("")}${achou ? "" : xaddHtml(b.g)}</div>` : b.L.map((c) => cartaoB(c, b)).join("")).join("") +
+    blocos.map((b, ix) => b.g ? `<div class="gr${GFECH.has(b.g) ? " gfx" : ""}" data-g="${e(b.g)}"><div class="grph${ix ? " qb" : ""}" role="button" tabindex="0"><span class="rl">${/^Relator:\s*/i.test(b.g) ? `<em>Relator</em><b>${e(b.g.replace(/^Relator:\s*/i, ""))}</b>` : `<b>${e(b.g)}</b>`}</span><small>${progresso(b.L, false)}${EDITA && !so && !achou ? `<span class="alc" data-arr="gr" title="Arraste para mudar a posição do relator">${IC_ALCA}</span>` : ""}<i>›</i></small></div>${b.L.map((c) => cartaoB(c, b)).join("")}${achou ? "" : xaddHtml(b.g)}</div>` : b.L.map((c) => cartaoB(c, b)).join("")).join("") +
     (achou || so || blocos.some((b) => b.g) ? "" : xaddHtml(""));
   const sub0 = String(P.subtitulo || "").split(/(?<=\.)\s/)[0], sub = sub0.length <= 90 ? sub0 : ""; // só a identificação curta da reunião
   document.getElementById("doc").innerHTML = `<div class="agua"><span>SimulaLEGIS</span></div>
@@ -379,6 +385,22 @@ function ligar() { const doc = document.getElementById("doc"), bar = doc;
       doc.querySelectorAll(".gr").forEach((g) => { g.classList.toggle("gfx", !v); GFECH[v ? "delete" : "add"](g.dataset.g); }); return; }
     const g = ev.target.closest(".grph"); if (g) { const gr = g.parentElement, f = !gr.classList.contains("gfx"); gr.classList.toggle("gfx", f); GFECH[f ? "add" : "delete"](gr.dataset.g); return; }
     const h = ev.target.closest(".pjh"); if (h) abrirFechar(h.parentElement, h.parentElement.classList.contains("fx")); });
+  // alças: arrastar para mudar a posição do item (dentro do relator) ou do bloco do relator (mouse e toque)
+  let DR = null;
+  doc.addEventListener("pointerdown", (ev) => { const h = ev.target.closest(".alc"); if (!h || !EDITA) return; ev.preventDefault(); ev.stopPropagation();
+    const el = h.closest(h.dataset.arr === "gr" ? ".gr" : ".pj"); if (!el) return; DR = { el, gr: h.dataset.arr === "gr", mov: false };
+    try { h.setPointerCapture(ev.pointerId); } catch (_) {} el.classList.add("arrastando"); document.body.classList.add("arrastando"); });
+  doc.addEventListener("pointermove", (ev) => { if (!DR) return; ev.preventDefault();
+    const sibs = [...DR.el.parentElement.children].filter((x) => x !== DR.el && x.matches(DR.gr ? ".gr" : ".pj:not([data-x])"));
+    for (const s of sibs) { const r = s.getBoundingClientRect(); if (ev.clientY >= r.top && ev.clientY <= r.bottom) { const ok = ev.clientY > r.top + r.height / 2 ? s.nextElementSibling !== DR.el : s.previousElementSibling !== DR.el;
+      if (ok) { ev.clientY > r.top + r.height / 2 ? s.after(DR.el) : s.before(DR.el); DR.mov = true; } break; } }
+    if (ev.clientY < 70) scrollBy(0, -14); else if (ev.clientY > innerHeight - 70) scrollBy(0, 14); });
+  const fimArr = async () => { if (!DR) return; const d = DR; DR = null; d.el.classList.remove("arrastando"); document.body.classList.remove("arrastando"); if (!d.mov) return;
+    const O = [...doc.querySelectorAll(".pj[data-k]:not([data-x])")].map((x) => x.dataset.k), antes = P.ordem;
+    if (JSON.stringify(O) === JSON.stringify(ordenados().map(chave))) return; P.ordem = O; desenhar();
+    try { await rpc("pauta_ordenar", { p_token: TOKEN, p_ordem: O }); } catch (_) { P.ordem = antes; desenhar(); } };
+  doc.addEventListener("pointerup", fimArr); doc.addEventListener("pointercancel", fimArr);
+  doc.addEventListener("click", (ev) => { if (ev.target.closest(".alc")) { ev.stopPropagation(); ev.preventDefault(); } }, true);
   doc.addEventListener("keydown", (ev) => { const h = ev.target.closest(".pjh,.grph"); if (h && (ev.key === "Enter" || ev.key === " ") && ev.target === h && !ev.target.closest("input,textarea")) { ev.preventDefault(); h.click(); } });
   // observação: salva sozinha ao parar de digitar (1,2 s) ou ao sair do campo
   const tm = new Map(); const salvarObs = async (t) => { const pj = t.closest(".pj"), k = pj.dataset.k, v = t.value; if (((ENC[k] || {}).obs || "") === v.trim()) return;
