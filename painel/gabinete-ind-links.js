@@ -360,11 +360,28 @@ function abreFx(b, T) { document.getElementById("ifxPop")?.remove(); const g = b
 // ---------- certificado de emenda (01/12/2026, padrão em DESIGN-CERTIFICADO.md; página painel/certificado.html) ----------
 // Menu da emenda › "Gerar certificado": caixa já preenchida (destino curto, objeto resumido, nº da emenda na LOA, orientação,
 // cor do selo); o que for ajustado fica salvo em gab_itens.cert (migração 125) e o certificado abre pronto para imprimir/PDF.
+// nome curto da entidade no certificado (01/12/2026, pedido do usuário: "este item é para a UNIVALI, pode abreviar"):
+// sigla entre parênteses no próprio nome ou no objeto, ou a sigla conhecida das fundações e universidades de SC; APAE de X
+const CERT_SIGLAS = [[/^(fundacao )?universidade do vale do itajai/, "UNIVALI"], [/^(fundacao )?universidade regional de blumenau/, "FURB"], [/^(fundacao educacional de criciuma|universidade do extremo sul catarinense)/, "UNESC"],
+  [/^(fundacao )?universidade do oeste de santa catarina/, "UNOESC"], [/^(fundacao )?universidade do contestado/, "UNC"], [/^(fundacao )?universidade para o desenvolvimento do alto vale do itajai/, "UNIDAVI"],
+  [/^(fundacao )?universidade alto vale do rio do peixe/, "UNIARP"], [/^(fundacao )?(universidade do planalto catarinense|uniplac)/, "UNIPLAC"], [/^fundacao universitaria do desenvolvimento do oeste/, "UNOCHAPECÓ"],
+  [/^(fundacao educacional da regiao de joinville|universidade da regiao de joinville)/, "UNIVILLE"], [/^universidade do sul de santa catarina/, "UNISUL"], [/^(fundacao )?universidade do estado de santa catarina/, "UDESC"]];
+function certCurto(nome, obj) { const n = String(nome || "").trim(), k = n.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const p = n.match(/\(([A-Za-zÀ-ú\/-]{2,14})\)\s*$/); if (p) return p[1].toUpperCase();
+  const m = CERT_SIGLAS.find(([re]) => re.test(k)); if (m) return m[1];
+  const ap = k.match(/^associacao de pais e amigos dos excepcionais( de| do| da)? (.+)$/); if (ap) return "APAE de " + n.slice(n.length - ap[2].length);
+  const o = String(obj || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(), i = o.indexOf(k);
+  if (k.length > 8 && i >= 0) { const s = String(obj).slice(i + k.length).match(/^\s*\(([A-Za-zÀ-ú\/-]{2,14})\)/); if (s) return s[1].toUpperCase(); }
+  return n; }
+// no objeto, "da fundação universidade do vale do itajaí (univali)" vira "da UNIVALI"
+function certObjCurto(obj, nome, curto) { if (!curto || curto === nome) return obj; const k = String(nome).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(), o = String(obj || ""), on = o.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(), i = on.indexOf(k);
+  if (i < 0) return o.replace(new RegExp("\\(" + curto.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\)", "i"), "").replace(/\s{2,}/g, " ").trim();
+  return (o.slice(0, i) + curto + o.slice(i + k.length).replace(/^\s*\([^)]{2,14}\)/, "")).replace(/\s{2,}/g, " ").trim(); }
 function certPadrao(x, T) { const c = x.cert || {}, t = tipoDe(x), ent = t === "ent" || !!c.destino;
   const orig = (T && T.L && (T.L.origem || "")) || "", pl = (orig.match(/PL\s*n[ºo°]?\s*[\d./]+/i) || [""])[0].replace(/\s+/g, " ");
   return { id: x.id, ent, municipio: x.municipio || "", valor: +x.valor || 0, area: x.area || "",
-    destino: c.destino || (ent ? (x.razao_social || x.beneficiario || x.municipio || "") : (x.municipio || x.beneficiario || "")),
-    objeto: c.objeto || frase(x.objeto || ""), emenda: c.emenda || "", o: c.o || "h", cera: c.cera || "vermelho",
+    destino: c.destino || (ent ? certCurto(x.razao_social || x.beneficiario || x.municipio || "", x.objeto) : (x.municipio || x.beneficiario || "")),
+    objeto: c.objeto || (ent ? certObjCurto(frase(x.objeto || ""), x.razao_social || x.beneficiario || "", certCurto(x.razao_social || x.beneficiario || "", x.objeto)) : frase(x.objeto || "")), emenda: c.emenda || "", o: c.o || "h", cera: c.cera || "vermelho",
     lei: "LOA " + ((orig.match(/LOA\s*(\d{4})/i) || [])[1] || IND.ano || "") + (pl ? " · " + pl : "") }; }
 function gerarCertEmenda(T, ids) { const IT = ids.map((id) => AD.itens.find((x) => x.id === id)).filter(Boolean); if (!IT.length) return;
   const C = IT.map((x) => certPadrao(x, T)); document.getElementById("cfCert")?.remove();

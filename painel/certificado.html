@@ -28,7 +28,7 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact;font-family:'Corm
 .v .parl{font-size:19pt}
 
 /* miolo: beneficiário, valor e objeto agrupados no centro */
-.centro{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7mm;padding:4mm 0}
+.centro{flex:1 1 0;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7mm;padding:4mm 0}
 .v .centro{gap:9mm}
 .bloco{display:flex;flex-direction:column;align-items:center;width:100%}
 .nome{font-family:Cinzel,serif;font-weight:700;font-size:68pt;line-height:1;letter-spacing:.05em;color:#0B2D5B;white-space:nowrap;padding-left:.05em}
@@ -97,8 +97,9 @@ function ajusta(f) {
     if (s < ini * (O === 'v' ? .55 : .7)) { s = ini; while (s > 18 && !cabe(s, O === 'v' ? 3 : 2)) s -= 1; } }
   else { const c = f.querySelector('.nome'), w = c.parentElement.clientWidth; let s = parseFloat(getComputedStyle(c).fontSize); while (c.scrollWidth > w && s > 16) { s -= 1; c.style.fontSize = s + 'px'; } }
   const cen = f.querySelector('.centro'), els = [...f.querySelectorAll('.nome,.mun,.valor,.obj,.dados')], base = els.map((e) => parseFloat(getComputedStyle(e).fontSize));
-  const estoura = () => cen.scrollHeight > cen.clientHeight + 1 || [...cen.children].some((c) => c.scrollWidth > cen.clientWidth + 1);
-  let k = 1; while (estoura() && k > .55) { k -= .03; els.forEach((e, i) => e.style.fontSize = base[i] * k + 'px'); }
+  // nada passa das bordas: o miolo encolhe até caber entre o título e a assinatura (01/12/2026: nome longo empurrava a assinatura para fora)
+  const col = f.querySelector('.col'), estoura = () => cen.scrollHeight > cen.clientHeight + 1 || col.scrollHeight > col.clientHeight + 1 || [...cen.children].some((c) => c.scrollWidth > cen.clientWidth + 1);
+  let k = 1; while (estoura() && k > .4) { k -= .03; els.forEach((e, i) => e.style.fontSize = base[i] * k + 'px'); }
 }
 document.fonts.ready.then(() => setTimeout(() => { document.querySelectorAll('.folha').forEach(ajusta); document.body.dataset.pronto = '1'; }, 80));
 </script>
