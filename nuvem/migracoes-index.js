@@ -2769,5 +2769,16 @@ const MIGRACOES_INDEX = [
     "gab_pautas.notas"
    ]
   ]
+ },
+ {
+  "num": 130,
+  "arquivo": "migracao-130-pauta-favorito.sql",
+  "descricao": "Migração 130 (01/12/2026): Pautas › favoritar item.",
+  "objetos": [
+   [
+    "function",
+    "pauta_favoritar"
+   ]
+  ]
  }
 ];
