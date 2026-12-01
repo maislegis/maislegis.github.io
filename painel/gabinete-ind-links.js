@@ -365,7 +365,7 @@ function certPadrao(x, T) { const c = x.cert || {}, t = tipoDe(x), ent = t === "
   return { id: x.id, ent, municipio: x.municipio || "", valor: +x.valor || 0, area: x.area || "",
     destino: c.destino || (ent ? (x.razao_social || x.beneficiario || x.municipio || "") : (x.municipio || x.beneficiario || "")),
     objeto: c.objeto || frase(x.objeto || ""), emenda: c.emenda || "", o: c.o || "h", cera: c.cera || "vermelho",
-    lei: "LOA " + ((T && IND.ano) || "") + (pl ? " · " + pl : "") }; }
+    lei: "LOA " + ((orig.match(/LOA\s*(\d{4})/i) || [])[1] || IND.ano || "") + (pl ? " · " + pl : "") }; }
 function gerarCertEmenda(T, ids) { const IT = ids.map((id) => AD.itens.find((x) => x.id === id)).filter(Boolean); if (!IT.length) return;
   const C = IT.map((x) => certPadrao(x, T)); document.getElementById("cfCert")?.remove();
   const lin = (d, i) => `<div class="cc-it" data-i="${i}"><div class="cc-h"><b>${esc(IT[i].municipio || "—")}</b><span>${rc(d.valor)}</span></div>
