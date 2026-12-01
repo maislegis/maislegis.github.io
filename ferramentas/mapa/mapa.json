@@ -1,870 +1,894 @@
 {
- "_leia": "Mapa do site SimulaLEGIS: a lista oficial do que existe, onde está e para onde vai. Fonte de verdade da organização. Quem mantém: o agente organizador-do-site (.claude/agents/organizador-do-site.md). Depois de editar, rodar: python3 ferramentas/mapa/gerar_mapa.py (confere com o código e gera ferramentas/mapa/mapa.html). Campos: status = pronto | construcao | prototipo | planejado | pausado; quem = visitante | cadastrado | gabinete (liberado pelo admin) | admin; arquivo + ancora = onde o item está no código (o gerador confere se o texto da âncora existe no arquivo); vai_para = mudança combinada com o usuário.",
- "atualizado": "2026-12-01",
- "decisoes": [
-  [
-   "04/11/2026",
-   "Pós-eleição: o centro do projeto passa a ser o painel Gabinete (vertente administrativa para o usuário cadastrado)."
+  "_leia": "Mapa do site SimulaLEGIS: a lista oficial do que existe, onde está e para onde vai. Fonte de verdade da organização. Quem mantém: o agente organizador-do-site (.claude/agents/organizador-do-site.md). Depois de editar, rodar: python3 ferramentas/mapa/gerar_mapa.py (confere com o código e gera ferramentas/mapa/mapa.html). Campos: status = pronto | construcao | prototipo | planejado | pausado; quem = visitante | cadastrado | gabinete (liberado pelo admin) | admin; arquivo + ancora = onde o item está no código (o gerador confere se o texto da âncora existe no arquivo); vai_para = mudança combinada com o usuário.",
+  "atualizado": "2026-12-01",
+  "decisoes": [
+    [
+      "04/11/2026",
+      "Pós-eleição: o centro do projeto passa a ser o painel Gabinete (vertente administrativa para o usuário cadastrado)."
+    ],
+    [
+      "04/11/2026",
+      "Parlamentares continua público; o Gabinete mostra as mesmas seções (mesmo código, embutido) junto com os dados do próprio gabinete."
+    ],
+    [
+      "04/11/2026",
+      "Gabinete: só gabinetes liberados pelo admin; cada um vê e edita o seu. RH - Gabinete salvo na conta (banco)."
+    ],
+    [
+      "04/11/2026",
+      "\"A estrutura da Casa\" passa a se chamar Transparência e é subseção do Administrativo."
+    ],
+    [
+      "04/11/2026",
+      "Rotina automática de servidores: Diário todo dia 22h30, portal todo dia 10."
+    ],
+    [
+      "04/11/2026",
+      "Organização: este mapa é a lista oficial; o agente organizador-do-site é consultado antes de mudar a estrutura; protótipos ficam em prototipos/."
+    ],
+    [
+      "04/11/2026",
+      "RH - Gabinete fase 3: funções do parlamentar trazem sozinhas a estrutura pela norma; remover a função remove as indicações dela (com confirmação)."
+    ],
+    [
+      "04/11/2026",
+      "Fase 4: o Gabinete › Eleitoral mostra o Eleitoral de Parlamentares (mesmo código, embutido). Faltam no Gabinete: Processo legislativo e Mailing."
+    ],
+    [
+      "05/11/2026",
+      "Página inicial de quem tem gabinete liberado = Gabinete. Menu em palco ficou como referência visual (prototipos/_proto-menu.html); a estrutura atual das páginas continua."
+    ],
+    [
+      "05/11/2026",
+      "O sistema exige cadastro: nada abre sem conta, nem links compartilhados (painel/exige-conta.js e a entrada do app). Legislativo, Administrativo e valores continuam com liberação do admin."
+    ],
+    [
+      "05/11/2026",
+      "Gabinete serve a qualquer deputado vinculado: Controle, Cotas, Indicar e o aviso da LOA valem para o parlamentar da conta; os dados privados ficam separados por parlamentar (migração 98)."
+    ],
+    [
+      "06/11/2026",
+      "Controle do Gabinete segue o padrão do documento impresso; planilha pode ser escura ou branca (interruptor) e os filtros menos usados ficam atrás do botão '…'."
+    ],
+    [
+      "06/11/2026",
+      "Filtros do Controle viram listas de valores marcáveis (como no Google Planilhas); em Cotas, 'Evolução do total' e 'Por tipo de cota' viram um painel só, 'Cotas por ano', com 4 formatos."
+    ],
+    [
+      "11/11/2026",
+      "Gabinete é a página inicial de toda conta logada (substitui as decisões de 04/11 'só gabinetes liberados' e 05/11 'página inicial'); no primeiro acesso a pessoa escolhe 'Seu Gabinete'. Não-admin vê só as funções públicas; Controle, Cotas, Indicar, Caderno e RH seguem admin. 'Parlamentares' passa a se chamar 'Eleições 2026'. Mesa e 'Sistema SimulaLEGIS' (menu) só para administrador. Controle, Cotas, Indicar, Caderno e RH passam à equipe do gabinete (Etapa 2)."
+    ],
+    [
+      "11/11/2026",
+      "Visitante sem conta entra em 'Eleições 2026' (painel/novos.html), única página aberta antes do login (substitui, só para esta página, a regra de 05/11 'nada fica aberto para quem não entrou'). Depois do login, a página inicial é o Gabinete."
+    ],
+    [
+      "11/11/2026",
+      "Etapa 2 feita: dados privados pertencem ao gabinete. Papéis: Responsável (aprova, muda papel, remove, nomeia outro Responsável; o admin libera o 1º e vale como Responsável de todos), Editor e Leitor. Quem já está noutro gabinete precisa também da autorização do Responsável de lá."
+    ],
+    [
+      "11/11/2026",
+      "Blocos das comissões são montados arrastando e soltando as etiquetas dos partidos no Quadro do cenário (Eleições 2026 › Comissões)."
+    ],
+    [
+      "11/11/2026",
+      "Segunda exceção à regra de 05/11 (nada aberto sem login): a Calculadora das comissões é pública, acessada só por link e fora do menu."
+    ],
+    [
+      "14/11/2026",
+      "Gabinete: a estrutura que vem da Transparência/normas sai do Administrativo e vai para o título novo ALESC (Transparência). Administrativo fica só com RH - Gabinete. Atenção: não confundir com a subseção Transparência (estrutura da Casa) da Eleições 2026 nem com Transparência SC do Controle de Recursos."
+    ],
+    [
+      "14/11/2026",
+      "ALESC (Transparência) passa a ser o último título do Gabinete, depois de Mailing."
+    ],
+    [
+      "14/11/2026",
+      "Estrutura do gabinete (cota de nomeações e Quem está lotado) volta ao Administrativo, abaixo do RH - Gabinete. ALESC (Transparência) fica com Subsídio e verbas, Verbas indenizatórias, Liderança, estrutura da Casa e O mandato em números."
+    ],
+    [
+      "14/11/2026",
+      "Gabinete › ALESC (Transparência) ganha o bloco Diário Oficial (movimentação diária do Diário da ALESC e atos da Mesa), só admin, acima dos blocos embutidos."
+    ],
+    [
+      "14/11/2026",
+      "Agenda do mandato (prazos, comissões, plenário, feriados, bases e eventos da equipe) entra no Gabinete › Administrativo, como primeiro bloco, acima do RH - Gabinete."
+    ],
+    [
+      "16/11/2026",
+      "A capa do Gabinete passa a ser a capa 3D (mapa 3D + vidro), aprovada pelo usuário; sai o desenho antigo com bolhas, os cartões Recursos/Votos, a lupa antiga e o link 'Alterar o parlamentar vinculado' (trocar o parlamentar agora é clicar no nome). Padrão em DESIGN-GABINETE.md."
+    ],
+    [
+      "17/11/2026",
+      "Controle de Recursos deixa de ser título próprio e passa a ser o 1º bloco do Gabinete › Administrativo (ordem: Controle de Recursos, Agenda, RH do gabinete); substitui a decisão de 14/11 de Agenda primeiro. O atalho Recursos do topo continua. 'RH - Gabinete' apagado: 'Estrutura do gabinete' virou 'RH do gabinete' (estrutura pela ALESC embutida mais Equipe registrada com natureza do vínculo). 'Diário Oficial' vira 'Diário ALESC'; 'Liderança do PSD' vira 'Liderança'."
+    ],
+    [
+      "18/11/2026",
+      "Gabinete › Processo legislativo sai de planejado e ganha o primeiro bloco, Comissões · proposições em tramitação (dados atualizados toda noite, leitura para qualquer conta cadastrada)."
+    ],
+    [
+      "18/11/2026",
+      "Comissões · proposições em tramitação ganha detalhe por proposição no padrão do Controle de Recursos (resumo baseado em ementa + dispositivos + justificativa; status das comissões por cor: verde aprovado com ícone, cinza onde está, branco ainda passará; 'quem é afetado' retirado; temas em níveis para filtrar; linha do tempo em cinza). A visão 'Quadro' vira 'Por comissão', ordenada pelo tempo na casa, e a ordem padrão da lista passa a ser a coluna 'Na Assembleia'."
+    ],
+    [
+      "20/11/2026",
+      "O líder preenche a indicação 'sem precisar logar': a página 'Indicar com o líder' abre só por link com código, fora do menu, e vê apenas as emendas daquele link até o prazo. É mais uma exceção à regra de 05/11 (nada aberto sem login), junto com a Calculadora das comissões."
+    ],
+    [
+      "20/11/2026",
+      "Capa do Gabinete: o botão 'Recursos' do seletor Votos/Recursos sai; as leituras de recursos (total indicado, falta pagar, % pago, R$ por voto, por ano e por origem, com lista) ficam em Ferramentas do mapa › Outros › Recursos. Substitui a decisão de 16/11 'Votos | Recursos'."
+    ],
+    [
+      "20/11/2026",
+      "Capa do Gabinete (2ª do dia, substitui a anterior): o interruptor Votos | Recursos volta. Cada vertente tem as suas opções e muda as ferramentas: em Recursos, Outros mostra a seção Recursos (ano, origem, lista); em Votos, os dados sociais e econômicos."
+    ],
+    [
+      "22/11/2026",
+      "Link Gestor aprovado: uma pessoa de confiança vê e edita a lista de indicação inteira por link, sem login (página 'Gestor da lista'). É a 4ª exceção à regra de 05/11 (nada aberto sem login), junto com a Calculadora das comissões e o Indicar com o líder. As mudanças voltam para a planilha marcadas (alterada / nova / excluir) e só valem depois do ✓ aceitar; o Link Gestor fica fora da coluna Etapa, dos links dos líderes e do certificado."
+    ],
+    [
+      "24/11/2026",
+      "Balão de avisos no Gabinete: avisos do link do líder, do Link Gestor e pedidos de reabrir aparecem num balão flutuante, com 'Resolvido' por aviso (usa a tabela notificacoes, migração 117)."
+    ],
+    [
+      "24/11/2026",
+      "Quadro das cotas da Indicação: aplicada a opção J do protótipo cota-visual."
+    ],
+    [
+      "24/11/2026",
+      "Parecer do gestor por emenda: ✓ de acordo / ✕ não de acordo (✕ exige comentário) no Link Gestor, visível no balão da emenda na planilha; o ✕ avisa o gabinete (migração 119)."
+    ],
+    [
+      "25/11/2026",
+      "Quadro das cotas da Indicação: decidido P7 · paleta Nórdica (protótipo cota-visual), no lugar da opção J."
+    ],
+    [
+      "25/11/2026",
+      "Comissões · proposições em tramitação passa a listar também as proposições fora das comissões (filtro 'Onde está'), inclusive as do Governador."
+    ],
+    [
+      "25/11/2026",
+      "Indicação · o + verde da planilha continua levando à linha em branco (o card 'Nova emenda' foi testado e descartado pelo usuário); balão descer/subir na planilha (1ª metade: descer até a linha em branco; 2ª metade: subir ao começo); função Educação Especial (subação 14227, UO 45021 FCEE); lista de objetos do Portfólio com seções fechadas em todas as telas; Portfólio com 678 objetos."
+    ],
+    [
+      "01/12/2026",
+      "Certificado de emenda: nova página (painel/certificado.html, abre a partir do Gabinete › Indicação) com certificado A4 horizontal ou vertical para entregar ao município/entidade; padrão em DESIGN-CERTIFICADO.md. No menu da Indicação, 'Gerar certificado' é o novo; o documento antigo de confirmação de envio do link passou a se chamar 'comprovante de indicação'."
+    ],
+    [
+      "01/12/2026",
+      "Links de pauta e de resumo de proposição abrem sem conta ('é como se fosse um documento online', como os links dos líderes e gestores): 5ª exceção ao 'nada abre sem conta' de 05/11."
+    ]
   ],
-  [
-   "04/11/2026",
-   "Parlamentares continua público; o Gabinete mostra as mesmas seções (mesmo código, embutido) junto com os dados do próprio gabinete."
-  ],
-  [
-   "04/11/2026",
-   "Gabinete: só gabinetes liberados pelo admin; cada um vê e edita o seu. RH - Gabinete salvo na conta (banco)."
-  ],
-  [
-   "04/11/2026",
-   "\"A estrutura da Casa\" passa a se chamar Transparência e é subseção do Administrativo."
-  ],
-  [
-   "04/11/2026",
-   "Rotina automática de servidores: Diário todo dia 22h30, portal todo dia 10."
-  ],
-  [
-   "04/11/2026",
-   "Organização: este mapa é a lista oficial; o agente organizador-do-site é consultado antes de mudar a estrutura; protótipos ficam em prototipos/."
-  ],
-  [
-   "04/11/2026",
-   "RH - Gabinete fase 3: funções do parlamentar trazem sozinhas a estrutura pela norma; remover a função remove as indicações dela (com confirmação)."
-  ],
-  [
-   "04/11/2026",
-   "Fase 4: o Gabinete › Eleitoral mostra o Eleitoral de Parlamentares (mesmo código, embutido). Faltam no Gabinete: Processo legislativo e Mailing."
-  ],
-  [
-   "05/11/2026",
-   "Página inicial de quem tem gabinete liberado = Gabinete. Menu em palco ficou como referência visual (prototipos/_proto-menu.html); a estrutura atual das páginas continua."
-  ],
-  [
-   "05/11/2026",
-   "O sistema exige cadastro: nada abre sem conta, nem links compartilhados (painel/exige-conta.js e a entrada do app). Legislativo, Administrativo e valores continuam com liberação do admin."
-  ],
-  [
-   "05/11/2026",
-   "Gabinete serve a qualquer deputado vinculado: Controle, Cotas, Indicar e o aviso da LOA valem para o parlamentar da conta; os dados privados ficam separados por parlamentar (migração 98)."
-  ],
-  [
-   "06/11/2026",
-   "Controle do Gabinete segue o padrão do documento impresso; planilha pode ser escura ou branca (interruptor) e os filtros menos usados ficam atrás do botão '…'."
-  ],
-  [
-   "06/11/2026",
-   "Filtros do Controle viram listas de valores marcáveis (como no Google Planilhas); em Cotas, 'Evolução do total' e 'Por tipo de cota' viram um painel só, 'Cotas por ano', com 4 formatos."
-  ],
-  [
-   "11/11/2026",
-   "Gabinete é a página inicial de toda conta logada (substitui as decisões de 04/11 'só gabinetes liberados' e 05/11 'página inicial'); no primeiro acesso a pessoa escolhe 'Seu Gabinete'. Não-admin vê só as funções públicas; Controle, Cotas, Indicar, Caderno e RH seguem admin. 'Parlamentares' passa a se chamar 'Eleições 2026'. Mesa e 'Sistema SimulaLEGIS' (menu) só para administrador. Controle, Cotas, Indicar, Caderno e RH passam à equipe do gabinete (Etapa 2)."
-  ],
-  [
-   "11/11/2026",
-   "Visitante sem conta entra em 'Eleições 2026' (painel/novos.html), única página aberta antes do login (substitui, só para esta página, a regra de 05/11 'nada fica aberto para quem não entrou'). Depois do login, a página inicial é o Gabinete."
-  ],
-  [
-   "11/11/2026",
-   "Etapa 2 feita: dados privados pertencem ao gabinete. Papéis: Responsável (aprova, muda papel, remove, nomeia outro Responsável; o admin libera o 1º e vale como Responsável de todos), Editor e Leitor. Quem já está noutro gabinete precisa também da autorização do Responsável de lá."
-  ],
-  [
-   "11/11/2026",
-   "Blocos das comissões são montados arrastando e soltando as etiquetas dos partidos no Quadro do cenário (Eleições 2026 › Comissões)."
-  ],
-  [
-   "11/11/2026",
-   "Segunda exceção à regra de 05/11 (nada aberto sem login): a Calculadora das comissões é pública, acessada só por link e fora do menu."
-  ],
-  [
-   "14/11/2026",
-   "Gabinete: a estrutura que vem da Transparência/normas sai do Administrativo e vai para o título novo ALESC (Transparência). Administrativo fica só com RH - Gabinete. Atenção: não confundir com a subseção Transparência (estrutura da Casa) da Eleições 2026 nem com Transparência SC do Controle de Recursos."
-  ],
-  [
-   "14/11/2026",
-   "ALESC (Transparência) passa a ser o último título do Gabinete, depois de Mailing."
-  ],
-  [
-   "14/11/2026",
-   "Estrutura do gabinete (cota de nomeações e Quem está lotado) volta ao Administrativo, abaixo do RH - Gabinete. ALESC (Transparência) fica com Subsídio e verbas, Verbas indenizatórias, Liderança, estrutura da Casa e O mandato em números."
-  ],
-  [
-   "14/11/2026",
-   "Gabinete › ALESC (Transparência) ganha o bloco Diário Oficial (movimentação diária do Diário da ALESC e atos da Mesa), só admin, acima dos blocos embutidos."
-  ],
-  [
-   "14/11/2026",
-   "Agenda do mandato (prazos, comissões, plenário, feriados, bases e eventos da equipe) entra no Gabinete › Administrativo, como primeiro bloco, acima do RH - Gabinete."
-  ],
-  [
-   "16/11/2026",
-   "A capa do Gabinete passa a ser a capa 3D (mapa 3D + vidro), aprovada pelo usuário; sai o desenho antigo com bolhas, os cartões Recursos/Votos, a lupa antiga e o link 'Alterar o parlamentar vinculado' (trocar o parlamentar agora é clicar no nome). Padrão em DESIGN-GABINETE.md."
-  ],
-  [
-   "17/11/2026",
-   "Controle de Recursos deixa de ser título próprio e passa a ser o 1º bloco do Gabinete › Administrativo (ordem: Controle de Recursos, Agenda, RH do gabinete); substitui a decisão de 14/11 de Agenda primeiro. O atalho Recursos do topo continua. 'RH - Gabinete' apagado: 'Estrutura do gabinete' virou 'RH do gabinete' (estrutura pela ALESC embutida mais Equipe registrada com natureza do vínculo). 'Diário Oficial' vira 'Diário ALESC'; 'Liderança do PSD' vira 'Liderança'."
-  ],
-  [
-   "18/11/2026",
-   "Gabinete › Processo legislativo sai de planejado e ganha o primeiro bloco, Comissões · proposições em tramitação (dados atualizados toda noite, leitura para qualquer conta cadastrada)."
-  ],
-  [
-   "18/11/2026",
-   "Comissões · proposições em tramitação ganha detalhe por proposição no padrão do Controle de Recursos (resumo baseado em ementa + dispositivos + justificativa; status das comissões por cor: verde aprovado com ícone, cinza onde está, branco ainda passará; 'quem é afetado' retirado; temas em níveis para filtrar; linha do tempo em cinza). A visão 'Quadro' vira 'Por comissão', ordenada pelo tempo na casa, e a ordem padrão da lista passa a ser a coluna 'Na Assembleia'."
-  ],
-  [
-   "20/11/2026",
-   "O líder preenche a indicação 'sem precisar logar': a página 'Indicar com o líder' abre só por link com código, fora do menu, e vê apenas as emendas daquele link até o prazo. É mais uma exceção à regra de 05/11 (nada aberto sem login), junto com a Calculadora das comissões."
-  ],
-  [
-   "20/11/2026",
-   "Capa do Gabinete: o botão 'Recursos' do seletor Votos/Recursos sai; as leituras de recursos (total indicado, falta pagar, % pago, R$ por voto, por ano e por origem, com lista) ficam em Ferramentas do mapa › Outros › Recursos. Substitui a decisão de 16/11 'Votos | Recursos'."
-  ],
-  [
-   "20/11/2026",
-   "Capa do Gabinete (2ª do dia, substitui a anterior): o interruptor Votos | Recursos volta. Cada vertente tem as suas opções e muda as ferramentas: em Recursos, Outros mostra a seção Recursos (ano, origem, lista); em Votos, os dados sociais e econômicos."
-  ],
-  [
-   "22/11/2026",
-   "Link Gestor aprovado: uma pessoa de confiança vê e edita a lista de indicação inteira por link, sem login (página 'Gestor da lista'). É a 4ª exceção à regra de 05/11 (nada aberto sem login), junto com a Calculadora das comissões e o Indicar com o líder. As mudanças voltam para a planilha marcadas (alterada / nova / excluir) e só valem depois do ✓ aceitar; o Link Gestor fica fora da coluna Etapa, dos links dos líderes e do certificado."
-  ],
-  [
-   "24/11/2026",
-   "Balão de avisos no Gabinete: avisos do link do líder, do Link Gestor e pedidos de reabrir aparecem num balão flutuante, com 'Resolvido' por aviso (usa a tabela notificacoes, migração 117)."
-  ],
-  [
-   "24/11/2026",
-   "Quadro das cotas da Indicação: aplicada a opção J do protótipo cota-visual."
-  ],
-  [
-   "24/11/2026",
-   "Parecer do gestor por emenda: ✓ de acordo / ✕ não de acordo (✕ exige comentário) no Link Gestor, visível no balão da emenda na planilha; o ✕ avisa o gabinete (migração 119)."
-  ],
-  [
-   "25/11/2026",
-   "Quadro das cotas da Indicação: decidido P7 · paleta Nórdica (protótipo cota-visual), no lugar da opção J."
-  ],
-  [
-   "25/11/2026",
-   "Comissões · proposições em tramitação passa a listar também as proposições fora das comissões (filtro 'Onde está'), inclusive as do Governador."
-  ],
-  [
-   "25/11/2026",
-   "Indicação · o + verde da planilha continua levando à linha em branco (o card 'Nova emenda' foi testado e descartado pelo usuário); balão descer/subir na planilha (1ª metade: descer até a linha em branco; 2ª metade: subir ao começo); função Educação Especial (subação 14227, UO 45021 FCEE); lista de objetos do Portfólio com seções fechadas em todas as telas; Portfólio com 678 objetos."
-  ],
-  [
-   "01/12/2026",
-   "Certificado de emenda: nova página (painel/certificado.html, abre a partir do Gabinete › Indicação) com certificado A4 horizontal ou vertical para entregar ao município/entidade; padrão em DESIGN-CERTIFICADO.md. No menu da Indicação, 'Gerar certificado' é o novo; o documento antigo de confirmação de envio do link passou a se chamar 'comprovante de indicação'."
-  ]
- ],
- "paginas": [
-  {
-   "id": "app",
-   "nome": "Simulador (área principal)",
-   "url": "index.html",
-   "quem": "cadastrado",
-   "status": "pronto",
-   "arquivo": "index.html",
-   "ancora": "Simulador Eleitoral",
-   "nota": "Palpite eleitoral 2026, listas, grupos e duelos. Foco da fase eleitoral; depois da eleição vira porta de entrada. O link \"Sistema SimulaLEGIS\" do menu aparece só para administrador; o app continua abrindo por URL.",
-   "filhos": [
+  "paginas": [
     {
-     "nome": "Abertura e escolha do estado",
-     "status": "pronto",
-     "quem": "visitante",
-     "arquivo": "interface/10-boot.js",
-     "ancora": "renderLanding",
-     "nota": "Sem conta, toda entrada abre a tela de entrar ou se cadastrar (inclusive links compartilhados, que voltam depois do login). Logado vai para o Gabinete; com gabinete liberado, direto para o Gabinete (05/11/2026)."
-    },
-    {
-     "nome": "Entrar, cadastro e perfil",
-     "status": "pronto",
-     "quem": "visitante",
-     "arquivo": "interface/20-acesso.js",
-     "ancora": "renderTelaLogin"
-    },
-    {
-     "nome": "Painel principal (Lobby)",
-     "status": "pronto",
-     "quem": "cadastrado",
-     "arquivo": "interface/30-painel.js",
-     "ancora": "renderPainelPrincipal"
-    },
-    {
-     "nome": "Montar o palpite (Senador e Deputados)",
-     "status": "pronto",
-     "quem": "visitante",
-     "arquivo": "interface/80-selecao.js",
-     "ancora": "faderDepHtml"
-    },
-    {
-     "nome": "Revisão e disputa das sobras",
-     "status": "pronto",
-     "quem": "visitante",
-     "arquivo": "interface/90-revisao.js",
-     "ancora": "renderRevisaoDeposito"
-    },
-    {
-     "nome": "Minhas listas e compartilhar",
-     "status": "pronto",
-     "quem": "cadastrado",
-     "arquivo": "interface/50-listas.js",
-     "ancora": "executarSalvarLista"
-    },
-    {
-     "nome": "Grupos privados",
-     "status": "pronto",
-     "quem": "cadastrado",
-     "arquivo": "interface/60-grupos.js",
-     "ancora": "montarComparacaoGrupo"
-    },
-    {
-     "nome": "Desafios 1×1 (duelos)",
-     "status": "pronto",
-     "quem": "cadastrado",
-     "arquivo": "interface/70-duelos.js",
-     "ancora": "function"
-    },
-    {
-     "nome": "Carteira, loja e notificações",
-     "status": "pronto",
-     "quem": "cadastrado",
-     "arquivo": "interface/30-painel.js",
-     "ancora": "carteira"
-    },
-    {
-     "nome": "Painel do administrador",
-     "status": "pronto",
-     "quem": "admin",
-     "arquivo": "interface/40-admin.js",
-     "ancora": "montarAdminServidores",
-     "filhos": [
-      {
-       "nome": "Servidores (busca e perfil do servidor)",
-       "status": "pronto",
-       "quem": "admin",
-       "arquivo": "interface/40-admin.js",
-       "ancora": "Servidores da ALESC",
-       "dados": "banco: adm_servidores, adm_atos, adm_contracheques, adm_notas",
-       "nota": "Histórico de movimentação com etiquetas por tipo de ato (Movimentação, Fiscal de contrato, Outros, Todos); abre em Movimentação (14/11/2026). Mesmo perfil no Quem está lotado do Gabinete."
-      },
-      {
-       "nome": "Rotinas (migrações e tarefas)",
-       "status": "pronto",
-       "quem": "admin",
-       "arquivo": "interface/40-admin.js",
-       "ancora": "Rotinas"
-      },
-      {
-       "nome": "Erros do navegador",
-       "status": "pronto",
-       "quem": "admin",
-       "arquivo": "interface/40-admin.js",
-       "ancora": "Erros"
-      },
-      {
-       "nome": "Acessos (liberar Parlamentares e Gabinete)",
-       "status": "pronto",
-       "quem": "admin",
-       "arquivo": "interface/40-admin.js",
-       "ancora": "Acessos"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "parlamentares",
-   "nome": "Eleições 2026",
-   "url": "painel/novos.html",
-   "quem": "visitante",
-   "status": "pronto",
-   "arquivo": "painel/novos.js",
-   "ancora": "secAdministrativo",
-   "nota": "Consulta pública por parlamentar. Única página aberta antes do login (11/11/2026): o visitante que abre o endereço do site cai aqui. Legislativo e Administrativo pedem conta; valores em R$ pedem liberação.",
-   "filhos": [
-    {
-     "nome": "Outros estados: Legislativo e Administrativo Em preparação",
-     "status": "construcao",
-     "quem": "visitante",
-     "arquivo": "painel/novos.js",
-     "ancora": "const emPreparo",
-     "nota": "SP já tem parte do Legislativo (novos-uf.js); os demais estados mostram só o Eleitoral."
-    },
-    {
-     "nome": "Capa do parlamentar (mapa, votos, caderno)",
-     "status": "pronto",
-     "quem": "visitante",
-     "arquivo": "painel/novos.js",
-     "ancora": "heroMapa"
-    },
-    {
-     "nome": "01 · Eleitoral",
-     "status": "pronto",
-     "quem": "visitante",
-     "arquivo": "painel/novos.js",
-     "ancora": "function secEleitoral",
-     "nota": "A mesma seção aparece no Gabinete › Eleitoral (novos.html?so=ele).",
-     "filhos": [
-      {
-       "nome": "Painel completo embutido (ranking e mapa)",
-       "status": "pronto",
-       "quem": "visitante",
-       "arquivo": "painel/novos.js",
-       "ancora": "index.html?embed=1"
-      }
-     ]
-    },
-    {
-     "nome": "02 · Legislativo",
-     "status": "pronto",
-     "quem": "cadastrado",
-     "arquivo": "painel/novos.js",
-     "ancora": "function secLegislativo",
-     "filhos": [
-      {
-       "nome": "Calendário do mandato",
-       "status": "pronto",
-       "arquivo": "painel/novos.js",
-       "ancora": "Calendário do mandato"
-      },
-      {
-       "nome": "Rotina semanal",
-       "status": "pronto",
-       "arquivo": "painel/novos.js",
-       "ancora": "Rotina semanal"
-      },
-      {
-       "nome": "Votação e quórum",
-       "status": "pronto",
-       "arquivo": "painel/novos.js",
-       "ancora": "Votação e quórum"
-      },
-      {
-       "nome": "Trilha das propostas",
-       "status": "pronto",
-       "arquivo": "painel/novos.js",
-       "ancora": "Trilha das propostas"
-      },
-      {
-       "nome": "Tipos de proposição",
-       "status": "pronto",
-       "arquivo": "painel/novos.js",
-       "ancora": "Tipos de proposição"
-      },
-      {
-       "nome": "Prazos de análise",
-       "status": "pronto",
-       "arquivo": "painel/novos.js",
-       "ancora": "Prazos de análise"
-      },
-      {
-       "nome": "Orçamento e emendas impositivas",
-       "status": "pronto",
-       "arquivo": "painel/novos.js",
-       "ancora": "Orçamento e emendas impositivas"
-      },
-      {
-       "nome": "ALESC26 (composição da Casa)",
-       "status": "pronto",
-       "arquivo": "painel/novos.js",
-       "ancora": "ALESC26"
-      },
-      {
-       "nome": "Comissões",
-       "status": "pronto",
-       "arquivo": "painel/novos.js",
-       "ancora": "Comissões: ",
-       "filhos": [
+      "id": "app",
+      "nome": "Simulador (área principal)",
+      "url": "index.html",
+      "quem": "cadastrado",
+      "status": "pronto",
+      "arquivo": "index.html",
+      "ancora": "Simulador Eleitoral",
+      "nota": "Palpite eleitoral 2026, listas, grupos e duelos. Foco da fase eleitoral; depois da eleição vira porta de entrada. O link \"Sistema SimulaLEGIS\" do menu aparece só para administrador; o app continua abrindo por URL.",
+      "filhos": [
         {
-         "nome": "Quadro do cenário (montar blocos arrastando)",
-         "status": "pronto",
-         "arquivo": "painel/novos.js",
-         "ancora": "Quadro do cenário",
-         "nota": "Etiquetas dos partidos arrastáveis entre as linhas: juntar até 10 deputados na ALESC (limite derivado do número de vagas da UF); soltar na Minoria tira do bloco (5 ou mais fica bancada própria); arrastar pelo símbolo leva o bloco inteiro e, na Minoria, desfaz. Bloco em formação com menos de 5 conta como minoria. O seletor antigo de etiquetas, '+ Criar bloco', a lixeira e os cartões dos grupos saíram (11/11/2026); tocar numa linha do quadro escolhe o grupo que distribui as vagas nas comissões. Barra de cenários (no alto do Quadro): cenário aberto marcado, aviso 'alterado', ícone de salvar (salvar alterações ou salvar como novo) e apagar pede confirmação. Sem banco: cenários salvos nas preferências."
+          "nome": "Abertura e escolha do estado",
+          "status": "pronto",
+          "quem": "visitante",
+          "arquivo": "interface/10-boot.js",
+          "ancora": "renderLanding",
+          "nota": "Sem conta, toda entrada abre a tela de entrar ou se cadastrar (inclusive links compartilhados, que voltam depois do login). Logado vai para o Gabinete; com gabinete liberado, direto para o Gabinete (05/11/2026)."
+        },
+        {
+          "nome": "Entrar, cadastro e perfil",
+          "status": "pronto",
+          "quem": "visitante",
+          "arquivo": "interface/20-acesso.js",
+          "ancora": "renderTelaLogin"
+        },
+        {
+          "nome": "Painel principal (Lobby)",
+          "status": "pronto",
+          "quem": "cadastrado",
+          "arquivo": "interface/30-painel.js",
+          "ancora": "renderPainelPrincipal"
+        },
+        {
+          "nome": "Montar o palpite (Senador e Deputados)",
+          "status": "pronto",
+          "quem": "visitante",
+          "arquivo": "interface/80-selecao.js",
+          "ancora": "faderDepHtml"
+        },
+        {
+          "nome": "Revisão e disputa das sobras",
+          "status": "pronto",
+          "quem": "visitante",
+          "arquivo": "interface/90-revisao.js",
+          "ancora": "renderRevisaoDeposito"
+        },
+        {
+          "nome": "Minhas listas e compartilhar",
+          "status": "pronto",
+          "quem": "cadastrado",
+          "arquivo": "interface/50-listas.js",
+          "ancora": "executarSalvarLista"
+        },
+        {
+          "nome": "Grupos privados",
+          "status": "pronto",
+          "quem": "cadastrado",
+          "arquivo": "interface/60-grupos.js",
+          "ancora": "montarComparacaoGrupo"
+        },
+        {
+          "nome": "Desafios 1×1 (duelos)",
+          "status": "pronto",
+          "quem": "cadastrado",
+          "arquivo": "interface/70-duelos.js",
+          "ancora": "function"
+        },
+        {
+          "nome": "Carteira, loja e notificações",
+          "status": "pronto",
+          "quem": "cadastrado",
+          "arquivo": "interface/30-painel.js",
+          "ancora": "carteira"
+        },
+        {
+          "nome": "Painel do administrador",
+          "status": "pronto",
+          "quem": "admin",
+          "arquivo": "interface/40-admin.js",
+          "ancora": "montarAdminServidores",
+          "filhos": [
+            {
+              "nome": "Servidores (busca e perfil do servidor)",
+              "status": "pronto",
+              "quem": "admin",
+              "arquivo": "interface/40-admin.js",
+              "ancora": "Servidores da ALESC",
+              "dados": "banco: adm_servidores, adm_atos, adm_contracheques, adm_notas",
+              "nota": "Histórico de movimentação com etiquetas por tipo de ato (Movimentação, Fiscal de contrato, Outros, Todos); abre em Movimentação (14/11/2026). Mesmo perfil no Quem está lotado do Gabinete."
+            },
+            {
+              "nome": "Rotinas (migrações e tarefas)",
+              "status": "pronto",
+              "quem": "admin",
+              "arquivo": "interface/40-admin.js",
+              "ancora": "Rotinas"
+            },
+            {
+              "nome": "Erros do navegador",
+              "status": "pronto",
+              "quem": "admin",
+              "arquivo": "interface/40-admin.js",
+              "ancora": "Erros"
+            },
+            {
+              "nome": "Acessos (liberar Parlamentares e Gabinete)",
+              "status": "pronto",
+              "quem": "admin",
+              "arquivo": "interface/40-admin.js",
+              "ancora": "Acessos"
+            }
+          ]
         }
-       ]
-      },
-      {
-       "nome": "Frentes e fóruns parlamentares",
-       "status": "pronto",
-       "arquivo": "painel/novos.js",
-       "ancora": "Frentes e fóruns parlamentares"
-      },
-      {
-       "nome": "Eventos: audiências, seminários e sessões",
-       "status": "pronto",
-       "arquivo": "painel/novos.js",
-       "ancora": "Eventos: audiências"
-      }
-     ]
+      ]
     },
     {
-     "nome": "03 · Administrativo",
-     "status": "pronto",
-     "quem": "cadastrado",
-     "arquivo": "painel/novos.js",
-     "ancora": "function secAdministrativo",
-     "nota": "A mesma seção aparece no Gabinete › Administrativo (novos.html?so=adm).",
-     "filhos": [
-      {
-       "nome": "Subsídio e verbas do parlamentar",
-       "status": "pronto",
-       "arquivo": "painel/novos.js",
-       "ancora": "Subsídio e verbas do parlamentar"
-      },
-      {
-       "nome": "Estrutura do gabinete (cota de nomeações)",
-       "status": "pronto",
-       "arquivo": "painel/novos.js",
-       "ancora": "Estrutura do gabinete"
-      },
-      {
-       "nome": "Verbas indenizatórias",
-       "status": "pronto",
-       "arquivo": "painel/novos.js",
-       "ancora": "Verbas indenizatórias"
-      },
-      {
-       "nome": "Simulador de gabinete",
-       "status": "pronto",
-       "arquivo": "painel/novos.js",
-       "ancora": "Simulador de gabinete",
-       "nota": "Só em Eleições 2026, salvo no navegador. No Gabinete foi substituído pelo RH - Gabinete. FORMULÁRIO (25/11/2026): botão 'Formulário' (ícone de documento, ao lado do imprimir) gera documento impresso: pág. 1 = simulador (cota, usado, saldo, barra, vagas com nome, nível e bruto); pág. 2 em diante (paisagem) = relação das vagas com Vencimento, Abono, Bruto, INSS, IR, Líquido, V. Alimentação, Líq.+V.Alim., Saúde, Líq.+V.A.+Saúde e totais."
-      },
-      {
-       "nome": "Liderança do partido",
-       "status": "pronto",
-       "arquivo": "painel/novos.js",
-       "ancora": "function ligarLideranca"
-      },
-      {
-       "nome": "Transparência (era A estrutura da Casa)",
-       "status": "pronto",
-       "arquivo": "painel/novos.js",
-       "ancora": "<h3>Transparência</h3>",
-       "dados": "dados/painel/estrutura-casa.json (rotina mensal do portal)",
-       "filhos": [
+      "id": "parlamentares",
+      "nome": "Eleições 2026",
+      "url": "painel/novos.html",
+      "quem": "visitante",
+      "status": "pronto",
+      "arquivo": "painel/novos.js",
+      "ancora": "secAdministrativo",
+      "nota": "Consulta pública por parlamentar. Única página aberta antes do login (11/11/2026): o visitante que abre o endereço do site cai aqui. Legislativo e Administrativo pedem conta; valores em R$ pedem liberação.",
+      "filhos": [
         {
-         "nome": "Estrutura da Casa: por tipo de unidade ou organograma",
-         "status": "pronto",
-         "arquivo": "painel/novos.js",
-         "ancora": "Organograma da ALESC"
+          "nome": "Outros estados: Legislativo e Administrativo Em preparação",
+          "status": "construcao",
+          "quem": "visitante",
+          "arquivo": "painel/novos.js",
+          "ancora": "const emPreparo",
+          "nota": "SP já tem parte do Legislativo (novos-uf.js); os demais estados mostram só o Eleitoral."
         },
         {
-         "nome": "Duodécimo (no fim da seção)",
-         "status": "pronto",
-         "arquivo": "painel/novos.js",
-         "ancora": "ec-orc"
+          "nome": "Capa do parlamentar (mapa, votos, caderno)",
+          "status": "pronto",
+          "quem": "visitante",
+          "arquivo": "painel/novos.js",
+          "ancora": "heroMapa"
+        },
+        {
+          "nome": "01 · Eleitoral",
+          "status": "pronto",
+          "quem": "visitante",
+          "arquivo": "painel/novos.js",
+          "ancora": "function secEleitoral",
+          "nota": "A mesma seção aparece no Gabinete › Eleitoral (novos.html?so=ele).",
+          "filhos": [
+            {
+              "nome": "Painel completo embutido (ranking e mapa)",
+              "status": "pronto",
+              "quem": "visitante",
+              "arquivo": "painel/novos.js",
+              "ancora": "index.html?embed=1"
+            }
+          ]
+        },
+        {
+          "nome": "02 · Legislativo",
+          "status": "pronto",
+          "quem": "cadastrado",
+          "arquivo": "painel/novos.js",
+          "ancora": "function secLegislativo",
+          "filhos": [
+            {
+              "nome": "Calendário do mandato",
+              "status": "pronto",
+              "arquivo": "painel/novos.js",
+              "ancora": "Calendário do mandato"
+            },
+            {
+              "nome": "Rotina semanal",
+              "status": "pronto",
+              "arquivo": "painel/novos.js",
+              "ancora": "Rotina semanal"
+            },
+            {
+              "nome": "Votação e quórum",
+              "status": "pronto",
+              "arquivo": "painel/novos.js",
+              "ancora": "Votação e quórum"
+            },
+            {
+              "nome": "Trilha das propostas",
+              "status": "pronto",
+              "arquivo": "painel/novos.js",
+              "ancora": "Trilha das propostas"
+            },
+            {
+              "nome": "Tipos de proposição",
+              "status": "pronto",
+              "arquivo": "painel/novos.js",
+              "ancora": "Tipos de proposição"
+            },
+            {
+              "nome": "Prazos de análise",
+              "status": "pronto",
+              "arquivo": "painel/novos.js",
+              "ancora": "Prazos de análise"
+            },
+            {
+              "nome": "Orçamento e emendas impositivas",
+              "status": "pronto",
+              "arquivo": "painel/novos.js",
+              "ancora": "Orçamento e emendas impositivas"
+            },
+            {
+              "nome": "ALESC26 (composição da Casa)",
+              "status": "pronto",
+              "arquivo": "painel/novos.js",
+              "ancora": "ALESC26"
+            },
+            {
+              "nome": "Comissões",
+              "status": "pronto",
+              "arquivo": "painel/novos.js",
+              "ancora": "Comissões: ",
+              "filhos": [
+                {
+                  "nome": "Quadro do cenário (montar blocos arrastando)",
+                  "status": "pronto",
+                  "arquivo": "painel/novos.js",
+                  "ancora": "Quadro do cenário",
+                  "nota": "Etiquetas dos partidos arrastáveis entre as linhas: juntar até 10 deputados na ALESC (limite derivado do número de vagas da UF); soltar na Minoria tira do bloco (5 ou mais fica bancada própria); arrastar pelo símbolo leva o bloco inteiro e, na Minoria, desfaz. Bloco em formação com menos de 5 conta como minoria. O seletor antigo de etiquetas, '+ Criar bloco', a lixeira e os cartões dos grupos saíram (11/11/2026); tocar numa linha do quadro escolhe o grupo que distribui as vagas nas comissões. Barra de cenários (no alto do Quadro): cenário aberto marcado, aviso 'alterado', ícone de salvar (salvar alterações ou salvar como novo) e apagar pede confirmação. Sem banco: cenários salvos nas preferências."
+                }
+              ]
+            },
+            {
+              "nome": "Frentes e fóruns parlamentares",
+              "status": "pronto",
+              "arquivo": "painel/novos.js",
+              "ancora": "Frentes e fóruns parlamentares"
+            },
+            {
+              "nome": "Eventos: audiências, seminários e sessões",
+              "status": "pronto",
+              "arquivo": "painel/novos.js",
+              "ancora": "Eventos: audiências"
+            }
+          ]
+        },
+        {
+          "nome": "03 · Administrativo",
+          "status": "pronto",
+          "quem": "cadastrado",
+          "arquivo": "painel/novos.js",
+          "ancora": "function secAdministrativo",
+          "nota": "A mesma seção aparece no Gabinete › Administrativo (novos.html?so=adm).",
+          "filhos": [
+            {
+              "nome": "Subsídio e verbas do parlamentar",
+              "status": "pronto",
+              "arquivo": "painel/novos.js",
+              "ancora": "Subsídio e verbas do parlamentar"
+            },
+            {
+              "nome": "Estrutura do gabinete (cota de nomeações)",
+              "status": "pronto",
+              "arquivo": "painel/novos.js",
+              "ancora": "Estrutura do gabinete"
+            },
+            {
+              "nome": "Verbas indenizatórias",
+              "status": "pronto",
+              "arquivo": "painel/novos.js",
+              "ancora": "Verbas indenizatórias"
+            },
+            {
+              "nome": "Simulador de gabinete",
+              "status": "pronto",
+              "arquivo": "painel/novos.js",
+              "ancora": "Simulador de gabinete",
+              "nota": "Só em Eleições 2026, salvo no navegador. No Gabinete foi substituído pelo RH - Gabinete. FORMULÁRIO (25/11/2026): botão 'Formulário' (ícone de documento, ao lado do imprimir) gera documento impresso: pág. 1 = simulador (cota, usado, saldo, barra, vagas com nome, nível e bruto); pág. 2 em diante (paisagem) = relação das vagas com Vencimento, Abono, Bruto, INSS, IR, Líquido, V. Alimentação, Líq.+V.Alim., Saúde, Líq.+V.A.+Saúde e totais."
+            },
+            {
+              "nome": "Liderança do partido",
+              "status": "pronto",
+              "arquivo": "painel/novos.js",
+              "ancora": "function ligarLideranca"
+            },
+            {
+              "nome": "Transparência (era A estrutura da Casa)",
+              "status": "pronto",
+              "arquivo": "painel/novos.js",
+              "ancora": "<h3>Transparência</h3>",
+              "dados": "dados/painel/estrutura-casa.json (rotina mensal do portal)",
+              "filhos": [
+                {
+                  "nome": "Estrutura da Casa: por tipo de unidade ou organograma",
+                  "status": "pronto",
+                  "arquivo": "painel/novos.js",
+                  "ancora": "Organograma da ALESC"
+                },
+                {
+                  "nome": "Duodécimo (no fim da seção)",
+                  "status": "pronto",
+                  "arquivo": "painel/novos.js",
+                  "ancora": "ec-orc"
+                }
+              ]
+            },
+            {
+              "nome": "O mandato em números",
+              "status": "pronto",
+              "arquivo": "painel/novos.js",
+              "ancora": "O mandato em números"
+            }
+          ]
         }
-       ]
-      },
-      {
-       "nome": "O mandato em números",
-       "status": "pronto",
-       "arquivo": "painel/novos.js",
-       "ancora": "O mandato em números"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "ranking",
-   "nome": "Ranking",
-   "url": "painel/index.html",
-   "quem": "cadastrado",
-   "status": "pronto",
-   "arquivo": "painel/index.html",
-   "ancora": "Ranking dos candidatos",
-   "nota": "Ranking dos candidatos e mapa de Santa Catarina em pontos. É o painel que Eleições 2026 › Eleitoral embute."
-  },
-  {
-   "id": "mesa",
-   "nome": "Mesa (Corrida da Mesa)",
-   "url": "painel/mesa.html",
-   "quem": "admin",
-   "status": "pronto",
-   "arquivo": "painel/mesa.js",
-   "ancora": "Jogo da ",
-   "nota": "Simulação da eleição da Mesa Diretora e das estruturas da Mesa."
-  },
-  {
-   "id": "calculadora-comissoes",
-   "nome": "Calculadora das comissões (só por link)",
-   "url": "painel/calculadora-comissoes.html",
-   "quem": "visitante",
-   "status": "pronto",
-   "arquivo": "painel/calculadora-comissoes.html",
-   "ancora": "Calculadora das comissões",
-   "nota": "Fora do menu, para compartilhar por link. Arrastar partidos, barra de assentos, tabela, cenários salvos no navegador de quem usa e 'Copiar link deste cenário' (#c=, validado ao ler). Bancadas lidas de dados/painel/sc-estadual.json. A lógica é uma CÓPIA da do Quadro do cenário (painel/novos.js): quem corrigir um lado corrige o outro."
-  },
-  {
-   "id": "indicar-lider",
-   "nome": "Indicar com o líder (link público)",
-   "url": "painel/indicar-lider.html?t=CÓDIGO",
-   "quem": "visitante",
-   "status": "pronto",
-   "arquivo": "painel/indicar-lider.html",
-   "ancora": "Indicação de emendas",
-   "dados": "banco: gab_links, gab_link_propostas (migração 103); funções link_abrir, link_salvar, link_enviar liberadas para anon",
-   "nota": "Fora do menu. Qualquer pessoa com o link, sem login (não carrega exige-conta.js). O líder só vê as emendas daquele link, pelo código, e só até o prazo; o que preenche vira proposta para a equipe aceitar ou recusar no Indicar do Gabinete. Ao enviar, o link tranca e só reabre com autorização do gabinete (migração 113). ETIQUETA E RECADO (23/11/2026): cada emenda mostra a etiqueta que o gabinete deu (mesma cor da planilha) e, quando houver, o quadro 'Recado do gabinete'. O objeto escolhido do Portfólio (inclusive o que o gabinete já preencheu) aparece com etiqueta verde 'Portfólio ✅'; o que não é do Portfólio segue 'fora do Portfólio' em vermelho. Migração 114 (nota_lider em gab_itens; link_abrir devolve etiqueta e recado). AO VIVO (23/11/2026): a cada abertura o link pega as emendas que hoje são daquele líder/contato (migração 115, link_itens_atuais); antes guardava a lista do dia da criação. Proposta já aceita ou recusada não se sobrepõe mais ao que está na planilha (a planilha é a verdade). RELÊ AO VOLTAR (23/11/2026): sempre que o líder volta para a aba, relê a planilha (emendas, valores, etiquetas, recados), no máximo a cada 20 s, sem polling, nunca no meio de digitação ou salvamento. BOTÃO PORTFÓLIO (23/11/2026): no topo, ao lado do 'i', baixa a lista de objetos do Portfólio em planilha (portfolio-emendas.csv). 24/11/2026: ao enviar, o líder agora também gera aviso no gabinete (balão de avisos da capa; migração 117). 25/11/2026: lista de objetos do Portfólio com seções fechadas (tocar no título abre/fecha; com pesquisa abrem as com resultado); Portfólio com 678 objetos, 289 novos em verde com 'Novo' até 31/12/2026. PARECER DO LÍDER (27/11/2026): em cada emenda, logo abaixo do município, no padrão da coluna Comentários do Link Gestor (etiqueta, depois ✓ (de acordo), ✕ (não de acordo, exige o motivo) e o balão de comentar, redondos; embaixo o recado do gabinete em vermelho e o comentário em azul); tocar de novo tira o parecer; vale até o prazo, mesmo depois de enviado. O comentário aparece no card ('Você: …', azul; tijolo com ✕). Salva por lider_avaliar e lider_comentar (migração 120: gab_itens.parecer_lider, nota_lider_resp, lider_resp_por; vale a última resposta quando a emenda está no link do líder e no de um contato); o ✕ e cada comentário avisam o gabinete no sino. Na planilha aparece no balão de observações da emenda, com 'apagar' depois de resolver. SEMPRE EDITÁVEL (27/11/2026, migração 121): o link não tranca mais ao enviar; objeto e justificativa seguem editáveis até o prazo, inclusive em emenda já aceita ou recusada (a mudança volta para o gabinete conferir ao 'Enviar de novo'). Os 13 links trancados foram destrancados. QUADRO DA COTA (27/11/2026): no padrão do Link Gestor — cartão branco com cota, prazo (cronômetro) e 'com objeto N de M' numa linha; a barra enche com o valor das emendas que já têm objeto, com o balão preso ao fim do preenchimento, e embaixo 'Falta escolher R$ …' (ou '✓ Todas com objeto'). BARRA DA COTA v2 (27/11/2026): a cota é o alvo no fim da barra (agulha escura); o preenchimento vai até ela, com tracejado no que falta e o balão do valor preso ao fim; embaixo, como nas outras barras: emendas à esquerda, prazo no meio e a cota à direita com a pílula livre/falta. QUADRO DA COTA v4 (27/11/2026, aprovado: prototipos/quadro-cota-v4): título e prazo fora do cartão; três barras altas e arredondadas, nesta ordem — cota geral (agulha da cota no fim), investimento × custeio (meta 70%), Saúde × FUNDAM (50%) — com o valor e o (%) DENTRO do preenchimento, legenda em cima, caixinha 'livre' e etiquetas embaixo. Mesmo componente (q7vLinha) na planilha, no Link Gestor (também no impresso) e no link do líder (só a barra das emendas com objeto). VALORES EXATOS (27/11/2026): botão '▾ ver valores exatos' no pé do quadro da cota abre uma tabela em reais e centavos (cota, indicado, livre/acima; investimento, custeio, a definir, meta e diferença; Saúde, mínimo, faltam; FUNDAM, teto, acima/livre). No link do líder: cota, com objeto e falta escolher. QUADRO DO LÍDER v2 (27/11/2026): sem 'falta escolher' — total indicado e emendas (com objeto) em cima, barras investimento × custeio e Saúde × FUNDAM com o % sobre o total do link, sem agulhas de meta. IMPRIMIR (27/11/2026): botão ao lado do Portfólio gera o relatório no padrão do sistema — cabeçalho, o quadro com as barras e cada emenda completa (município, quem recebe, área, despesa, valor, objeto e justificativa), com o total. TABELA/CARTÕES (28/11/2026): interruptor de ícones ao lado do Imprimir; a tabela mostra uma linha por emenda com objeto (abre o Portfólio), justificativa editável, recado do gabinete e ✓ ✕ comentar; escolha guardada no navegador."
-  },
-  {
-   "id": "gestor-lista",
-   "nome": "Gestor da lista (link público)",
-   "url": "painel/gestor-lista.html?t=CÓDIGO",
-   "quem": "visitante",
-   "status": "pronto",
-   "arquivo": "painel/gestor-lista.html",
-   "ancora": "Link Gestor",
-   "dados": "banco: gab_links (tipo 'gestor'), gab_link_propostas (migração 109); funções gestor_abrir, gestor_enviar, gestor_desistir liberadas para anon",
-   "nota": "Fora do menu. Quem tem o link, sem login (não carrega exige-conta.js), vê a lista inteira e propõe editar, incluir e excluir (lápis, lixeira, + verde; valor, objeto e líder obrigatórios). Quadro da cota (cota, indicado, livre, emendas; metas Saúde 50% mínimo, Investimento 70% meta, FUNDAM até 50%, clicáveis com detalhamento), % distribuição por região e líder, busca, ordenação por coluna, Imprimir no padrão de relatório, cartões no celular e lista 'enviadas, aguardando o gabinete' com desistir. Nada muda na lista oficial antes do ✓ da equipe, no Indicar do Gabinete. A conta da cota repete a da planilha (barraSeg em painel/gabinete-indicar.js): mudar num lado muda no outro. Protótipo: prototipos/indicacao/edicao-compartilhada.html. Relê a lista do gabinete ao voltar para a aba (no máximo a cada 20 s, sem polling, nunca no meio de uma edição), mantendo as mudanças ainda não enviadas. Filtro por coluna no padrão da planilha (funil em Município/Região, Objeto, Área/Despesa e Líder; o funil da barra abre todos, útil nos cartões), guardado no navegador, com a linha 'Filtrado · N emendas · R$' e o total da lista. COMENTÁRIOS (23/11/2026): botão de balão 'Comentários' na barra liga/desliga a coluna Comentários (etiqueta do gabinete na cor da planilha e recado em vermelho) e pinta a linha na cor da etiqueta; a escolha fica guardada no navegador. Migração 116 (gestor_abrir devolve etq e nota_lider). Observações internas continuam só do gabinete. BOTÃO PORTFÓLIO (23/11/2026): ícone de download na barra baixa a lista de objetos do Portfólio (portfolio-emendas.csv). 24/11/2026: ao enviar, o gestor agora também gera aviso no gabinete (balão de avisos da capa; migração 117). COMENTÁRIO DO GESTOR (24/11/2026): na coluna Comentários o gestor tem '+ comentar' / 'Seu comentário' (azul) em cada emenda; salva por gestor_comentar (migração 118, gab_itens.nota_gestor e nota_gestor_em) e avisa o gabinete no balão de avisos. PARECER DO GESTOR (24/11/2026): ao lado de '+ comentar' há ✓ (de acordo) e ✕ (não de acordo); o ✕ abre o comentário e exige o motivo; tocar de novo tira o parecer. Salva por gestor_avaliar (migração 119, gab_itens.parecer_gestor e parecer_gestor_em); o ✕ avisa o gabinete no balão de avisos. QUADRO DAS COTAS (24/11/2026): uma cor por área (cota total ardósia, Saúde argila, FUNDAM sálvia), igual à planilha. QUADRO DAS COTAS (25/11/2026): passou para o protótipo P7 · paleta Nórdica (prototipos/cota-visual): cartão branco com 'Cota de R$ x mi' e % indicado com anel; barra Saúde × FUNDAM com vão no centro (Saúde enche da esquerda, FUNDAM da direita, agulha no mínimo da Saúde) e barra Investimento × custeio (investimento da esquerda, custeio da direita, a definir no vão, agulha na meta de 70%); valores R$ x,x mi (%). Cores: Saúde pêssego #D08770, FUNDAM verde-água #8FBCBB, investimento #5E81AC, custeio #88C0D0. Substitui a opção J e as cores por área de 24/11. No Link Gestor, tocar em Saúde, FUNDAM ou Investimento abre o detalhamento como antes. 25/11/2026: botões ✓ ✕ e comentar redondos, sempre embaixo da etiqueta; cabeçalho da tabela fixo ao rolar; convênio (entidade) nunca leva 'fora do Portfólio'. 25/11/2026: lista de objetos do Portfólio com seções fechadas (tocar no título abre/fecha; com pesquisa abrem as com resultado); Portfólio com 678 objetos, 289 novos em verde com 'Novo' até 31/12/2026. 27/11/2026: a barra Investimento × custeio passou a ser medida sobre a COTA, como Saúde × FUNDAM: investimento enche da esquerda, custeio da direita, o vão no centro é o livre (mais o 'a definir'), e a agulha e os % são da cota (meta de 70% da cota). Vale também na planilha (barraSeg) e no impresso. 27/11/2026: a barra da cota total ficou no padrão das outras — cota e emendas numa linha em cima; trilho arredondado com o indicado enchendo da esquerda e o valor num balão preso ao fim do preenchimento; livre (verde) embaixo, à direita. No celular, a caixinha do meio das barras vira uma pílula centralizada numa linha só. A barra da cota total agora fica dentro do mesmo cartão branco das outras duas, com a mesma tipografia. BARRA DA COTA v2 (27/11/2026): a cota é o alvo no fim da barra (agulha escura); o preenchimento vai até ela, com tracejado no que falta e o balão do valor preso ao fim; embaixo, como nas outras barras: emendas à esquerda, prazo no meio e a cota à direita com a pílula livre/falta. QUADRO DA COTA v4 (27/11/2026, aprovado: prototipos/quadro-cota-v4): título e prazo fora do cartão; três barras altas e arredondadas, nesta ordem — cota geral (agulha da cota no fim), investimento × custeio (meta 70%), Saúde × FUNDAM (50%) — com o valor e o (%) DENTRO do preenchimento, legenda em cima, caixinha 'livre' e etiquetas embaixo. Mesmo componente (q7vLinha) na planilha, no Link Gestor (também no impresso) e no link do líder (só a barra das emendas com objeto). VALORES EXATOS (27/11/2026): botão '▾ ver valores exatos' no pé do quadro da cota abre uma tabela em reais e centavos (cota, indicado, livre/acima; investimento, custeio, a definir, meta e diferença; Saúde, mínimo, faltam; FUNDAM, teto, acima/livre). No link do líder: cota, com objeto e falta escolher."
-  },
-  {
-   "id": "gabinete",
-   "nome": "Gabinete",
-   "url": "painel/gabinete.html",
-   "quem": "cadastrado",
-   "status": "construcao",
-   "arquivo": "painel/gabinete.js",
-   "ancora": "const TITULOS",
-   "nota": "Página inicial de toda conta logada. Cada conta fica vinculada a um parlamentar. Não-admin vê só as funções públicas (Transparência SC, Outros deputados, Eleitoral, Legislativo, Administrativo público); Controle, Cotas, Indicar, Caderno e RH são só da equipe do gabinete (Responsável, Editor, Leitor).",
-   "filhos": [
-    {
-     "nome": "Seu Gabinete · primeiro acesso",
-     "quem": "cadastrado",
-     "status": "pronto",
-     "arquivo": "painel/gabinete.js",
-     "ancora": "primeiro acesso",
-     "dados": "gab_vinculo (migração 99 liberou a gravação a qualquer conta)",
-     "nota": "No primeiro acesso a pessoa escolhe o parlamentar do seu gabinete numa roda de nomes (o mesmo modelo da capa de Eleições 2026: só os nomes, o do centro em destaque, com busca); dá para trocar depois."
+      ]
     },
     {
-     "nome": "Equipe do gabinete",
-     "quem": "cadastrado",
-     "status": "pronto",
-     "arquivo": "painel/gabinete-equipe.js",
-     "ancora": "Equipe",
-     "dados": "migração 100",
-     "nota": "Faixa no alto da capa (seu papel, botão Equipe, pedir para entrar, seus outros gabinetes) e janela Equipe (pedidos, autorizar outro gabinete, membros, mudar papel, remover, sair). Aviso no sino com botão Abrir a equipe."
+      "id": "ranking",
+      "nome": "Ranking",
+      "url": "painel/index.html",
+      "quem": "cadastrado",
+      "status": "pronto",
+      "arquivo": "painel/index.html",
+      "ancora": "Ranking dos candidatos",
+      "nota": "Ranking dos candidatos e mapa de Santa Catarina em pontos. É o painel que Eleições 2026 › Eleitoral embute."
     },
     {
-     "nome": "Capa do gabinete (mapa 3D)",
-     "status": "pronto",
-     "quem": "cadastrado",
-     "arquivo": "painel/gabinete-capa.js",
-     "ancora": "function capa3d",
-     "dados": "painel/mapa-capa.html (mapa 3D num iframe), dados/mapas/capa-3d/ (pedaços do mapa); montada uma vez fora do #app, em #capa3d",
-     "nota": "Capa aprovada em 16/11/2026: mapa 3D de Santa Catarina com painéis de vidro. Quem vê: toda conta com gabinete (público do gabinete aberto). Clicar no mapa seleciona o município; busca de cidade ou região recorta a área. Padrão visual: DESIGN-GABINETE.md.",
-     "filhos": [
-      {
-       "nome": "Cartão do parlamentar",
-       "status": "pronto",
-       "quem": "cadastrado",
-       "arquivo": "painel/gabinete-capa.js",
-       "ancora": "function c3Html",
-       "nota": "Alto à esquerda: foto e nome em duas linhas; clicar no nome abre a escolha do parlamentar (troca o vínculo). Abaixo: cargo, faixa da equipe e, ao explorar outro gabinete, 'voltar ao seu'."
-      },
-      {
-       "nome": "Mandato em números (capa)",
-       "status": "pronto",
-       "quem": "cadastrado",
-       "arquivo": "painel/gabinete-capa.js",
-       "ancora": "function c3Painel",
-       "nota": "Embaixo à esquerda, minimizável: recursos indicados (total, % pago, emendas, municípios, município com mais recurso) e votos 2026/2022 com variação. Com cidade ou região escolhida, mostra só a área."
-      },
-      {
-       "nome": "Controles do mapa",
-       "status": "pronto",
-       "quem": "cadastrado",
-       "arquivo": "painel/gabinete-capa.js",
-       "ancora": "function c3Botoes",
-       "nota": "Embaixo à direita: busca de cidade/região; Ferramentas do mapa (marcadores Disco/Votos/Relevo do eleitorado, base Satélite/Neutro, vista, Outros: Recursos (pinta por total indicado, falta pagar, % pago ou R$ por voto, com ano, origem impositivas × convênios e a lista dos 10 primeiros), rodovias/rios/cidades e dados sociais/econômicos); interruptor Votos | Recursos: Votos (2026/2022/Variação) ou Recursos (total, falta pagar, % pago, R$ por voto); a vertente também muda o que aparece em Outros."
-      },
-      {
-       "nome": "Análises prontas",
-       "status": "pronto",
-       "quem": "cadastrado",
-       "arquivo": "painel/gabinete-capa.js",
-       "ancora": "function c3Entra",
-       "nota": "R$ por voto melhor/pior, maiores aumentos/quedas, regiões, potencial, bases fiéis; com ranking e pílula ‹ › no centro."
-      },
-      {
-       "nome": "Balão do município",
-       "status": "pronto",
-       "quem": "cadastrado",
-       "arquivo": "painel/gabinete-capa.js",
-       "ancora": "function c3Info",
-       "nota": "No mapa: votos, % dos válidos, eleitores, recursos indicados e lista das emendas (abre ao clicar em Recursos indicados)."
-      },
-      {
-       "nome": "Ranking da região",
-       "status": "pronto",
-       "quem": "cadastrado",
-       "arquivo": "painel/gabinete.js",
-       "ancora": "function rankReg",
-       "nota": "Abaixo da capa: ao escolher região, os municípios (5 primeiros e ver os outros) com votos 2026, 2022 e recursos; segue o recorte do mapa."
-      },
-      {
-       "nome": "Aviso da cota",
-       "status": "pronto",
-       "quem": "cadastrado",
-       "arquivo": "painel/gabinete.js",
-       "ancora": "function avisoCota",
-       "nota": "Faixa no alto da capa, só para quem edita o gabinete."
-      },
-      {
-       "nome": "Balão de avisos",
-       "status": "pronto",
-       "quem": "cadastrado",
-       "arquivo": "painel/gabinete-avisos.js",
-       "ancora": "function painel",
-       "dados": "tabela notificacoes (tipo gab_equipe), coluna resolvida_em (migração 117); link_enviar e gestor_enviar passam a avisar o gabinete",
-       "nota": "Canto inferior direito, em painel/gabinete.html. Aparece quando há aviso do gabinete dos últimos 30 dias ainda não resolvido (líder enviou pelo link, gestor enviou pelo Link Gestor, pedido de reabrir). Os avisos vão para os responsáveis da equipe ou, sem equipe, para os admins. Tocar abre a janela 'Avisos' com cada aviso (título, quando, texto) e os botões 'Abrir a Indicação' (quando é de link) e 'Resolvido' (grava resolvida_em e lida_em). Abrir a janela conta como lido no sino do topo. O 'x' esconde o balão até chegar aviso novo. Lê ao abrir a página e ao voltar para a aba (no máximo a cada 60 s), sem polling."
-      }
-     ]
+      "id": "mesa",
+      "nome": "Mesa (Corrida da Mesa)",
+      "url": "painel/mesa.html",
+      "quem": "admin",
+      "status": "pronto",
+      "arquivo": "painel/mesa.js",
+      "ancora": "Jogo da ",
+      "nota": "Simulação da eleição da Mesa Diretora e das estruturas da Mesa."
     },
     {
-     "nome": "Administrativo (era RH)",
-     "status": "pronto",
-     "quem": "cadastrado",
-     "arquivo": "painel/gabinete.js",
-     "ancora": "\"Administrativo\"",
-     "filhos": [
-      {
-       "nome": "Controle de Recursos (Controle, Cotas, Transparência SC e Outros deputados)",
-       "status": "pronto",
-       "quem": "cadastrado",
-       "arquivo": "painel/gabinete.js",
-       "ancora": "Controle de Recursos",
-       "dados": "banco: gab_recursos, gab_demandas; dados/gabinete (emendas públicas, todo dia)",
-       "filhos": [
+      "id": "calculadora-comissoes",
+      "nome": "Calculadora das comissões (só por link)",
+      "url": "painel/calculadora-comissoes.html",
+      "quem": "visitante",
+      "status": "pronto",
+      "arquivo": "painel/calculadora-comissoes.html",
+      "ancora": "Calculadora das comissões",
+      "nota": "Fora do menu, para compartilhar por link. Arrastar partidos, barra de assentos, tabela, cenários salvos no navegador de quem usa e 'Copiar link deste cenário' (#c=, validado ao ler). Bancadas lidas de dados/painel/sc-estadual.json. A lógica é uma CÓPIA da do Quadro do cenário (painel/novos.js): quem corrigir um lado corrige o outro."
+    },
+    {
+      "id": "indicar-lider",
+      "nome": "Indicar com o líder (link público)",
+      "url": "painel/indicar-lider.html?t=CÓDIGO",
+      "quem": "visitante",
+      "status": "pronto",
+      "arquivo": "painel/indicar-lider.html",
+      "ancora": "Indicação de emendas",
+      "dados": "banco: gab_links, gab_link_propostas (migração 103); funções link_abrir, link_salvar, link_enviar liberadas para anon",
+      "nota": "Fora do menu. Qualquer pessoa com o link, sem login (não carrega exige-conta.js). O líder só vê as emendas daquele link, pelo código, e só até o prazo; o que preenche vira proposta para a equipe aceitar ou recusar no Indicar do Gabinete. Ao enviar, o link tranca e só reabre com autorização do gabinete (migração 113). ETIQUETA E RECADO (23/11/2026): cada emenda mostra a etiqueta que o gabinete deu (mesma cor da planilha) e, quando houver, o quadro 'Recado do gabinete'. O objeto escolhido do Portfólio (inclusive o que o gabinete já preencheu) aparece com etiqueta verde 'Portfólio ✅'; o que não é do Portfólio segue 'fora do Portfólio' em vermelho. Migração 114 (nota_lider em gab_itens; link_abrir devolve etiqueta e recado). AO VIVO (23/11/2026): a cada abertura o link pega as emendas que hoje são daquele líder/contato (migração 115, link_itens_atuais); antes guardava a lista do dia da criação. Proposta já aceita ou recusada não se sobrepõe mais ao que está na planilha (a planilha é a verdade). RELÊ AO VOLTAR (23/11/2026): sempre que o líder volta para a aba, relê a planilha (emendas, valores, etiquetas, recados), no máximo a cada 20 s, sem polling, nunca no meio de digitação ou salvamento. BOTÃO PORTFÓLIO (23/11/2026): no topo, ao lado do 'i', baixa a lista de objetos do Portfólio em planilha (portfolio-emendas.csv). 24/11/2026: ao enviar, o líder agora também gera aviso no gabinete (balão de avisos da capa; migração 117). 25/11/2026: lista de objetos do Portfólio com seções fechadas (tocar no título abre/fecha; com pesquisa abrem as com resultado); Portfólio com 678 objetos, 289 novos em verde com 'Novo' até 31/12/2026. PARECER DO LÍDER (27/11/2026): em cada emenda, logo abaixo do município, no padrão da coluna Comentários do Link Gestor (etiqueta, depois ✓ (de acordo), ✕ (não de acordo, exige o motivo) e o balão de comentar, redondos; embaixo o recado do gabinete em vermelho e o comentário em azul); tocar de novo tira o parecer; vale até o prazo, mesmo depois de enviado. O comentário aparece no card ('Você: …', azul; tijolo com ✕). Salva por lider_avaliar e lider_comentar (migração 120: gab_itens.parecer_lider, nota_lider_resp, lider_resp_por; vale a última resposta quando a emenda está no link do líder e no de um contato); o ✕ e cada comentário avisam o gabinete no sino. Na planilha aparece no balão de observações da emenda, com 'apagar' depois de resolver. SEMPRE EDITÁVEL (27/11/2026, migração 121): o link não tranca mais ao enviar; objeto e justificativa seguem editáveis até o prazo, inclusive em emenda já aceita ou recusada (a mudança volta para o gabinete conferir ao 'Enviar de novo'). Os 13 links trancados foram destrancados. QUADRO DA COTA (27/11/2026): no padrão do Link Gestor — cartão branco com cota, prazo (cronômetro) e 'com objeto N de M' numa linha; a barra enche com o valor das emendas que já têm objeto, com o balão preso ao fim do preenchimento, e embaixo 'Falta escolher R$ …' (ou '✓ Todas com objeto'). BARRA DA COTA v2 (27/11/2026): a cota é o alvo no fim da barra (agulha escura); o preenchimento vai até ela, com tracejado no que falta e o balão do valor preso ao fim; embaixo, como nas outras barras: emendas à esquerda, prazo no meio e a cota à direita com a pílula livre/falta. QUADRO DA COTA v4 (27/11/2026, aprovado: prototipos/quadro-cota-v4): título e prazo fora do cartão; três barras altas e arredondadas, nesta ordem — cota geral (agulha da cota no fim), investimento × custeio (meta 70%), Saúde × FUNDAM (50%) — com o valor e o (%) DENTRO do preenchimento, legenda em cima, caixinha 'livre' e etiquetas embaixo. Mesmo componente (q7vLinha) na planilha, no Link Gestor (também no impresso) e no link do líder (só a barra das emendas com objeto). VALORES EXATOS (27/11/2026): botão '▾ ver valores exatos' no pé do quadro da cota abre uma tabela em reais e centavos (cota, indicado, livre/acima; investimento, custeio, a definir, meta e diferença; Saúde, mínimo, faltam; FUNDAM, teto, acima/livre). No link do líder: cota, com objeto e falta escolher. QUADRO DO LÍDER v2 (27/11/2026): sem 'falta escolher' — total indicado e emendas (com objeto) em cima, barras investimento × custeio e Saúde × FUNDAM com o % sobre o total do link, sem agulhas de meta. IMPRIMIR (27/11/2026): botão ao lado do Portfólio gera o relatório no padrão do sistema — cabeçalho, o quadro com as barras e cada emenda completa (município, quem recebe, área, despesa, valor, objeto e justificativa), com o total. TABELA/CARTÕES (28/11/2026): interruptor de ícones ao lado do Imprimir; a tabela mostra uma linha por emenda com objeto (abre o Portfólio), justificativa editável, recado do gabinete e ✓ ✕ comentar; escolha guardada no navegador."
+    },
+    {
+      "id": "gestor-lista",
+      "nome": "Gestor da lista (link público)",
+      "url": "painel/gestor-lista.html?t=CÓDIGO",
+      "quem": "visitante",
+      "status": "pronto",
+      "arquivo": "painel/gestor-lista.html",
+      "ancora": "Link Gestor",
+      "dados": "banco: gab_links (tipo 'gestor'), gab_link_propostas (migração 109); funções gestor_abrir, gestor_enviar, gestor_desistir liberadas para anon",
+      "nota": "Fora do menu. Quem tem o link, sem login (não carrega exige-conta.js), vê a lista inteira e propõe editar, incluir e excluir (lápis, lixeira, + verde; valor, objeto e líder obrigatórios). Quadro da cota (cota, indicado, livre, emendas; metas Saúde 50% mínimo, Investimento 70% meta, FUNDAM até 50%, clicáveis com detalhamento), % distribuição por região e líder, busca, ordenação por coluna, Imprimir no padrão de relatório, cartões no celular e lista 'enviadas, aguardando o gabinete' com desistir. Nada muda na lista oficial antes do ✓ da equipe, no Indicar do Gabinete. A conta da cota repete a da planilha (barraSeg em painel/gabinete-indicar.js): mudar num lado muda no outro. Protótipo: prototipos/indicacao/edicao-compartilhada.html. Relê a lista do gabinete ao voltar para a aba (no máximo a cada 20 s, sem polling, nunca no meio de uma edição), mantendo as mudanças ainda não enviadas. Filtro por coluna no padrão da planilha (funil em Município/Região, Objeto, Área/Despesa e Líder; o funil da barra abre todos, útil nos cartões), guardado no navegador, com a linha 'Filtrado · N emendas · R$' e o total da lista. COMENTÁRIOS (23/11/2026): botão de balão 'Comentários' na barra liga/desliga a coluna Comentários (etiqueta do gabinete na cor da planilha e recado em vermelho) e pinta a linha na cor da etiqueta; a escolha fica guardada no navegador. Migração 116 (gestor_abrir devolve etq e nota_lider). Observações internas continuam só do gabinete. BOTÃO PORTFÓLIO (23/11/2026): ícone de download na barra baixa a lista de objetos do Portfólio (portfolio-emendas.csv). 24/11/2026: ao enviar, o gestor agora também gera aviso no gabinete (balão de avisos da capa; migração 117). COMENTÁRIO DO GESTOR (24/11/2026): na coluna Comentários o gestor tem '+ comentar' / 'Seu comentário' (azul) em cada emenda; salva por gestor_comentar (migração 118, gab_itens.nota_gestor e nota_gestor_em) e avisa o gabinete no balão de avisos. PARECER DO GESTOR (24/11/2026): ao lado de '+ comentar' há ✓ (de acordo) e ✕ (não de acordo); o ✕ abre o comentário e exige o motivo; tocar de novo tira o parecer. Salva por gestor_avaliar (migração 119, gab_itens.parecer_gestor e parecer_gestor_em); o ✕ avisa o gabinete no balão de avisos. QUADRO DAS COTAS (24/11/2026): uma cor por área (cota total ardósia, Saúde argila, FUNDAM sálvia), igual à planilha. QUADRO DAS COTAS (25/11/2026): passou para o protótipo P7 · paleta Nórdica (prototipos/cota-visual): cartão branco com 'Cota de R$ x mi' e % indicado com anel; barra Saúde × FUNDAM com vão no centro (Saúde enche da esquerda, FUNDAM da direita, agulha no mínimo da Saúde) e barra Investimento × custeio (investimento da esquerda, custeio da direita, a definir no vão, agulha na meta de 70%); valores R$ x,x mi (%). Cores: Saúde pêssego #D08770, FUNDAM verde-água #8FBCBB, investimento #5E81AC, custeio #88C0D0. Substitui a opção J e as cores por área de 24/11. No Link Gestor, tocar em Saúde, FUNDAM ou Investimento abre o detalhamento como antes. 25/11/2026: botões ✓ ✕ e comentar redondos, sempre embaixo da etiqueta; cabeçalho da tabela fixo ao rolar; convênio (entidade) nunca leva 'fora do Portfólio'. 25/11/2026: lista de objetos do Portfólio com seções fechadas (tocar no título abre/fecha; com pesquisa abrem as com resultado); Portfólio com 678 objetos, 289 novos em verde com 'Novo' até 31/12/2026. 27/11/2026: a barra Investimento × custeio passou a ser medida sobre a COTA, como Saúde × FUNDAM: investimento enche da esquerda, custeio da direita, o vão no centro é o livre (mais o 'a definir'), e a agulha e os % são da cota (meta de 70% da cota). Vale também na planilha (barraSeg) e no impresso. 27/11/2026: a barra da cota total ficou no padrão das outras — cota e emendas numa linha em cima; trilho arredondado com o indicado enchendo da esquerda e o valor num balão preso ao fim do preenchimento; livre (verde) embaixo, à direita. No celular, a caixinha do meio das barras vira uma pílula centralizada numa linha só. A barra da cota total agora fica dentro do mesmo cartão branco das outras duas, com a mesma tipografia. BARRA DA COTA v2 (27/11/2026): a cota é o alvo no fim da barra (agulha escura); o preenchimento vai até ela, com tracejado no que falta e o balão do valor preso ao fim; embaixo, como nas outras barras: emendas à esquerda, prazo no meio e a cota à direita com a pílula livre/falta. QUADRO DA COTA v4 (27/11/2026, aprovado: prototipos/quadro-cota-v4): título e prazo fora do cartão; três barras altas e arredondadas, nesta ordem — cota geral (agulha da cota no fim), investimento × custeio (meta 70%), Saúde × FUNDAM (50%) — com o valor e o (%) DENTRO do preenchimento, legenda em cima, caixinha 'livre' e etiquetas embaixo. Mesmo componente (q7vLinha) na planilha, no Link Gestor (também no impresso) e no link do líder (só a barra das emendas com objeto). VALORES EXATOS (27/11/2026): botão '▾ ver valores exatos' no pé do quadro da cota abre uma tabela em reais e centavos (cota, indicado, livre/acima; investimento, custeio, a definir, meta e diferença; Saúde, mínimo, faltam; FUNDAM, teto, acima/livre). No link do líder: cota, com objeto e falta escolher."
+    },
+    {
+      "id": "gabinete",
+      "nome": "Gabinete",
+      "url": "painel/gabinete.html",
+      "quem": "cadastrado",
+      "status": "construcao",
+      "arquivo": "painel/gabinete.js",
+      "ancora": "const TITULOS",
+      "nota": "Página inicial de toda conta logada. Cada conta fica vinculada a um parlamentar. Não-admin vê só as funções públicas (Transparência SC, Outros deputados, Eleitoral, Legislativo, Administrativo público); Controle, Cotas, Indicar, Caderno e RH são só da equipe do gabinete (Responsável, Editor, Leitor).",
+      "filhos": [
         {
-         "nome": "Controle (dados do gabinete)",
-         "status": "pronto",
-         "arquivo": "painel/gabinete.js",
-         "ancora": "\"Controle\"",
-         "nota": "Tabela no padrão do documento impresso (# · Ano · Origem · Município · Objeto · Função · Mod. · R$ · Status · Processo · balão · Observações), todas as colunas sempre visíveis. Filtros: 1ª linha Município, Região, Origem e Mod., mais botão '…' com os demais (Etapa, Lista, Líder, Função, Beneficiário, Etiqueta, Nº da emenda, Observação, Etiquetar em grupo); borracha e impressora na 1ª linha. Município, Região, Origem, Mod., Líder, Função, Beneficiário e Etiqueta funcionam como no Google Planilhas: abrem a lista de todos os valores já marcados, com pesquisa, quantidade, 'Selecionar tudo' e 'Limpar' (desmarcar esconde); Etapa, Lista de indicação e Observação seguem listas simples. No detalhe do item (clicar na linha), as etiquetas e o '+ etiqueta' ficam entre a linha do tempo e o Objeto. Só para a equipe do gabinete; Leitor só consulta e não vê Indicar. Itens mostram \"Alterado por … em …\".",
-         "filhos": [
-          {
-           "nome": "Barra das 5 etapas (clicável para filtrar)",
-           "status": "pronto",
-           "arquivo": "painel/gabinete.js",
-           "ancora": "const ETAPAS",
-           "nota": "Indicada, Empenhada, Em pagamento, Paga, Impedimento técnico; a mesma da Transparência SC, acima da tabela."
-          },
-          {
-           "nome": "Interruptor fundo escuro/branco da tabela (lua/sol)",
-           "status": "pronto",
-           "arquivo": "painel/gabinete.js",
-           "ancora": "gab_ctl_claro",
-           "nota": "Fica à esquerda do seletor de Ano; a escolha fica guardada no navegador."
-          }
-         ],
-         "quem": "cadastrado"
+          "nome": "Seu Gabinete · primeiro acesso",
+          "quem": "cadastrado",
+          "status": "pronto",
+          "arquivo": "painel/gabinete.js",
+          "ancora": "primeiro acesso",
+          "dados": "gab_vinculo (migração 99 liberou a gravação a qualquer conta)",
+          "nota": "No primeiro acesso a pessoa escolhe o parlamentar do seu gabinete numa roda de nomes (o mesmo modelo da capa de Eleições 2026: só os nomes, o do centro em destaque, com busca); dá para trocar depois."
         },
         {
-         "nome": "Imprimir ou exportar (PDF e Excel)",
-         "status": "pronto",
-         "arquivo": "painel/gabinete-relatorio.js",
-         "ancora": "function relAbrir",
-         "nota": "Relatório do Controle (PDF/Excel) no novo padrão de documento impresso, com as cores de fundo. Só para a equipe do gabinete; Leitor só consulta e não vê Indicar.",
-         "quem": "cadastrado"
+          "nome": "Equipe do gabinete",
+          "quem": "cadastrado",
+          "status": "pronto",
+          "arquivo": "painel/gabinete-equipe.js",
+          "ancora": "Equipe",
+          "dados": "migração 100",
+          "nota": "Faixa no alto da capa (seu papel, botão Equipe, pedir para entrar, seus outros gabinetes) e janela Equipe (pedidos, autorizar outro gabinete, membros, mudar papel, remover, sair). Aviso no sino com botão Abrir a equipe."
         },
         {
-         "nome": "Cotas",
-         "status": "pronto",
-         "arquivo": "painel/gabinete-cotas.js",
-         "ancora": "painelCotas",
-         "filhos": [
-          {
-           "nome": "Cotas por ano (painel de gráficos)",
-           "status": "pronto",
-           "arquivo": "painel/gabinete-cotas.js",
-           "ancora": "painelCotas",
-           "nota": "Junta os antigos 'Evolução do total' e 'Por tipo de cota'. Quatro formatos em abas: Bullet (padrão, valor x quota), Barras empilhadas, Área empilhada e 100%. Filtros 'Tipo de cota' e 'Separar por' (tipo, área, instrumento, região, município). Clicar no ano abre a lista de indicações; clicar numa parte filtra."
-          }
-         ],
-         "quem": "cadastrado",
-         "nota": " Só para a equipe do gabinete; Leitor só consulta e não vê Indicar."
+          "nome": "Capa do gabinete (mapa 3D)",
+          "status": "pronto",
+          "quem": "cadastrado",
+          "arquivo": "painel/gabinete-capa.js",
+          "ancora": "function capa3d",
+          "dados": "painel/mapa-capa.html (mapa 3D num iframe), dados/mapas/capa-3d/ (pedaços do mapa); montada uma vez fora do #app, em #capa3d",
+          "nota": "Capa aprovada em 16/11/2026: mapa 3D de Santa Catarina com painéis de vidro. Quem vê: toda conta com gabinete (público do gabinete aberto). Clicar no mapa seleciona o município; busca de cidade ou região recorta a área. Padrão visual: DESIGN-GABINETE.md.",
+          "filhos": [
+            {
+              "nome": "Cartão do parlamentar",
+              "status": "pronto",
+              "quem": "cadastrado",
+              "arquivo": "painel/gabinete-capa.js",
+              "ancora": "function c3Html",
+              "nota": "Alto à esquerda: foto e nome em duas linhas; clicar no nome abre a escolha do parlamentar (troca o vínculo). Abaixo: cargo, faixa da equipe e, ao explorar outro gabinete, 'voltar ao seu'."
+            },
+            {
+              "nome": "Mandato em números (capa)",
+              "status": "pronto",
+              "quem": "cadastrado",
+              "arquivo": "painel/gabinete-capa.js",
+              "ancora": "function c3Painel",
+              "nota": "Embaixo à esquerda, minimizável: recursos indicados (total, % pago, emendas, municípios, município com mais recurso) e votos 2026/2022 com variação. Com cidade ou região escolhida, mostra só a área."
+            },
+            {
+              "nome": "Controles do mapa",
+              "status": "pronto",
+              "quem": "cadastrado",
+              "arquivo": "painel/gabinete-capa.js",
+              "ancora": "function c3Botoes",
+              "nota": "Embaixo à direita: busca de cidade/região; Ferramentas do mapa (marcadores Disco/Votos/Relevo do eleitorado, base Satélite/Neutro, vista, Outros: Recursos (pinta por total indicado, falta pagar, % pago ou R$ por voto, com ano, origem impositivas × convênios e a lista dos 10 primeiros), rodovias/rios/cidades e dados sociais/econômicos); interruptor Votos | Recursos: Votos (2026/2022/Variação) ou Recursos (total, falta pagar, % pago, R$ por voto); a vertente também muda o que aparece em Outros."
+            },
+            {
+              "nome": "Análises prontas",
+              "status": "pronto",
+              "quem": "cadastrado",
+              "arquivo": "painel/gabinete-capa.js",
+              "ancora": "function c3Entra",
+              "nota": "R$ por voto melhor/pior, maiores aumentos/quedas, regiões, potencial, bases fiéis; com ranking e pílula ‹ › no centro."
+            },
+            {
+              "nome": "Balão do município",
+              "status": "pronto",
+              "quem": "cadastrado",
+              "arquivo": "painel/gabinete-capa.js",
+              "ancora": "function c3Info",
+              "nota": "No mapa: votos, % dos válidos, eleitores, recursos indicados e lista das emendas (abre ao clicar em Recursos indicados)."
+            },
+            {
+              "nome": "Ranking da região",
+              "status": "pronto",
+              "quem": "cadastrado",
+              "arquivo": "painel/gabinete.js",
+              "ancora": "function rankReg",
+              "nota": "Abaixo da capa: ao escolher região, os municípios (5 primeiros e ver os outros) com votos 2026, 2022 e recursos; segue o recorte do mapa."
+            },
+            {
+              "nome": "Aviso da cota",
+              "status": "pronto",
+              "quem": "cadastrado",
+              "arquivo": "painel/gabinete.js",
+              "ancora": "function avisoCota",
+              "nota": "Faixa no alto da capa, só para quem edita o gabinete."
+            },
+            {
+              "nome": "Balão de avisos",
+              "status": "pronto",
+              "quem": "cadastrado",
+              "arquivo": "painel/gabinete-avisos.js",
+              "ancora": "function painel",
+              "dados": "tabela notificacoes (tipo gab_equipe), coluna resolvida_em (migração 117); link_enviar e gestor_enviar passam a avisar o gabinete",
+              "nota": "Canto inferior direito, em painel/gabinete.html. Aparece quando há aviso do gabinete dos últimos 30 dias ainda não resolvido (líder enviou pelo link, gestor enviou pelo Link Gestor, pedido de reabrir). Os avisos vão para os responsáveis da equipe ou, sem equipe, para os admins. Tocar abre a janela 'Avisos' com cada aviso (título, quando, texto) e os botões 'Abrir a Indicação' (quando é de link) e 'Resolvido' (grava resolvida_em e lida_em). Abrir a janela conta como lido no sino do topo. O 'x' esconde o balão até chegar aviso novo. Lê ao abrir a página e ao voltar para a aba (no máximo a cada 60 s), sem polling."
+            }
+          ]
         },
         {
-         "nome": "Transparência SC (dados oficiais)",
-         "status": "pronto",
-         "arquivo": "painel/gabinete.js",
-         "ancora": "Transparência SC",
-         "quem": "cadastrado"
+          "nome": "Administrativo (era RH)",
+          "status": "pronto",
+          "quem": "cadastrado",
+          "arquivo": "painel/gabinete.js",
+          "ancora": "\"Administrativo\"",
+          "filhos": [
+            {
+              "nome": "Controle de Recursos (Controle, Cotas, Transparência SC e Outros deputados)",
+              "status": "pronto",
+              "quem": "cadastrado",
+              "arquivo": "painel/gabinete.js",
+              "ancora": "Controle de Recursos",
+              "dados": "banco: gab_recursos, gab_demandas; dados/gabinete (emendas públicas, todo dia)",
+              "filhos": [
+                {
+                  "nome": "Controle (dados do gabinete)",
+                  "status": "pronto",
+                  "arquivo": "painel/gabinete.js",
+                  "ancora": "\"Controle\"",
+                  "nota": "Tabela no padrão do documento impresso (# · Ano · Origem · Município · Objeto · Função · Mod. · R$ · Status · Processo · balão · Observações), todas as colunas sempre visíveis. Filtros: 1ª linha Município, Região, Origem e Mod., mais botão '…' com os demais (Etapa, Lista, Líder, Função, Beneficiário, Etiqueta, Nº da emenda, Observação, Etiquetar em grupo); borracha e impressora na 1ª linha. Município, Região, Origem, Mod., Líder, Função, Beneficiário e Etiqueta funcionam como no Google Planilhas: abrem a lista de todos os valores já marcados, com pesquisa, quantidade, 'Selecionar tudo' e 'Limpar' (desmarcar esconde); Etapa, Lista de indicação e Observação seguem listas simples. No detalhe do item (clicar na linha), as etiquetas e o '+ etiqueta' ficam entre a linha do tempo e o Objeto. Só para a equipe do gabinete; Leitor só consulta e não vê Indicar. Itens mostram \"Alterado por … em …\".",
+                  "filhos": [
+                    {
+                      "nome": "Barra das 5 etapas (clicável para filtrar)",
+                      "status": "pronto",
+                      "arquivo": "painel/gabinete.js",
+                      "ancora": "const ETAPAS",
+                      "nota": "Indicada, Empenhada, Em pagamento, Paga, Impedimento técnico; a mesma da Transparência SC, acima da tabela."
+                    },
+                    {
+                      "nome": "Interruptor fundo escuro/branco da tabela (lua/sol)",
+                      "status": "pronto",
+                      "arquivo": "painel/gabinete.js",
+                      "ancora": "gab_ctl_claro",
+                      "nota": "Fica à esquerda do seletor de Ano; a escolha fica guardada no navegador."
+                    }
+                  ],
+                  "quem": "cadastrado"
+                },
+                {
+                  "nome": "Imprimir ou exportar (PDF e Excel)",
+                  "status": "pronto",
+                  "arquivo": "painel/gabinete-relatorio.js",
+                  "ancora": "function relAbrir",
+                  "nota": "Relatório do Controle (PDF/Excel) no novo padrão de documento impresso, com as cores de fundo. Só para a equipe do gabinete; Leitor só consulta e não vê Indicar.",
+                  "quem": "cadastrado"
+                },
+                {
+                  "nome": "Cotas",
+                  "status": "pronto",
+                  "arquivo": "painel/gabinete-cotas.js",
+                  "ancora": "painelCotas",
+                  "filhos": [
+                    {
+                      "nome": "Cotas por ano (painel de gráficos)",
+                      "status": "pronto",
+                      "arquivo": "painel/gabinete-cotas.js",
+                      "ancora": "painelCotas",
+                      "nota": "Junta os antigos 'Evolução do total' e 'Por tipo de cota'. Quatro formatos em abas: Bullet (padrão, valor x quota), Barras empilhadas, Área empilhada e 100%. Filtros 'Tipo de cota' e 'Separar por' (tipo, área, instrumento, região, município). Clicar no ano abre a lista de indicações; clicar numa parte filtra."
+                    }
+                  ],
+                  "quem": "cadastrado",
+                  "nota": " Só para a equipe do gabinete; Leitor só consulta e não vê Indicar."
+                },
+                {
+                  "nome": "Transparência SC (dados oficiais)",
+                  "status": "pronto",
+                  "arquivo": "painel/gabinete.js",
+                  "ancora": "Transparência SC",
+                  "quem": "cadastrado"
+                },
+                {
+                  "nome": "Outros deputados",
+                  "status": "pronto",
+                  "arquivo": "painel/gabinete.js",
+                  "ancora": "Outros deputad",
+                  "quem": "cadastrado"
+                },
+                {
+                  "nome": "Indicar (planilha de indicação e links dos líderes)",
+                  "status": "pronto",
+                  "arquivo": "painel/gabinete-indicar.js",
+                  "ancora": "function",
+                  "nota": "Botão 'Links' ao lado de Colunas abre o quadro dos links, por líder, por contato e avulsos (um botão por nome com % preenchido; menu: copiar, WhatsApp, abrir para acompanhar, mudar prazo, fechar/reabrir; '+ link · líder' e '+ link avulso'). Coluna 'Etapa' com ícone único (gerado, aberto, preenchido, enviado, aceito), legenda e links ao tocar. Proposta do líder em azul embaixo do objeto, com ✓ aceitar (grava na emenda) e ✕ recusar. Botão '+' verde no topo da barra (antes de Etiquetas) inclui linha, igual ao 'Incluir linha' do fim da tabela; com filtro ligado, tira o filtro e abre a linha nova. Botão 'Colunas' liga/desliga colunas (guardado no navegador). Colunas 'Líder e contato' (líder = quem indicou; contato = quem toca o processo, vira Técnico no Controle) e 'Observações' (o mesmo balão do Controle; as anotações começam aqui e vão junto ao fechar a lista). Coluna 'Etiqueta' (como as listas coloridas do Google Planilhas: a equipe cria etiquetas com nome e cor de uma paleta, renomeia e apaga; a linha fica tingida na cor; também dentro das Observações; migrações 104 e 105). Balão de Observações pode ser pintado de vermelho, amarelo ou verde (lembrete, independente da etiqueta; filtro no título Obs.; migração 106). Filtros nos títulos das colunas, como no Controle (lista de valores com pesquisa). Ente em cima e modalidade/função/despesa embaixo, com marcador claro quando preenchidos. Orientações longas viraram o botão 'i' (cota fixa e lista fechada). Certificado de indicação por link (A4, padrão do impresso do Controle: envio, cada emenda com a situação, declaração, assinaturas e código), em 'Imprimir certificado' no menu do link e na Etapa. Código dos links em painel/gabinete-ind-links.js. Só para a equipe do gabinete; Leitor só consulta e não vê Indicar. A página que o líder usa é 'Indicar com o líder (link público)'. LINK GESTOR (22/11/2026): no quadro Links entra a seção 'Link Gestor' no topo (gerar, copiar, WhatsApp, abrir, prazo, fechar/reabrir, apagar, Revisar), um link por lista para alguém de confiança ver e editar a lista inteira. Na planilha aparece um aviso azul 'Revisar' e, na linha da emenda, a proposta (alterada/excluir) com ✓ ✕; o quadro Revisar traz todas (inclusive novas) com ✓ ✕ por linha e aceitar/recusar todas. Código em painel/gabinete-ind-gestor.js. A página que a pessoa usa é 'Gestor da lista (link público)'. LINK DO LÍDER TRANCA AO ENVIAR (23/11/2026): depois que o líder envia, o link fica trancado e só reabre com autorização do gabinete (migração 113). AJUSTES (23/11/2026): a coluna 'Etiqueta' saiu; etiqueta e observação ficam na mesma área, a coluna 'Etiqueta e observações' (título Obs.). O balão é o bloco de notas e ganha a cor e o nome da etiqueta; tocar abre a janela com as etiquetas da lista no topo (tocar escolhe ou tira; '+ nova / editar' cria, renomeia, troca a cor e apaga) e as anotações embaixo. As 3 cores fixas do balão (vermelho, amarelo, verde; migração 106) saíram da janela: a cor antiga só aparece em emendas que ainda não têm etiqueta. O filtro do título Obs. passou a ser 'Etiqueta e Observações'. Com filtro ligado, o rodapé da planilha soma só os itens filtrados. Justificativa vazia mostra uma sugestão em cinza quando há modalidade e objeto ('usar a sugestão'). RECADO PARA O LÍDER (23/11/2026): na janela do balão (etiquetas e observações) há o campo 'Recado para o líder'; o que for escrito ali aparece no link do líder, e as observações internas continuam só do gabinete. BALÃO E ETIQUETAS (23/11/2026): o balão das observações voltou a ser só o ícone, pintado na cor da etiqueta (saiu a pílula com o nome). Novo botão 'Etiquetas' na barra (ao lado de Justificativa) liga e desliga a coluna Etiqueta (vem desligada). 'Incluir linha' aparece mesmo com filtro ligado: o toque tira o filtro e abre a linha nova. BOTÃO PORTFÓLIO (23/11/2026): o botão saiu da barra; agora 'Baixar Portfólio' fica dentro da janela de escolha do objeto, à direita da aba Portfólio, e baixa a lista de objetos (portfolio-emendas.csv, gerado de dados/painel/portfolio-objetos.json: 389 objetos (678 desde 25/11/2026) com área, categoria, objeto, despesa, órgão e descrição). A aba 'Já usados pelo gabinete' foi retirada. O link do líder e o Link Gestor continuam com o botão como estava. COMENTÁRIO DO GESTOR (24/11/2026): o balão de observações da emenda mostra o 'Comentário do gestor' (com data e botão apagar, depois de resolver); o ícone do balão ganha um ponto azul quando há comentário do gestor. Quadro das cotas (protótipo J, 24/11/2026): cada cartão mostra '% · R$ indicado de R$ cota', sem a informação repetida (saiu 'para indicar', a pílula livre do cartão geral e a linha mínimo/metade embaixo da barra). Investimento e custeio tem agulha na meta de 70% de investimento; 'capital' virou 'investimento' e as % (investimento, custeio, a definir) fecham 100% do indicado. FUNDAM com subtítulo 'até 50% da cota · demais funções'. PARECER DO GESTOR (24/11/2026): o balão da emenda mostra '✓ Gestor de acordo' (verde) ou '✕ Gestor não está de acordo' (terracota) com o comentário; o ponto no ícone do balão fica verde ou terracota conforme o parecer; 'apagar' limpa parecer e comentário. AJUSTES DA PLANILHA (24/11/2026): município quebra linha; justificativa e objeto justificados, justificativa limitada a 3 linhas com 'ver mais'/'ver menos'; campo 'Recado para o líder' com cerca de 5 linhas por padrão (ajustável); quadro das cotas com uma cor por área (cota total ardósia, Saúde argila, FUNDAM sálvia), igual ao Link Gestor. QUADRO DAS COTAS (25/11/2026): passou para o protótipo P7 · paleta Nórdica (prototipos/cota-visual): cartão branco com 'Cota de R$ x mi' e % indicado com anel; barra Saúde × FUNDAM com vão no centro (Saúde enche da esquerda, FUNDAM da direita, agulha no mínimo da Saúde) e barra Investimento × custeio (investimento da esquerda, custeio da direita, a definir no vão, agulha na meta de 70%); valores R$ x,x mi (%). Cores: Saúde pêssego #D08770, FUNDAM verde-água #8FBCBB, investimento #5E81AC, custeio #88C0D0. Substitui a opção J e as cores por área de 24/11. 25/11/2026: sempre uma linha em branco só (linha começada só com ente/modalidade/função já conta como a linha em branco); cabeçalho da tabela fixo ao rolar; convênio (entidade) nunca leva 'fora do Portfólio' (revisão na planilha e link do líder, com etiqueta 'Convênio'). 25/11/2026: botão '+' verde da barra volta a levar à linha em branco do fim (o card 'Nova emenda' foi testado e descartado; gabinete-ind-novo.js apagado). BALÃO DESCER/SUBIR (25/11/2026): botão redondo escuro no canto inferior direito da planilha. Na 1ª metade da planilha é 'descer' (rola até a linha em branco do fim e põe o cursor no município; some se o fim já está na tela); na 2ª metade é 'subir' (volta ao começo da planilha, na barra de botões; some se o começo já está na tela). Fica acima do balão de avisos quando ele existe. FUNÇÃO 'EDUCAÇÃO ESPECIAL' (25/11/2026): nova função na indicação, com ícone de acessibilidade (cadeira de rodas/PCD), subação 14227 e UO 45021 (FCEE); o Portfólio filtra para a área Educação Especial. Lista de objetos do Portfólio (planilha, card, link do líder, Link Gestor): seções começam fechadas, tocar no título abre/fecha, com pesquisa as seções com resultado ficam abertas (substitui o 'ver mais'). Portfólio atualizado: 678 objetos, 289 incluídos em 25/11/2026 aparecem em verde com 'Novo' até 31/12/2026; 'Pesca e Aquicultura' entra na Agricultura. Ao escolher numa lista, a linha fica no mesmo ponto da tela (trava também no redesenho da linha). QUADRO DA COTA (27/11/2026): os cards Disponível, Livre e Prazo saíram; tudo fica no quadro das cotas — no topo a barra da cota total (cota, prazo com cronômetro e emendas numa linha; indicado num balão preso ao fim do preenchimento; livre embaixo), igual ao Link Gestor, seguida das barras Saúde × FUNDAM e investimento × custeio. BARRA DA COTA v2 (27/11/2026): a cota é o alvo no fim da barra (agulha escura); o preenchimento vai até ela, com tracejado no que falta e o balão do valor preso ao fim; embaixo, como nas outras barras: emendas à esquerda, prazo no meio e a cota à direita com a pílula livre/falta. QUADRO DA COTA v4 (27/11/2026, aprovado: prototipos/quadro-cota-v4): título e prazo fora do cartão; três barras altas e arredondadas, nesta ordem — cota geral (agulha da cota no fim), investimento × custeio (meta 70%), Saúde × FUNDAM (50%) — com o valor e o (%) DENTRO do preenchimento, legenda em cima, caixinha 'livre' e etiquetas embaixo. Mesmo componente (q7vLinha) na planilha, no Link Gestor (também no impresso) e no link do líder (só a barra das emendas com objeto). VALORES EXATOS (27/11/2026): botão '▾ ver valores exatos' no pé do quadro da cota abre uma tabela em reais e centavos (cota, indicado, livre/acima; investimento, custeio, a definir, meta e diferença; Saúde, mínimo, faltam; FUNDAM, teto, acima/livre). No link do líder: cota, com objeto e falta escolher. DOCUMENTO DO RECORTE (27/11/2026): o botão Documento imprime o que está filtrado na planilha (ou a lista inteira): cabeçalho, quadro da cota com as barras (da lista inteira), Pendências (etiqueta diferente de 'Pronto' ou sem objeto, com a nota) e cada emenda completa — etiqueta, área, despesa, valor, objeto, líder · contato, nota para o líder/gestor, respostas do gestor e do líder, observações e justificativa. TABELA/CARTÕES (28/11/2026): interruptor de ícones ao lado do Documento; em cartões, cada linha da planilha vira um cartão com os mesmos campos editáveis e a cor da etiqueta; escolha guardada no navegador. CERTIFICADO DE EMENDA (01/12/2026): no menu da etapa da emenda entram 'Gerar certificado' e 'Gerar certificados do link (N)'; no menu do link, 'Gerar certificados (N)'. Abre caixa de conferência (nome em destaque, objeto, nº da emenda na LOA, orientação, cor do selo) que salva na emenda (gab_itens.cert, migração 125) e abre a página 'Certificado de emenda'. RENOMEADOS: o antigo 'Imprimir certificado' (do link e da emenda) agora é 'Imprimir comprovante de indicação' / 'Imprimir comprovante do link (N)', para não confundir com o certificado novo.",
+                  "quem": "cadastrado",
+                  "dados": "banco: gab_links, gab_link_propostas (migração 103); funções link_abrir, link_salvar e link_enviar; migração 109 (gab_links.tipo 'gestor' e cota; gab_link_propostas com acao/dados/antes e item_id opcional; funções gestor_abrir, gestor_enviar e gestor_desistir para anon)"
+                }
+              ],
+              "nota": "Primeiro bloco do Administrativo (era título próprio até 17/11/2026). O atalho Recursos do topo continua e leva ao Administrativo com o Controle aberto. Filtros principais: Ano, Status, Município, Região, Origem, Mod. e Líder; clicar no título da coluna ordena e filtra por valores, como no Google Planilhas."
+            },
+            {
+              "nome": "Agenda",
+              "status": "pronto",
+              "quem": "cadastrado",
+              "arquivo": "painel/gabinete-agenda.js",
+              "ancora": "corpoAgenda",
+              "dados": "banco: gab_agenda (migração 101); JSON: dados/painel/prazos-casa.json, agenda-alesc.json, sc-aniversarios.json",
+              "nota": "Segundo bloco do Administrativo, depois do Controle de Recursos. Calendário do mês e lista dos próximos 30 dias (ou do dia clicado). Etiquetas: Prazos, Comissões, Plenário, Bases, Equipe, Feriados e datas, Eventos da Casa (desligada por padrão). Prazos das emendas impositivas vêm das Cotas; prazos da Casa do Ato da Mesa 428/2026; feriados calculados. Aniversários das cidades: parcial, 33 de 295 (a Wikipédia limitou as consultas). A equipe cadastra eventos próprios; os dados públicos são só leitura."
+            },
+            {
+              "nome": "RH do gabinete",
+              "status": "pronto",
+              "arquivo": "painel/gabinete-rh.js",
+              "ancora": "function rhDesenhar",
+              "dados": "banco: gab_cargos (migrações 97 e 102, coluna natureza); adm_servidores (Quem está lotado, só admin)",
+              "nota": "Só a equipe do gabinete vê. Dentro: a estrutura pela ALESC (cota de nomeações e Quem está lotado), embutida de Eleições 2026 (novos.html?so=gab) sem título próprio, e a Equipe registrada pelo gabinete: botão +, formulário Nome, Cargo, Natureza (Comissionado, À disposição, Terceirizado, Estagiário ou outra escrita), Valor e Observação, com filtro e totais por natureza. Em Parlamentares o bloco continua Estrutura do gabinete.",
+              "filhos": [
+                {
+                  "nome": "Estrutura pela ALESC (embutida, sem título próprio)",
+                  "status": "pronto",
+                  "quem": "cadastrado",
+                  "arquivo": "painel/gabinete.js",
+                  "ancora": "so=gab",
+                  "nota": "Mudar em Eleições 2026 muda aqui."
+                },
+                {
+                  "nome": "Equipe registrada pelo gabinete",
+                  "status": "pronto",
+                  "quem": "cadastrado",
+                  "arquivo": "painel/gabinete-rh.js",
+                  "ancora": "Equipe registrada"
+                }
+              ],
+              "quem": "cadastrado"
+            }
+          ],
+          "nota": "Controle de Recursos, Agenda do mandato e RH do gabinete (equipe registrada e estrutura pela ALESC)."
         },
         {
-         "nome": "Outros deputados",
-         "status": "pronto",
-         "arquivo": "painel/gabinete.js",
-         "ancora": "Outros deputad",
-         "quem": "cadastrado"
+          "nome": "Processo legislativo",
+          "status": "construcao",
+          "quem": "cadastrado",
+          "arquivo": "painel/gabinete.js",
+          "ancora": "Processo legislativo",
+          "nota": "Primeiro bloco no ar: Comissões · proposições em tramitação. Os demais blocos do processo legislativo ainda estão planejados.",
+          "filhos": [
+            {
+              "nome": "Comissões · proposições em tramitação",
+              "status": "pronto",
+              "quem": "cadastrado",
+              "arquivo": "painel/gabinete-comissoes.js",
+              "ancora": "Comissões · proposições em tramitação",
+              "dados": "dados/painel/alesc-comissoes-tram.json (gerado toda noite por ferramentas/comissoes/rotina.mjs, passo 4 da tarefa das 22h30; o bruto alesc-tramitacao.json fica fora do git) e dados/painel/alesc-comissoes-resumos.json (resumos escritos a partir do texto do projeto; regras em ferramentas/comissoes/RESUMOS.md; um arquivo por proposição em ferramentas/comissoes/resumos/; textos baixados por ferramentas/comissoes/textos.mjs, cache fora do git; a rotina das 22h30 baixa os textos novos e a tarefa agendada escreve até 25 resumos novos por noite)",
+              "nota": "Números (em tramitação, com/sem relator, mais de 90 dias, já aprovadas em 1 ou mais comissões), faixa das comissões clicável, filtros (busca, tipo, tema em níveis, relator, autor, tempo na comissão), lista ordenável com o caminho nas comissões e a coluna 'Na Assembleia' (dias desde o protocolo, ordem padrão). Visões: Lista e 'Por comissão' (colunas por comissão, ordenadas pelo tempo na casa). Clicar numa proposição abre o detalhe no padrão do Controle de Recursos: situação, link e-Legis, manchete e resumo, temas (ex.: Tributação e finanças › ICMS › Isenção), anel de dias na comissão, barra das comissões (verde aprovou, cinza agora, branco falta), barra de tempo por etapa, quadros (impacto fiscal, norma, relator, protocolo, dispositivos, avanço), 'O que muda', 'Por quê' com fundamentos, linha do tempo e documentos relacionados; botão de imprimir a ficha. Botão Imprimir no topo: relatório A4 no padrão do Controle (lista; opção lista + fichas, até 60 proposições). Corrigido: 177 proposições mostravam a mesma comissão duas vezes; 'voltou' só aparece quando voltou de fato (12 casos, emenda na CCJ). Leitura, nada é gravado. Protótipo: prototipos/comissoes-tramitacao/painel.html (Artifact 1YxSqZ9HV3EGLn2gXXPnKs). FUTURO (23/11/2026): etiqueta 'Futuro' na barra de filtros, ao lado de Lista / Por comissão. Ligada, mostra no fim da lista a seção 'Propostas designadas para esta comissão': proposições já distribuídas para a comissão escolhida na faixa que ainda não chegaram nela, em dois grupos, 'Próxima parada' (esta é a próxima comissão do caminho) e 'Mais adiante' (passam antes por outras), 30 por vez com 'Mostrar mais'. Valem os filtros de tipo, tema, autor e busca; sem comissão escolhida, pede para escolher uma. Leitura, nada é gravado. AJUSTES (23/11/2026): a busca da barra de filtros virou só o ícone da lupa, que abre o campo ao tocar. No detalhe, o quadro Dispositivos mostra só quantos artigos são (sem as etiquetas Art. 1º…). A linha do tempo tem ícone padrão por tipo de passo (protocolo, chegada, relator com bonequinho, parecer, requerimento, diligência, vista…) e dá um degrau para a direita a cada comissão nova. Os quadros 'Avanço nas comissões' e 'Relator' viraram um só, 'Relator e votação': relator da comissão atual e, para cada votação de parecer, os membros da comissão em bolinhas com os votos contrários em vermelho (membros lidos de dados/painel/alesc-comissoes.json; o e-Legis não informa os presentes). A visão 'Gráfico' das comissões (3ª versão, 23/11/2026) é um mapa de calor do volume parado: linhas = relator ('Aguardando relator' no topo, os 14 com mais proposições e 'ver todos'); colunas = tempo na comissão (até 30 dias, 31 a 90, 91 a 180, 181 a 365, 1 a 2 anos, mais de 2 anos); cada célula traz o número, em um só tom de azul (mais forte = mais volume); totais por linha e por coluna; seletor da comissão no alto (ou todas). Tocar numa célula filtra a lista por relator + faixa; tocar no nome filtra só o relator, e no título da coluna só a faixa. REVISÃO (23/11/2026): a visão 'Por comissão' (colunas) e o seletor Lista | Por comissão saíram; fica só a lista. O seletor das comissões agora se chama Card | Tempo | Ranking (era Cartões | Gráfico | Ranking), maior e em destaque. 'Tempo' é o mapa de calor descrito acima como 'Gráfico', com o interruptor Relatoria | Vista: em Vista, linhas = deputado que pediu vista, colunas = tempo em vista, e embaixo o bloco 'Pedidos de vista por semestre' (todos os pedidos registrados, abertos e já devolvidos). Na barra de filtros, os rótulos Tipo, Tema, Relator, Autor e 'Na comissão há' viraram ícones, e Imprimir é só o ícone. DETALHE DA COMISSÃO (23/11/2026): na visão Card, tocar num card filtra a lista e abre no topo o detalhe da comissão: sigla e nome, presidente, vice, membros e partidos; números de agora (em tramitação, aguardando relator, em vista, média de dias, há mais de 1 ano); tabela por ano (antes de 2023 e 2023–2026) com chegaram à comissão, aprovadas aqui, ainda paradas (pelo ano de chegada) e reuniões; quem mais relatou desde 2023, com relatorias abertas agora; e o aviso de que os números por ano contam só as proposições que ainda tramitam. O × fecha e tira o filtro. Fontes: dados/painel/alesc-comissoes-tram.json e alesc-comissoes.json. VISTA E RELATÓRIO (23/11/2026): na barra do tempo (lista e detalhe) o pedido de vista aparece em amarelo; a vista aberta é o trecho amarelo no fim e as vistas anteriores aparecem como marca amarela no ponto em que foram pedidas. No relatório impresso cada proposição ganhou a linha do tempo (mesma barra da tela, vista em amarelo) na lista e na ficha, com legenda; no menu da impressão há a opção 'Quadro relator × tempo no final' (ou vista × tempo, conforme o interruptor), que acrescenta o quadro feito com as proposições do recorte atual. ONDE ESTÁ (25/11/2026): novo filtro 'Onde está' (Nas comissões / Fora das comissões / Todas). Passa a listar também as 433 proposições fora das comissões (Expediente, Coord. Comissões, Gabinete, Dir. Legislativa, Secretaria...), inclusive as do Governador; o cartão mostra local · situação e comissões pendentes; o relatório impresso mostra 'fora das comissões · setor' no lugar da barra de tempo. Coleta: ferramentas/comissoes/tramitacao.mjs agora detalha todas as não arquivadas. RELATÓRIO + FUTURO: com 'Futuro' ligado, o relatório impresso ganha no fim a seção 'Propostas designadas para a comissão' (Próxima parada e Mais adiante). PAUTAS (01/12/2026): novo bloco 'Pautas' no topo (painel/gabinete-pautas.js) lista as pautas do gabinete (pauta de reunião importada ou montada à mão) com Abrir, Copiar link e Apagar; '+ Nova pauta' liga a seleção (tocar nas proposições marca/desmarca; a barra embaixo cria a pauta e copia o link). No detalhe de cada proposição, botão 'Copiar link do resumo'. Tabela gab_pautas (migração 126)."
+            },
+            {
+              "nome": "Pautas (bloco dentro de Comissões)",
+              "status": "pronto",
+              "quem": "gabinete",
+              "arquivo": "painel/gabinete-pautas.js",
+              "ancora": "Processo legislativo › Pautas",
+              "dados": "banco: gab_pautas (migração 126)",
+              "nota": "Lista, cria, copia o link e apaga pautas; os links abrem a página 'Pauta / resumo compartilhado'."
+            }
+          ]
         },
         {
-         "nome": "Indicar (planilha de indicação e links dos líderes)",
-         "status": "pronto",
-         "arquivo": "painel/gabinete-indicar.js",
-         "ancora": "function",
-         "nota": "Botão 'Links' ao lado de Colunas abre o quadro dos links, por líder, por contato e avulsos (um botão por nome com % preenchido; menu: copiar, WhatsApp, abrir para acompanhar, mudar prazo, fechar/reabrir; '+ link · líder' e '+ link avulso'). Coluna 'Etapa' com ícone único (gerado, aberto, preenchido, enviado, aceito), legenda e links ao tocar. Proposta do líder em azul embaixo do objeto, com ✓ aceitar (grava na emenda) e ✕ recusar. Botão '+' verde no topo da barra (antes de Etiquetas) inclui linha, igual ao 'Incluir linha' do fim da tabela; com filtro ligado, tira o filtro e abre a linha nova. Botão 'Colunas' liga/desliga colunas (guardado no navegador). Colunas 'Líder e contato' (líder = quem indicou; contato = quem toca o processo, vira Técnico no Controle) e 'Observações' (o mesmo balão do Controle; as anotações começam aqui e vão junto ao fechar a lista). Coluna 'Etiqueta' (como as listas coloridas do Google Planilhas: a equipe cria etiquetas com nome e cor de uma paleta, renomeia e apaga; a linha fica tingida na cor; também dentro das Observações; migrações 104 e 105). Balão de Observações pode ser pintado de vermelho, amarelo ou verde (lembrete, independente da etiqueta; filtro no título Obs.; migração 106). Filtros nos títulos das colunas, como no Controle (lista de valores com pesquisa). Ente em cima e modalidade/função/despesa embaixo, com marcador claro quando preenchidos. Orientações longas viraram o botão 'i' (cota fixa e lista fechada). Certificado de indicação por link (A4, padrão do impresso do Controle: envio, cada emenda com a situação, declaração, assinaturas e código), em 'Imprimir certificado' no menu do link e na Etapa. Código dos links em painel/gabinete-ind-links.js. Só para a equipe do gabinete; Leitor só consulta e não vê Indicar. A página que o líder usa é 'Indicar com o líder (link público)'. LINK GESTOR (22/11/2026): no quadro Links entra a seção 'Link Gestor' no topo (gerar, copiar, WhatsApp, abrir, prazo, fechar/reabrir, apagar, Revisar), um link por lista para alguém de confiança ver e editar a lista inteira. Na planilha aparece um aviso azul 'Revisar' e, na linha da emenda, a proposta (alterada/excluir) com ✓ ✕; o quadro Revisar traz todas (inclusive novas) com ✓ ✕ por linha e aceitar/recusar todas. Código em painel/gabinete-ind-gestor.js. A página que a pessoa usa é 'Gestor da lista (link público)'. LINK DO LÍDER TRANCA AO ENVIAR (23/11/2026): depois que o líder envia, o link fica trancado e só reabre com autorização do gabinete (migração 113). AJUSTES (23/11/2026): a coluna 'Etiqueta' saiu; etiqueta e observação ficam na mesma área, a coluna 'Etiqueta e observações' (título Obs.). O balão é o bloco de notas e ganha a cor e o nome da etiqueta; tocar abre a janela com as etiquetas da lista no topo (tocar escolhe ou tira; '+ nova / editar' cria, renomeia, troca a cor e apaga) e as anotações embaixo. As 3 cores fixas do balão (vermelho, amarelo, verde; migração 106) saíram da janela: a cor antiga só aparece em emendas que ainda não têm etiqueta. O filtro do título Obs. passou a ser 'Etiqueta e Observações'. Com filtro ligado, o rodapé da planilha soma só os itens filtrados. Justificativa vazia mostra uma sugestão em cinza quando há modalidade e objeto ('usar a sugestão'). RECADO PARA O LÍDER (23/11/2026): na janela do balão (etiquetas e observações) há o campo 'Recado para o líder'; o que for escrito ali aparece no link do líder, e as observações internas continuam só do gabinete. BALÃO E ETIQUETAS (23/11/2026): o balão das observações voltou a ser só o ícone, pintado na cor da etiqueta (saiu a pílula com o nome). Novo botão 'Etiquetas' na barra (ao lado de Justificativa) liga e desliga a coluna Etiqueta (vem desligada). 'Incluir linha' aparece mesmo com filtro ligado: o toque tira o filtro e abre a linha nova. BOTÃO PORTFÓLIO (23/11/2026): o botão saiu da barra; agora 'Baixar Portfólio' fica dentro da janela de escolha do objeto, à direita da aba Portfólio, e baixa a lista de objetos (portfolio-emendas.csv, gerado de dados/painel/portfolio-objetos.json: 389 objetos (678 desde 25/11/2026) com área, categoria, objeto, despesa, órgão e descrição). A aba 'Já usados pelo gabinete' foi retirada. O link do líder e o Link Gestor continuam com o botão como estava. COMENTÁRIO DO GESTOR (24/11/2026): o balão de observações da emenda mostra o 'Comentário do gestor' (com data e botão apagar, depois de resolver); o ícone do balão ganha um ponto azul quando há comentário do gestor. Quadro das cotas (protótipo J, 24/11/2026): cada cartão mostra '% · R$ indicado de R$ cota', sem a informação repetida (saiu 'para indicar', a pílula livre do cartão geral e a linha mínimo/metade embaixo da barra). Investimento e custeio tem agulha na meta de 70% de investimento; 'capital' virou 'investimento' e as % (investimento, custeio, a definir) fecham 100% do indicado. FUNDAM com subtítulo 'até 50% da cota · demais funções'. PARECER DO GESTOR (24/11/2026): o balão da emenda mostra '✓ Gestor de acordo' (verde) ou '✕ Gestor não está de acordo' (terracota) com o comentário; o ponto no ícone do balão fica verde ou terracota conforme o parecer; 'apagar' limpa parecer e comentário. AJUSTES DA PLANILHA (24/11/2026): município quebra linha; justificativa e objeto justificados, justificativa limitada a 3 linhas com 'ver mais'/'ver menos'; campo 'Recado para o líder' com cerca de 5 linhas por padrão (ajustável); quadro das cotas com uma cor por área (cota total ardósia, Saúde argila, FUNDAM sálvia), igual ao Link Gestor. QUADRO DAS COTAS (25/11/2026): passou para o protótipo P7 · paleta Nórdica (prototipos/cota-visual): cartão branco com 'Cota de R$ x mi' e % indicado com anel; barra Saúde × FUNDAM com vão no centro (Saúde enche da esquerda, FUNDAM da direita, agulha no mínimo da Saúde) e barra Investimento × custeio (investimento da esquerda, custeio da direita, a definir no vão, agulha na meta de 70%); valores R$ x,x mi (%). Cores: Saúde pêssego #D08770, FUNDAM verde-água #8FBCBB, investimento #5E81AC, custeio #88C0D0. Substitui a opção J e as cores por área de 24/11. 25/11/2026: sempre uma linha em branco só (linha começada só com ente/modalidade/função já conta como a linha em branco); cabeçalho da tabela fixo ao rolar; convênio (entidade) nunca leva 'fora do Portfólio' (revisão na planilha e link do líder, com etiqueta 'Convênio'). 25/11/2026: botão '+' verde da barra volta a levar à linha em branco do fim (o card 'Nova emenda' foi testado e descartado; gabinete-ind-novo.js apagado). BALÃO DESCER/SUBIR (25/11/2026): botão redondo escuro no canto inferior direito da planilha. Na 1ª metade da planilha é 'descer' (rola até a linha em branco do fim e põe o cursor no município; some se o fim já está na tela); na 2ª metade é 'subir' (volta ao começo da planilha, na barra de botões; some se o começo já está na tela). Fica acima do balão de avisos quando ele existe. FUNÇÃO 'EDUCAÇÃO ESPECIAL' (25/11/2026): nova função na indicação, com ícone de acessibilidade (cadeira de rodas/PCD), subação 14227 e UO 45021 (FCEE); o Portfólio filtra para a área Educação Especial. Lista de objetos do Portfólio (planilha, card, link do líder, Link Gestor): seções começam fechadas, tocar no título abre/fecha, com pesquisa as seções com resultado ficam abertas (substitui o 'ver mais'). Portfólio atualizado: 678 objetos, 289 incluídos em 25/11/2026 aparecem em verde com 'Novo' até 31/12/2026; 'Pesca e Aquicultura' entra na Agricultura. Ao escolher numa lista, a linha fica no mesmo ponto da tela (trava também no redesenho da linha). QUADRO DA COTA (27/11/2026): os cards Disponível, Livre e Prazo saíram; tudo fica no quadro das cotas — no topo a barra da cota total (cota, prazo com cronômetro e emendas numa linha; indicado num balão preso ao fim do preenchimento; livre embaixo), igual ao Link Gestor, seguida das barras Saúde × FUNDAM e investimento × custeio. BARRA DA COTA v2 (27/11/2026): a cota é o alvo no fim da barra (agulha escura); o preenchimento vai até ela, com tracejado no que falta e o balão do valor preso ao fim; embaixo, como nas outras barras: emendas à esquerda, prazo no meio e a cota à direita com a pílula livre/falta. QUADRO DA COTA v4 (27/11/2026, aprovado: prototipos/quadro-cota-v4): título e prazo fora do cartão; três barras altas e arredondadas, nesta ordem — cota geral (agulha da cota no fim), investimento × custeio (meta 70%), Saúde × FUNDAM (50%) — com o valor e o (%) DENTRO do preenchimento, legenda em cima, caixinha 'livre' e etiquetas embaixo. Mesmo componente (q7vLinha) na planilha, no Link Gestor (também no impresso) e no link do líder (só a barra das emendas com objeto). VALORES EXATOS (27/11/2026): botão '▾ ver valores exatos' no pé do quadro da cota abre uma tabela em reais e centavos (cota, indicado, livre/acima; investimento, custeio, a definir, meta e diferença; Saúde, mínimo, faltam; FUNDAM, teto, acima/livre). No link do líder: cota, com objeto e falta escolher. DOCUMENTO DO RECORTE (27/11/2026): o botão Documento imprime o que está filtrado na planilha (ou a lista inteira): cabeçalho, quadro da cota com as barras (da lista inteira), Pendências (etiqueta diferente de 'Pronto' ou sem objeto, com a nota) e cada emenda completa — etiqueta, área, despesa, valor, objeto, líder · contato, nota para o líder/gestor, respostas do gestor e do líder, observações e justificativa. TABELA/CARTÕES (28/11/2026): interruptor de ícones ao lado do Documento; em cartões, cada linha da planilha vira um cartão com os mesmos campos editáveis e a cor da etiqueta; escolha guardada no navegador. CERTIFICADO DE EMENDA (01/12/2026): no menu da etapa da emenda entram 'Gerar certificado' e 'Gerar certificados do link (N)'; no menu do link, 'Gerar certificados (N)'. Abre caixa de conferência (nome em destaque, objeto, nº da emenda na LOA, orientação, cor do selo) que salva na emenda (gab_itens.cert, migração 125) e abre a página 'Certificado de emenda'. RENOMEADOS: o antigo 'Imprimir certificado' (do link e da emenda) agora é 'Imprimir comprovante de indicação' / 'Imprimir comprovante do link (N)', para não confundir com o certificado novo.",
-         "quem": "cadastrado",
-         "dados": "banco: gab_links, gab_link_propostas (migração 103); funções link_abrir, link_salvar e link_enviar; migração 109 (gab_links.tipo 'gestor' e cota; gab_link_propostas com acao/dados/antes e item_id opcional; funções gestor_abrir, gestor_enviar e gestor_desistir para anon)"
+          "nome": "Eleitoral",
+          "status": "pronto",
+          "quem": "cadastrado",
+          "arquivo": "painel/gabinete.js",
+          "ancora": "so=ele",
+          "nota": "O Eleitoral de Eleições 2026 (painel completo do parlamentar), embutido: novos.html?so=ele."
+        },
+        {
+          "nome": "Mailing",
+          "status": "planejado",
+          "quem": "gabinete",
+          "arquivo": "painel/gabinete.js",
+          "ancora": "\"Mailing\"",
+          "nota": " Se for privado, só para a equipe do gabinete."
+        },
+        {
+          "nome": "ALESC (Transparência)",
+          "status": "pronto",
+          "quem": "cadastrado",
+          "arquivo": "painel/gabinete.js",
+          "ancora": "corpoAlesc",
+          "dados": "Transparência da ALESC e normas",
+          "nota": "O que a Assembleia divulga sobre o mandato. Leitura, nada é gravado. É o último título da página (depois de Mailing), com o atalho ALESC no alto.",
+          "filhos": [
+            {
+              "nome": "Diário ALESC (movimentação diária e atos da Mesa)",
+              "status": "pronto",
+              "quem": "admin",
+              "arquivo": "painel/gabinete-diario.js",
+              "ancora": "corpoDiario",
+              "dados": "banco: adm_atos, adm_ato_pessoas (rotina do Diário, 22h30)",
+              "nota": "Fica no topo, acima dos blocos embutidos; só admin (os demais não veem). Uma ficha por edição, da mais recente para a mais antiga: Nomeações, Exonerações, À disposição e cessões, Nível salarial, Outros atos funcionais e Atos da Mesa e administrativos. Marcar como lido leva a edição para Lidas (só neste navegador); consulta 3 semanas por vez com Carregar mais. O nome abre o perfil do servidor."
+            },
+            {
+              "nome": "Blocos embutidos de Eleições 2026 › Administrativo (sem Estrutura do gabinete)",
+              "status": "pronto",
+              "arquivo": "painel/gabinete.js",
+              "ancora": "so=adm&sem=gab",
+              "nota": "Subsídio e verbas do parlamentar, Verbas indenizatórias, Liderança (era Liderança do PSD), Transparência (estrutura da Casa e Duodécimo), O mandato em números. Mesmo código da Eleições 2026: mudar lá muda aqui. Não confundir com Transparência SC (Controle de Recursos)."
+            }
+          ]
         }
-       ],
-       "nota": "Primeiro bloco do Administrativo (era título próprio até 17/11/2026). O atalho Recursos do topo continua e leva ao Administrativo com o Controle aberto. Filtros principais: Ano, Status, Município, Região, Origem, Mod. e Líder; clicar no título da coluna ordena e filtra por valores, como no Google Planilhas."
-      },
-      {
-       "nome": "Agenda",
-       "status": "pronto",
-       "quem": "cadastrado",
-       "arquivo": "painel/gabinete-agenda.js",
-       "ancora": "corpoAgenda",
-       "dados": "banco: gab_agenda (migração 101); JSON: dados/painel/prazos-casa.json, agenda-alesc.json, sc-aniversarios.json",
-       "nota": "Segundo bloco do Administrativo, depois do Controle de Recursos. Calendário do mês e lista dos próximos 30 dias (ou do dia clicado). Etiquetas: Prazos, Comissões, Plenário, Bases, Equipe, Feriados e datas, Eventos da Casa (desligada por padrão). Prazos das emendas impositivas vêm das Cotas; prazos da Casa do Ato da Mesa 428/2026; feriados calculados. Aniversários das cidades: parcial, 33 de 295 (a Wikipédia limitou as consultas). A equipe cadastra eventos próprios; os dados públicos são só leitura."
-      },
-      {
-       "nome": "RH do gabinete",
-       "status": "pronto",
-       "arquivo": "painel/gabinete-rh.js",
-       "ancora": "function rhDesenhar",
-       "dados": "banco: gab_cargos (migrações 97 e 102, coluna natureza); adm_servidores (Quem está lotado, só admin)",
-       "nota": "Só a equipe do gabinete vê. Dentro: a estrutura pela ALESC (cota de nomeações e Quem está lotado), embutida de Eleições 2026 (novos.html?so=gab) sem título próprio, e a Equipe registrada pelo gabinete: botão +, formulário Nome, Cargo, Natureza (Comissionado, À disposição, Terceirizado, Estagiário ou outra escrita), Valor e Observação, com filtro e totais por natureza. Em Parlamentares o bloco continua Estrutura do gabinete.",
-       "filhos": [
+      ]
+    },
+    {
+      "id": "certificado",
+      "nome": "Certificado de emenda",
+      "url": "painel/certificado.html",
+      "quem": "gabinete",
+      "status": "pronto",
+      "arquivo": "painel/certificado.html",
+      "ancora": "certificado",
+      "dados": "banco: gab_itens.cert (migração 125); imagens em painel/certificado/ (fundo-horizontal.webp, fundo-vertical.webp, logo.svg, assinatura.png); selo em painel/certificado-selo.js",
+      "nota": "Certificado A4 (horizontal ou vertical) para entregar ao município ou entidade: fundo artístico, selo de cera 'Napo', CERTIFICADO · NAPOLEÃO BERNARDES, beneficiário, valor, objeto, LOA · emenda · área e assinatura. Abre a partir do Gabinete › Indicação (menu 'Gerar certificado'). Padrão visual em DESIGN-CERTIFICADO.md. Não confundir com o 'comprovante de indicação' (documento antigo de confirmação de envio do link)."
+    },
+    {
+      "id": "rotinas",
+      "nome": "Rotinas automáticas (bastidor)",
+      "quem": "admin",
+      "status": "pronto",
+      "arquivo": "ferramentas/diario/rotina.mjs",
+      "ancora": "async function diario",
+      "nota": "Não é tela: atualiza os dados que as telas usam.",
+      "filhos": [
         {
-         "nome": "Estrutura pela ALESC (embutida, sem título próprio)",
-         "status": "pronto",
-         "quem": "cadastrado",
-         "arquivo": "painel/gabinete.js",
-         "ancora": "so=gab",
-         "nota": "Mudar em Eleições 2026 muda aqui."
+          "nome": "Diário da Assembleia: todo dia 22h30",
+          "status": "pronto",
+          "arquivo": "ferramentas/diario/rotina.mjs",
+          "ancora": "async function diario",
+          "dados": "tarefa agendada alesc-diario-servidores"
         },
         {
-         "nome": "Equipe registrada pelo gabinete",
-         "status": "pronto",
-         "quem": "cadastrado",
-         "arquivo": "painel/gabinete-rh.js",
-         "ancora": "Equipe registrada"
+          "nome": "Portal da transparência: todo dia 10",
+          "status": "pronto",
+          "arquivo": "ferramentas/diario/rotina.mjs",
+          "ancora": "async function portal",
+          "dados": "tarefa agendada alesc-portal-servidores"
+        },
+        {
+          "nome": "Emendas públicas (gabinete): todo dia",
+          "status": "pronto",
+          "arquivo": "ferramentas/sync_emendas.py",
+          "ancora": "def"
+        },
+        {
+          "nome": "Agenda da Assembleia: todo dia 22h30",
+          "status": "pronto",
+          "quem": "admin",
+          "arquivo": "ferramentas/agenda/agenda.mjs",
+          "ancora": "agenda",
+          "dados": "gera dados/painel/agenda-alesc.json; roda dentro da tarefa alesc-diario-servidores"
         }
-       ],
-       "quem": "cadastrado"
-      }
-     ],
-     "nota": "Controle de Recursos, Agenda do mandato e RH do gabinete (equipe registrada e estrutura pela ALESC)."
+      ]
     },
     {
-     "nome": "Processo legislativo",
-     "status": "construcao",
-     "quem": "cadastrado",
-     "arquivo": "painel/gabinete.js",
-     "ancora": "Processo legislativo",
-     "nota": "Primeiro bloco no ar: Comissões · proposições em tramitação. Os demais blocos do processo legislativo ainda estão planejados.",
-     "filhos": [
-      {
-       "nome": "Comissões · proposições em tramitação",
-       "status": "pronto",
-       "quem": "cadastrado",
-       "arquivo": "painel/gabinete-comissoes.js",
-       "ancora": "Comissões · proposições em tramitação",
-       "dados": "dados/painel/alesc-comissoes-tram.json (gerado toda noite por ferramentas/comissoes/rotina.mjs, passo 4 da tarefa das 22h30; o bruto alesc-tramitacao.json fica fora do git) e dados/painel/alesc-comissoes-resumos.json (resumos escritos a partir do texto do projeto; regras em ferramentas/comissoes/RESUMOS.md; um arquivo por proposição em ferramentas/comissoes/resumos/; textos baixados por ferramentas/comissoes/textos.mjs, cache fora do git; a rotina das 22h30 baixa os textos novos e a tarefa agendada escreve até 25 resumos novos por noite)",
-       "nota": "Números (em tramitação, com/sem relator, mais de 90 dias, já aprovadas em 1 ou mais comissões), faixa das comissões clicável, filtros (busca, tipo, tema em níveis, relator, autor, tempo na comissão), lista ordenável com o caminho nas comissões e a coluna 'Na Assembleia' (dias desde o protocolo, ordem padrão). Visões: Lista e 'Por comissão' (colunas por comissão, ordenadas pelo tempo na casa). Clicar numa proposição abre o detalhe no padrão do Controle de Recursos: situação, link e-Legis, manchete e resumo, temas (ex.: Tributação e finanças › ICMS › Isenção), anel de dias na comissão, barra das comissões (verde aprovou, cinza agora, branco falta), barra de tempo por etapa, quadros (impacto fiscal, norma, relator, protocolo, dispositivos, avanço), 'O que muda', 'Por quê' com fundamentos, linha do tempo e documentos relacionados; botão de imprimir a ficha. Botão Imprimir no topo: relatório A4 no padrão do Controle (lista; opção lista + fichas, até 60 proposições). Corrigido: 177 proposições mostravam a mesma comissão duas vezes; 'voltou' só aparece quando voltou de fato (12 casos, emenda na CCJ). Leitura, nada é gravado. Protótipo: prototipos/comissoes-tramitacao/painel.html (Artifact 1YxSqZ9HV3EGLn2gXXPnKs). FUTURO (23/11/2026): etiqueta 'Futuro' na barra de filtros, ao lado de Lista / Por comissão. Ligada, mostra no fim da lista a seção 'Propostas designadas para esta comissão': proposições já distribuídas para a comissão escolhida na faixa que ainda não chegaram nela, em dois grupos, 'Próxima parada' (esta é a próxima comissão do caminho) e 'Mais adiante' (passam antes por outras), 30 por vez com 'Mostrar mais'. Valem os filtros de tipo, tema, autor e busca; sem comissão escolhida, pede para escolher uma. Leitura, nada é gravado. AJUSTES (23/11/2026): a busca da barra de filtros virou só o ícone da lupa, que abre o campo ao tocar. No detalhe, o quadro Dispositivos mostra só quantos artigos são (sem as etiquetas Art. 1º…). A linha do tempo tem ícone padrão por tipo de passo (protocolo, chegada, relator com bonequinho, parecer, requerimento, diligência, vista…) e dá um degrau para a direita a cada comissão nova. Os quadros 'Avanço nas comissões' e 'Relator' viraram um só, 'Relator e votação': relator da comissão atual e, para cada votação de parecer, os membros da comissão em bolinhas com os votos contrários em vermelho (membros lidos de dados/painel/alesc-comissoes.json; o e-Legis não informa os presentes). A visão 'Gráfico' das comissões (3ª versão, 23/11/2026) é um mapa de calor do volume parado: linhas = relator ('Aguardando relator' no topo, os 14 com mais proposições e 'ver todos'); colunas = tempo na comissão (até 30 dias, 31 a 90, 91 a 180, 181 a 365, 1 a 2 anos, mais de 2 anos); cada célula traz o número, em um só tom de azul (mais forte = mais volume); totais por linha e por coluna; seletor da comissão no alto (ou todas). Tocar numa célula filtra a lista por relator + faixa; tocar no nome filtra só o relator, e no título da coluna só a faixa. REVISÃO (23/11/2026): a visão 'Por comissão' (colunas) e o seletor Lista | Por comissão saíram; fica só a lista. O seletor das comissões agora se chama Card | Tempo | Ranking (era Cartões | Gráfico | Ranking), maior e em destaque. 'Tempo' é o mapa de calor descrito acima como 'Gráfico', com o interruptor Relatoria | Vista: em Vista, linhas = deputado que pediu vista, colunas = tempo em vista, e embaixo o bloco 'Pedidos de vista por semestre' (todos os pedidos registrados, abertos e já devolvidos). Na barra de filtros, os rótulos Tipo, Tema, Relator, Autor e 'Na comissão há' viraram ícones, e Imprimir é só o ícone. DETALHE DA COMISSÃO (23/11/2026): na visão Card, tocar num card filtra a lista e abre no topo o detalhe da comissão: sigla e nome, presidente, vice, membros e partidos; números de agora (em tramitação, aguardando relator, em vista, média de dias, há mais de 1 ano); tabela por ano (antes de 2023 e 2023–2026) com chegaram à comissão, aprovadas aqui, ainda paradas (pelo ano de chegada) e reuniões; quem mais relatou desde 2023, com relatorias abertas agora; e o aviso de que os números por ano contam só as proposições que ainda tramitam. O × fecha e tira o filtro. Fontes: dados/painel/alesc-comissoes-tram.json e alesc-comissoes.json. VISTA E RELATÓRIO (23/11/2026): na barra do tempo (lista e detalhe) o pedido de vista aparece em amarelo; a vista aberta é o trecho amarelo no fim e as vistas anteriores aparecem como marca amarela no ponto em que foram pedidas. No relatório impresso cada proposição ganhou a linha do tempo (mesma barra da tela, vista em amarelo) na lista e na ficha, com legenda; no menu da impressão há a opção 'Quadro relator × tempo no final' (ou vista × tempo, conforme o interruptor), que acrescenta o quadro feito com as proposições do recorte atual. ONDE ESTÁ (25/11/2026): novo filtro 'Onde está' (Nas comissões / Fora das comissões / Todas). Passa a listar também as 433 proposições fora das comissões (Expediente, Coord. Comissões, Gabinete, Dir. Legislativa, Secretaria...), inclusive as do Governador; o cartão mostra local · situação e comissões pendentes; o relatório impresso mostra 'fora das comissões · setor' no lugar da barra de tempo. Coleta: ferramentas/comissoes/tramitacao.mjs agora detalha todas as não arquivadas. RELATÓRIO + FUTURO: com 'Futuro' ligado, o relatório impresso ganha no fim a seção 'Propostas designadas para a comissão' (Próxima parada e Mais adiante)."
-      }
-     ]
-    },
-    {
-     "nome": "Eleitoral",
-     "status": "pronto",
-     "quem": "cadastrado",
-     "arquivo": "painel/gabinete.js",
-     "ancora": "so=ele",
-     "nota": "O Eleitoral de Eleições 2026 (painel completo do parlamentar), embutido: novos.html?so=ele."
-    },
-    {
-     "nome": "Mailing",
-     "status": "planejado",
-     "quem": "gabinete",
-     "arquivo": "painel/gabinete.js",
-     "ancora": "\"Mailing\"",
-     "nota": " Se for privado, só para a equipe do gabinete."
-    },
-    {
-     "nome": "ALESC (Transparência)",
-     "status": "pronto",
-     "quem": "cadastrado",
-     "arquivo": "painel/gabinete.js",
-     "ancora": "corpoAlesc",
-     "dados": "Transparência da ALESC e normas",
-     "nota": "O que a Assembleia divulga sobre o mandato. Leitura, nada é gravado. É o último título da página (depois de Mailing), com o atalho ALESC no alto.",
-     "filhos": [
-      {
-       "nome": "Diário ALESC (movimentação diária e atos da Mesa)",
-       "status": "pronto",
-       "quem": "admin",
-       "arquivo": "painel/gabinete-diario.js",
-       "ancora": "corpoDiario",
-       "dados": "banco: adm_atos, adm_ato_pessoas (rotina do Diário, 22h30)",
-       "nota": "Fica no topo, acima dos blocos embutidos; só admin (os demais não veem). Uma ficha por edição, da mais recente para a mais antiga: Nomeações, Exonerações, À disposição e cessões, Nível salarial, Outros atos funcionais e Atos da Mesa e administrativos. Marcar como lido leva a edição para Lidas (só neste navegador); consulta 3 semanas por vez com Carregar mais. O nome abre o perfil do servidor."
-      },
-      {
-       "nome": "Blocos embutidos de Eleições 2026 › Administrativo (sem Estrutura do gabinete)",
-       "status": "pronto",
-       "arquivo": "painel/gabinete.js",
-       "ancora": "so=adm&sem=gab",
-       "nota": "Subsídio e verbas do parlamentar, Verbas indenizatórias, Liderança (era Liderança do PSD), Transparência (estrutura da Casa e Duodécimo), O mandato em números. Mesmo código da Eleições 2026: mudar lá muda aqui. Não confundir com Transparência SC (Controle de Recursos)."
-      }
-     ]
+      "id": "pauta",
+      "nome": "Pauta / resumo compartilhado",
+      "url": "painel/pauta.html?c=CÓDIGO",
+      "quem": "visitante",
+      "status": "pronto",
+      "arquivo": "painel/pauta.html",
+      "ancora": "pauta_abrir",
+      "dados": "banco: função pauta_abrir (migração 126), só leitura",
+      "nota": "Abre SEM LOGIN para qualquer pessoa com o link (só leitura). Padrão do relatório impresso de pautas: pauta primeiro, resumos com ementa, tópicos, emendas, 'o que deixa de valer'; comissões em verde quando já deram parecer. Criada em Gabinete › Processo legislativo › Comissões › Pautas."
     }
-   ]
-  },
-  {
-   "id": "certificado",
-   "nome": "Certificado de emenda",
-   "url": "painel/certificado.html",
-   "quem": "gabinete",
-   "status": "pronto",
-   "arquivo": "painel/certificado.html",
-   "ancora": "certificado",
-   "dados": "banco: gab_itens.cert (migração 125); imagens em painel/certificado/ (fundo-horizontal.webp, fundo-vertical.webp, logo.svg, assinatura.png); selo em painel/certificado-selo.js",
-   "nota": "Certificado A4 (horizontal ou vertical) para entregar ao município ou entidade: fundo artístico, selo de cera 'Napo', CERTIFICADO · NAPOLEÃO BERNARDES, beneficiário, valor, objeto, LOA · emenda · área e assinatura. Abre a partir do Gabinete › Indicação (menu 'Gerar certificado'). Padrão visual em DESIGN-CERTIFICADO.md. Não confundir com o 'comprovante de indicação' (documento antigo de confirmação de envio do link)."
-  },
-  {
-   "id": "rotinas",
-   "nome": "Rotinas automáticas (bastidor)",
-   "quem": "admin",
-   "status": "pronto",
-   "arquivo": "ferramentas/diario/rotina.mjs",
-   "ancora": "async function diario",
-   "nota": "Não é tela: atualiza os dados que as telas usam.",
-   "filhos": [
-    {
-     "nome": "Diário da Assembleia: todo dia 22h30",
-     "status": "pronto",
-     "arquivo": "ferramentas/diario/rotina.mjs",
-     "ancora": "async function diario",
-     "dados": "tarefa agendada alesc-diario-servidores"
-    },
-    {
-     "nome": "Portal da transparência: todo dia 10",
-     "status": "pronto",
-     "arquivo": "ferramentas/diario/rotina.mjs",
-     "ancora": "async function portal",
-     "dados": "tarefa agendada alesc-portal-servidores"
-    },
-    {
-     "nome": "Emendas públicas (gabinete): todo dia",
-     "status": "pronto",
-     "arquivo": "ferramentas/sync_emendas.py",
-     "ancora": "def"
-    },
-    {
-     "nome": "Agenda da Assembleia: todo dia 22h30",
-     "status": "pronto",
-     "quem": "admin",
-     "arquivo": "ferramentas/agenda/agenda.mjs",
-     "ancora": "agenda",
-     "dados": "gera dados/painel/agenda-alesc.json; roda dentro da tarefa alesc-diario-servidores"
-    }
-   ]
-  }
- ],
- "prototipos": "Protótipos e versões de teste ficam em prototipos/ (fora do caminho, não vão para o ar como página do menu). Decidido: prototipos/cota-visual/ (formas de exibir as cotas) teve a opção J aplicada em 24/11/2026 e, em 25/11/2026, decidido P7 · paleta Nórdica no lugar dela."
+  ],
+  "prototipos": "Protótipos e versões de teste ficam em prototipos/ (fora do caminho, não vão para o ar como página do menu). Decidido: prototipos/cota-visual/ (formas de exibir as cotas) teve a opção J aplicada em 24/11/2026 e, em 25/11/2026, decidido P7 · paleta Nórdica no lugar dela."
 }
