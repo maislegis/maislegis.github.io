@@ -78,13 +78,15 @@ html{background:#E9ECEE}
 .itn{font-size:8px;color:#9AA0A4;text-align:right}.ita{font-size:8.5px;color:#3F454B;line-height:1.35}.itt{display:block;line-height:1.3}.itt b{font-size:9.5px;font-weight:600;line-height:1.3}
 .itc{display:flex;flex-wrap:wrap;gap:3px;justify-content:flex-start}.itc .cm{margin:0}
 .itv{font-size:14px;color:#9AA0A4;transition:transform .15s}.it.ab .itv{transform:rotate(90deg)}
-.itb{display:none;padding:2px 8px 12px 38px}.it.ab .itb{display:block}.it.ab .ith{background:#F3F5F6}
-.itb .pjf .cms{text-align:right;color:#6B7178}
+.itb{display:none;padding:10px 0 18px 30px}.it.ab .itb{display:block}
+.it.ab{border-bottom:0;margin:6px 0 10px}.it.ab .ith{background:#EEF0F1;border-radius:8px;box-shadow:inset 4px 0 0 #3F454B}.it.ab .ith .itv{color:#111}
+.itb .pj{margin:0;box-shadow:0 4px 18px rgba(0,0,0,.06);border-color:#C9CDD1}
+.itb .cms b{white-space:nowrap}
 .eto{display:inline-grid;grid-template-columns:1fr;width:52px;text-align:center;border-radius:5px;overflow:hidden;line-height:1;box-shadow:inset 0 0 0 1px #DCDFE2}
 .eto b{font-size:7.5px;font-weight:800;letter-spacing:.06em;padding:3px 0 2px}.eto span{font-size:8.5px;font-weight:800;padding:4px 0;background:#F3F5F6;color:#111;font-variant-numeric:tabular-nums}
 .grph{margin:26px 0 6px}.grph:first-child{margin-top:4px}
-@media print{.tgl,.itv{display:none}.itb{display:block}.ith{cursor:default}.cabl,.ith{grid-template-columns:18px 54px 120px minmax(0,1fr) 150px 0}}
-@media screen and (max-width:900px){.cabl{display:none}.ith{grid-template-columns:44px minmax(0,1fr) 12px;grid-template-areas:"e t v" "e a v" "e c v";gap:3px 10px}.ith .itn{display:none}.ith .eto{grid-area:e;align-self:start}.ita{grid-area:a}.itt{grid-area:t}.itc{grid-area:c}.itv{grid-area:v}.itb{padding-left:8px}}
+@media print{.tgl,.itv{display:none}.itb{display:block;padding:6px 0 10px 0}.it.ab{margin:0 0 8px}.it.ab .ith{background:#F3F5F6;color:#111}.it.ab .ith .ita,.it.ab .ith .itn{color:#3F454B}.it.ab .ith .cm{background:#EEF0F1;color:#111}.it.ab .ith .cm.at{background:#fff;box-shadow:inset 0 0 0 1.2px #3F454B}.itb .pj{box-shadow:none}.ith{cursor:default}.cabl,.ith{grid-template-columns:18px 54px 120px minmax(0,1fr) 150px 0}}
+@media screen and (max-width:900px){.cabl{display:none}.ith{grid-template-columns:44px minmax(0,1fr) 12px;grid-template-areas:"e t v" "e a v" "e c v";gap:3px 10px}.ith .itn{display:none}.ith .eto{grid-area:e;align-self:start}.ita{grid-area:a}.itt{grid-area:t}.itc{grid-area:c}.itv{grid-area:v}.itb{padding-left:0}}
 .vazio{font:14px Inter,system-ui,sans-serif;color:#3F454B;text-align:center;padding:80px 20px}
 </style></head>
 <body>
@@ -105,8 +107,10 @@ const TIPO_COR = { PL: ["#E6E8EA", "#0B0F0D"], PLC: ["#C9CDD1", "#0B0F0D"], PEC:
 // etiqueta em pé do sistema: tipo em cima, número/ano embaixo (mesma do painel de Comissões)
 function etq(n) { const m = String(n).match(/^(\S+)\s+0*(\d+)\/(\d{4})/) || [, n, "", ""], c = TIPO_COR[m[1]] || ["#33393E", "#fff"];
   return `<span class="eto"><b style="background:${c[0]};color:${c[1]}">${e(m[1])}</b><span>${e(m[2])}/${e(m[3])}</span></span>`; }
-function corpo(c) { return `${c.ementa ? `<div class="em"><b>Ementa</b>${e(c.ementa)}</div>` : ""}<div class="dvs">${(c.D || []).map(([t, x]) => `<div class="dv"><b>${e(t)}</b><span>${e(x)}</span></div>`).join("")}${emendas(c.emendas)}</div>
-  ${c.nota || c.org ? `<div class="pjf"><span class="nt">${e(c.nota)}</span><span class="cms">${e(c.org)}</span></div>` : ""}`; }
+// item aberto = o mesmo cartão do relatório (cabeçalho, ementa, tópicos, emendas, rodapé com nota e comissões)
+function corpo(c) { return `<div class="pj"><div class="pjh"><div><span class="cd">${e(c.n)}</span><span class="tm">${e(c.tema)}</span></div><div class="tg"><span><span class="nr">${e(c.autor)}</span></span><span class="ms">${e(c.org)}</span></div></div>
+  ${c.ementa ? `<div class="em"><b>Ementa</b>${e(c.ementa)}</div>` : ""}<div class="dvs">${(c.D || []).map(([t, x]) => `<div class="dv"><b>${e(t)}</b><span>${e(x)}</span></div>`).join("")}${emendas(c.emendas)}</div>
+  <div class="pjf"><span class="nt">${e(c.nota)}</span><span class="cms"><b>Comissões em que tramita</b>${chips(c)}</span></div></div>`; }
 function linha(c, i, so) { return `<div class="it${so ? " ab" : ""}" data-i="${i}"><div class="ith" role="button" tabindex="0" aria-expanded="${so ? "true" : "false"}">
     <span class="itn">${i + 1}</span>${etq(c.n)}<span class="ita">${e(c.autor)}</span><span class="itt"><b>${e(c.tema)}</b></span><span class="itc">${chips(c)}</span><span class="itv" aria-hidden="true">›</span></div>
   <div class="itb">${corpo(c)}</div></div>`; }
