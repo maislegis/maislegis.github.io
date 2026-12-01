@@ -132,14 +132,14 @@ function desenhar(P) { ENC = P.encaminhamentos || {}; PODE = !!P.pode_editar && 
   <div class="pagfoot"><span><b>Simula</b>LEGIS · documento gerado pelo app · fonte: e-Legis (ALESC), exposições de motivos e emendas apresentadas</span><span>${br(P.gerado)}</span></div>`;
   document.getElementById("info").textContent = so ? "Resumo de proposição" : "toque numa proposição para abrir ou fechar o resumo";
   const doc = document.getElementById("doc"), alt = (el, v) => el.classList.toggle("fx", !v);
-  doc.addEventListener("click", async (ev) => { const q = ev.target.closest("[data-enc]"); if (q) { const bar = q.closest(".enc"), k = bar.dataset.k, novo = q.classList.contains("on") ? "" : q.dataset.enc;
+  if (!doc.dataset.lig) { doc.dataset.lig = "1"; doc.addEventListener("click", async (ev) => { const q = ev.target.closest("[data-enc]"); if (q) { const bar = q.closest(".enc"), k = bar.dataset.k, novo = q.classList.contains("on") ? "" : q.dataset.enc;
       bar.querySelectorAll(".eb").forEach((x) => x.classList.toggle("on", x === q && !!novo)); bar.classList.add("salvando");
       const { data, error } = await SBC.rpc("pauta_encaminhar", { p_token: TOKEN, p_item: k, p_status: novo }); bar.classList.remove("salvando");
       if (error) { alert("Não foi possível salvar o encaminhamento: " + error.message); return; } ENC = data || {}; encResumo(); return; }
     const b = ev.target.closest("[data-todos]"); if (b) { doc.querySelectorAll(".pj").forEach((x) => alt(x, b.dataset.todos === "1")); return; }
     const r = ev.target.closest("tr.lk"); if (r) { const el = document.getElementById("m" + r.dataset.ir); alt(el, true); el.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
     const h = ev.target.closest(".pjh"); if (h) alt(h.parentElement, h.parentElement.classList.contains("fx")); });
-  doc.addEventListener("keydown", (ev) => { const h = ev.target.closest(".pjh"); if (h && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); alt(h.parentElement, h.parentElement.classList.contains("fx")); } });
+  doc.addEventListener("keydown", (ev) => { const h = ev.target.closest(".pjh"); if (h && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); alt(h.parentElement, h.parentElement.classList.contains("fx")); } }); }
   if (/[?&]todos=1/.test(location.search)) doc.querySelectorAll(".pj").forEach((x) => alt(x, true));
   encResumo(); document.body.dataset.pronto = "1"; }
 (async () => {
