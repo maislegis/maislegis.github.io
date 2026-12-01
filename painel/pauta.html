@@ -62,31 +62,24 @@ html{background:#E9ECEE}
 @media screen{.doc{zoom:1.3}}
 @media screen and (max-width:900px){.doc{zoom:1;padding:18px 14px;max-width:none;margin:0}.dv{grid-template-columns:1fr;gap:2px}.res{grid-template-columns:1fr 1fr}.pjf{flex-direction:column}.cms{max-width:none;text-align:left}.tb .c2{display:none}}
 @media print{html{background:#fff}.barra{display:none}.doc{box-shadow:none;margin:0;padding:0;max-width:none;zoom:1}}
-.tb tr.grp td{background:#1D2226;color:#fff;font-size:8.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:7px 8px;border:0}
-.grph{display:flex;justify-content:space-between;align-items:baseline;background:#1D2226;color:#fff;border-radius:8px;padding:10px 14px;margin:4px 0 12px;page-break-after:avoid}.grph span{font-size:14px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}.grph small{font-size:9px;font-weight:600;color:#C9CDD1;letter-spacing:.06em}
-.grph.qb{page-break-before:always;break-before:page}
-@media screen{.grph.qb{margin-top:28px}}
 
-/* pauta em linhas que abrem e fecham (01/12/2026) */
-.topo{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:6px 0 12px;font-size:8.5px;color:#6B7178}
-.qtd{font-size:9.5px;font-weight:600;color:#3F454B}.topo .leg{margin:0}
-.tgl{margin-left:auto;display:flex;gap:6px}.tgl button{font:600 8.5px Inter,system-ui,sans-serif;border:1px solid #C9CDD1;background:#fff;color:#3F454B;border-radius:999px;padding:3px 10px;cursor:pointer}
-.cabl,.ith{display:grid;grid-template-columns:18px 54px 120px minmax(0,1fr) 150px 12px;gap:10px;align-items:center}
-.cabl{font-size:7px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#6B7178;padding:0 8px 5px;border-bottom:1.5px solid #A9AEB3}
-.it{border-bottom:.5px solid #DCDFE2;page-break-inside:auto}
-.ith{padding:7px 8px;cursor:pointer;border-radius:6px}.ith:hover{background:#F6F7F8}
-.itn{font-size:8px;color:#9AA0A4;text-align:right}.ita{font-size:8.5px;color:#3F454B;line-height:1.35}.itt{display:block;line-height:1.3}.itt b{font-size:9.5px;font-weight:600;line-height:1.3}
+/* padrão do relatório da Conjunta (01/12/2026): tabela da pauta primeiro, cartões depois em página nova */
+.topo{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin:0 0 6px;font-size:8.5px;color:#6B7178}.qtd{font-size:9.5px;font-weight:600;color:#3F454B}.topo .leg{margin:0}
+.tb td.c1{width:64px}.tb td.c3{width:120px}.tb td.c4{width:170px}.tb td.c2 b{font-weight:600}
 .itc{display:flex;flex-wrap:wrap;gap:3px;justify-content:flex-start}.itc .cm{margin:0}
-.itv{font-size:14px;color:#9AA0A4;transition:transform .15s}.it.ab .itv{transform:rotate(90deg)}
-.itb{display:none;padding:10px 0 18px 30px}.it.ab .itb{display:block}
-.it.ab{border-bottom:0;margin:6px 0 10px}.it.ab .ith{background:#EEF0F1;border-radius:8px;box-shadow:inset 4px 0 0 #3F454B}.it.ab .ith .itv{color:#111}
-.itb .pj{margin:0;box-shadow:0 4px 18px rgba(0,0,0,.06);border-color:#C9CDD1}
-.itb .cms b{white-space:nowrap}
-.eto{display:inline-grid;grid-template-columns:1fr;width:52px;text-align:center;border-radius:5px;overflow:hidden;line-height:1;box-shadow:inset 0 0 0 1px #DCDFE2}
+.tb tr.lk{cursor:pointer}.tb tr.lk:hover td{background:#F6F7F8}
+.tb tr.grp td{background:#1D2226;color:#fff;padding:8px 10px;border:0}.tb tr.grp td span{font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}.tb tr.grp td small{float:right;font-size:8px;font-weight:600;color:#C9CDD1;margin-top:1px}
+.tb tr.grp + tr td{padding-top:9px}.tb tbody tr.grp:not(:first-child) td{border-top:14px solid #fff}
+.eto{display:inline-grid;grid-template-columns:1fr;width:52px;text-align:center;border-radius:5px;overflow:hidden;line-height:1;box-shadow:inset 0 0 0 1px #DCDFE2;vertical-align:middle}
 .eto b{font-size:7.5px;font-weight:800;letter-spacing:.06em;padding:3px 0 2px}.eto span{font-size:8.5px;font-weight:800;padding:4px 0;background:#F3F5F6;color:#111;font-variant-numeric:tabular-nums}
-.grph{margin:26px 0 6px}.grph:first-child{margin-top:4px}
-@media print{.tgl,.itv{display:none}.itb{display:block;padding:6px 0 10px 0}.it.ab{margin:0 0 8px}.it.ab .ith{background:#F3F5F6;color:#111}.it.ab .ith .ita,.it.ab .ith .itn{color:#3F454B}.it.ab .ith .cm{background:#EEF0F1;color:#111}.it.ab .ith .cm.at{background:#fff;box-shadow:inset 0 0 0 1.2px #3F454B}.itb .pj{box-shadow:none}.ith{cursor:default}.cabl,.ith{grid-template-columns:18px 54px 120px minmax(0,1fr) 150px 0}}
-@media screen and (max-width:900px){.cabl{display:none}.ith{grid-template-columns:44px minmax(0,1fr) 12px;grid-template-areas:"e t v" "e a v" "e c v";gap:3px 10px}.ith .itn{display:none}.ith .eto{grid-area:e;align-self:start}.ita{grid-area:a}.itt{grid-area:t}.itc{grid-area:c}.itv{grid-area:v}.itb{padding-left:0}}
+.pjn{display:flex;gap:10px;align-items:center}.pjh{cursor:pointer}.pjv{font-size:14px;color:#9AA0A4;transition:transform .15s;margin-top:2px}.pj:not(.fx) .pjv{transform:rotate(90deg)}
+.pj{margin:0 0 16px}.pj.fx .pjc{display:none}.pj.fx{padding-bottom:10px}
+.rsh{display:flex;justify-content:space-between;align-items:center}
+.tgl{display:flex;gap:6px}.tgl button{font:600 8.5px Inter,system-ui,sans-serif;border:1px solid #C9CDD1;background:#fff;color:#3F454B;border-radius:999px;padding:3px 10px;cursor:pointer;letter-spacing:0;text-transform:none}
+.grph{display:flex;justify-content:space-between;align-items:baseline;background:#1D2226;color:#fff;border-radius:8px;padding:10px 14px;margin:30px 0 12px;page-break-after:avoid}.grph:first-of-type{margin-top:4px}.grph span{font-size:14px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}.grph small{font-size:9px;font-weight:600;color:#C9CDD1;letter-spacing:.06em}
+.grph.qb{page-break-before:always;break-before:page}
+@media print{.tgl,.pjv{display:none}.pj.fx .pjc{display:block}.pjh{cursor:default}.grph{margin-top:4px}}
+@media screen and (max-width:900px){.tb td.c3,.tb th.c3{display:none}.tb td.c4{width:auto}.pjn .eto{display:none}}
 .vazio{font:14px Inter,system-ui,sans-serif;color:#3F454B;text-align:center;padding:80px 20px}
 </style></head>
 <body>
@@ -107,37 +100,34 @@ const TIPO_COR = { PL: ["#E6E8EA", "#0B0F0D"], PLC: ["#C9CDD1", "#0B0F0D"], PEC:
 // etiqueta em pé do sistema: tipo em cima, número/ano embaixo (mesma do painel de Comissões)
 function etq(n) { const m = String(n).match(/^(\S+)\s+0*(\d+)\/(\d{4})/) || [, n, "", ""], c = TIPO_COR[m[1]] || ["#33393E", "#fff"];
   return `<span class="eto"><b style="background:${c[0]};color:${c[1]}">${e(m[1])}</b><span>${e(m[2])}/${e(m[3])}</span></span>`; }
-// item aberto = o mesmo cartão do relatório (cabeçalho, ementa, tópicos, emendas, rodapé com nota e comissões)
-function corpo(c) { return `<div class="pj"><div class="pjh"><div><span class="cd">${e(c.n)}</span><span class="tm">${e(c.tema)}</span></div><div class="tg"><span><span class="nr">${e(c.autor)}</span></span><span class="ms">${e(c.org)}</span></div></div>
-  ${c.ementa ? `<div class="em"><b>Ementa</b>${e(c.ementa)}</div>` : ""}<div class="dvs">${(c.D || []).map(([t, x]) => `<div class="dv"><b>${e(t)}</b><span>${e(x)}</span></div>`).join("")}${emendas(c.emendas)}</div>
-  <div class="pjf"><span class="nt">${e(c.nota)}</span><span class="cms"><b>Comissões em que tramita</b>${chips(c)}</span></div></div>`; }
-function linha(c, i, so) { return `<div class="it${so ? " ab" : ""}" data-i="${i}"><div class="ith" role="button" tabindex="0" aria-expanded="${so ? "true" : "false"}">
-    <span class="itn">${i + 1}</span>${etq(c.n)}<span class="ita">${e(c.autor)}</span><span class="itt"><b>${e(c.tema)}</b></span><span class="itc">${chips(c)}</span><span class="itv" aria-hidden="true">›</span></div>
-  <div class="itb">${corpo(c)}</div></div>`; }
+// cartão no padrão do relatório da Conjunta; na tela abre e fecha pelo cabeçalho (impressão: sempre aberto)
+function cartao(c, i, so) { return `<div class="pj${so ? "" : " fx"}" id="m${i}"><div class="pjh" role="button" tabindex="0"><div class="pjn">${etq(c.n)}<div><span class="cd">${e(c.n)}</span><span class="tm">${e(c.tema)}</span></div></div><div class="tg"><span><span class="nr">${e(c.autor)}</span></span><span class="ms">${e(c.org)}</span><span class="pjv" aria-hidden="true">›</span></div></div>
+  <div class="pjc">${c.ementa ? `<div class="em"><b>Ementa</b>${e(c.ementa)}</div>` : ""}<div class="dvs">${(c.D || []).map(([t, x]) => `<div class="dv"><b>${e(t)}</b><span>${e(x)}</span></div>`).join("")}${emendas(c.emendas)}</div>
+  <div class="pjf"><span class="nt">${e(c.nota)}</span><span class="cms"><b>Comissões em que tramita</b>${chips(c)}</span></div></div></div>`; }
 function desenhar(P) { const C = P.cartoes || [], so = P.tipo === "resumo" && C.length === 1;
   document.title = (so ? C[0].n + " · " : "") + P.titulo + " · SimulaLEGIS";
   const NG = {}; C.forEach((c) => { if (c.grupo) NG[c.grupo] = (NG[c.grupo] || 0) + 1; });
-  let g = null, k = 0;
-  const lista = C.map((c, i) => (c.grupo && c.grupo !== g ? `<div class="grph${k++ ? " qb" : ""}"><span>${e(g = c.grupo)}</span><small>${NG[c.grupo]} ${NG[c.grupo] === 1 ? "proposição" : "proposições"}</small></div>` : "") + linha(c, i, so)).join("");
+  const qn = (n) => n + (n === 1 ? " proposição" : " proposições");
+  let g0 = null, g1 = null, k = 0;
+  const tab = C.map((c, i) => (c.grupo && c.grupo !== g0 ? `<tr class="grp"><td colspan="4"><span>${e(g0 = c.grupo)}</span><small>${qn(NG[c.grupo])}</small></td></tr>` : "") +
+    `<tr class="lk" data-ir="${i}"><td class="c1">${etq(c.n)}</td><td class="c3">${e(c.autor)}</td><td class="c2"><b>${e(c.tema)}</b></td><td class="c4"><span class="itc">${chips(c)}</span></td></tr>`).join("");
+  const cards = C.map((c, i) => (c.grupo && c.grupo !== g1 ? `<div class="grph${k++ ? " qb" : ""}"><span>${e(g1 = c.grupo)}</span><small>${qn(NG[c.grupo])}</small></div>` : "") + cartao(c, i, so)).join("");
   document.getElementById("doc").innerHTML = `<div class="agua"><span>SimulaLEGIS</span></div>
   <div class="cab"><div><div class="wm">Simula<span>LEGIS</span></div><div class="wms">Gabinete · Processo legislativo</div></div><div class="meta"><b>Gabinete do dep. ${e(P.parlamentar)}</b><br>gerado em ${br(P.gerado)} · fonte: e-Legis (ALESC)</div></div><div class="regra"></div>
   <div class="tit">${e(P.titulo)}</div>${P.subtitulo ? `<div class="sub">${e(P.subtitulo)}</div>` : ""}
-  <div class="topo"><span class="qtd">${C.length} ${C.length === 1 ? "proposição" : "proposições"}</span>
-    <span class="leg"><span><span class="cm ok">CCJ ✓</span> já deu parecer</span><span><span class="cm at">CCJ</span> está nesta comissão</span><span><span class="cm">CCJ</span> ainda vai</span></span>
-    ${so ? "" : `<span class="tgl"><button data-todos="1">Abrir todos</button><button data-todos="0">Fechar todos</button></span>`}</div>
-  ${so ? "" : `<div class="cabl"><span>#</span><span>Número</span><span>Autor</span><span>Ementa</span><span>Comissões</span><span></span></div>`}
-  <div class="lista">${lista}</div>
+  ${so ? "" : `<div class="sec1">Pauta</div>
+  <div class="topo"><span class="qtd">${qn(C.length)}</span><span class="leg"><span><span class="cm ok">CCJ ✓</span> já deu parecer</span><span><span class="cm at">CCJ</span> está nesta comissão</span><span><span class="cm">CCJ</span> ainda vai</span></span></div>
+  <table class="tb"><thead><tr><th class="c1">Número</th><th class="c3">Autor</th><th class="c2">Ementa</th><th class="c4">Comissões</th></tr></thead><tbody>${tab}</tbody></table>
+  <div class="quebra"></div>`}
+  <div class="sec1 rsh"><span>${so ? "Resumo" : "Resumos"}</span>${so ? "" : `<span class="tgl"><button data-todos="1">Abrir todos</button><button data-todos="0">Fechar todos</button></span>`}</div>${cards}
   <div class="pagfoot"><span><b>Simula</b>LEGIS · documento gerado pelo app · fonte: e-Legis (ALESC), exposições de motivos e emendas apresentadas</span><span>${br(P.gerado)}</span></div>`;
-  document.getElementById("info").textContent = so ? "Resumo de proposição" : "toque numa proposição para abrir o resumo";
-  const doc = document.getElementById("doc");
-  const alterna = (it, v) => { it.classList.toggle("ab", v); it.querySelector(".ith").setAttribute("aria-expanded", v ? "true" : "false"); };
-  doc.addEventListener("click", (ev) => { const b = ev.target.closest("[data-todos]"); if (b) { doc.querySelectorAll(".it").forEach((it) => alterna(it, b.dataset.todos === "1")); return; }
-    const h = ev.target.closest(".ith"); if (h) alterna(h.parentElement, !h.parentElement.classList.contains("ab")); });
-  doc.addEventListener("keydown", (ev) => { const h = ev.target.closest(".ith"); if (h && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); alterna(h.parentElement, !h.parentElement.classList.contains("ab")); } });
-  // impressão e PDF: tudo aberto
-  if (/[?&]todos=1/.test(location.search)) doc.querySelectorAll(".it").forEach((it) => alterna(it, true));
-  window.addEventListener("beforeprint", () => { doc.querySelectorAll(".it").forEach((it) => { it.dataset.era = it.classList.contains("ab") ? "1" : ""; alterna(it, true); }); });
-  window.addEventListener("afterprint", () => { doc.querySelectorAll(".it").forEach((it) => alterna(it, it.dataset.era === "1")); });
+  document.getElementById("info").textContent = so ? "Resumo de proposição" : "toque numa proposição para ver o resumo";
+  const doc = document.getElementById("doc"), alt = (el, v) => el.classList.toggle("fx", !v);
+  doc.addEventListener("click", (ev) => { const b = ev.target.closest("[data-todos]"); if (b) { doc.querySelectorAll(".pj").forEach((x) => alt(x, b.dataset.todos === "1")); return; }
+    const r = ev.target.closest("tr.lk"); if (r) { const el = document.getElementById("m" + r.dataset.ir); alt(el, true); el.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+    const h = ev.target.closest(".pjh"); if (h) alt(h.parentElement, h.parentElement.classList.contains("fx")); });
+  doc.addEventListener("keydown", (ev) => { const h = ev.target.closest(".pjh"); if (h && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); alt(h.parentElement, h.parentElement.classList.contains("fx")); } });
+  if (/[?&]todos=1/.test(location.search)) doc.querySelectorAll(".pj").forEach((x) => alt(x, true));
   document.body.dataset.pronto = "1"; }
 (async () => {
   if (!TOKEN) { document.getElementById("doc").innerHTML = '<div class="vazio">Link incompleto.</div>'; return; }
