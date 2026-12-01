@@ -171,8 +171,8 @@ span.pb{cursor:default}.pb.lkel{width:auto;height:auto;display:inline-flex;place
 .ag,.ag2{display:flex;gap:6px}.ag2{padding:4px;background:#E6E9EB;border-radius:999px;margin-left:6px}
 .ab{width:34px;height:34px;padding:0;border-radius:50%;border:1px solid #D3D7DA;background:#fff;color:#1D2226;display:grid;place-items:center;cursor:pointer}.ab:hover{background:#F3F5F6}.ab svg{display:block}
 .ab.imp{background:#1D2226;color:#fff;border-color:#1D2226}.ab.imp:hover{background:#33393E}.ab.on{color:#1E8E3E;border-color:#BFE3C8}.ab.lock{color:#A9AEB3;border-style:dashed}.ab.ok{background:#DDF1E2;border-color:#1E8E3E;color:#1E8E3E}
-.ag2 .ab{border-color:transparent;background:#fff}
-.grph .gmv{display:inline-flex;gap:4px;margin-right:10px}.grph .gmv button{width:24px;height:22px;border-radius:6px;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);color:#fff;font:700 12px Inter,system-ui,sans-serif;cursor:pointer;padding:0}.grph .gmv button:hover{background:rgba(255,255,255,.28)}
+.ag2 .ab{border-color:transparent;background:#fff}.ag{align-items:center}.bsi{font:400 12px Inter,system-ui,sans-serif;width:230px;height:34px;box-sizing:border-box;border:1px solid #C9CDD1;border-radius:999px;padding:0 14px;outline:none;color:#111}.bsi:focus{border-color:#1D2226}.ab.bon{background:#1D2226;color:#fff;border-color:#1D2226}@media screen and (max-width:900px){.bsi{width:150px}}
+.grph .gmv{display:inline-flex;gap:4px;margin:0 4px 0 14px}.gpg .pgb{width:240px!important;height:10px!important;border-radius:5px!important}@media screen and (max-width:900px){.gpg .pgb{width:110px!important}}.grph .gmv button{width:24px;height:22px;border-radius:6px;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);color:#fff;font:700 12px Inter,system-ui,sans-serif;cursor:pointer;padding:0}.grph .gmv button:hover{background:rgba(255,255,255,.28)}
 @media print{.acoes,.gmv{display:none!important}}
 .vazio{font:15px Inter,system-ui,sans-serif;color:#3F454B;text-align:center;padding:80px 20px}
 </style></head>
@@ -268,13 +268,13 @@ function desenhar() { const C0 = todos(), so = P.tipo === "resumo" && C0.length 
   const blocos = []; if (achou) blocos.push({ g: "", L: C, busca: true }); else C.forEach((c) => { const g = c.grupo || ""; if (!blocos.length || blocos[blocos.length - 1].g !== g) blocos.push({ g, L: [] }); blocos[blocos.length - 1].L.push(c); });
   const cartaoB = (c, b) => cartao(c, so, num.get(c), b.busca ? (achou.includes(c) ? 1 : 0) : null);
   const cards = (achou ? `<div class="bres">${achou.length ? `${achou.length} ${achou.length === 1 ? "proposição tem" : "proposições têm"} “${e(BUSCA.trim())}” — aparecem primeiro` : `Nenhuma proposição tem “${e(BUSCA.trim())}”`}</div>` : "") +
-    blocos.map((b, ix) => b.g ? `<div class="gr${GFECH.has(b.g) ? " gfx" : ""}" data-g="${e(b.g)}"><div class="grph${ix ? " qb" : ""}" role="button" tabindex="0"><span>${e(b.g)}</span><small>${EDITA && !so ? `<span class="mov gmv"><button data-gmov="-1" title="Subir este relator">↑</button><button data-gmov="1" title="Descer este relator">↓</button></span>` : ""}${progresso(b.L, false)}<i>›</i></small></div>${b.L.map((c) => cartaoB(c, b)).join("")}${achou ? "" : xaddHtml(b.g)}</div>` : b.L.map((c) => cartaoB(c, b)).join("")).join("") +
+    blocos.map((b, ix) => b.g ? `<div class="gr${GFECH.has(b.g) ? " gfx" : ""}" data-g="${e(b.g)}"><div class="grph${ix ? " qb" : ""}" role="button" tabindex="0"><span>${e(b.g)}</span><small>${progresso(b.L, false)}${EDITA && !so ? `<span class="mov gmv"><button data-gmov="-1" title="Subir este relator">↑</button><button data-gmov="1" title="Descer este relator">↓</button></span>` : ""}<i>›</i></small></div>${b.L.map((c) => cartaoB(c, b)).join("")}${achou ? "" : xaddHtml(b.g)}</div>` : b.L.map((c) => cartaoB(c, b)).join("")).join("") +
     (achou || so || blocos.some((b) => b.g) ? "" : xaddHtml(""));
   const sub0 = String(P.subtitulo || "").split(/(?<=\.)\s/)[0], sub = sub0.length <= 90 ? sub0 : ""; // só a identificação curta da reunião
   document.getElementById("doc").innerHTML = `<div class="agua"><span>SimulaLEGIS</span></div>
   <div class="cab"><div><div class="wm">Simula<span>LEGIS</span></div><div class="wms">Gabinete · Processo legislativo</div></div><div class="meta"><b>Gabinete do dep. ${e(P.parlamentar)}</b><br>gerado em ${br(P.gerado)} · fonte: e-Legis (ALESC)</div></div><div class="regra"></div>
   <div class="tit">${e(P.titulo)}</div>${sub ? `<div class="sub">${e(sub)}</div>` : ""}
-  ${so ? `<div class="sec1">Resumo</div>` : `<div class="topo"><span class="qtd">${qn(C.length)}</span><span class="busca"><input id="busca" type="search" placeholder="Buscar por número ou ementa" value="${e(BUSCA)}"></span><span class="tgl">${!LIMPA && P.ordem ? `<button data-ordem="1" title="Volta os itens para a ordem em que a pauta foi gerada">Ordem original</button>` : ""}</span></div>`}${so ? "" : progresso(C0, true)}<div id="acoes" class="acoes"></div>${cards}${notasHtml()}${so ? "" : `<div class="legf"><b>Legenda das comissões</b><span><span class="cm ok">CCJ ✓</span> já deu parecer</span><span><span class="cm at">CCJ</span> está nesta comissão</span><span><span class="cm">CCJ</span> ainda vai</span></div>`}
+  ${so ? `<div class="sec1">Resumo</div>` : `<div class="topo"><span class="qtd">${qn(C.length)}</span><span class="tgl">${!LIMPA && P.ordem ? `<button data-ordem="1" title="Volta os itens para a ordem em que a pauta foi gerada">Ordem original</button>` : ""}</span></div>`}${so ? "" : progresso(C0, true)}<div id="acoes" class="acoes"></div>${cards}${notasHtml()}${so ? "" : `<div class="legf"><b>Legenda das comissões</b><span><span class="cm ok">CCJ ✓</span> já deu parecer</span><span><span class="cm at">CCJ</span> está nesta comissão</span><span><span class="cm">CCJ</span> ainda vai</span></div>`}
   <div class="pagfoot"><span><b>Simula</b>LEGIS · documento gerado pelo app · fonte: e-Legis (ALESC), exposições de motivos e emendas apresentadas</span><span>${br(P.gerado)}</span></div>`;
   encResumo(); barra(); document.body.dataset.pronto = "1"; }
 // Quem abre o link mexe à vontade sem entrar (marca, anota, reordena, favorita): fica guardado só neste aparelho.
@@ -296,14 +296,15 @@ const IC = { imp: SV('<path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2
   sal: SV('<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/>'),
   lnk: SV('<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>'),
   bor: SV('<path d="M20 20H8.5L3.6 15.1a2 2 0 0 1 0-2.8L13.2 2.7a2 2 0 0 1 2.8 0l4.9 4.9a2 2 0 0 1 0 2.8L11 20"/><path d="M6.5 10.5l7 7"/>'),
-  abr: SV('<path d="M7 13l5 5 5-5M7 6l5 5 5-5"/>'), fec: SV('<path d="M17 11l-5-5-5 5M17 18l-5-5-5 5"/>') };
-let SALVO = null;
+  bus: SV('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>'), abr: SV('<path d="M7 13l5 5 5-5M7 6l5 5 5-5"/>'), fec: SV('<path d="M17 11l-5-5-5 5M17 18l-5-5-5 5"/>') };
+let SALVO = null, BOPEN = false;
 const hora = (d) => { const x = new Date(d); return x.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) + " " + x.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }); };
 function barra() { const x = document.getElementById("acoes"); if (!x) return; const so = P.tipo === "resumo" && (P.cartoes || []).length === 1;
   const b = (a, t, ic, cl = "") => `<button class="ab${cl ? " " + cl : ""}" data-acao="${a}" title="${t}" aria-label="${t}">${ic}</button>`;
   const ult = SALVO || Object.values(ENC).map((v) => v.em).filter(Boolean).sort().pop();
-  const st = LIMPA ? `<span class="sv lc">Versão original</span>` : PODE ? `<span class="sv">✓ Salvo na pauta${ult ? " · " + hora(ult) : ""}</span>` : LOC ? `<span class="sv lc">Anotações só neste aparelho</span>` : "";
-  const g1 = b("imp", "Imprimir ou salvar em PDF", IC.imp, "imp") + b("link0", "Copiar o link da versão original (sem anotações)", IC.cop) +
+  const st = LIMPA ? `<span class="sv lc">Versão original</span>` : PODE ? `<span class="sv">✓ Salvo na pauta${ult ? " · " + hora(ult) : ""}</span>` : "";
+  const ab = BOPEN || !!BUSCA, bs = so ? "" : `${ab ? `<input id="busca" class="bsi" type="search" placeholder="Número ou termo da ementa" value="${e(BUSCA)}">` : ""}${b("buscar", ab ? "Fechar a busca" : "Buscar por número ou ementa", IC.bus, ab ? "bon" : "")}`;
+  const g1 = bs + b("imp", "Imprimir ou salvar em PDF", IC.imp, "imp") + b("link0", "Copiar o link da versão original (sem anotações)", IC.cop) +
     (LIMPA ? "" : b("salvar", PODE ? "Salvar: o que você marca já fica salvo na pauta" : "Salvar na pauta (só para quem tem cadastro: pede o login)", IC.sal, PODE ? "on" : "lock") +
       b("link1", "Copiar o link com as anotações", IC.lnk) + b("limpar", "Borracha: apagar todas as seleções", IC.bor));
   x.innerHTML = `${st}<span class="ag">${g1}</span>${so ? "" : `<span class="ag2"><button class="ab" data-todos="1" title="Abrir todos" aria-label="Abrir todos">${IC.abr}</button><button class="ab" data-todos="0" title="Fechar todos" aria-label="Fechar todos">${IC.fec}</button></span>`}`; }
@@ -335,6 +336,7 @@ function copiar(url, el) { navigator.clipboard.writeText(url).then(() => { el.cl
 function ligar() { const doc = document.getElementById("doc"), bar = doc;
   bar.addEventListener("click", async (ev) => { const b = ev.target.closest("[data-acao]"); if (!b) return; const a = b.dataset.acao, base = location.origin + location.pathname + "?c=" + encodeURIComponent(TOKEN);
     if (a === "imp") { print(); return; }
+    if (a === "buscar") { BOPEN = !(BOPEN || BUSCA); if (!BOPEN) BUSCA = ""; desenhar(); document.getElementById("busca")?.focus(); return; }
     if (a === "limpar") { if (!confirm("Apagar todas as seleções desta pauta?\n\nEncaminhamentos, observações, favoritos e a ordem mudada voltam ao original. Os itens extrapauta continuam.\nIsso não pode ser desfeito.")) return;
       const e0 = ENC, o0 = P.ordem; ENC = {}; P.ordem = null; desenhar(); try { await rpc("pauta_limpar", { p_token: TOKEN }); } catch (_) { ENC = e0; P.ordem = o0; } desenhar(); return; }
     if (a === "salvar") { if (PODE) { alert("Tudo o que você marca já fica salvo na pauta" + (SALVO ? " (último às " + hora(SALVO) + ")" : "") + "."); return; }
