@@ -11,6 +11,17 @@ const ptEsc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;"
 const ptUrl = (t) => new URL("pauta.html?c=" + encodeURIComponent(t), location.href).href;
 const ptMUDA = { "+": "Cria ou inclui", "-": "O que deixa de valer", "x": "Proíbe", "ok": "Permite", "~": "Altera", "$": "Dinheiro e tributos", "t": "Prazo", "p": "Penalidade" };
 // foto de uma proposição no formato dos cartões da pauta (o mesmo do relatório impresso)
+// linha do tempo (mesma lógica do gerador das pautas importadas): leitura, chegada às comissões, relator, pareceres
+function ptLinha(x) { const n2s = {}; (x.fluxo || []).forEach((f) => { n2s[f.n] = PT_SIG[f.s] || f.s; }); const T = [];
+  if (x.lido) T.push([x.lido, "Leitura no Expediente"]);
+  (x.h || []).forEach(([s, d]) => { if (s === "arq") T.push([d, "Arquivado"]); else if (s !== "out") T.push([d, "Chegou à " + (PT_SIG[s] || s)]); });
+  if (x.rel && x.relDist) T.push([x.relDist, "Relator designado: Dep. " + x.rel + (x.csig ? " (" + (PT_SIG[x.csig] || x.csig) + ")" : "")]);
+  (x.tram || []).forEach((t) => { if (!/Parecer .*(Aprovado|Rejeitado)|Vista ao|Voto [Vv]ista|Diligência solicitado|Respondida a Diligência|Retirado/.test(t[1])) return;
+    const sg = n2s[String(t[2] || "").replace(/^Comissão de /, "")] || "";
+    const tx = t[1].replace(/Parecer (\S+) (Aprovado|Rejeitado)/, (m, a, b) => "Parecer " + a.toLowerCase() + " " + b.toLowerCase()).replace("Requerimento de Diligência solicitado", "Diligência pedida").replace("Vista ao(s) Deputado(s)", "Pedido de vista");
+    T.push([t[0], tx + (sg ? " · " + sg : "")]); });
+  T.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)); const vis = new Set();
+  T.forEach((a) => { if (a[1].startsWith("Chegou à ")) { const c = a[1].slice(9); if (vis.has(c)) a[1] = "Voltou à " + c; vis.add(c); } }); return T; }
 function ptCartao(x, Z) {
   const D = [];
   if (Z && Z.f) D.push(["O que faz", Z.f]);
@@ -21,7 +32,7 @@ function ptCartao(x, Z) {
   const nota = [Z && Z.lei ? (Z.lei[2] || "Norma") + ": " + Z.lei[0] + (Z.lei[1] ? " (" + Z.lei[1] + ")" : "") : "", Z && Z.alerta ? Z.alerta : ""].filter(Boolean).join(" · ");
   return { n: `${x.tipo} ${String(x.num).padStart(4, "0")}/${x.ano}`, id: x.id, ementa: x.ementa || "", autor: x.autor || "", org: x.rel ? "Relator: " + x.rel : (x.com || ""),
     tema: Z ? Z.m : (x.resumo || ""), D: D.length ? D : [["Situação", x.sit || "—"]], nota: nota || (Z ? "" : "Resumo ainda em preparo; segue a ementa."),
-    com: (x.fluxo || []).map((f) => PT_SIG[f.s] || f.s).join(" "), fluxo: (x.fluxo || []).map((f) => [PT_SIG[f.s] || f.s, f.st]) }; }
+    com: (x.fluxo || []).map((f) => PT_SIG[f.s] || f.s).join(" "), fluxo: (x.fluxo || []).map((f) => [PT_SIG[f.s] || f.s, f.st]), tl: ptLinha(x) }; }
 async function ptCarregar() { const { data, error } = await supabaseClient.from("gab_pautas").select("id,token,tipo,origem,titulo,data_reuniao,ids,criado_em,acessos").eq("parlamentar", PARL.n).order("criado_em", { ascending: false });
   if (!error) PTS.L = data || []; PTS.carregou = true; }
 async function ptCopiar(t, msg) { try { await navigator.clipboard.writeText(ptUrl(t)); } catch (e) { prompt("Copie o link:", ptUrl(t)); return; } ptAviso(msg || "Link copiado"); }

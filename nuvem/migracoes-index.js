@@ -2750,5 +2750,24 @@ const MIGRACOES_INDEX = [
     "gab_pautas.ordem"
    ]
   ]
+ },
+ {
+  "num": 129,
+  "arquivo": "migracao-129-pauta-notas-finais.sql",
+  "descricao": "Migração 129 (01/12/2026): Pautas › anotações em linhas no final do documento.",
+  "objetos": [
+   [
+    "function",
+    "pauta_abrir"
+   ],
+   [
+    "function",
+    "pauta_notas"
+   ],
+   [
+    "column",
+    "gab_pautas.notas"
+   ]
+  ]
  }
 ];
