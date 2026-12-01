@@ -248,7 +248,7 @@ function xaddHtml(g) { if (!EDITA || LIMPA) return "";
   if (XFORM !== g) return `<div class="xadd" data-xg="${e(g)}"><button data-xadd>+ Extrapauta</button></div>`;
   return `<div class="xadd" data-xg="${e(g)}"><div class="xf"><label>Tipo<select data-xt>${X_TIPOS.map((t) => `<option>${t}</option>`).join("")}</select></label><label>Número<input data-xn inputmode="numeric" maxlength="6"></label><label>Ano<input data-xa inputmode="numeric" maxlength="4" value="${new Date().getFullYear()}"></label><span></span><label class="xe">Ementa<textarea data-xm maxlength="1500" rows="2" placeholder="Ementa ou assunto da proposição"></textarea></label><div class="xb"><button data-xcan>Cancelar</button><button class="ok" data-xok>Incluir</button></div></div></div>`; }
 // barra de andamento: total de itens e a parte já encaminhada, proporcional a cada situação
-const ST_COR = { aprovado: "#7FA48C", rejeitado: "#C08A84", diligencia: "#D0A57E", vista: "#D8C48A", retirado: "#A9AEB3", apensado: "#8E9BBE", veto_mantido: "#A795BF", veto_derrubado: "#7FAAAD", veto_parcial: "#8FA9C6" };
+const ST_COR = { aprovado: "#7FA48C", rejeitado: "#C08A84", diligencia: "#7F9CC0", vista: "#DCC78A", retirado: "#A9AEB3", apensado: "#B9A48C", veto_mantido: "#A795BF", veto_derrubado: "#6FA7A6", veto_parcial: "#A3C4C3" };
 function progresso(L, geral) { const n = {}, tot = L.length; let f = 0;
   L.forEach((c) => { const s = (ENC[chave(c)] || {}).s; if (s && ST_COR[s]) { n[s] = (n[s] || 0) + 1; f++; } });
   const seg = ST_ALL.filter(([s]) => n[s]).map(([s, t]) => `<span class="sg" style="flex:${n[s]};background:${ST_COR[s]}" title="${n[s]} ${t.toLowerCase()}"></span>`).join("") + (tot - f ? `<span class="sg rest" style="flex:${tot - f}"></span>` : "");
