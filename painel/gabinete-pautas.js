@@ -132,6 +132,11 @@ function ptrVista(x, rel) { if (!x || !rel) return null; const k = ptrSem(rel);
 function ptrBusca(q) { const s = ptrSem(q).trim(); if (s.length < 2 || !CMP_D) return [];
   const m = s.match(/^(?:([a-z]+)\.?\s*)?0*(\d{1,4})(?:\/(\d{4}))?$/);
   return CMP_D.L.filter((x) => m ? (+x.num === +m[2] && (!m[1] || ptrSem(x.tipo) === m[1]) && (!m[3] || x.ano === m[3])) : ptrSem(x.ementa + " " + (x.resumo || "")).includes(s)).slice(0, 8); }
+// destaque do gabinete: autoria do parlamentar do gabinete ou veto a projeto dele (mesma regra do painel de Comissões e da pauta)
+function ptrDoGab(x) { const nm = ptrSem(PARL && (PARL.u || PARL.nome)).replace(/^dep(utad[oa])?\.?\s+/, "").trim(); if (!x || nm.length < 4) return 0;
+  if (ptrSem(x.autor).includes(nm)) return 1;
+  if (x.tipo === "MSV" && new RegExp("autoria d[oa]s? (senhora? )?(deputad[oa] )?" + nm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).test(ptrSem(x.ementa))) return 2;
+  return 0; }
 const ptrN = (x) => `${x.tipo} ${String(x.num).padStart(4, "0")}/${x.ano}`;
 // --- tela ---
 function ptrDesenhar() { const R = document.getElementById("ptrC"); if (!R) return;
@@ -169,7 +174,7 @@ function ptrMontadorHtml() { const M = PTR.M, pa = M.tipo === "pauta", est = ptr
       <label class="lg">Título<input data-ptrtit value="${ptEsc(M.titulo)}" placeholder="${pa ? "Ex.: Comissão de Constituição e Justiça · 08/12/2026, 10h" : "Ex.: Projetos de saúde para a reunião com a SES"}"></label></div>
     <datalist id="ptrDeps">${conh.map((c) => `<option value="${ptEsc(c)}">`).join("")}</datalist>
     <div class="ptrgs">${M.G.map((g, gi) => `<div class="ptrg" data-gi="${gi}">${pa ? `<div class="ptrgh"><span>Relator</span><input list="ptrDeps" data-ptrrel value="${ptEsc(g.rel)}" placeholder="${gi === 0 && !g.rel ? "sem relator (ex.: requerimentos)" : "Nome do deputado"}"><button data-ptrgdel title="Tirar este relator">✕</button></div>` : ""}
-      ${g.itens.map((it, ii) => { const x = it.id && D.get(it.id); return `<div class="ptri" data-ii="${ii}"><b>${ptEsc(it.n)}</b><span>${ptEsc(x ? x.ementa : it.ementa || "")}${x ? "" : `<em> · fora do painel de Comissões</em>`}</span>${pa ? `<label class="dvc" title="Devolução de vista"><input type="checkbox" data-ptrdv${it.dv ? " checked" : ""}>vista</label>` : ""}<button data-ptridel title="Tirar">✕</button></div>`; }).join("")}
+      ${g.itens.map((it, ii) => { const x = it.id && D.get(it.id); return `<div class="ptri${ptrDoGab(x) ? " dogab" : ""}" data-ii="${ii}"><b>${ptEsc(it.n)}</b><span>${ptrDoGab(x) ? `<span class="dgb">${ptrDoGab(x) === 2 ? "Veto a projeto do gabinete" : "Do gabinete"}</span>` : ""}${ptEsc(x ? x.ementa : it.ementa || "")}${x ? "" : `<em> · fora do painel de Comissões</em>`}</span>${pa ? `<label class="dvc" title="Devolução de vista"><input type="checkbox" data-ptrdv${it.dv ? " checked" : ""}>vista</label>` : ""}<button data-ptridel title="Tirar">✕</button></div>`; }).join("")}
       <div class="ptrq"><input data-ptrq placeholder="Adicionar proposição: número (ex.: 735 ou PL 735/2026) ou termo da ementa" autocomplete="off"><div class="ptrqr"></div></div></div>`).join("")}</div>
     ${pa ? `<button class="ptrmais" data-ptrgadd>+ Relator</button>` : ""}
     <div class="ptrmb"><span>${tot} ${tot === 1 ? "matéria" : "matérias"}</span><button data-ptrfecha>Cancelar</button><button class="ok" data-ptrcria${tot ? "" : " disabled"}>Criar e copiar link</button></div></div></div>`; }
@@ -233,6 +238,9 @@ async function ptrAbrir() { const R = document.getElementById("ptrC"); if (!R ||
       box.innerHTML = L.map((x) => `<button data-ptradd="${ptEsc(x.id)}"><b>${ptEsc(ptrN(x))}</b><span>${ptEsc(x.ementa)}</span></button>`).join("") || (t.value.trim().length > 1 ? `<i>Nada encontrado no painel de Comissões.</i>` : ""); } });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && PTR.M) { PTR.M = null; ptrDesenhar(); } }); }
 (() => { if (document.getElementById("ptrCss")) return; const st = document.createElement("style"); st.id = "ptrCss"; st.textContent = `
+.dgb{ display:inline-block; font:800 9px Inter,system-ui,sans-serif; letter-spacing:.08em; text-transform:uppercase; background:rgba(31,168,58,.14); color:#1FA83A; border:1px solid rgba(31,168,58,.45); border-radius:4px; padding:2px 6px; margin:0 6px 4px 0; vertical-align:1px; }
+.cmp .lin.dogab,.cmp .card.dogab{ box-shadow:inset 4px 0 0 #1FA83A; } .cmp .lin.dogab .le .eto>b,.cmp .card.dogab .eto>b{ box-shadow:0 0 0 2px #1FA83A; }
+.ptri.dogab{ box-shadow:inset 3px 0 0 #1FA83A; padding-left:8px; }
 .ptr .ptrab{ display:flex; gap:6px; flex-wrap:wrap; margin:0 0 12px; }
 .ptr .ptra{ font:600 13px Inter,system-ui,sans-serif; background:var(--sup2); color:var(--sec); border:1px solid var(--linha); border-radius:999px; padding:7px 14px; cursor:pointer; }
 .ptr .ptra small{ font-weight:500; color:var(--ter); margin-left:6px; } .ptr .ptra.on{ background:var(--texto); color:var(--sup); border-color:var(--texto); } .ptr .ptra.on small{ color:var(--sup3); }

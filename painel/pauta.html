@@ -184,6 +184,9 @@ span.pb{cursor:default}.pb.lkel{width:auto;height:auto;display:inline-flex;place
 .ith .te .ee,.dv>span,.em,.obs span,.pjf .nt,.dvl span{text-align:justify;-webkit-hyphens:auto;hyphens:auto}
 @media print{.alc{display:none!important}}
 .pjv,.pj.it .pjv,.grph small i{display:none!important}
+.dgb{display:inline-block;font:800 8.5px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;background:#E3F4E6;color:#1B7A33;border:1px solid #9FD8AC;border-radius:4px;padding:2px 6px;margin:0 6px 3px 0;vertical-align:1px}
+.pj.it.dogab>.ith{box-shadow:inset 4px 0 0 #1FA83A}.pj.it.dogab .ith .eto>b{box-shadow:0 0 0 2px #1FA83A}
+@media print{.pj.it.dogab>.ith{box-shadow:inset 4px 0 0 #1FA83A;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 .vazio{font:15px Inter,system-ui,sans-serif;color:#3F454B;text-align:center;padding:80px 20px}
 </style></head>
 <body>
@@ -225,8 +228,14 @@ function linhaTempo(T) { if (!T || !T.length) return "";
   const item = (d, t) => `<i>${dt(d)}</i><span>${e(t)}</span>`;
   return `<div class="tl"><b>Tramitação</b><div class="tlr"><ol class="${T.some(([, t]) => cima(t)) ? "" : "so1"}">${T.map(([d, t]) => { const up = cima(t);
     return `<li class="${up ? "up" : "dn"}${cls(t)}"><div class="tt">${up ? item(d, t) : ""}</div><div class="tm2"></div><div class="tb2">${up ? "" : item(d, t)}</div></li>`; }).join("")}</ol></div></div>`; }
-function cartao(c, so, n, hit) { const k = chave(c), a = ENC[k] || {}, aberto = so || TODOS || ABERTOS.has(k), st = ST_ALL.find((o) => o[0] === a.s);
-  return `<div class="pj it${aberto ? "" : " fx"}${a.s ? " st-" + a.s : ""}${a.fav ? " fav" : ""}${hit === 1 ? " hit" : hit === 0 ? " miss" : ""}"${c.extra ? ' data-x="1"' : ""} data-k="${e(k)}"><div class="pjh ith" role="button" tabindex="0">${etq(c.n)}<span class="te">${devVista(c) ? `<span class="dvb">Devolução de vista</span>` : ""}${st ? `<span class="eb e-${a.s} on mini">${st[1]}</span>` : ""}<b class="ee">${e(c.ementa || c.tema)}</b>${c.autor ? `<span class="aut">Autor: ${e(String(c.autor).replace(/^Governador do Estado$/, "Governador"))}</span>` : ""}</span><span class="ac">${EDITA && !so && !c.extra && !BUSCA.trim() ? `<span class="alc" data-arr="pj" title="Arraste para mudar a posição">${IC_ALCA}</span>` : ""}<span class="pjv" aria-hidden="true">›</span></span></div>
+// destaque do gabinete (01/12/2026): proposição de autoria do parlamentar do gabinete, ou veto a um projeto dele
+function doGab(c) { const nm = sem(P && P.parlamentar).replace(/^dep(utad[oa])?\.?\s+/, "").trim(); if (!nm || nm.length < 4) return 0;
+  if (sem(c.autor).includes(nm)) return 1;
+  if (/^MSV\b/.test(String(c.n || "")) && new RegExp("autoria d[oa]s? (senhora? )?(deputad[oa] )?" + nm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).test(sem([c.ementa, c.nota].join(" ")))) return 2;
+  if (/^MSV\b/.test(String(c.n || "")) && sem(c.nota).includes("projeto do deputado " + nm)) return 2;
+  return 0; }
+function cartao(c, so, n, hit) { const k = chave(c), a = ENC[k] || {}, aberto = so || TODOS || ABERTOS.has(k), st = ST_ALL.find((o) => o[0] === a.s), dg = doGab(c);
+  return `<div class="pj it${dg ? " dogab" : ""}${aberto ? "" : " fx"}${a.s ? " st-" + a.s : ""}${a.fav ? " fav" : ""}${hit === 1 ? " hit" : hit === 0 ? " miss" : ""}"${c.extra ? ' data-x="1"' : ""} data-k="${e(k)}"><div class="pjh ith" role="button" tabindex="0">${etq(c.n)}<span class="te">${dg ? `<span class="dgb">${dg === 2 ? "Veto a projeto do gabinete" : "Do gabinete"}</span>` : ""}${devVista(c) ? `<span class="dvb">Devolução de vista</span>` : ""}${st ? `<span class="eb e-${a.s} on mini">${st[1]}</span>` : ""}<b class="ee">${e(c.ementa || c.tema)}</b>${c.autor ? `<span class="aut">Autor: ${e(String(c.autor).replace(/^Governador do Estado$/, "Governador"))}</span>` : ""}</span><span class="ac">${EDITA && !so && !c.extra && !BUSCA.trim() ? `<span class="alc" data-arr="pj" title="Arraste para mudar a posição">${IC_ALCA}</span>` : ""}<span class="pjv" aria-hidden="true">›</span></span></div>
   <div class="pjc">${vistaHtml(c)}${c.com ? `<div class="cml"><b>Comissões em que tramita</b><span class="itc">${chips(c)}</span></div>` : ""}<div class="dvs">${c.ementa && c.tema ? `<div class="dv"><b>Resumo</b><span>${e(c.tema)}</span></div>` : ""}${(c.D || []).map(([t, x]) => `<div class="dv"><b>${e(t)}</b><span>${e(x)}</span></div>`).join("")}${emendas(c.emendas)}</div>
   ${c.extra ? (EDITA ? `<div class="pjf"><span class="nt">Incluído na reunião (extrapauta)</span><button class="xdel" data-xdel>Excluir</button></div>` : "") : `<div class="pjf"><span class="nt">${e(c.nota)}</span>${c.org ? `<span class="org">${e(c.org)}</span>` : ""}</div>`}${anot(k, a, c)}</div></div>`; }
 // devolução de vista: destaque no título; no corpo, o relator original e a data da relatoria (dados do e-Legis, campo dv)
