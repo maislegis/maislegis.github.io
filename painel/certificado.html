@@ -18,8 +18,8 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact;font-family:'Corm
 @media print{html{background:#fff}.barra{display:none}.folha{margin:0;box-shadow:none}}
 
 .col{position:absolute;display:flex;flex-direction:column;align-items:center;text-align:center}
-.h .col{left:22mm;right:22mm;top:15mm;bottom:12mm}
-.v .col{left:18mm;right:18mm;top:24mm;bottom:16mm}
+.h .col{left:24mm;right:24mm;top:15mm;bottom:20mm}
+.v .col{left:20mm;right:20mm;top:24mm;bottom:22mm}
 .titulo{font-family:Cinzel,serif;font-weight:700;font-size:26pt;letter-spacing:.32em;color:#0B2D5B;padding-left:.32em;line-height:1}
 .orn{display:flex;align-items:center;gap:2.4mm;margin-top:3.4mm}
 .orn i{width:30mm;height:.35mm;background:#A8832F}
@@ -32,7 +32,7 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact;font-family:'Corm
 .v .centro{gap:9mm}
 .bloco{display:flex;flex-direction:column;align-items:center;width:100%}
 .nome{font-family:Cinzel,serif;font-weight:700;font-size:68pt;line-height:1;letter-spacing:.05em;color:#0B2D5B;white-space:nowrap;padding-left:.05em}
-.ent .nome{white-space:normal;font-size:51pt;line-height:1.08;letter-spacing:.03em;width:100%;text-wrap:balance}
+.ent .nome{white-space:normal;font-size:51pt;line-height:1.08;letter-spacing:.03em;width:92%;text-wrap:balance}
 .v .ent .nome{font-size:44.2pt}
 .mun{font-family:Montserrat,sans-serif;font-weight:600;font-size:19pt;letter-spacing:.42em;color:#8C6A1F;margin-top:5mm;padding-left:.42em;display:flex;align-items:center;gap:4mm;white-space:nowrap}
 .mun::before,.mun::after{content:'';width:28mm;height:.3mm;background:#A8832F;opacity:.7}
@@ -98,7 +98,7 @@ function ajusta(f) {
   else { const c = f.querySelector('.nome'), w = c.parentElement.clientWidth; let s = parseFloat(getComputedStyle(c).fontSize); while (c.scrollWidth > w && s > 16) { s -= 1; c.style.fontSize = s + 'px'; } }
   const cen = f.querySelector('.centro'), els = [...f.querySelectorAll('.nome,.mun,.valor,.obj,.dados')], base = els.map((e) => parseFloat(getComputedStyle(e).fontSize));
   // nada passa das bordas: o miolo encolhe até caber entre o título e a assinatura (01/12/2026: nome longo empurrava a assinatura para fora)
-  const col = f.querySelector('.col'), estoura = () => cen.scrollHeight > cen.clientHeight + 1 || col.scrollHeight > col.clientHeight + 1 || [...cen.children].some((c) => c.scrollWidth > cen.clientWidth + 1);
+  const estoura = () => cen.scrollHeight > cen.clientHeight + 1 || [...cen.children].some((c) => c.scrollWidth > cen.clientWidth + 1);
   let k = 1; while (estoura() && k > .4) { k -= .03; els.forEach((e, i) => e.style.fontSize = base[i] * k + 'px'); }
 }
 document.fonts.ready.then(() => setTimeout(() => { document.querySelectorAll('.folha').forEach(ajusta); document.body.dataset.pronto = '1'; }, 80));
