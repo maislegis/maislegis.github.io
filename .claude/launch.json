@@ -4,8 +4,21 @@
     {
       "name": "alesc-simulador",
       "runtimeExecutable": "python3",
-      "runtimeArgs": ["-m", "http.server", "8765"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8765"
+      ],
       "port": 8765
+    },
+    {
+      "name": "mapa-sc-teste",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "cd /private/tmp/claude-501/-Users-neto-Desktop-SEL/dff2edec-bac1-4618-b350-86b9d3ba123a/scratchpad/mapa-sc && exec python3 -m http.server 8790"
+      ],
+      "port": 8790
     }
   ]
 }

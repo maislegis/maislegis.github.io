@@ -298,7 +298,7 @@ function ligar() { const doc = document.getElementById("doc"), bar = document.qu
   doc.addEventListener("click", async (ev) => {
     const q = ev.target.closest("[data-enc]"); if (q) { const pj = q.closest(".pj"), k = pj.dataset.k, novo = q.classList.contains("on") ? "" : q.dataset.enc;
       pj.querySelectorAll(".eb").forEach((x) => x.classList.toggle("on", x === q && !!novo)); ST_ALL.forEach(([s]) => pj.classList.toggle("st-" + s, s === novo));
-      try { ENC = (await rpc("pauta_encaminhar", { p_token: TOKEN, p_item: k, p_status: novo })) || {}; } catch (_) { desenhar(); } encResumo(); return; }
+      try { ENC = (await rpc("pauta_encaminhar", { p_token: TOKEN, p_item: k, p_status: novo })) || {}; } catch (_) {} desenhar(); return; }
     const fv = ev.target.closest("[data-fav]"); if (fv) { const pj = fv.closest(".pj"), k = pj.dataset.k, novo = !fv.classList.contains("on");
       fv.classList.toggle("on", novo); pj.classList.toggle("fav", novo); fv.title = novo ? "Tirar dos favoritos" : "Favoritar: destaca a etiqueta";
       try { ENC = (await rpc("pauta_favoritar", { p_token: TOKEN, p_item: k, p_fav: novo })) || {}; } catch (_) { desenhar(); } return; }
