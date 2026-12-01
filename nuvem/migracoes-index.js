@@ -2780,5 +2780,28 @@ const MIGRACOES_INDEX = [
     "pauta_favoritar"
    ]
   ]
+ },
+ {
+  "num": 131,
+  "arquivo": "migracao-131-pauta-extrapauta-vetos.sql",
+  "descricao": "Migração 131 (01/12/2026): Pautas › extrapauta por relator e status novos (apensado e vetos).",
+  "objetos": [
+   [
+    "function",
+    "pauta_encaminhar"
+   ],
+   [
+    "function",
+    "pauta_extras"
+   ],
+   [
+    "function",
+    "pauta_abrir"
+   ],
+   [
+    "column",
+    "gab_pautas.extras"
+   ]
+  ]
  }
 ];

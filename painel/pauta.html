@@ -142,6 +142,19 @@ span.pb{cursor:default}.pb.lkel{width:auto;height:auto;display:inline-flex;place
 .pnl .pb{width:30px;height:30px;padding:0;justify-content:center;border-radius:50%}.pnl .pb svg{width:15px;height:15px}
 .ith .au{white-space:normal;line-height:1.25}.ith .te{font-size:11.5px;line-height:1.3;text-align:left;align-self:center}.ith .te b{font-size:11.5px}
 .barra .sv{font-size:12px;color:#1E8E3E;font-weight:600}.barra .sv.lc{color:#6B7178;font-weight:500}.barra .bt.sal{background:#1D2226;color:#fff;border-color:#1D2226}
+.eb.e-apensado.on{background:#5B6FA8}.pj.it.st-apensado{background:#EFF2FA}.pj.it.st-apensado>.ith{background:#DEE4F4}
+.eb.e-veto_mantido.on{background:#8A4FB5}.pj.it.st-veto_mantido{background:#F5EFFA}.pj.it.st-veto_mantido>.ith{background:#E9DCF4}
+.eb.e-veto_derrubado.on{background:#127A86}.pj.it.st-veto_derrubado{background:#ECF7F8}.pj.it.st-veto_derrubado>.ith{background:#D4EEF1}
+.eb.e-veto_parcial.on{background:#3E7CB1}.pj.it.st-veto_parcial{background:#EEF4FA}.pj.it.st-veto_parcial>.ith{background:#DAE7F3}
+.eb.vtg{border-style:dashed;color:#5B6168}.eb.vtg.ab{background:#F3F5F6;border-style:solid}.vto{display:flex;flex-wrap:wrap;align-items:center;gap:5px;width:100%;padding:7px 9px;border-radius:8px;background:#F6F7F8}.vto>small{font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#6B7178;margin-right:4px}
+.ith .te .ee{display:block;color:#1D2226}.ith .te .rs{display:block;font-size:10.5px;color:#6B7178;margin-top:3px}
+.dvb{display:inline-block;font:800 8.5px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;background:#1D2226;color:#fff;border-radius:4px;padding:2px 6px;margin:0 6px 3px 0;vertical-align:1px}
+.dvl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0 0 10px;padding:8px 10px;border-left:3px solid #1D2226;background:#F3F5F6;border-radius:0 6px 6px 0;font-size:11px;color:#3F454B}.dvl b{font-size:8.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#6B7178;align-self:center}
+.xadd{margin:8px 0 14px 30px}.xadd>button{font:600 11px Inter,system-ui,sans-serif;border:1px dashed #A9AEB3;background:#fff;color:#3F454B;border-radius:8px;padding:7px 14px;cursor:pointer}.xadd>button:hover{background:#F3F5F6}
+.xf{display:grid;grid-template-columns:110px 90px 70px 1fr;gap:8px;align-items:end;padding:12px;border:1px solid #DCDFE2;border-radius:10px;background:#FAFBFB}.xf label{display:flex;flex-direction:column;gap:4px;font-size:8.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#6B7178}.xf select,.xf input,.xf textarea{font:400 12px Inter,system-ui,sans-serif;border:1px solid #C9CDD1;border-radius:6px;padding:6px 8px;background:#fff;color:#111}.xf .xe{grid-column:1/-1}.xf textarea{resize:vertical;min-height:52px}.xf .xb{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end}.xf .xb button{font:600 11px Inter,system-ui,sans-serif;border-radius:7px;padding:6px 14px;cursor:pointer;border:1px solid #C9CDD1;background:#fff}.xf .xb .ok{background:#1D2226;color:#fff;border-color:#1D2226}
+.xtag{display:inline-block;font:800 8px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;border:1px solid #A9AEB3;color:#5B6168;border-radius:4px;padding:2px 5px}.xdel{font:500 11px Inter,system-ui,sans-serif;border:0;background:none;color:#C5221F;cursor:pointer;padding:0}
+@media print{.xadd,.xdel,.vtg{display:none!important}}
+@media screen and (max-width:900px){.xf{grid-template-columns:1fr 1fr 1fr}.xadd{margin-left:8px}}
 .vazio{font:15px Inter,system-ui,sans-serif;color:#3F454B;text-align:center;padding:80px 20px}
 </style></head>
 <body>
@@ -165,7 +178,11 @@ function etq(n) { const m = String(n).match(/^(\S+)\s+0*(\d+)\/(\d{4})/) || [, n
 // cartão no padrão do relatório da Conjunta; na tela abre e fecha pelo cabeçalho (impressão: sempre aberto)
 // Anotações (migrações 127/128): a equipe do gabinete marca o encaminhamento na reunião, escreve observação e
 // reorganiza a ordem. O link tem duas versões: a salva (padrão) e a original limpa (?limpa=1).
-const ENC_OP = [["aprovado", "Aprovado"], ["rejeitado", "Rejeitado"], ["diligencia", "Diligência"], ["vista", "Vista"], ["retirado", "Retirado"]];
+const ENC_OP = [["aprovado", "Aprovado"], ["rejeitado", "Rejeitado"], ["diligencia", "Diligência"], ["vista", "Vista"], ["retirado", "Retirado"], ["apensado", "Apensado"]];
+// painel dos vetos (migração 131): abre à parte, só nas mensagens de veto (MSV)
+const VETO_OP = [["veto_mantido", "Veto mantido"], ["veto_derrubado", "Veto derrubado"], ["veto_parcial", "Derrubada parcial"]], ST_ALL = ENC_OP.concat(VETO_OP);
+const ehVeto = (c) => /^MSV\b/.test(String(c.n || ""));
+const VABERTO = new Set();
 const Q = new URLSearchParams(location.search), LIMPA = Q.get("limpa") === "1", TODOS = Q.get("todos") === "1";
 let P = null, ENC = {}, PODE = false, SBC = null, EDITA = false;
 const ABERTOS = new Set(), GFECH = new Set();
@@ -179,31 +196,45 @@ function linhaTempo(T) { if (!T || !T.length) return "";
   const item = (d, t) => `<i>${dt(d)}</i><span>${e(t)}</span>`;
   return `<div class="tl"><b>Tramitação</b><div class="tlr"><ol class="${T.some(([, t]) => cima(t)) ? "" : "so1"}">${T.map(([d, t]) => { const up = cima(t);
     return `<li class="${up ? "up" : "dn"}${cls(t)}"><div class="tt">${up ? item(d, t) : ""}</div><div class="tm2"></div><div class="tb2">${up ? "" : item(d, t)}</div></li>`; }).join("")}</ol></div></div>`; }
-function cartao(c, so, n, hit) { const k = chave(c), a = ENC[k] || {}, aberto = so || TODOS || ABERTOS.has(k), st = ENC_OP.find((o) => o[0] === a.s);
-  return `<div class="pj it${aberto ? "" : " fx"}${a.s ? " st-" + a.s : ""}${a.fav ? " fav" : ""}${hit === 1 ? " hit" : hit === 0 ? " miss" : ""}" data-k="${e(k)}"><div class="pjh ith" role="button" tabindex="0">${etq(c.n)}<span class="au">${e(String(c.autor || "").replace(/^Governador do Estado$/, "Governador"))}</span><span class="te"><b>${e(c.tema)}</b>${st ? `<span class="eb e-${a.s} on mini">${st[1]}</span>` : ""}</span><span class="ac">${EDITA && !so ? `<span class="mov"><button data-mov="-1" title="Subir">↑</button><button data-mov="1" title="Descer">↓</button></span>` : ""}<span class="pjv" aria-hidden="true">›</span></span></div>
-  <div class="pjc">${c.ementa ? `<div class="em"><b>Ementa</b>${e(c.ementa)}</div>` : ""}<div class="cml"><b>Comissões em que tramita</b><span class="itc">${chips(c)}</span></div><div class="dvs">${(c.D || []).map(([t, x]) => `<div class="dv"><b>${e(t)}</b><span>${e(x)}</span></div>`).join("")}${emendas(c.emendas)}</div>
-  <div class="pjf"><span class="nt">${e(c.nota)}</span>${c.org ? `<span class="org">${e(c.org)}</span>` : ""}</div>${anot(k, a, c)}</div></div>`; }
+function cartao(c, so, n, hit) { const k = chave(c), a = ENC[k] || {}, aberto = so || TODOS || ABERTOS.has(k), st = ST_ALL.find((o) => o[0] === a.s);
+  return `<div class="pj it${aberto ? "" : " fx"}${a.s ? " st-" + a.s : ""}${a.fav ? " fav" : ""}${hit === 1 ? " hit" : hit === 0 ? " miss" : ""}" data-k="${e(k)}"><div class="pjh ith" role="button" tabindex="0">${etq(c.n)}<span class="au">${e(String(c.autor || "").replace(/^Governador do Estado$/, "Governador"))}</span><span class="te">${devVista(c) ? `<span class="dvb">Devolução de vista</span>` : ""}${st ? `<span class="eb e-${a.s} on mini">${st[1]}</span>` : ""}<b class="ee">${e(c.ementa || c.tema)}</b>${c.ementa && c.tema ? `<span class="rs">${e(c.tema)}</span>` : ""}</span><span class="ac">${EDITA && !so && !c.extra ? `<span class="mov"><button data-mov="-1" title="Subir">↑</button><button data-mov="1" title="Descer">↓</button></span>` : ""}<span class="pjv" aria-hidden="true">›</span></span></div>
+  <div class="pjc">${vistaHtml(c)}${c.com ? `<div class="cml"><b>Comissões em que tramita</b><span class="itc">${chips(c)}</span></div>` : ""}<div class="dvs">${(c.D || []).map(([t, x]) => `<div class="dv"><b>${e(t)}</b><span>${e(x)}</span></div>`).join("")}${emendas(c.emendas)}</div>
+  ${c.extra ? (EDITA ? `<div class="pjf"><span class="nt">Incluído na reunião (extrapauta)</span><button class="xdel" data-xdel>Excluir</button></div>` : "") : `<div class="pjf"><span class="nt">${e(c.nota)}</span>${c.org ? `<span class="org">${e(c.org)}</span>` : ""}</div>`}${anot(k, a, c)}</div></div>`; }
+// devolução de vista: destaque no título; no corpo, o relator original e a data da relatoria (dados do e-Legis, campo dv)
+function devVista(c) { return !!c.dv || (c.D || []).some(([t, x]) => /^Situa/.test(t) && /devolu[cç][aã]o de (pedido de )?vista/i.test(x)); }
+function vistaHtml(c) { const v = c.dv; if (!v) return "";
+  return `<div class="dvl"><b>Relator original</b><span>Dep. ${e(v.rel)} · relatoria desde ${dt(v.em)}</span>${v.vista ? `<b>Vista</b><span>Dep. ${e(v.vista)} · desde ${dt(v.vem)}</span>` : ""}</div>`; }
 // mini painel do item: encaminhamento · link do e-Legis · favoritar (o favorito destaca a etiqueta)
 const IC_ESTRELA = '<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg>';
 function painel(c, a) { const lk = c.id ? `<a class="pb lkel" href="https://portalelegis.alesc.sc.gov.br/proposicoes/${encodeURIComponent(c.id)}" target="_blank" rel="noopener" title="Abrir o documento completo no e-Legis">${IC_LINK}</a>` : "";
-  if (EDITA) return `<div class="enc"><span class="eop">${ENC_OP.map(([s, t]) => `<button class="eb e-${s}${a.s === s ? " on" : ""}" data-enc="${s}">${t}</button>`).join("")}</span><span class="pnl">${lk}<button class="pb fv${a.fav ? " on" : ""}" data-fav title="${a.fav ? "Tirar dos favoritos" : "Favoritar: destaca a etiqueta"}">${IC_ESTRELA}</button></span></div>`;
-  const st = ENC_OP.find((o) => o[0] === a.s);
+  const vt = VETO_OP.some((o) => o[0] === a.s), vab = vt || VABERTO.has(chave(c));
+  if (EDITA) return `<div class="enc"><span class="eop">${ENC_OP.map(([s, t]) => `<button class="eb e-${s}${a.s === s ? " on" : ""}" data-enc="${s}">${t}</button>`).join("")}${ehVeto(c) ? `<button class="eb vtg${vab ? " ab" : ""}" data-vetos title="Situações do veto">Veto ${vab ? "▴" : "▾"}</button>` : ""}</span><span class="pnl">${lk}<button class="pb fv${a.fav ? " on" : ""}" data-fav title="${a.fav ? "Tirar dos favoritos" : "Favoritar: destaca a etiqueta"}">${IC_ESTRELA}</button></span>${ehVeto(c) && vab ? `<div class="vto"><small>Veto</small>${VETO_OP.map(([s, t]) => `<button class="eb e-${s}${a.s === s ? " on" : ""}" data-enc="${s}">${t}</button>`).join("")}</div>` : ""}</div>`;
+  const st = ST_ALL.find((o) => o[0] === a.s);
   return `<div class="enc vw">${st ? `<span class="eb e-${a.s} on">${st[1]}</span>` : ""}<span class="pnl">${lk}${a.fav ? `<span class="pb fv on" title="Favorito">${IC_ESTRELA}</span>` : ""}</span></div>`; }
 function anot(k, a, c) {
   if (EDITA) return painel(c, a) + `<div class="obs ed"><b>Observação</b><textarea data-obs rows="2" maxlength="2000" placeholder="Anotação sobre este item (salva sozinha)">${e(a.obs || "")}</textarea></div>`;
   return painel(c, a) + (a.obs ? `<div class="obs"><b>Observação</b><span>${e(a.obs).replace(/\n/g, "<br>")}</span></div>` : ""); }
 function ordenados() { const C = (P.cartoes || []).slice(), O = !LIMPA && Array.isArray(P.ordem) ? P.ordem : null; if (!O) return C;
   const pos = new Map(O.map((k, i) => [k, i])); return C.map((c, i) => [c, pos.has(chave(c)) ? pos.get(chave(c)) : 1e6 + i]).sort((x, y) => x[1] - y[1]).map((x) => x[0]); }
-function encResumo() { const el = document.getElementById("encres"); if (!el) return; const n = {}; Object.values(ENC).forEach((x) => { if (x.s) n[x.s] = (n[x.s] || 0) + 1; });
-  el.innerHTML = ENC_OP.filter((o) => n[o[0]]).map(([s, t]) => `<span class="eb e-${s} on">${n[s]} ${t.toLowerCase()}</span>`).join(""); }
+// extrapauta (migração 131): itens incluídos na reunião, no fim da lista de cada relator
+let XFORM = null; const X_TIPOS = ["PL", "PLC", "PEC", "PRS", "PDL", "MSV", "OF", "REQ", "MOC"];
+const extraCartao = (x) => ({ id: x.k, n: `${x.tipo} ${String(x.num).padStart(4, "0")}/${x.ano}`, ementa: x.ementa, grupo: x.g || "", autor: "Extrapauta", extra: true });
+function todos() { const C = ordenados(), X = (LIMPA ? [] : P.extras || []).map(extraCartao);
+  X.forEach((x) => { let i = -1; C.forEach((c, j) => { if ((c.grupo || "") === x.grupo) i = j; }); if (i < 0) C.push(x); else C.splice(i + 1, 0, x); }); return C; }
+function xaddHtml(g) { if (!EDITA || LIMPA) return "";
+  if (XFORM !== g) return `<div class="xadd" data-xg="${e(g)}"><button data-xadd>+ Extrapauta</button></div>`;
+  return `<div class="xadd" data-xg="${e(g)}"><div class="xf"><label>Tipo<select data-xt>${X_TIPOS.map((t) => `<option>${t}</option>`).join("")}</select></label><label>Número<input data-xn inputmode="numeric" maxlength="6"></label><label>Ano<input data-xa inputmode="numeric" maxlength="4" value="${new Date().getFullYear()}"></label><span></span><label class="xe">Ementa<textarea data-xm maxlength="1500" rows="2" placeholder="Ementa ou assunto da proposição"></textarea></label><div class="xb"><button data-xcan>Cancelar</button><button class="ok" data-xok>Incluir</button></div></div></div>`; }
+function encResumo() { const el = document.getElementById("encres"); if (!el) return; const n = {}, ks = new Set(todos().map(chave)); Object.entries(ENC).forEach(([k, x]) => { if (x.s && ks.has(k)) n[x.s] = (n[x.s] || 0) + 1; });
+  el.innerHTML = ST_ALL.filter((o) => n[o[0]]).map(([s, t]) => `<span class="eb e-${s} on">${n[s]} ${t.toLowerCase()}</span>`).join(""); }
 const qn = (n) => n + (n === 1 ? " proposição" : " proposições");
 let BUSCA = "";
 const sem = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-const texto = (c) => sem([c.n, c.tema, c.ementa, c.autor, c.org, c.nota, c.com, ...(c.D || []).flat(), ...(c.emendas || []).flat(), ((ENC[chave(c)] || {}).obs) || ""].join(" "));
+// busca: só o número da proposição (com ou sem zeros e tipo) e os termos da ementa e do resumo
+const numeros = (n) => { const m = String(n || "").match(/^(\S+)\s+0*(\d+)\/(\d{4})/); return m ? [n, `${m[1]} ${m[2]}/${m[3]}`, `${m[1]} ${m[2]}`, `${m[2]}/${m[3]}`].join(" | ") : String(n || ""); };
+const texto = (c) => sem([numeros(c.n), c.ementa, c.tema].join(" | "));
 function notasHtml() { if (LIMPA) return ""; const L = (P.notas || []).slice();
-  if (EDITA) { L.push(""); return `<div class="nfin"><div class="sec1">Anotações</div><div class="nl">${L.map((x) => `<input data-nota value="${e(x)}" maxlength="500" placeholder="${x ? "" : "Escreva aqui (extrapauta, recados…); uma nova linha abre embaixo"}">`).join("")}</div></div>`; }
   return L.length ? `<div class="nfin"><div class="sec1">Anotações</div><ul class="nv">${L.map((x) => `<li>${e(x)}</li>`).join("")}</ul></div>` : ""; }
-function desenhar() { const C0 = ordenados(), so = P.tipo === "resumo" && C0.length === 1;
+function desenhar() { const C0 = todos(), so = P.tipo === "resumo" && C0.length === 1;
   const q = sem(BUSCA).trim(), achou = q ? C0.filter((c) => texto(c).includes(q)) : null;
   const C = achou ? achou.concat(C0.filter((c) => !achou.includes(c))) : C0, num = new Map(C0.map((c, i) => [c, i + 1]));
   document.title = (so ? C[0].n + " · " : "") + P.titulo + (LIMPA ? " (original)" : "") + " · SimulaLEGIS";
@@ -211,12 +242,13 @@ function desenhar() { const C0 = ordenados(), so = P.tipo === "resumo" && C0.len
   const blocos = []; if (achou) blocos.push({ g: "", L: C, busca: true }); else C.forEach((c) => { const g = c.grupo || ""; if (!blocos.length || blocos[blocos.length - 1].g !== g) blocos.push({ g, L: [] }); blocos[blocos.length - 1].L.push(c); });
   const cartaoB = (c, b) => cartao(c, so, num.get(c), b.busca ? (achou.includes(c) ? 1 : 0) : null);
   const cards = (achou ? `<div class="bres">${achou.length ? `${achou.length} ${achou.length === 1 ? "proposição tem" : "proposições têm"} “${e(BUSCA.trim())}” — aparecem primeiro` : `Nenhuma proposição tem “${e(BUSCA.trim())}”`}</div>` : "") +
-    blocos.map((b, ix) => b.g ? `<div class="gr${GFECH.has(b.g) ? " gfx" : ""}" data-g="${e(b.g)}"><div class="grph${ix ? " qb" : ""}" role="button" tabindex="0"><span>${e(b.g)}</span><small>${qn(b.L.length)}<i>›</i></small></div>${b.L.map((c) => cartaoB(c, b)).join("")}</div>` : b.L.map((c) => cartaoB(c, b)).join("")).join("");
+    blocos.map((b, ix) => b.g ? `<div class="gr${GFECH.has(b.g) ? " gfx" : ""}" data-g="${e(b.g)}"><div class="grph${ix ? " qb" : ""}" role="button" tabindex="0"><span>${e(b.g)}</span><small>${qn(b.L.length)}<i>›</i></small></div>${b.L.map((c) => cartaoB(c, b)).join("")}${achou ? "" : xaddHtml(b.g)}</div>` : b.L.map((c) => cartaoB(c, b)).join("")).join("") +
+    (achou || so || blocos.some((b) => b.g) ? "" : xaddHtml(""));
   const sub0 = String(P.subtitulo || "").split(/(?<=\.)\s/)[0], sub = sub0.length <= 90 ? sub0 : ""; // só a identificação curta da reunião
   document.getElementById("doc").innerHTML = `<div class="agua"><span>SimulaLEGIS</span></div>
   <div class="cab"><div><div class="wm">Simula<span>LEGIS</span></div><div class="wms">Gabinete · Processo legislativo</div></div><div class="meta"><b>Gabinete do dep. ${e(P.parlamentar)}</b><br>gerado em ${br(P.gerado)} · fonte: e-Legis (ALESC)</div></div><div class="regra"></div>
   <div class="tit">${e(P.titulo)}</div>${sub ? `<div class="sub">${e(sub)}</div>` : ""}
-  ${so ? `<div class="sec1">Resumo</div>` : `<div class="topo"><span class="qtd">${qn(C.length)}</span><span class="leg"><span><span class="cm ok">CCJ ✓</span> já deu parecer</span><span><span class="cm at">CCJ</span> está nesta comissão</span><span><span class="cm">CCJ</span> ainda vai</span></span><span id="encres" class="encres"></span><span class="busca"><input id="busca" type="search" placeholder="Buscar nas proposições" value="${e(BUSCA)}"></span><span class="tgl">${!LIMPA && P.ordem ? `<button data-ordem="1" title="Volta os itens para a ordem em que a pauta foi gerada">Ordem original</button>` : ""}<button data-todos="1">Abrir todos</button><button data-todos="0">Fechar todos</button></span></div>`}${cards}${notasHtml()}
+  ${so ? `<div class="sec1">Resumo</div>` : `<div class="topo"><span class="qtd">${qn(C.length)}</span><span class="leg"><span><span class="cm ok">CCJ ✓</span> já deu parecer</span><span><span class="cm at">CCJ</span> está nesta comissão</span><span><span class="cm">CCJ</span> ainda vai</span></span><span id="encres" class="encres"></span><span class="busca"><input id="busca" type="search" placeholder="Buscar por número ou ementa" value="${e(BUSCA)}"></span><span class="tgl">${!LIMPA && P.ordem ? `<button data-ordem="1" title="Volta os itens para a ordem em que a pauta foi gerada">Ordem original</button>` : ""}<button data-todos="1">Abrir todos</button><button data-todos="0">Fechar todos</button></span></div>`}${cards}${notasHtml()}
   <div class="pagfoot"><span><b>Simula</b>LEGIS · documento gerado pelo app · fonte: e-Legis (ALESC), exposições de motivos e emendas apresentadas</span><span>${br(P.gerado)}</span></div>`;
   encResumo(); document.body.dataset.pronto = "1"; }
 // Quem abre o link mexe à vontade sem entrar (marca, anota, reordena, favorita): fica guardado só neste aparelho.
@@ -224,7 +256,7 @@ function desenhar() { const C0 = ordenados(), so = P.tipo === "resumo" && C0.len
 const LK = "pauta-local:" + TOKEN, SUBIR = "pauta-subir:" + TOKEN;
 let LOC = null;
 function locLer() { try { return JSON.parse(localStorage.getItem(LK) || "null"); } catch (_) { return null; } }
-function locGravar() { LOC = { enc: ENC, ordem: P.ordem ?? null, notas: P.notas ?? null, em: Date.now() }; try { localStorage.setItem(LK, JSON.stringify(LOC)); } catch (_) {} barra(); }
+function locGravar() { LOC = { enc: ENC, ordem: P.ordem ?? null, notas: P.notas ?? null, extras: P.extras ?? null, em: Date.now() }; try { localStorage.setItem(LK, JSON.stringify(LOC)); } catch (_) {} barra(); }
 function opLocal(f, a) { const x = JSON.parse(JSON.stringify(ENC)), it = x[a.p_item] || {};
   if (f === "pauta_encaminhar") { if (a.p_status) { it.s = a.p_status; it.em = new Date().toISOString(); } else { delete it.s; delete it.em; } }
   else if (f === "pauta_observar") { const o = String(a.p_obs || "").trim(); if (o) it.obs = o; else delete it.obs; }
@@ -242,11 +274,12 @@ async function subirLocal() { const L = LOC; if (!L) return; const srv = P.encam
     if (!!a.fav !== !!b.fav) await rpc("pauta_favoritar", { p_token: TOKEN, p_item: k, p_fav: !!a.fav }); }
   if (JSON.stringify(L.ordem ?? null) !== JSON.stringify(P.ordem ?? null)) await rpc("pauta_ordenar", { p_token: TOKEN, p_ordem: L.ordem });
   if (JSON.stringify(L.notas || []) !== JSON.stringify(P.notas || [])) await rpc("pauta_notas", { p_token: TOKEN, p_notas: L.notas || [] });
+  if ("extras" in L && JSON.stringify(L.extras || []) !== JSON.stringify(P.extras || [])) await rpc("pauta_extras", { p_token: TOKEN, p_extras: L.extras || [] });
   try { localStorage.removeItem(LK); localStorage.removeItem(SUBIR); } catch (_) {} LOC = null;
   const { data } = await SBC.rpc("pauta_abrir", { p_token: TOKEN }); if (data) { P = data; ENC = P.encaminhamentos || {}; } }
 function abrirFechar(el, v) { el.classList.toggle("fx", !v); ABERTOS[v ? "add" : "delete"](el.dataset.k); }
 async function rpc(f, a) {
-  if (!PODE) { let r = null; if (f === "pauta_ordenar") P.ordem = a.p_ordem; else if (f === "pauta_notas") P.notas = a.p_notas; else { r = opLocal(f, a); ENC = r; } locGravar(); return r; }
+  if (!PODE) { let r = null; if (f === "pauta_ordenar") P.ordem = a.p_ordem; else if (f === "pauta_notas") P.notas = a.p_notas; else if (f === "pauta_extras") P.extras = a.p_extras; else { r = opLocal(f, a); ENC = r; } locGravar(); return r; }
   const { data, error } = await SBC.rpc(f, a); if (error) { alert("Não foi possível salvar: " + error.message); throw error; } return data; }
 async function mover(k, d) { const C = ordenados(), i = C.findIndex((c) => chave(c) === k), j = i + d;
   if (j < 0 || j >= C.length || (C[i].grupo || "") !== (C[j].grupo || "")) return; // move dentro do mesmo relator
@@ -264,11 +297,22 @@ function ligar() { const doc = document.getElementById("doc"), bar = document.qu
     else if (a === "link0") copiar(base + "&limpa=1", b); else if (a === "link1") copiar(base, b); });
   doc.addEventListener("click", async (ev) => {
     const q = ev.target.closest("[data-enc]"); if (q) { const pj = q.closest(".pj"), k = pj.dataset.k, novo = q.classList.contains("on") ? "" : q.dataset.enc;
-      pj.querySelectorAll(".eb").forEach((x) => x.classList.toggle("on", x === q && !!novo)); ENC_OP.forEach(([s]) => pj.classList.toggle("st-" + s, s === novo));
+      pj.querySelectorAll(".eb").forEach((x) => x.classList.toggle("on", x === q && !!novo)); ST_ALL.forEach(([s]) => pj.classList.toggle("st-" + s, s === novo));
       try { ENC = (await rpc("pauta_encaminhar", { p_token: TOKEN, p_item: k, p_status: novo })) || {}; } catch (_) { desenhar(); } encResumo(); return; }
     const fv = ev.target.closest("[data-fav]"); if (fv) { const pj = fv.closest(".pj"), k = pj.dataset.k, novo = !fv.classList.contains("on");
       fv.classList.toggle("on", novo); pj.classList.toggle("fav", novo); fv.title = novo ? "Tirar dos favoritos" : "Favoritar: destaca a etiqueta";
       try { ENC = (await rpc("pauta_favoritar", { p_token: TOKEN, p_item: k, p_fav: novo })) || {}; } catch (_) { desenhar(); } return; }
+    const vg = ev.target.closest("[data-vetos]"); if (vg) { const k = vg.closest(".pj").dataset.k; VABERTO.has(k) ? VABERTO.delete(k) : VABERTO.add(k); desenhar(); return; }
+    const xa = ev.target.closest("[data-xadd]"); if (xa) { XFORM = xa.closest(".xadd").dataset.xg; desenhar(); document.querySelector(".xf [data-xn]")?.focus(); return; }
+    if (ev.target.closest("[data-xcan]")) { XFORM = null; desenhar(); return; }
+    const xo = ev.target.closest("[data-xok]"); if (xo) { const f = xo.closest(".xadd"), num = f.querySelector("[data-xn]").value.replace(/\D/g, ""), ano = f.querySelector("[data-xa]").value.replace(/\D/g, ""), ementa = f.querySelector("[data-xm]").value.trim();
+      if (!num || ano.length !== 4) { alert("Informe o número e o ano da proposição."); return; }
+      const x = { k: "x" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), g: f.dataset.xg, tipo: f.querySelector("[data-xt]").value, num, ano, ementa };
+      const antes = P.extras; P.extras = (P.extras || []).concat([x]); XFORM = null; ABERTOS.add(x.k); desenhar();
+      try { await rpc("pauta_extras", { p_token: TOKEN, p_extras: P.extras }); } catch (_) { P.extras = antes; desenhar(); } return; }
+    const xd = ev.target.closest("[data-xdel]"); if (xd) { const k = xd.closest(".pj").dataset.k; if (!confirm("Excluir este item extrapauta?")) return;
+      const antes = P.extras; P.extras = (P.extras || []).filter((x) => x.k !== k); desenhar();
+      try { await rpc("pauta_extras", { p_token: TOKEN, p_extras: P.extras }); } catch (_) { P.extras = antes; desenhar(); } return; }
     const m = ev.target.closest("[data-mov]"); if (m) { ev.stopPropagation(); mover(m.closest(".pj").dataset.k, +m.dataset.mov); return; }
     if (ev.target.closest(".lkel")) return;
     if (ev.target.closest("[data-ordem]")) { if (!confirm("Voltar todos os itens para a ordem original da pauta?")) return; const antes = P.ordem; P.ordem = null; desenhar(); try { await rpc("pauta_ordenar", { p_token: TOKEN, p_ordem: null }); } catch (_) { P.ordem = antes; desenhar(); } return; }
@@ -309,7 +353,7 @@ function ligar() { const doc = document.getElementById("doc"), bar = document.qu
   if (!LIMPA) { LOC = locLer();
     if (PODE && LOC) { let pedir = false; try { pedir = localStorage.getItem(SUBIR) === "1"; } catch (_) {}
       if (pedir || confirm("Há anotações feitas sem login neste aparelho. Salvar na pauta?")) { try { await subirLocal(); } catch (_) {} } else { try { localStorage.removeItem(LK); } catch (_) {} LOC = null; } }
-    else if (!PODE && LOC) { ENC = LOC.enc || {}; P.ordem = LOC.ordem; P.notas = LOC.notas; } }
+    else if (!PODE && LOC) { ENC = LOC.enc || {}; P.ordem = LOC.ordem; P.notas = LOC.notas; if ("extras" in LOC) P.extras = LOC.extras; } }
   barra(); desenhar(); ligar();
 })();
 </script>
