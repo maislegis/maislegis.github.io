@@ -2723,5 +2723,32 @@ const MIGRACOES_INDEX = [
     "gab_pautas.encaminhamentos"
    ]
   ]
+ },
+ {
+  "num": 128,
+  "arquivo": "migracao-128-pauta-anotacoes-ordem.sql",
+  "descricao": "Migração 128 (01/12/2026): Pautas › observação por item e ordem própria.",
+  "objetos": [
+   [
+    "function",
+    "pauta_abrir"
+   ],
+   [
+    "function",
+    "pauta_observar"
+   ],
+   [
+    "function",
+    "pauta_encaminhar"
+   ],
+   [
+    "function",
+    "pauta_ordenar"
+   ],
+   [
+    "column",
+    "gab_pautas.ordem"
+   ]
+  ]
  }
 ];

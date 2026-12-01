@@ -63,12 +63,21 @@ html{background:#E9ECEE}
 @media screen and (max-width:900px){.doc{zoom:1;padding:18px 14px;max-width:none;margin:0}.dv{grid-template-columns:1fr;gap:2px}.res{grid-template-columns:1fr 1fr}.pjf{flex-direction:column}.cms{max-width:none;text-align:left}.tb .c2{display:none}}
 @media print{html{background:#fff}.barra{display:none}.doc{box-shadow:none;margin:0;padding:0;max-width:none;zoom:1}}
 
-/* encaminhamento na reunião (01/12/2026) */
-.enc{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:10px 0 0;padding:9px 0 0;border-top:1px dashed #DCDFE2}.enc>b{font-size:7.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#6B7178}
-.eop,.encres{display:flex;flex-wrap:wrap;gap:5px}.eb{font:600 9px Inter,system-ui,sans-serif;border:1px solid #C9CDD1;background:#fff;color:#3F454B;border-radius:999px;padding:4px 11px;cursor:pointer}.eb[disabled]{cursor:default}
+/* anotações da equipe (01/12/2026): encaminhamento, observação, ordem */
+.barra .imp{width:40px;height:40px;padding:0;display:grid;place-items:center}
+.eqp{display:flex;flex-wrap:wrap;gap:6px}.barra .bt{font:600 12px Inter,system-ui,sans-serif;background:#fff;color:#1D2226;border:1px solid #C9CDD1;border-radius:999px;padding:7px 13px;cursor:pointer}.barra .bt.on{background:#1D2226;color:#fff;border-color:#1D2226}
+.enc{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:10px 0 0;padding:9px 0 0;border-top:1px dashed #DCDFE2}.enc>b,.obs>b{font-size:7.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#6B7178}
+.eop,.encres{display:flex;flex-wrap:wrap;gap:5px}.eb{font:600 9px Inter,system-ui,sans-serif;border:1px solid #C9CDD1;background:#fff;color:#3F454B;border-radius:999px;padding:4px 11px;cursor:pointer}span.eb{cursor:default}
 .eb.on{color:#fff;border-color:transparent}.eb.e-aprovado.on{background:#1E8E3E}.eb.e-rejeitado.on{background:#C5221F}.eb.e-diligencia.on{background:#B06000}.eb.e-vista.on{background:#1A5FB4}.eb.e-retirado.on{background:#5F6368}
-.encres .eb{padding:2px 9px;font-size:8.5px;cursor:default}.enc.salvando{opacity:.55;pointer-events:none}.pj.fx .enc{margin-top:8px}
-@media print{.enc .eb:not(.on){display:none}.enc:not(:has(.on)){display:none}.eb.on{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.eb.mini{font-size:7.5px;padding:2px 7px}.encres .eb{padding:2px 9px;font-size:8.5px}
+.pj.st-aprovado{background:#EEF8F0;border-color:#BFE3C7}.pj.st-rejeitado{background:#FDF0EF;border-color:#F2C6C2}
+.pj.st-aprovado .em,.pj.st-rejeitado .em{background:rgba(255,255,255,.6)}
+.obs{display:flex;flex-direction:column;gap:3px;margin:8px 0 0;font-size:9px;line-height:1.45;color:#1D2226}.obs.ed{margin-top:8px}
+.obs textarea{font:400 10px Inter,system-ui,sans-serif;width:100%;border:1px solid #DCDFE2;border-radius:6px;padding:6px 8px;resize:vertical;background:#fff;color:#111}
+.pj.fx .obs.ed,.pj.fx .enc{margin-top:8px}.pj.salvando{opacity:.7}
+.mov{display:flex;gap:3px}.mov button{font:700 11px Inter,system-ui,sans-serif;width:22px;height:20px;border:1px solid #C9CDD1;background:#fff;border-radius:5px;cursor:pointer;padding:0;color:#3F454B}
+.gr.gfx>.pj{display:none}.grph{cursor:pointer}.grph small i{font-style:normal;display:inline-block;margin-left:10px;font-size:13px;transform:rotate(90deg);transition:transform .15s}.gr.gfx .grph small i{transform:none}
+@media print{.gr.gfx>.pj{display:block}.grph small i,.mov,.obs.ed,.enc:not(.vw){display:none}}
 /* padrão do relatório da Conjunta (01/12/2026): tabela da pauta primeiro, cartões depois em página nova */
 .topo .tgl{margin-left:auto}.topo{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin:0 0 6px;font-size:8.5px;color:#6B7178}.qtd{font-size:9.5px;font-weight:600;color:#3F454B}.topo .leg{margin:0}
 .tb td.c1{width:64px}.tb td.c3{width:120px}.tb td.c4{width:170px}.tb td.c2 b{font-weight:600}
@@ -89,7 +98,7 @@ html{background:#E9ECEE}
 .vazio{font:14px Inter,system-ui,sans-serif;color:#3F454B;text-align:center;padding:80px 20px}
 </style></head>
 <body>
-<div class="barra"><button onclick="print()">Imprimir ou salvar PDF</button><span id="info"></span></div>
+<div class="barra"><button class="imp" onclick="print()" title="Imprimir ou salvar PDF" aria-label="Imprimir ou salvar PDF"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></button><span id="info"></span><span id="eqp" class="eqp"></span></div>
 <div class="doc" id="doc"><div class="vazio">Carregando…</div></div>
 <script>
 const SB = "https://uxqxhvzeptuedyggwguh.supabase.co", KEY = "sb_publishable_51xruPXb33u2lkXFuw1jjQ_fK4N-wph";
@@ -107,51 +116,85 @@ const TIPO_COR = { PL: ["#E6E8EA", "#0B0F0D"], PLC: ["#C9CDD1", "#0B0F0D"], PEC:
 function etq(n) { const m = String(n).match(/^(\S+)\s+0*(\d+)\/(\d{4})/) || [, n, "", ""], c = TIPO_COR[m[1]] || ["#33393E", "#fff"];
   return `<span class="eto"><b style="background:${c[0]};color:${c[1]}">${e(m[1])}</b><span>${e(m[2])}/${e(m[3])}</span></span>`; }
 // cartão no padrão do relatório da Conjunta; na tela abre e fecha pelo cabeçalho (impressão: sempre aberto)
-function cartao(c, i, so) { return `<div class="pj${so ? "" : " fx"}" id="m${i}"><div class="pjh" role="button" tabindex="0"><div class="pjn">${etq(c.n)}<div><span class="cd">${e(c.n)}</span><span class="tm">${e(c.tema)}</span></div></div><div class="tg"><span><span class="nr">${e(c.autor)}</span></span><span class="ms">${e(c.org)}</span><span class="pjv" aria-hidden="true">›</span></div></div>
-  <div class="pjc">${c.ementa ? `<div class="em"><b>Ementa</b>${e(c.ementa)}</div>` : ""}<div class="dvs">${(c.D || []).map(([t, x]) => `<div class="dv"><b>${e(t)}</b><span>${e(x)}</span></div>`).join("")}${emendas(c.emendas)}</div>
-  <div class="pjf"><span class="nt">${e(c.nota)}</span><span class="cms"><b>Comissões em que tramita</b>${chips(c)}</span></div></div>${encBarra(c, i)}</div>`; }
-// encaminhamento na reunião (migração 127): a equipe do gabinete marca; quem abre o link só vê
+// Anotações (migrações 127/128): a equipe do gabinete marca o encaminhamento na reunião, escreve observação e
+// reorganiza a ordem. O link tem duas versões: a salva (padrão) e a original limpa (?limpa=1).
 const ENC_OP = [["aprovado", "Aprovado"], ["rejeitado", "Rejeitado"], ["diligencia", "Diligência"], ["vista", "Vista"], ["retirado", "Retirado"]];
-let ENC = {}, PODE = false, SBC = null;
-const chave = (c, i) => String(c.id || "i" + i);
-function encBarra(c, i) { const k = chave(c, i), v = (ENC[k] || {}).s;
-  if (!PODE && !v) return "";
-  return `<div class="enc" data-k="${e(k)}"><b>Encaminhamento na reunião</b><span class="eop">${(PODE ? ENC_OP : ENC_OP.filter((o) => o[0] === v)).map(([s, t]) => `<button class="eb e-${s}${v === s ? " on" : ""}"${PODE ? ` data-enc="${s}"` : " disabled"}>${t}</button>`).join("")}</span></div>`; }
-function encResumo() { const el = document.getElementById("encres"); if (!el) return; const n = {}; Object.values(ENC).forEach((x) => { n[x.s] = (n[x.s] || 0) + 1; });
+const Q = new URLSearchParams(location.search), LIMPA = Q.get("limpa") === "1", TODOS = Q.get("todos") === "1";
+let P = null, ENC = {}, PODE = false, SBC = null, EDITA = false;
+const ABERTOS = new Set(), GFECH = new Set();
+const chave = (c) => String(c.id || c.n);
+function cartao(c, so) { const k = chave(c), a = ENC[k] || {}, aberto = so || TODOS || ABERTOS.has(k);
+  return `<div class="pj${aberto ? "" : " fx"}${a.s ? " st-" + a.s : ""}" data-k="${e(k)}"><div class="pjh" role="button" tabindex="0"><div class="pjn">${etq(c.n)}<div><span class="cd">${e(c.n)}</span><span class="tm">${e(c.tema)}</span></div></div><div class="tg">${EDITA && !so ? `<span class="mov"><button data-mov="-1" title="Subir">↑</button><button data-mov="1" title="Descer">↓</button></span>` : ""}<span><span class="nr">${e(c.autor)}</span></span><span class="ms">${e(c.org)}</span>${a.s && !EDITA ? `<span class="eb e-${a.s} on mini">${ENC_OP.find((o) => o[0] === a.s)[1]}</span>` : ""}<span class="pjv" aria-hidden="true">›</span></div></div>
+  <div class="pjc">${c.ementa ? `<div class="em"><b>Ementa</b>${e(c.ementa)}</div>` : ""}<div class="dvs">${(c.D || []).map(([t, x]) => `<div class="dv"><b>${e(t)}</b><span>${e(x)}</span></div>`).join("")}${emendas(c.emendas)}</div>
+  <div class="pjf"><span class="nt">${e(c.nota)}</span><span class="cms"><b>Comissões em que tramita</b>${chips(c)}</span></div></div>${anot(k, a)}</div>`; }
+function anot(k, a) {
+  if (EDITA) return `<div class="enc"><b>Encaminhamento na reunião</b><span class="eop">${ENC_OP.map(([s, t]) => `<button class="eb e-${s}${a.s === s ? " on" : ""}" data-enc="${s}">${t}</button>`).join("")}</span></div>
+    <div class="obs ed"><b>Observação</b><textarea data-obs rows="2" maxlength="2000" placeholder="Anotação sobre este item (salva sozinha)">${e(a.obs || "")}</textarea></div>`;
+  return (a.s ? `<div class="enc vw"><b>Encaminhamento na reunião</b><span class="eb e-${a.s} on">${ENC_OP.find((o) => o[0] === a.s)[1]}</span></div>` : "") +
+    (a.obs ? `<div class="obs"><b>Observação</b><span>${e(a.obs).replace(/\n/g, "<br>")}</span></div>` : ""); }
+function ordenados() { const C = (P.cartoes || []).slice(), O = !LIMPA && Array.isArray(P.ordem) ? P.ordem : null; if (!O) return C;
+  const pos = new Map(O.map((k, i) => [k, i])); return C.map((c, i) => [c, pos.has(chave(c)) ? pos.get(chave(c)) : 1e6 + i]).sort((x, y) => x[1] - y[1]).map((x) => x[0]); }
+function encResumo() { const el = document.getElementById("encres"); if (!el) return; const n = {}; Object.values(ENC).forEach((x) => { if (x.s) n[x.s] = (n[x.s] || 0) + 1; });
   el.innerHTML = ENC_OP.filter((o) => n[o[0]]).map(([s, t]) => `<span class="eb e-${s} on">${n[s]} ${t.toLowerCase()}</span>`).join(""); }
-function desenhar(P) { ENC = P.encaminhamentos || {}; PODE = !!P.pode_editar && !!SBC; const C = P.cartoes || [], so = P.tipo === "resumo" && C.length === 1;
-  document.title = (so ? C[0].n + " · " : "") + P.titulo + " · SimulaLEGIS";
-  const NG = {}; C.forEach((c) => { if (c.grupo) NG[c.grupo] = (NG[c.grupo] || 0) + 1; });
-  const qn = (n) => n + (n === 1 ? " proposição" : " proposições");
-  let g1 = null, k = 0;
-  const cards = C.map((c, i) => (c.grupo && c.grupo !== g1 ? `<div class="grph${k++ ? " qb" : ""}"><span>${e(g1 = c.grupo)}</span><small>${qn(NG[c.grupo])}</small></div>` : "") + cartao(c, i, so)).join("");
+const qn = (n) => n + (n === 1 ? " proposição" : " proposições");
+function desenhar() { const C = ordenados(), so = P.tipo === "resumo" && C.length === 1;
+  document.title = (so ? C[0].n + " · " : "") + P.titulo + (LIMPA ? " (original)" : "") + " · SimulaLEGIS";
+  // grupos (relator) em blocos que abrem e fecham; cada bloco é uma sequência contínua de itens do mesmo grupo
+  const blocos = []; C.forEach((c) => { const g = c.grupo || ""; if (!blocos.length || blocos[blocos.length - 1].g !== g) blocos.push({ g, L: [] }); blocos[blocos.length - 1].L.push(c); });
+  const cards = blocos.map((b, ix) => b.g ? `<div class="gr${GFECH.has(b.g) ? " gfx" : ""}" data-g="${e(b.g)}"><div class="grph${ix ? " qb" : ""}" role="button" tabindex="0"><span>${e(b.g)}</span><small>${qn(b.L.length)}<i>›</i></small></div>${b.L.map((c) => cartao(c, so)).join("")}</div>` : b.L.map((c) => cartao(c, so)).join("")).join("");
+  const sub = String(P.subtitulo || "").split(/(?<=\.)\s/)[0];
   document.getElementById("doc").innerHTML = `<div class="agua"><span>SimulaLEGIS</span></div>
   <div class="cab"><div><div class="wm">Simula<span>LEGIS</span></div><div class="wms">Gabinete · Processo legislativo</div></div><div class="meta"><b>Gabinete do dep. ${e(P.parlamentar)}</b><br>gerado em ${br(P.gerado)} · fonte: e-Legis (ALESC)</div></div><div class="regra"></div>
-  <div class="tit">${e(P.titulo)}</div>${P.subtitulo ? `<div class="sub">${e(P.subtitulo)}</div>` : ""}
+  <div class="tit">${e(P.titulo)}</div>${sub ? `<div class="sub">${e(sub)}</div>` : ""}
   ${so ? `<div class="sec1">Resumo</div>` : `<div class="topo"><span class="qtd">${qn(C.length)}</span><span class="leg"><span><span class="cm ok">CCJ ✓</span> já deu parecer</span><span><span class="cm at">CCJ</span> está nesta comissão</span><span><span class="cm">CCJ</span> ainda vai</span></span><span id="encres" class="encres"></span><span class="tgl"><button data-todos="1">Abrir todos</button><button data-todos="0">Fechar todos</button></span></div>`}${cards}
   <div class="pagfoot"><span><b>Simula</b>LEGIS · documento gerado pelo app · fonte: e-Legis (ALESC), exposições de motivos e emendas apresentadas</span><span>${br(P.gerado)}</span></div>`;
-  document.getElementById("info").textContent = so ? "Resumo de proposição" : "toque numa proposição para abrir ou fechar o resumo";
-  const doc = document.getElementById("doc"), alt = (el, v) => el.classList.toggle("fx", !v);
-  if (!doc.dataset.lig) { doc.dataset.lig = "1"; doc.addEventListener("click", async (ev) => { const q = ev.target.closest("[data-enc]"); if (q) { const bar = q.closest(".enc"), k = bar.dataset.k, novo = q.classList.contains("on") ? "" : q.dataset.enc;
-      bar.querySelectorAll(".eb").forEach((x) => x.classList.toggle("on", x === q && !!novo)); bar.classList.add("salvando");
-      const { data, error } = await SBC.rpc("pauta_encaminhar", { p_token: TOKEN, p_item: k, p_status: novo }); bar.classList.remove("salvando");
-      if (error) { alert("Não foi possível salvar o encaminhamento: " + error.message); return; } ENC = data || {}; encResumo(); return; }
-    const b = ev.target.closest("[data-todos]"); if (b) { doc.querySelectorAll(".pj").forEach((x) => alt(x, b.dataset.todos === "1")); return; }
-    const r = ev.target.closest("tr.lk"); if (r) { const el = document.getElementById("m" + r.dataset.ir); alt(el, true); el.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
-    const h = ev.target.closest(".pjh"); if (h) alt(h.parentElement, h.parentElement.classList.contains("fx")); });
-  doc.addEventListener("keydown", (ev) => { const h = ev.target.closest(".pjh"); if (h && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); alt(h.parentElement, h.parentElement.classList.contains("fx")); } }); }
-  if (/[?&]todos=1/.test(location.search)) doc.querySelectorAll(".pj").forEach((x) => alt(x, true));
   encResumo(); document.body.dataset.pronto = "1"; }
+function barra() { const so = P.tipo === "resumo" && (P.cartoes || []).length === 1;
+  document.getElementById("info").textContent = LIMPA ? "versão original, sem anotações" : so ? "Resumo de proposição" : "toque numa proposição para abrir ou fechar";
+  const x = document.getElementById("eqp"); if (!PODE) { x.innerHTML = ""; return; }
+  x.innerHTML = `<button class="bt${EDITA ? " on" : ""}" data-acao="editar">${EDITA ? "✓ Anotando" : "Anotar"}</button>${EDITA && !so ? `<button class="bt" data-acao="ordem" title="Volta os itens para a ordem em que a pauta foi gerada">Ordem original</button>` : ""}<button class="bt" data-acao="link0">Copiar link original</button><button class="bt" data-acao="link1">Copiar link com anotações</button>`; }
+function abrirFechar(el, v) { el.classList.toggle("fx", !v); ABERTOS[v ? "add" : "delete"](el.dataset.k); }
+async function rpc(f, a) { const { data, error } = await SBC.rpc(f, a); if (error) { alert("Não foi possível salvar: " + error.message); throw error; } return data; }
+async function mover(k, d) { const C = ordenados(), i = C.findIndex((c) => chave(c) === k), j = i + d;
+  if (j < 0 || j >= C.length || (C[i].grupo || "") !== (C[j].grupo || "")) return; // move dentro do mesmo relator
+  [C[i], C[j]] = [C[j], C[i]]; const O = C.map(chave), antes = P.ordem; P.ordem = O; desenhar();
+  document.querySelector(`.pj[data-k="${CSS.escape(k)}"]`)?.scrollIntoView({ block: "nearest" });
+  try { await rpc("pauta_ordenar", { p_token: TOKEN, p_ordem: O }); } catch (_) { P.ordem = antes; desenhar(); } }
+function copiar(url, el) { navigator.clipboard.writeText(url).then(() => { const t = el.textContent; el.textContent = "✓ Copiado"; setTimeout(() => (el.textContent = t), 1600); }, () => prompt("Copie o link:", url)); }
+function ligar() { const doc = document.getElementById("doc"), bar = document.querySelector(".barra");
+  bar.addEventListener("click", async (ev) => { const b = ev.target.closest("[data-acao]"); if (!b) return; const a = b.dataset.acao, base = location.origin + location.pathname + "?c=" + encodeURIComponent(TOKEN);
+    if (a === "editar") { EDITA = !EDITA; try { localStorage.setItem("pauta-anotar", EDITA ? "1" : "0"); } catch (_) {} barra(); desenhar(); }
+    else if (a === "ordem") { if (!confirm("Voltar todos os itens para a ordem original da pauta?")) return; const antes = P.ordem; P.ordem = null; desenhar(); try { await rpc("pauta_ordenar", { p_token: TOKEN, p_ordem: null }); } catch (_) { P.ordem = antes; desenhar(); } }
+    else if (a === "link0") copiar(base + "&limpa=1", b); else if (a === "link1") copiar(base, b); });
+  doc.addEventListener("click", async (ev) => {
+    const q = ev.target.closest("[data-enc]"); if (q) { const pj = q.closest(".pj"), k = pj.dataset.k, novo = q.classList.contains("on") ? "" : q.dataset.enc;
+      pj.querySelectorAll(".eb").forEach((x) => x.classList.toggle("on", x === q && !!novo)); ENC_OP.forEach(([s]) => pj.classList.toggle("st-" + s, s === novo));
+      try { ENC = (await rpc("pauta_encaminhar", { p_token: TOKEN, p_item: k, p_status: novo })) || {}; } catch (_) { desenhar(); } encResumo(); return; }
+    const m = ev.target.closest("[data-mov]"); if (m) { ev.stopPropagation(); mover(m.closest(".pj").dataset.k, +m.dataset.mov); return; }
+    const b = ev.target.closest("[data-todos]"); if (b) { const v = b.dataset.todos === "1"; doc.querySelectorAll(".pj").forEach((x) => abrirFechar(x, v)); if (v) { GFECH.clear(); doc.querySelectorAll(".gr").forEach((g) => g.classList.remove("gfx")); } return; }
+    const g = ev.target.closest(".grph"); if (g) { const gr = g.parentElement, f = !gr.classList.contains("gfx"); gr.classList.toggle("gfx", f); GFECH[f ? "add" : "delete"](gr.dataset.g); return; }
+    const h = ev.target.closest(".pjh"); if (h) abrirFechar(h.parentElement, h.parentElement.classList.contains("fx")); });
+  doc.addEventListener("keydown", (ev) => { const h = ev.target.closest(".pjh,.grph"); if (h && (ev.key === "Enter" || ev.key === " ") && ev.target === h) { ev.preventDefault(); h.click(); } });
+  // observação: salva sozinha ao parar de digitar (1,2 s) ou ao sair do campo
+  const tm = new Map(); const salvarObs = async (t) => { const pj = t.closest(".pj"), k = pj.dataset.k, v = t.value; if (((ENC[k] || {}).obs || "") === v.trim()) return;
+    pj.classList.add("salvando"); try { ENC = (await rpc("pauta_observar", { p_token: TOKEN, p_item: k, p_obs: v })) || {}; } catch (_) {} pj.classList.remove("salvando"); };
+  doc.addEventListener("input", (ev) => { const t = ev.target.closest("[data-obs]"); if (!t) return; clearTimeout(tm.get(t)); tm.set(t, setTimeout(() => salvarObs(t), 1200)); });
+  doc.addEventListener("focusout", (ev) => { const t = ev.target.closest("[data-obs]"); if (t) { clearTimeout(tm.get(t)); salvarObs(t); } });
+  // impressão sai como quem recebe o link vê (anotações em texto, sem botões nem campos)
+  let ed0 = false; addEventListener("beforeprint", () => { ed0 = EDITA; if (EDITA) { EDITA = false; desenhar(); } }); addEventListener("afterprint", () => { if (ed0) { EDITA = true; desenhar(); } }); }
 (async () => {
   if (!TOKEN) { document.getElementById("doc").innerHTML = '<div class="vazio">Link incompleto.</div>'; return; }
   let logado = false; try { for (let i = 0; i < localStorage.length; i++) if (/^sb-.*-auth-token$/.test(localStorage.key(i))) logado = true; } catch (_) {}
-  try { let P;
-    if (logado) { await new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }).catch(() => {});
+  try {
+    if (logado && !LIMPA) { await new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }).catch(() => {});
       if (window.supabase) { SBC = window.supabase.createClient(SB, KEY); const { data, error } = await SBC.rpc("pauta_abrir", { p_token: TOKEN }); if (!error) P = data; } }
     if (!P) { const r = await fetch(`${SB}/rest/v1/rpc/pauta_abrir`, { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_token: TOKEN }) });
       P = await r.json(); if (!r.ok) P = null; }
-    if (!P) throw new Error("não encontrada"); desenhar(P);
-  } catch (err) { document.getElementById("doc").innerHTML = '<div class="vazio">Esta pauta não foi encontrada. Confira o link com quem enviou.</div>'; }
+    if (!P) throw new Error("não encontrada");
+  } catch (err) { document.getElementById("doc").innerHTML = '<div class="vazio">Esta pauta não foi encontrada. Confira o link com quem enviou.</div>'; return; }
+  ENC = LIMPA ? {} : P.encaminhamentos || {}; PODE = !LIMPA && !!P.pode_editar && !!SBC;
+  let pref = "1"; try { pref = localStorage.getItem("pauta-anotar") ?? "1"; } catch (_) {} EDITA = PODE && pref === "1";
+  barra(); desenhar(); ligar();
 })();
 </script>
 </body></html>
