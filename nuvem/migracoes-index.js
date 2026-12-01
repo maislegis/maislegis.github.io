@@ -2814,5 +2814,16 @@ const MIGRACOES_INDEX = [
     "pauta_limpar"
    ]
   ]
+ },
+ {
+  "num": 133,
+  "arquivo": "migracao-133-pauta-limpar-sem-ordem.sql",
+  "descricao": "Migração 133 (01/12/2026): Pautas › borracha só apaga as seleções.",
+  "objetos": [
+   [
+    "function",
+    "pauta_limpar"
+   ]
+  ]
  }
 ];

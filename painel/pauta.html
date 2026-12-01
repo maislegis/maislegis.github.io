@@ -161,9 +161,9 @@ span.pb{cursor:default}.pb.lkel{width:auto;height:auto;display:inline-flex;place
 .pnl .pb.lkel{width:30px;height:30px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%}.pnl .pb.lkel svg{width:14px;height:14px;display:block;margin:0}
 .pgt{margin:14px 0 18px;padding:14px 16px 12px;border:1px solid #DCDFE2;border-radius:10px;background:#FAFBFB}
 .pgh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:9px}.pgh b{font-size:8.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#6B7178}.pgh span{font-size:11.5px;color:#3F454B}.pgh em{font-style:normal;font-weight:700;color:#1D2226;font-size:13px}
-.pgb{display:flex;gap:2px;height:8px;border-radius:4px;overflow:hidden;background:transparent}.pgb .sg{display:block;min-width:3px;height:100%}.pgb .sg.rest{background:#E3E6E8}
+.pgb{display:flex;gap:2px;height:8px;border-radius:4px;overflow:hidden;background:transparent}.pgb .sg{display:block;min-width:3px;height:100%}.pgb .sg.rest{background:#ECEEF0}
 .pgl{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:10.5px;color:#3F454B}.pgl span{display:inline-flex;align-items:center;gap:6px}.pgl i{width:8px;height:8px;border-radius:2px;display:inline-block}.pgl b{font-weight:700;color:#1D2226}
-.gpg{display:inline-flex;align-items:center;gap:8px;margin-right:6px}.gpg .pgb{width:120px;height:5px;border-radius:3px}.gpg .pgb .sg.rest{background:rgba(255,255,255,.32)}.gpn{font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.gpg{display:inline-flex;align-items:center;gap:8px;margin-right:6px}.gpg .pgb{width:120px;height:5px;border-radius:3px}.gpg .pgb .sg.rest{background:rgba(255,255,255,.22)}.gpn{font-variant-numeric:tabular-nums;letter-spacing:.04em}
 .legf{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:22px 0 4px;padding-top:10px;border-top:1px solid #E6E8EA;font-size:10.5px;color:#3F454B}.legf>b{font-size:8.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#6B7178}
 @media print{.pgt,.pgb .sg{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 @media screen and (max-width:900px){.gpg .pgb{width:60px}}
@@ -248,7 +248,7 @@ function xaddHtml(g) { if (!EDITA || LIMPA) return "";
   if (XFORM !== g) return `<div class="xadd" data-xg="${e(g)}"><button data-xadd>+ Extrapauta</button></div>`;
   return `<div class="xadd" data-xg="${e(g)}"><div class="xf"><label>Tipo<select data-xt>${X_TIPOS.map((t) => `<option>${t}</option>`).join("")}</select></label><label>Número<input data-xn inputmode="numeric" maxlength="6"></label><label>Ano<input data-xa inputmode="numeric" maxlength="4" value="${new Date().getFullYear()}"></label><span></span><label class="xe">Ementa<textarea data-xm maxlength="1500" rows="2" placeholder="Ementa ou assunto da proposição"></textarea></label><div class="xb"><button data-xcan>Cancelar</button><button class="ok" data-xok>Incluir</button></div></div></div>`; }
 // barra de andamento: total de itens e a parte já encaminhada, proporcional a cada situação
-const ST_COR = { aprovado: "#2E7D4F", rejeitado: "#B3261E", diligencia: "#C8691C", vista: "#D4A72C", retirado: "#6B7178", apensado: "#4F6496", veto_mantido: "#7B4E9E", veto_derrubado: "#1F7A80", veto_parcial: "#3E6E9E" };
+const ST_COR = { aprovado: "#7FA48C", rejeitado: "#C08A84", diligencia: "#D0A57E", vista: "#D8C48A", retirado: "#A9AEB3", apensado: "#8E9BBE", veto_mantido: "#A795BF", veto_derrubado: "#7FAAAD", veto_parcial: "#8FA9C6" };
 function progresso(L, geral) { const n = {}, tot = L.length; let f = 0;
   L.forEach((c) => { const s = (ENC[chave(c)] || {}).s; if (s && ST_COR[s]) { n[s] = (n[s] || 0) + 1; f++; } });
   const seg = ST_ALL.filter(([s]) => n[s]).map(([s, t]) => `<span class="sg" style="flex:${n[s]};background:${ST_COR[s]}" title="${n[s]} ${t.toLowerCase()}"></span>`).join("") + (tot - f ? `<span class="sg rest" style="flex:${tot - f}"></span>` : "");
@@ -278,7 +278,7 @@ function desenhar() { const C0 = todos(), so = P.tipo === "resumo" && C0.length 
   document.getElementById("doc").innerHTML = `<div class="agua"><span>SimulaLEGIS</span></div>
   <div class="cab"><div><div class="wm">Simula<span>LEGIS</span></div><div class="wms">Gabinete · Processo legislativo</div></div><div class="meta"><b>Gabinete do dep. ${e(P.parlamentar)}</b><br>gerado em ${br(P.gerado)} · fonte: e-Legis (ALESC)</div></div><div class="regra"></div>
   <div class="tit">${e(P.titulo)}</div>${sub ? `<div class="sub">${e(sub)}</div>` : ""}
-  ${so ? `<div class="sec1">Resumo</div>` : `<div class="topo"><span class="tgl">${!LIMPA && P.ordem ? `<button data-ordem="1" title="Volta os itens para a ordem em que a pauta foi gerada">Ordem original</button>` : ""}</span></div>`}${so ? "" : progresso(C0, true)}<div id="acoes" class="acoes"></div>${cards}${notasHtml()}${so ? "" : `<div class="legf"><b>Legenda das comissões</b><span><span class="cm ok">CCJ ✓</span> já deu parecer</span><span><span class="cm at">CCJ</span> está nesta comissão</span><span><span class="cm">CCJ</span> ainda vai</span></div>`}
+  ${so ? `<div class="sec1">Resumo</div>` : `<div class="topo"><span class="tgl"></span></div>`}${so ? "" : progresso(C0, true)}<div id="acoes" class="acoes"></div>${cards}${notasHtml()}${so ? "" : `<div class="legf"><b>Legenda das comissões</b><span><span class="cm ok">CCJ ✓</span> já deu parecer</span><span><span class="cm at">CCJ</span> está nesta comissão</span><span><span class="cm">CCJ</span> ainda vai</span></div>`}
   <div class="pagfoot"><span><b>Simula</b>LEGIS · documento gerado pelo app · fonte: e-Legis (ALESC), exposições de motivos e emendas apresentadas</span><span>${br(P.gerado)}</span></div>`;
   encResumo(); barra(); document.body.dataset.pronto = "1"; }
 // Quem abre o link mexe à vontade sem entrar (marca, anota, reordena, favorita): fica guardado só neste aparelho.
@@ -300,7 +300,7 @@ const IC = { imp: SV('<path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2
   sal: SV('<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/>'),
   lnk: SV('<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>'),
   bor: SV('<path d="M20 20H8.5L3.6 15.1a2 2 0 0 1 0-2.8L13.2 2.7a2 2 0 0 1 2.8 0l4.9 4.9a2 2 0 0 1 0 2.8L11 20"/><path d="M6.5 10.5l7 7"/>'),
-  bus: SV('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>'), abr: SV('<path d="M7 13l5 5 5-5M7 6l5 5 5-5"/>'), fec: SV('<path d="M17 11l-5-5-5 5M17 18l-5-5-5 5"/>') };
+  res: SV('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>'), bus: SV('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>'), abr: SV('<path d="M7 13l5 5 5-5M7 6l5 5 5-5"/>'), fec: SV('<path d="M17 11l-5-5-5 5M17 18l-5-5-5 5"/>') };
 let SALVO = null, BOPEN = false;
 const hora = (d) => { const x = new Date(d); return x.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) + " " + x.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }); };
 function barra() { const x = document.getElementById("acoes"); if (!x) return; const so = P.tipo === "resumo" && (P.cartoes || []).length === 1;
@@ -310,7 +310,7 @@ function barra() { const x = document.getElementById("acoes"); if (!x) return; c
   const ab = BOPEN || !!BUSCA, bs = so ? "" : `${ab ? `<input id="busca" class="bsi" type="search" placeholder="Número ou termo da ementa" value="${e(BUSCA)}">` : ""}${b("buscar", ab ? "Fechar a busca" : "Buscar por número ou ementa", IC.bus, ab ? "bon" : "")}`;
   const g1 = bs + b("imp", "Imprimir ou salvar em PDF", IC.imp, "imp") + b("link0", "Copiar o link da versão original (sem anotações)", IC.cop) +
     (LIMPA ? "" : b("salvar", PODE ? "Salvar: o que você marca já fica salvo na pauta" : "Salvar na pauta (só para quem tem cadastro: pede o login)", IC.sal, PODE ? "on" : "lock") +
-      b("link1", "Copiar o link com as anotações", IC.lnk) + b("limpar", "Borracha: apagar todas as seleções", IC.bor));
+      b("link1", "Copiar o link com as anotações", IC.lnk) + b("limpar", "Borracha: apagar todas as seleções", IC.bor) + b("reset", "Reset: voltar a pauta à versão original", IC.res, P.ordem ? "" : "lock"));
   x.innerHTML = `${st}<span class="ag">${g1}</span>${so ? "" : `<span class="ag2"><button class="ab" data-todos="1" title="Abrir todos" aria-label="Abrir todos">${IC.abr}</button><button class="ab" data-todos="0" title="Fechar todos" aria-label="Fechar todos">${IC.fec}</button></span>`}`; }
 async function subirLocal() { const L = LOC; if (!L) return; const srv = P.encaminhamentos || {}, ks = new Set([...Object.keys(L.enc || {}), ...Object.keys(srv)]);
   for (const k of ks) { const a = (L.enc || {})[k] || {}, b = srv[k] || {};
@@ -324,7 +324,7 @@ async function subirLocal() { const L = LOC; if (!L) return; const srv = P.encam
   const { data } = await SBC.rpc("pauta_abrir", { p_token: TOKEN }); if (data) { P = data; ENC = P.encaminhamentos || {}; } }
 function abrirFechar(el, v) { el.classList.toggle("fx", !v); ABERTOS[v ? "add" : "delete"](el.dataset.k); }
 async function rpc(f, a) {
-  if (!PODE) { let r = null; if (f === "pauta_limpar") { ENC = {}; P.ordem = null; r = {}; } else if (f === "pauta_ordenar") P.ordem = a.p_ordem; else if (f === "pauta_notas") P.notas = a.p_notas; else if (f === "pauta_extras") P.extras = a.p_extras; else { r = opLocal(f, a); ENC = r; } locGravar(); return r; }
+  if (!PODE) { let r = null; if (f === "pauta_limpar") { ENC = {}; r = {}; } else if (f === "pauta_ordenar") P.ordem = a.p_ordem; else if (f === "pauta_notas") P.notas = a.p_notas; else if (f === "pauta_extras") P.extras = a.p_extras; else { r = opLocal(f, a); ENC = r; } locGravar(); return r; }
   const { data, error } = await SBC.rpc(f, a); if (error) { alert("Não foi possível salvar: " + error.message); throw error; } SALVO = new Date(); barra(); return data; }
 async function mover(k, d) { const C = ordenados(), i = C.findIndex((c) => chave(c) === k), j = i + d;
   if (j < 0 || j >= C.length || (C[i].grupo || "") !== (C[j].grupo || "")) return; // move dentro do mesmo relator
@@ -340,9 +340,12 @@ function copiar(url, el) { navigator.clipboard.writeText(url).then(() => { el.cl
 function ligar() { const doc = document.getElementById("doc"), bar = doc;
   bar.addEventListener("click", async (ev) => { const b = ev.target.closest("[data-acao]"); if (!b) return; const a = b.dataset.acao, base = location.origin + location.pathname + "?c=" + encodeURIComponent(TOKEN);
     if (a === "imp") { print(); return; }
+    if (a === "reset") { if (!P.ordem) { alert("A pauta já está na ordem original."); return; }
+      if (!confirm("Deseja resetar a pauta à versão original?\n\nOs itens e os relatores voltam à ordem em que a pauta foi gerada. As seleções e observações continuam.")) return;
+      const antes = P.ordem; P.ordem = null; desenhar(); try { await rpc("pauta_ordenar", { p_token: TOKEN, p_ordem: null }); } catch (_) { P.ordem = antes; desenhar(); } return; }
     if (a === "buscar") { BOPEN = !(BOPEN || BUSCA); if (!BOPEN) BUSCA = ""; desenhar(); document.getElementById("busca")?.focus(); return; }
-    if (a === "limpar") { if (!confirm("Apagar todas as seleções desta pauta?\n\nEncaminhamentos, observações, favoritos e a ordem mudada voltam ao original. Os itens extrapauta continuam.\nIsso não pode ser desfeito.")) return;
-      const e0 = ENC, o0 = P.ordem; ENC = {}; P.ordem = null; desenhar(); try { await rpc("pauta_limpar", { p_token: TOKEN }); } catch (_) { ENC = e0; P.ordem = o0; } desenhar(); return; }
+    if (a === "limpar") { if (!confirm("Apagar todas as seleções desta pauta?\n\nEncaminhamentos, observações e favoritos são apagados. A ordem e os itens extrapauta continuam.\nIsso não pode ser desfeito.")) return;
+      const e0 = ENC; ENC = {}; desenhar(); try { await rpc("pauta_limpar", { p_token: TOKEN }); } catch (_) { ENC = e0; } desenhar(); return; }
     if (a === "salvar") { if (PODE) { alert("Tudo o que você marca já fica salvo na pauta" + (SALVO ? " (último às " + hora(SALVO) + ")" : "") + "."); return; }
       if (SBC) { alert("Só a equipe do gabinete pode salvar nesta pauta. Suas anotações continuam guardadas neste aparelho; para enviar a alguém, imprima ou salve em PDF."); return; }
       try { localStorage.setItem(SUBIR, "1"); localStorage.setItem("sl_volta", location.href); } catch (_) {} location.href = location.pathname.replace(/\/painel\/.*$/, "/") + "?entrar=1"; return; }
