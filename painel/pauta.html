@@ -138,6 +138,7 @@ span.pb{cursor:default}.pb.lkel{width:auto;height:auto;display:inline-flex;place
 
 @media screen and (max-width:900px){.ith{grid-template-columns:62px 1fr auto}.ith .au{display:none}}
 .pj.it .pjc .enc,.pj.it .pjc .obs{margin-left:0;margin-right:0}.pj.it .pjc .obs.ed{margin-bottom:2px}
+.barra .bt.ent{font-size:11px;padding:5px 11px;color:#6B7178;border-color:#DCDFE2}
 .vazio{font:15px Inter,system-ui,sans-serif;color:#3F454B;text-align:center;padding:80px 20px}
 </style></head>
 <body>
@@ -217,7 +218,7 @@ function desenhar() { const C0 = ordenados(), so = P.tipo === "resumo" && C0.len
   encResumo(); document.body.dataset.pronto = "1"; }
 function barra() { const so = P.tipo === "resumo" && (P.cartoes || []).length === 1;
   document.getElementById("info").textContent = LIMPA ? "versão original, sem anotações" : so ? "Resumo de proposição" : "toque numa proposição para abrir ou fechar";
-  const x = document.getElementById("eqp"); if (!PODE) { x.innerHTML = ""; return; }
+  const x = document.getElementById("eqp"); if (!PODE) { x.innerHTML = LIMPA || SBC ? "" : `<button class="bt ent" data-acao="entrar" title="Para a equipe do gabinete marcar encaminhamentos e anotar">Equipe: entrar para anotar</button>`; return; }
   x.innerHTML = `<button class="bt${EDITA ? " on" : ""}" data-acao="editar">${EDITA ? "✓ Anotando" : "Anotar"}</button>${EDITA && !so ? `<button class="bt" data-acao="ordem" title="Volta os itens para a ordem em que a pauta foi gerada">Ordem original</button>` : ""}<button class="bt" data-acao="link0">Copiar link original</button><button class="bt" data-acao="link1">Copiar link com anotações</button>`; }
 function abrirFechar(el, v) { el.classList.toggle("fx", !v); ABERTOS[v ? "add" : "delete"](el.dataset.k); }
 async function rpc(f, a) { const { data, error } = await SBC.rpc(f, a); if (error) { alert("Não foi possível salvar: " + error.message); throw error; } return data; }
@@ -229,6 +230,7 @@ async function mover(k, d) { const C = ordenados(), i = C.findIndex((c) => chave
 function copiar(url, el) { navigator.clipboard.writeText(url).then(() => { const t = el.textContent; el.textContent = "✓ Copiado"; setTimeout(() => (el.textContent = t), 1600); }, () => prompt("Copie o link:", url)); }
 function ligar() { const doc = document.getElementById("doc"), bar = document.querySelector(".barra");
   bar.addEventListener("click", async (ev) => { const b = ev.target.closest("[data-acao]"); if (!b) return; const a = b.dataset.acao, base = location.origin + location.pathname + "?c=" + encodeURIComponent(TOKEN);
+    if (a === "entrar") { try { localStorage.setItem("sl_volta", location.href); } catch (_) {} location.href = location.pathname.replace(/\/painel\/.*$/, "/") + "?entrar=1"; return; }
     if (a === "editar") { EDITA = !EDITA; try { localStorage.setItem("pauta-anotar", EDITA ? "1" : "0"); } catch (_) {} barra(); desenhar(); }
     else if (a === "ordem") { if (!confirm("Voltar todos os itens para a ordem original da pauta?")) return; const antes = P.ordem; P.ordem = null; desenhar(); try { await rpc("pauta_ordenar", { p_token: TOKEN, p_ordem: null }); } catch (_) { P.ordem = antes; desenhar(); } }
     else if (a === "link0") copiar(base + "&limpa=1", b); else if (a === "link1") copiar(base, b); });
