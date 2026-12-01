@@ -167,10 +167,17 @@ span.pb{cursor:default}.pb.lkel{width:auto;height:auto;display:inline-flex;place
 .legf{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:22px 0 4px;padding-top:10px;border-top:1px solid #E6E8EA;font-size:10.5px;color:#3F454B}.legf>b{font-size:8.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#6B7178}
 @media print{.pgt,.pgb .sg{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 @media screen and (max-width:900px){.gpg .pgb{width:60px}}
+.acoes{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px 10px;margin:-6px 0 18px;font-family:Inter,system-ui,sans-serif}.acoes .sv{font-size:11px;color:#1E8E3E;font-weight:600;margin-right:4px}.acoes .sv.lc{color:#6B7178;font-weight:500}
+.ag,.ag2{display:flex;gap:6px}.ag2{padding:4px;background:#E6E9EB;border-radius:999px;margin-left:6px}
+.ab{width:34px;height:34px;padding:0;border-radius:50%;border:1px solid #D3D7DA;background:#fff;color:#1D2226;display:grid;place-items:center;cursor:pointer}.ab:hover{background:#F3F5F6}.ab svg{display:block}
+.ab.imp{background:#1D2226;color:#fff;border-color:#1D2226}.ab.imp:hover{background:#33393E}.ab.on{color:#1E8E3E;border-color:#BFE3C8}.ab.lock{color:#A9AEB3;border-style:dashed}.ab.ok{background:#DDF1E2;border-color:#1E8E3E;color:#1E8E3E}
+.ag2 .ab{border-color:transparent;background:#fff}
+.grph .gmv{display:inline-flex;gap:4px;margin-right:10px}.grph .gmv button{width:24px;height:22px;border-radius:6px;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);color:#fff;font:700 12px Inter,system-ui,sans-serif;cursor:pointer;padding:0}.grph .gmv button:hover{background:rgba(255,255,255,.28)}
+@media print{.acoes,.gmv{display:none!important}}
 .vazio{font:15px Inter,system-ui,sans-serif;color:#3F454B;text-align:center;padding:80px 20px}
 </style></head>
 <body>
-<div class="barra"><button class="imp" onclick="print()" title="Imprimir ou salvar PDF" aria-label="Imprimir ou salvar PDF"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></button><span id="info"></span><span id="eqp" class="eqp"></span></div>
+
 <div class="doc" id="doc"><div class="vazio">Carregando…</div></div>
 <script>
 const SB = "https://uxqxhvzeptuedyggwguh.supabase.co", KEY = "sb_publishable_51xruPXb33u2lkXFuw1jjQ_fK4N-wph";
@@ -261,15 +268,15 @@ function desenhar() { const C0 = todos(), so = P.tipo === "resumo" && C0.length 
   const blocos = []; if (achou) blocos.push({ g: "", L: C, busca: true }); else C.forEach((c) => { const g = c.grupo || ""; if (!blocos.length || blocos[blocos.length - 1].g !== g) blocos.push({ g, L: [] }); blocos[blocos.length - 1].L.push(c); });
   const cartaoB = (c, b) => cartao(c, so, num.get(c), b.busca ? (achou.includes(c) ? 1 : 0) : null);
   const cards = (achou ? `<div class="bres">${achou.length ? `${achou.length} ${achou.length === 1 ? "proposição tem" : "proposições têm"} “${e(BUSCA.trim())}” — aparecem primeiro` : `Nenhuma proposição tem “${e(BUSCA.trim())}”`}</div>` : "") +
-    blocos.map((b, ix) => b.g ? `<div class="gr${GFECH.has(b.g) ? " gfx" : ""}" data-g="${e(b.g)}"><div class="grph${ix ? " qb" : ""}" role="button" tabindex="0"><span>${e(b.g)}</span><small>${progresso(b.L, false)}<i>›</i></small></div>${b.L.map((c) => cartaoB(c, b)).join("")}${achou ? "" : xaddHtml(b.g)}</div>` : b.L.map((c) => cartaoB(c, b)).join("")).join("") +
+    blocos.map((b, ix) => b.g ? `<div class="gr${GFECH.has(b.g) ? " gfx" : ""}" data-g="${e(b.g)}"><div class="grph${ix ? " qb" : ""}" role="button" tabindex="0"><span>${e(b.g)}</span><small>${EDITA && !so ? `<span class="mov gmv"><button data-gmov="-1" title="Subir este relator">↑</button><button data-gmov="1" title="Descer este relator">↓</button></span>` : ""}${progresso(b.L, false)}<i>›</i></small></div>${b.L.map((c) => cartaoB(c, b)).join("")}${achou ? "" : xaddHtml(b.g)}</div>` : b.L.map((c) => cartaoB(c, b)).join("")).join("") +
     (achou || so || blocos.some((b) => b.g) ? "" : xaddHtml(""));
   const sub0 = String(P.subtitulo || "").split(/(?<=\.)\s/)[0], sub = sub0.length <= 90 ? sub0 : ""; // só a identificação curta da reunião
   document.getElementById("doc").innerHTML = `<div class="agua"><span>SimulaLEGIS</span></div>
   <div class="cab"><div><div class="wm">Simula<span>LEGIS</span></div><div class="wms">Gabinete · Processo legislativo</div></div><div class="meta"><b>Gabinete do dep. ${e(P.parlamentar)}</b><br>gerado em ${br(P.gerado)} · fonte: e-Legis (ALESC)</div></div><div class="regra"></div>
   <div class="tit">${e(P.titulo)}</div>${sub ? `<div class="sub">${e(sub)}</div>` : ""}
-  ${so ? `<div class="sec1">Resumo</div>` : `<div class="topo"><span class="qtd">${qn(C.length)}</span><span class="busca"><input id="busca" type="search" placeholder="Buscar por número ou ementa" value="${e(BUSCA)}"></span><span class="tgl">${!LIMPA && P.ordem ? `<button data-ordem="1" title="Volta os itens para a ordem em que a pauta foi gerada">Ordem original</button>` : ""}<button data-todos="1">Abrir todos</button><button data-todos="0">Fechar todos</button></span></div>`}${so ? "" : progresso(C0, true)}${cards}${notasHtml()}${so ? "" : `<div class="legf"><b>Legenda das comissões</b><span><span class="cm ok">CCJ ✓</span> já deu parecer</span><span><span class="cm at">CCJ</span> está nesta comissão</span><span><span class="cm">CCJ</span> ainda vai</span></div>`}
+  ${so ? `<div class="sec1">Resumo</div>` : `<div class="topo"><span class="qtd">${qn(C.length)}</span><span class="busca"><input id="busca" type="search" placeholder="Buscar por número ou ementa" value="${e(BUSCA)}"></span><span class="tgl">${!LIMPA && P.ordem ? `<button data-ordem="1" title="Volta os itens para a ordem em que a pauta foi gerada">Ordem original</button>` : ""}</span></div>`}${so ? "" : progresso(C0, true)}<div id="acoes" class="acoes"></div>${cards}${notasHtml()}${so ? "" : `<div class="legf"><b>Legenda das comissões</b><span><span class="cm ok">CCJ ✓</span> já deu parecer</span><span><span class="cm at">CCJ</span> está nesta comissão</span><span><span class="cm">CCJ</span> ainda vai</span></div>`}
   <div class="pagfoot"><span><b>Simula</b>LEGIS · documento gerado pelo app · fonte: e-Legis (ALESC), exposições de motivos e emendas apresentadas</span><span>${br(P.gerado)}</span></div>`;
-  encResumo(); document.body.dataset.pronto = "1"; }
+  encResumo(); barra(); document.body.dataset.pronto = "1"; }
 // Quem abre o link mexe à vontade sem entrar (marca, anota, reordena, favorita): fica guardado só neste aparelho.
 // "Salvar" pede o login; se a pessoa for da equipe do gabinete, as anotações sobem para a pauta (e quem abre o link vê).
 const LK = "pauta-local:" + TOKEN, SUBIR = "pauta-subir:" + TOKEN;
@@ -281,11 +288,25 @@ function opLocal(f, a) { const x = JSON.parse(JSON.stringify(ENC)), it = x[a.p_i
   else if (f === "pauta_observar") { const o = String(a.p_obs || "").trim(); if (o) it.obs = o; else delete it.obs; }
   else if (f === "pauta_favoritar") { if (a.p_fav) it.fav = true; else delete it.fav; }
   if (Object.keys(it).filter((k) => k !== "em").length) x[a.p_item] = it; else delete x[a.p_item]; return x; }
-function barra() { const so = P.tipo === "resumo" && (P.cartoes || []).length === 1;
-  document.getElementById("info").textContent = "";
-  const x = document.getElementById("eqp"); if (LIMPA) { x.innerHTML = ""; return; }
-  if (PODE) { x.innerHTML = `<span class="sv">✓ Salvo na pauta</span><button class="bt" data-acao="link1" title="Link com as anotações salvas">Copiar link</button><button class="bt" data-acao="link0" title="Link da versão original, sem anotações">Copiar original</button>`; return; }
-  x.innerHTML = `${LOC ? `<span class="sv lc">Anotações só neste aparelho</span>` : ""}<button class="bt sal" data-acao="salvar" title="Entre com a conta do gabinete para salvar as anotações na pauta">Salvar</button>`; }
+// painel de botões (dentro do documento, abaixo da barra de andamento): imprimir · copiar o original · salvar (só quem tem
+// cadastro) · link com as anotações · borracha | abrir e fechar todos, num quadro à parte
+const SV = (d) => `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const IC = { imp: SV('<path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>'),
+  cop: SV('<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>'),
+  sal: SV('<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/>'),
+  lnk: SV('<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>'),
+  bor: SV('<path d="M20 20H8.5L3.6 15.1a2 2 0 0 1 0-2.8L13.2 2.7a2 2 0 0 1 2.8 0l4.9 4.9a2 2 0 0 1 0 2.8L11 20"/><path d="M6.5 10.5l7 7"/>'),
+  abr: SV('<path d="M7 13l5 5 5-5M7 6l5 5 5-5"/>'), fec: SV('<path d="M17 11l-5-5-5 5M17 18l-5-5-5 5"/>') };
+let SALVO = null;
+const hora = (d) => { const x = new Date(d); return x.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) + " " + x.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }); };
+function barra() { const x = document.getElementById("acoes"); if (!x) return; const so = P.tipo === "resumo" && (P.cartoes || []).length === 1;
+  const b = (a, t, ic, cl = "") => `<button class="ab${cl ? " " + cl : ""}" data-acao="${a}" title="${t}" aria-label="${t}">${ic}</button>`;
+  const ult = SALVO || Object.values(ENC).map((v) => v.em).filter(Boolean).sort().pop();
+  const st = LIMPA ? `<span class="sv lc">Versão original</span>` : PODE ? `<span class="sv">✓ Salvo na pauta${ult ? " · " + hora(ult) : ""}</span>` : LOC ? `<span class="sv lc">Anotações só neste aparelho</span>` : "";
+  const g1 = b("imp", "Imprimir ou salvar em PDF", IC.imp, "imp") + b("link0", "Copiar o link da versão original (sem anotações)", IC.cop) +
+    (LIMPA ? "" : b("salvar", PODE ? "Salvar: o que você marca já fica salvo na pauta" : "Salvar na pauta (só para quem tem cadastro: pede o login)", IC.sal, PODE ? "on" : "lock") +
+      b("link1", "Copiar o link com as anotações", IC.lnk) + b("limpar", "Borracha: apagar todas as seleções", IC.bor));
+  x.innerHTML = `${st}<span class="ag">${g1}</span>${so ? "" : `<span class="ag2"><button class="ab" data-todos="1" title="Abrir todos" aria-label="Abrir todos">${IC.abr}</button><button class="ab" data-todos="0" title="Fechar todos" aria-label="Fechar todos">${IC.fec}</button></span>`}`; }
 async function subirLocal() { const L = LOC; if (!L) return; const srv = P.encaminhamentos || {}, ks = new Set([...Object.keys(L.enc || {}), ...Object.keys(srv)]);
   for (const k of ks) { const a = (L.enc || {})[k] || {}, b = srv[k] || {};
     if ((a.s || "") !== (b.s || "")) await rpc("pauta_encaminhar", { p_token: TOKEN, p_item: k, p_status: a.s || "" });
@@ -298,17 +319,26 @@ async function subirLocal() { const L = LOC; if (!L) return; const srv = P.encam
   const { data } = await SBC.rpc("pauta_abrir", { p_token: TOKEN }); if (data) { P = data; ENC = P.encaminhamentos || {}; } }
 function abrirFechar(el, v) { el.classList.toggle("fx", !v); ABERTOS[v ? "add" : "delete"](el.dataset.k); }
 async function rpc(f, a) {
-  if (!PODE) { let r = null; if (f === "pauta_ordenar") P.ordem = a.p_ordem; else if (f === "pauta_notas") P.notas = a.p_notas; else if (f === "pauta_extras") P.extras = a.p_extras; else { r = opLocal(f, a); ENC = r; } locGravar(); return r; }
-  const { data, error } = await SBC.rpc(f, a); if (error) { alert("Não foi possível salvar: " + error.message); throw error; } return data; }
+  if (!PODE) { let r = null; if (f === "pauta_limpar") { ENC = {}; P.ordem = null; r = {}; } else if (f === "pauta_ordenar") P.ordem = a.p_ordem; else if (f === "pauta_notas") P.notas = a.p_notas; else if (f === "pauta_extras") P.extras = a.p_extras; else { r = opLocal(f, a); ENC = r; } locGravar(); return r; }
+  const { data, error } = await SBC.rpc(f, a); if (error) { alert("Não foi possível salvar: " + error.message); throw error; } SALVO = new Date(); barra(); return data; }
 async function mover(k, d) { const C = ordenados(), i = C.findIndex((c) => chave(c) === k), j = i + d;
   if (j < 0 || j >= C.length || (C[i].grupo || "") !== (C[j].grupo || "")) return; // move dentro do mesmo relator
   [C[i], C[j]] = [C[j], C[i]]; const O = C.map(chave), antes = P.ordem; P.ordem = O; desenhar();
   document.querySelector(`.pj[data-k="${CSS.escape(k)}"]`)?.scrollIntoView({ block: "nearest" });
   try { await rpc("pauta_ordenar", { p_token: TOKEN, p_ordem: O }); } catch (_) { P.ordem = antes; desenhar(); } }
-function copiar(url, el) { navigator.clipboard.writeText(url).then(() => { const t = el.textContent; el.textContent = "✓ Copiado"; setTimeout(() => (el.textContent = t), 1600); }, () => prompt("Copie o link:", url)); }
-function ligar() { const doc = document.getElementById("doc"), bar = document.querySelector(".barra");
+async function moverGrupo(g, d) { const C = ordenados(), B = []; C.forEach((c) => { const x = c.grupo || ""; if (!B.length || B[B.length - 1].g !== x) B.push({ g: x, L: [] }); B[B.length - 1].L.push(c); });
+  const i = B.findIndex((b) => b.g === g), j = i + d; if (i < 0 || j < 0 || j >= B.length) return;
+  [B[i], B[j]] = [B[j], B[i]]; const O = B.flatMap((b) => b.L.map(chave)), antes = P.ordem; P.ordem = O; desenhar();
+  document.querySelector(`.gr[data-g="${CSS.escape(g)}"]`)?.scrollIntoView({ block: "nearest" });
+  try { await rpc("pauta_ordenar", { p_token: TOKEN, p_ordem: O }); } catch (_) { P.ordem = antes; desenhar(); } }
+function copiar(url, el) { navigator.clipboard.writeText(url).then(() => { el.classList.add("ok"); const t = el.title; el.title = "✓ Copiado"; setTimeout(() => { el.classList.remove("ok"); el.title = t; }, 1600); }, () => prompt("Copie o link:", url)); }
+function ligar() { const doc = document.getElementById("doc"), bar = doc;
   bar.addEventListener("click", async (ev) => { const b = ev.target.closest("[data-acao]"); if (!b) return; const a = b.dataset.acao, base = location.origin + location.pathname + "?c=" + encodeURIComponent(TOKEN);
-    if (a === "salvar") { if (SBC) { alert("Só a equipe do gabinete pode salvar nesta pauta. Suas anotações continuam guardadas neste aparelho; para enviar a alguém, imprima ou salve em PDF."); return; }
+    if (a === "imp") { print(); return; }
+    if (a === "limpar") { if (!confirm("Apagar todas as seleções desta pauta?\n\nEncaminhamentos, observações, favoritos e a ordem mudada voltam ao original. Os itens extrapauta continuam.\nIsso não pode ser desfeito.")) return;
+      const e0 = ENC, o0 = P.ordem; ENC = {}; P.ordem = null; desenhar(); try { await rpc("pauta_limpar", { p_token: TOKEN }); } catch (_) { ENC = e0; P.ordem = o0; } desenhar(); return; }
+    if (a === "salvar") { if (PODE) { alert("Tudo o que você marca já fica salvo na pauta" + (SALVO ? " (último às " + hora(SALVO) + ")" : "") + "."); return; }
+      if (SBC) { alert("Só a equipe do gabinete pode salvar nesta pauta. Suas anotações continuam guardadas neste aparelho; para enviar a alguém, imprima ou salve em PDF."); return; }
       try { localStorage.setItem(SUBIR, "1"); localStorage.setItem("sl_volta", location.href); } catch (_) {} location.href = location.pathname.replace(/\/painel\/.*$/, "/") + "?entrar=1"; return; }
     if (a === "entrar") { try { localStorage.setItem("sl_volta", location.href); } catch (_) {} location.href = location.pathname.replace(/\/painel\/.*$/, "/") + "?entrar=1"; return; }
     if (a === "editar") { EDITA = !EDITA; try { localStorage.setItem("pauta-anotar", EDITA ? "1" : "0"); } catch (_) {} barra(); desenhar(); }
@@ -332,6 +362,7 @@ function ligar() { const doc = document.getElementById("doc"), bar = document.qu
     const xd = ev.target.closest("[data-xdel]"); if (xd) { const k = xd.closest(".pj").dataset.k; if (!confirm("Excluir este item extrapauta?")) return;
       const antes = P.extras; P.extras = (P.extras || []).filter((x) => x.k !== k); desenhar();
       try { await rpc("pauta_extras", { p_token: TOKEN, p_extras: P.extras }); } catch (_) { P.extras = antes; desenhar(); } return; }
+    const gm = ev.target.closest("[data-gmov]"); if (gm) { ev.stopPropagation(); moverGrupo(gm.closest(".gr").dataset.g, +gm.dataset.gmov); return; }
     const m = ev.target.closest("[data-mov]"); if (m) { ev.stopPropagation(); mover(m.closest(".pj").dataset.k, +m.dataset.mov); return; }
     if (ev.target.closest(".lkel")) return;
     if (ev.target.closest("[data-ordem]")) { if (!confirm("Voltar todos os itens para a ordem original da pauta?")) return; const antes = P.ordem; P.ordem = null; desenhar(); try { await rpc("pauta_ordenar", { p_token: TOKEN, p_ordem: null }); } catch (_) { P.ordem = antes; desenhar(); } return; }

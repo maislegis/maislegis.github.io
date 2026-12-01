@@ -2803,5 +2803,16 @@ const MIGRACOES_INDEX = [
     "gab_pautas.extras"
    ]
   ]
+ },
+ {
+  "num": 132,
+  "arquivo": "migracao-132-pauta-limpar.sql",
+  "descricao": "Migração 132 (01/12/2026): Pautas › borracha.",
+  "objetos": [
+   [
+    "function",
+    "pauta_limpar"
+   ]
+  ]
  }
 ];
