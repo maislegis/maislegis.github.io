@@ -29,6 +29,20 @@ for (let pg = 1, tot = 1; pg <= tot; pg++) {
   if (pg % 25 === 0) log(`lista: página ${pg}/${tot}`); await espera(600); }
 log(`lista: ${LISTA.length} proposições não arquivadas`);
 
+// 1b) Expediente das últimas sessões plenárias (01/12/2026, pedido do usuário: "faça a leitura do Expediente para o banco"):
+//     a proposição lida no Expediente demora ~2 dias para aparecer na lista acima (só depois da publicação no Diário);
+//     a página da sessão já traz o código e a ementa, então ela entra no mesmo dia. Custo: ~8 páginas a mais por rodada.
+try { const sp = await pegar(`${EL}/sessoes-plenarias`), ids = [...new Set([...sp.matchAll(/href="\/sessoes-plenarias\/(\w{5})"/g)].map((m) => m[1]))].slice(0, 6), tem = new Set(LISTA.map((p) => p.id));
+  let novos = 0;
+  for (const s of ids) { await espera(600); const h = await pegar(`${EL}/sessoes-plenarias/${s}/expediente`);
+    for (const c of h.split('<div class="border-bottom mb-3">').slice(1)) { const m = c.match(/href="\/proposicoes\/(\w{5})">([^<]+)<\/a>/); if (!m || tem.has(m[1])) continue;
+      const autoria = limpa((c.match(/<ul class="m-0 list-unstyled">([\s\S]*?)<\/ul>/) || [])[1]), ementa = limpa((c.match(/<p class="fst-italic[^"]*">([\s\S]*?)<\/p>/) || [])[1]);
+      await espera(600); const tr = await pegar(`${EL}/proposicoes/${m[1]}/tramitacoes`), T = lerTram(tr), ult = T[T.length - 1] || {};
+      const entrada = iso((limpa(tr).match(/Entrada (\d{2}\/\d{2}\/\d{4})/) || [])[1]);
+      LISTA.push({ id: m[1], cod: limpa(m[2]), ementa, entrada, autoria, setor: ult.para || ult.de || "Coordenadoria de Expediente", situacao: ult.sit || "Lido no Expediente", exp: s }); tem.add(m[1]); novos++; } }
+  log(`expediente: ${novos} proposições lidas que ainda não estão na lista`); }
+catch (e) { log(`expediente: falha na leitura (${String(e.message).slice(0, 80)}), segue só com a lista`); }
+
 function lerTram(tr) { const T = []; for (const li of tr.split('<li class="timeline-item').slice(1)) { const sit = limpa((li.match(/<p class="mb-1 fw-bold">([\s\S]*?)<\/p>/) || [])[1]), d = iso((li.match(/<small>\s*(\d{2}\/\d{2}\/\d{4})\s*<\/small>/) || [])[1]);
       const sm = [...li.matchAll(/<small class="text-center">([\s\S]*?)<\/small>/g)].map((x) => limpa(x[1]));
       // observação da tramitação (ex.: "Vista ao Deputado Fulano, solicitada na 13ª reunião…"), desde 19/11/2026
