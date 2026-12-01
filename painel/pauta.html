@@ -98,7 +98,7 @@ html{background:#E9ECEE}
 /* 01/12/2026 (3): linha da etiquetagem aprovada + corpo do relatório; tramitação; e-Legis; busca; anotações finais */
 .emh .emt{color:#fff!important}
 .pj.it{border:0;border-bottom:1px solid #E6E8EA;border-radius:0;padding:0;margin:0;background:none;position:static}
-.ith{display:grid;grid-template-columns:62px 150px 1fr auto;gap:12px;align-items:center;padding:10px 8px;border-radius:8px;margin:2px 0}
+.ith{display:grid;grid-template-columns:62px 100px 1fr auto;gap:12px;align-items:center;padding:10px 8px;border-radius:8px;margin:2px 0}
 .ith .nn{font-size:10px;color:#9AA0A4;text-align:right}.ith .au{font-size:10px;color:#3F454B}.ith .te b{font-size:10px;font-weight:400;line-height:1.3;color:#3F454B}.ith .te .mini{margin-left:6px;vertical-align:1px}
 .ith .ac{display:flex;align-items:center;gap:8px;justify-content:flex-end}.lkel{display:grid;place-items:center;width:24px;height:24px;border-radius:6px;color:#3F454B;border:1px solid #DCDFE2;background:#fff}.lkel:hover{background:#F3F5F6}
 .pj.it .pjv{position:static;display:inline-block!important;font-size:17px;color:#9AA0A4;transform:none}.pj.it:not(.fx) .pjv{transform:rotate(90deg)}
@@ -115,7 +115,7 @@ html{background:#E9ECEE}
 .pj.it.hit>.ith{box-shadow:inset 3px 0 0 #1FA83A}.pj.it.miss{opacity:.55}
 .nfin{margin-top:22px}.nl{display:flex;flex-direction:column}.nl input{font:400 11px Inter,system-ui,sans-serif;border:0;border-bottom:1px solid #DCDFE2;padding:7px 2px;background:transparent;color:#111;outline:none}.nl input:focus{border-bottom-color:#1D2226}
 .nv{margin:0;padding:0;list-style:none}.nv li{font-size:11px;padding:6px 2px;border-bottom:1px solid #DCDFE2;line-height:1.4}
-@media print{.busca,.bres,.lkel,.pj.it .pjv{display:none!important}.pj.it.miss{opacity:1}.nl input:placeholder-shown{display:none}.ith{grid-template-columns:62px 150px 1fr}}
+@media print{.busca,.bres,.lkel,.pj.it .pjv{display:none!important}.pj.it.miss{opacity:1}.nl input:placeholder-shown{display:none}.ith{grid-template-columns:62px 100px 1fr}}
 @media screen and (max-width:900px){.ith{grid-template-columns:62px 1fr auto;gap:8px}.ith .nn,.ith .au,.ith .itc{display:none}.ith .eto{display:inline-grid!important}.pj.it .pjc{padding-left:8px}.pj.it .enc,.pj.it .obs{margin-left:8px}.busca input{width:150px}}
 /* mini painel e favorito (01/12/2026, 4) */
 .enc .pnl{display:flex;gap:6px;margin-left:auto}.pb{display:inline-flex;align-items:center;gap:5px;font:600 10px Inter,system-ui,sans-serif;border:1px solid #C9CDD1;background:#fff;color:#3F454B;border-radius:999px;padding:4px 10px;cursor:pointer;text-decoration:none}.pb:hover{background:#F3F5F6}
@@ -140,6 +140,7 @@ span.pb{cursor:default}.pb.lkel{width:auto;height:auto;display:inline-flex;place
 .pj.it .pjc .enc,.pj.it .pjc .obs{margin-left:0;margin-right:0}.pj.it .pjc .obs.ed{margin-bottom:2px}
 .barra .bt.ent{font-size:11px;padding:5px 11px;color:#6B7178;border-color:#DCDFE2}
 .pnl .pb{width:30px;height:30px;padding:0;justify-content:center;border-radius:50%}.pnl .pb svg{width:15px;height:15px}
+.ith .au{white-space:normal;line-height:1.25}.ith .te{font-size:11.5px;line-height:1.3;text-align:left;align-self:center}.ith .te b{font-size:11.5px}
 .vazio{font:15px Inter,system-ui,sans-serif;color:#3F454B;text-align:center;padding:80px 20px}
 </style></head>
 <body>
@@ -178,8 +179,8 @@ function linhaTempo(T) { if (!T || !T.length) return "";
   return `<div class="tl"><b>Tramitação</b><div class="tlr"><ol class="${T.some(([, t]) => cima(t)) ? "" : "so1"}">${T.map(([d, t]) => { const up = cima(t);
     return `<li class="${up ? "up" : "dn"}${cls(t)}"><div class="tt">${up ? item(d, t) : ""}</div><div class="tm2"></div><div class="tb2">${up ? "" : item(d, t)}</div></li>`; }).join("")}</ol></div></div>`; }
 function cartao(c, so, n, hit) { const k = chave(c), a = ENC[k] || {}, aberto = so || TODOS || ABERTOS.has(k), st = ENC_OP.find((o) => o[0] === a.s);
-  return `<div class="pj it${aberto ? "" : " fx"}${a.s ? " st-" + a.s : ""}${a.fav ? " fav" : ""}${hit === 1 ? " hit" : hit === 0 ? " miss" : ""}" data-k="${e(k)}"><div class="pjh ith" role="button" tabindex="0">${etq(c.n)}<span class="au">${e(c.autor)}</span><span class="te"><b>${e(c.tema)}</b>${st ? `<span class="eb e-${a.s} on mini">${st[1]}</span>` : ""}</span><span class="ac">${EDITA && !so ? `<span class="mov"><button data-mov="-1" title="Subir">↑</button><button data-mov="1" title="Descer">↓</button></span>` : ""}<span class="pjv" aria-hidden="true">›</span></span></div>
-  <div class="pjc"><div class="cml"><b>Comissões em que tramita</b><span class="itc">${chips(c)}</span></div>${c.ementa ? `<div class="em"><b>Ementa</b>${e(c.ementa)}</div>` : ""}<div class="dvs">${(c.D || []).map(([t, x]) => `<div class="dv"><b>${e(t)}</b><span>${e(x)}</span></div>`).join("")}${emendas(c.emendas)}</div>
+  return `<div class="pj it${aberto ? "" : " fx"}${a.s ? " st-" + a.s : ""}${a.fav ? " fav" : ""}${hit === 1 ? " hit" : hit === 0 ? " miss" : ""}" data-k="${e(k)}"><div class="pjh ith" role="button" tabindex="0">${etq(c.n)}<span class="au">${e(String(c.autor || "").replace(/^Governador do Estado$/, "Governador"))}</span><span class="te"><b>${e(c.tema)}</b>${st ? `<span class="eb e-${a.s} on mini">${st[1]}</span>` : ""}</span><span class="ac">${EDITA && !so ? `<span class="mov"><button data-mov="-1" title="Subir">↑</button><button data-mov="1" title="Descer">↓</button></span>` : ""}<span class="pjv" aria-hidden="true">›</span></span></div>
+  <div class="pjc">${c.ementa ? `<div class="em"><b>Ementa</b>${e(c.ementa)}</div>` : ""}<div class="cml"><b>Comissões em que tramita</b><span class="itc">${chips(c)}</span></div><div class="dvs">${(c.D || []).map(([t, x]) => `<div class="dv"><b>${e(t)}</b><span>${e(x)}</span></div>`).join("")}${emendas(c.emendas)}</div>
   <div class="pjf"><span class="nt">${e(c.nota)}</span>${c.org ? `<span class="org">${e(c.org)}</span>` : ""}</div>${anot(k, a, c)}</div></div>`; }
 // mini painel do item: encaminhamento · link do e-Legis · favoritar (o favorito destaca a etiqueta)
 const IC_ESTRELA = '<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg>';
