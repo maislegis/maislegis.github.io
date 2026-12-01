@@ -2825,5 +2825,20 @@ const MIGRACOES_INDEX = [
     "pauta_limpar"
    ]
   ]
+ },
+ {
+  "num": 134,
+  "arquivo": "migracao-134-pautas-fonte-estrutura.sql",
+  "descricao": "Migração 134 (01/12/2026): Processo legislativo › Pautas e Relatórios.",
+  "objetos": [
+   [
+    "column",
+    "gab_pautas.fonte"
+   ],
+   [
+    "column",
+    "gab_pautas.estrutura"
+   ]
+  ]
  }
 ];

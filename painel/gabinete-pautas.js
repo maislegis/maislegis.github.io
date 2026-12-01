@@ -33,7 +33,7 @@ function ptCartao(x, Z) {
   return { n: `${x.tipo} ${String(x.num).padStart(4, "0")}/${x.ano}`, id: x.id, ementa: x.ementa || "", autor: x.autor || "", org: x.rel ? "Relator: " + x.rel : (x.com || ""),
     tema: Z ? Z.m : (x.resumo || ""), D: D.length ? D : [["Situação", x.sit || "—"]], nota: nota || (Z ? "" : "Resumo ainda em preparo; segue a ementa."),
     com: (x.fluxo || []).map((f) => PT_SIG[f.s] || f.s).join(" "), fluxo: (x.fluxo || []).map((f) => [PT_SIG[f.s] || f.s, f.st]), tl: ptLinha(x) }; }
-async function ptCarregar() { const { data, error } = await supabaseClient.from("gab_pautas").select("id,token,tipo,origem,titulo,data_reuniao,ids,criado_em,acessos").eq("parlamentar", PARL.n).order("criado_em", { ascending: false });
+async function ptCarregar() { const { data, error } = await supabaseClient.from("gab_pautas").select("id,token,tipo,origem,titulo,data_reuniao,ids,criado_em,acessos,fonte,estrutura").eq("parlamentar", PARL.n).order("criado_em", { ascending: false });
   if (!error) PTS.L = data || []; PTS.carregou = true; }
 async function ptCopiar(t, msg) { try { await navigator.clipboard.writeText(ptUrl(t)); } catch (e) { prompt("Copie o link:", ptUrl(t)); return; } ptAviso(msg || "Link copiado"); }
 function ptAviso(t) { document.getElementById("ptToast")?.remove(); const d = document.createElement("div"); d.id = "ptToast"; d.className = "pttoast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2400); }
@@ -56,9 +56,14 @@ function ptBarraSel() { document.getElementById("ptSelBar")?.remove(); if (!PTS.
 function ptMarcas(R) { R.querySelectorAll(".lin[data-id], .card[data-id]").forEach((el) => el.classList.toggle("ptsel", !!PTS.sel && PTS.sel.has(el.dataset.id))); }
 // chamada pelo painel de Comissões depois de montar a tela
 async function pautasIniciar(R, D, RES) {
-  const box = R.querySelector("#ptsBox"); if (!box) return;
+  const box = R.querySelector("#ptsBox");
+  if (!PTS.carregou) { try { await ptCarregar(); } catch (e) {} }
+  // desde 01/12/2026 a faixa de pautas mora em Processo legislativo › Pautas e Relatórios; aqui fica só o "Link do resumo"
+  if (!box) { R.addEventListener("click", async (e) => { const b = e.target.closest("[data-plink]"); if (!b) return; e.stopPropagation(); const id = b.dataset.plink, x = D.L.find((y) => y.id === id); if (!x) return;
+    b.disabled = true; try { const ja = PTS.L.find((p) => p.tipo === "resumo" && p.ids.length === 1 && p.ids[0] === id); const p = ja || await ptCriar(D, RES, [id], "resumo", "Resumo de proposição"); if (!ja) PTS.L.push(p); await ptCopiar(p.token, "Link do resumo copiado"); }
+    catch (err) { alert("Não foi possível gerar o link: " + (err.message || err)); } finally { b.disabled = false; } }, true); return; }
   const redesenha = () => { box.innerHTML = ptFaixa(); ptBarraSel(); ptMarcas(R); };
-  if (!PTS.carregou) { try { await ptCarregar(); } catch (e) {} } redesenha();
+  redesenha();
   new MutationObserver(() => ptMarcas(R)).observe(R.querySelector("#vista"), { childList: true, subtree: true });
   // seleção: intercepta o toque na proposição antes do detalhe abrir
   R.addEventListener("click", (e) => { if (!PTS.sel) return; const r = e.target.closest(".lin[data-id], .card[data-id]"); if (!r || e.target.closest(".dx")) return;
@@ -98,4 +103,167 @@ async function pautasIniciar(R, D, RES) {
 .ptselbar{ position:fixed; left:50%; bottom:22px; transform:translateX(-50%); z-index:95; display:flex; gap:14px; align-items:center; background:#1D2226; color:#F2F4F5; border:1px solid rgba(242,244,245,.16); border-radius:999px; padding:8px 8px 8px 18px; font:13px Inter,system-ui,sans-serif; box-shadow:0 14px 40px rgba(0,0,0,.4); }
 .ptselbar button{ font:600 13px Inter,system-ui,sans-serif; background:#34E84A; color:#0B0F0D; border:0; border-radius:999px; padding:8px 16px; cursor:pointer; } .ptselbar button[disabled]{ opacity:.4; cursor:default; }
 .pttoast{ position:fixed; left:50%; bottom:80px; transform:translateX(-50%); z-index:96; background:#1D2226; color:#fff; font:13px Inter,system-ui,sans-serif; border-radius:999px; padding:9px 16px; box-shadow:0 10px 30px rgba(0,0,0,.35); }`;
+  document.head.appendChild(st); })();
+
+// ---------- Processo legislativo › Pautas e Relatórios (01/12/2026, migrações 131–134) ----------
+// Três abas: Previstas (reuniões de comissão das próximas 2 semanas com a pauta já divulgada pela ALESC, lidas pela rotina
+// da meia-noite: dados/painel/pautas-previstas.json) · Pautas (+ nova, escolhendo a comissão ou outra estrutura; ou lendo o
+// PDF da pauta da ALESC) · Listas (+ nova: proposições escolhidas, sem relator nem comissão). Tudo vira um documento no
+// padrão das pautas (painel/pauta.html?c=…), com link aberto.
+const corpoPTR = () => `<div class="rhb${S.fech.ptrB === false ? "" : " fech"}" id="ptrB"><h3 data-bk="ptrB">Pautas e Relatórios<small>listas, pautas das comissões e as pautas previstas na agenda da ALESC</small></h3><div id="ptrC"><p class="rh-nt">Carregando…</p></div></div>`;
+const PTR = { prev: null, ag: null, aba: "prev", M: null };
+const ptrSem = (t) => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const ptrDia = (d) => { const x = new Date(d + "T12:00:00"); return x.toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", "") + " " + x.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }); };
+const ptrHora = (h) => { const m = String(h || "").match(/^(\d{1,2}):(\d{2})/); return m ? `${+m[1]}h${m[2] === "00" ? "" : m[2]}` : ""; };
+const ptrTitulo = (est, d, h) => [est, [d ? d.split("-").reverse().join("/") : "", ptrHora(h)].filter(Boolean).join(", ")].filter(Boolean).join(" · ");
+async function ptrDados() { const v = new Date().toISOString().slice(0, 10), j = (u) => fetch(u + "?v=" + v).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  if (!CMP_D) { CMP_D = await j("../dados/painel/alesc-comissoes-tram.json"); CMP_R = (await j("../dados/painel/alesc-comissoes-resumos.json")) || { R: {} }; }
+  [PTR.prev, PTR.ag] = await Promise.all([j("../dados/painel/pautas-previstas.json"), j("../dados/painel/agenda-alesc.json")]);
+  try { await ptCarregar(); } catch (e) {} }
+const ptrRES = () => (CMP_R && CMP_R.R) || {};
+const ptrConh = () => [...new Set(Object.values((PTR.ag && PTR.ag.comissoes) || {}).flatMap((c) => [c.presidente, c.vice, ...(c.membros || [])]).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt"));
+const ptrEstruturas = () => [...new Set([...Object.keys((PTR.ag && PTR.ag.comissoes) || {}), ...PTS.L.map((p) => p.estrutura).filter(Boolean)])].sort((a, b) => a.localeCompare(b, "pt"));
+// devolução de vista: o relator do bloco é quem pediu vista; o original é o primeiro relator designado na comissão
+function ptrVista(x, rel) { if (!x || !rel) return null; const k = ptrSem(rel);
+  for (const f of x.fluxo || []) { const L = f.rels || []; if (!L.some((r) => ptrSem(r[0]) === k)) continue;
+    const ou = L.filter((r) => ptrSem(r[0]) !== k).sort((a, b) => (a[1] < b[1] ? -1 : 1))[0], vs = L.filter((r) => ptrSem(r[0]) === k).sort((a, b) => (a[1] < b[1] ? 1 : -1))[0];
+    if (ou) return { rel: ou[0], em: ou[1], vista: vs[0], vem: vs[1] }; }
+  return null; }
+function ptrBusca(q) { const s = ptrSem(q).trim(); if (s.length < 2 || !CMP_D) return [];
+  const m = s.match(/^(?:([a-z]+)\.?\s*)?0*(\d{1,4})(?:\/(\d{4}))?$/);
+  return CMP_D.L.filter((x) => m ? (+x.num === +m[2] && (!m[1] || ptrSem(x.tipo) === m[1]) && (!m[3] || x.ano === m[3])) : ptrSem(x.ementa + " " + (x.resumo || "")).includes(s)).slice(0, 8); }
+const ptrN = (x) => `${x.tipo} ${String(x.num).padStart(4, "0")}/${x.ano}`;
+// --- tela ---
+function ptrDesenhar() { const R = document.getElementById("ptrC"); if (!R) return;
+  const P = PTS.L.filter((p) => p.tipo === "pauta"), Li = PTS.L.filter((p) => p.tipo === "lista"), V = ((PTR.prev && PTR.prev.R) || []).filter((r) => r.d >= new Date().toISOString().slice(0, 10) || r.pauta);
+  const ab = (k, t, n) => `<button class="ptra${PTR.aba === k ? " on" : ""}" data-ptraba="${k}">${t}<small>${n}</small></button>`;
+  const card = (p) => `<div class="ptc"><span class="pte">${p.tipo === "lista" ? "lista" : p.origem === "importada" ? "pauta de reunião" : "pauta"}</span><b>${ptEsc(p.titulo)}</b>
+    <small>${p.ids.length} ${p.ids.length === 1 ? "matéria" : "matérias"} · criada em ${new Date(p.criado_em).toLocaleDateString("pt-BR")}${p.acessos ? ` · aberta ${p.acessos}×` : ""}</small>
+    <span class="ptb"><button data-ptabre="${ptEsc(p.token)}">Abrir</button><button data-ptcop="${ptEsc(p.token)}">Copiar link</button><button data-ptapg="${ptEsc(p.id)}" title="Apagar">✕</button></span></div>`;
+  let corpo = "";
+  if (PTR.aba === "prev") { const ok = V.filter((r) => r.pauta && (r.itens || []).length);
+    corpo = `<p class="ptrdica">Reuniões de comissão das próximas 2 semanas na agenda da ALESC. As que já têm pauta divulgada vêm lidas por relator; <b>Montar</b> transforma no formato do sistema.${PTR.prev ? ` Atualizado em ${new Date(PTR.prev.gerado).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}.` : ""}</p>
+    ${V.length ? `<div class="prvl">${V.map((r) => { const ja = r.pauta && PTS.L.find((p) => p.fonte === r.pauta.u), n = (r.itens || []).length, g = (r.grupos || []).length;
+      return `<div class="prv${r.pauta && n ? "" : " sem"}"><span class="prvd"><b>${ptrDia(r.d)}</b>${ptrHora(r.h)}</span><span class="prvt"><b>${ptEsc((r.com && r.com.length ? r.com.join(" e ") : r.t))}</b><small>${ptEsc(r.reuniao || r.t)}${r.local ? " · " + ptEsc(r.local) : ""}</small></span>
+        <span class="prvn">${r.pauta ? (n ? `${n} ${n === 1 ? "matéria" : "matérias"}${g ? ` · ${g} ${g === 1 ? "relator" : "relatores"}` : ""}` : r.erro ? "não foi possível ler" : "sem matérias") : "pauta ainda não divulgada"}</span>
+        <span class="ptb">${r.pauta ? `<a href="${ptEsc(r.pauta.u)}" target="_blank" rel="noopener">PDF</a>` : ""}${ja ? `<button data-ptabre="${ptEsc(ja.token)}">Abrir</button><button data-ptcop="${ptEsc(ja.token)}">Copiar link</button>` : r.pauta && n ? `<button class="ok" data-ptrmonta="${ptEsc(r.pauta.u)}">Montar</button>` : ""}</span></div>`; }).join("")}</div>` : `<p class="rh-nt">Nenhuma reunião de comissão marcada nas próximas 2 semanas.</p>`}
+    ${ok.length ? "" : ""}`; }
+  if (PTR.aba === "pau") corpo = `<div class="ptrbt"><button class="ok" data-ptrnova="pauta">+ Nova pauta</button><label class="ptrpdf">Ler PDF da ALESC<input type="file" accept="application/pdf" data-ptrpdf hidden></label></div>${P.length ? `<div class="ptsl">${P.map(card).join("")}</div>` : `<p class="rh-nt">Nenhuma pauta ainda.</p>`}`;
+  if (PTR.aba === "lis") corpo = `<div class="ptrbt"><button class="ok" data-ptrnova="lista">+ Nova lista</button></div>${Li.length ? `<div class="ptsl">${Li.map(card).join("")}</div>` : `<p class="rh-nt">Nenhuma lista ainda. Uma lista reúne proposições escolhidas por você, no mesmo padrão da pauta, sem relatores nem comissão.</p>`}`;
+  R.innerHTML = `<div class="cmp ptr"><div class="ptrab">${ab("prev", "Pautas previstas", V.filter((r) => r.pauta && (r.itens || []).length).length)}${ab("pau", "Pautas", P.length)}${ab("lis", "Listas", Li.length)}</div>${corpo}</div>${PTR.M ? ptrMontadorHtml() : ""}`; }
+// --- montador (nova pauta, nova lista, montar prevista, PDF lido) ---
+function ptrNovo(tipo, base) { PTR.M = Object.assign({ tipo, estrutura: "", data: "", hora: "", titulo: "", tituloEd: false, sub: "", fonte: null, origem: "manual", G: [{ rel: "", itens: [] }] }, base || {}); ptrDesenhar(); }
+function ptrDeLeitura(L, extra) { // L: { itens:[{n,tipo,num,ano,id?,g,dv,autor,ementa}], grupos }
+  const idx = CMP_D ? new Map(CMP_D.L.map((x) => [`${x.tipo}|${+x.num}|${x.ano}`, x.id])) : new Map(), G = [];
+  const grupo = (g) => { let o = G.find((y) => y.rel === g); if (!o) { o = { rel: g, itens: [] }; G.push(o); } return o; };
+  if ((L.itens || []).some((x) => !x.g)) grupo("");
+  (L.grupos || []).forEach(grupo);
+  (L.itens || []).forEach((x) => { const m = String(x.n).match(/^(\S+)\s+0*(\d+)\/(\d{4})/) || [], id = x.id !== undefined ? x.id : idx.get(`${m[1]}|${+m[2]}|${m[3]}`) || null;
+    grupo(x.g || "").itens.push({ id, n: x.n, dv: !!x.dv, autor: x.autor || "", ementa: x.ementa || "" }); });
+  return Object.assign({ G: G.length ? G : [{ rel: "", itens: [] }] }, extra); }
+function ptrMontadorHtml() { const M = PTR.M, pa = M.tipo === "pauta", est = ptrEstruturas(), conh = ptrConh(), D = CMP_D ? new Map(CMP_D.L.map((x) => [x.id, x])) : new Map();
+  const tot = M.G.reduce((n, g) => n + g.itens.length, 0);
+  return `<div class="ptrm" data-ptrm><div class="ptrmc"><div class="ptrmh"><b>${M.fonte ? "Montar pauta da ALESC" : pa ? "Nova pauta" : "Nova lista"}</b><button data-ptrfecha title="Fechar">✕</button></div>
+    <div class="ptrmf">${pa ? `<label>Estrutura<select data-ptrest><option value="">Escolha a comissão…</option>${est.map((e) => `<option${e === M.estrutura ? " selected" : ""}>${ptEsc(e)}</option>`).join("")}${M.estrutura && !est.includes(M.estrutura) ? `<option selected>${ptEsc(M.estrutura)}</option>` : ""}<option value="__outra">Outra estrutura…</option></select></label>
+      <label>Data<input type="date" data-ptrdata value="${ptEsc(M.data)}"></label><label>Hora<input type="time" data-ptrhora value="${ptEsc(M.hora)}"></label>` : ""}
+      <label class="lg">Título<input data-ptrtit value="${ptEsc(M.titulo)}" placeholder="${pa ? "Ex.: Comissão de Constituição e Justiça · 08/12/2026, 10h" : "Ex.: Projetos de saúde para a reunião com a SES"}"></label></div>
+    <datalist id="ptrDeps">${conh.map((c) => `<option value="${ptEsc(c)}">`).join("")}</datalist>
+    <div class="ptrgs">${M.G.map((g, gi) => `<div class="ptrg" data-gi="${gi}">${pa ? `<div class="ptrgh"><span>Relator</span><input list="ptrDeps" data-ptrrel value="${ptEsc(g.rel)}" placeholder="${gi === 0 && !g.rel ? "sem relator (ex.: requerimentos)" : "Nome do deputado"}"><button data-ptrgdel title="Tirar este relator">✕</button></div>` : ""}
+      ${g.itens.map((it, ii) => { const x = it.id && D.get(it.id); return `<div class="ptri" data-ii="${ii}"><b>${ptEsc(it.n)}</b><span>${ptEsc(x ? x.ementa : it.ementa || "")}${x ? "" : `<em> · fora do painel de Comissões</em>`}</span>${pa ? `<label class="dvc" title="Devolução de vista"><input type="checkbox" data-ptrdv${it.dv ? " checked" : ""}>vista</label>` : ""}<button data-ptridel title="Tirar">✕</button></div>`; }).join("")}
+      <div class="ptrq"><input data-ptrq placeholder="Adicionar proposição: número (ex.: 735 ou PL 735/2026) ou termo da ementa" autocomplete="off"><div class="ptrqr"></div></div></div>`).join("")}</div>
+    ${pa ? `<button class="ptrmais" data-ptrgadd>+ Relator</button>` : ""}
+    <div class="ptrmb"><span>${tot} ${tot === 1 ? "matéria" : "matérias"}</span><button data-ptrfecha>Cancelar</button><button class="ok" data-ptrcria${tot ? "" : " disabled"}>Criar e copiar link</button></div></div></div>`; }
+function ptrAutoTitulo() { const M = PTR.M; if (M.tipo === "pauta" && !M.tituloEd) M.titulo = ptrTitulo(M.estrutura, M.data, M.hora); }
+async function ptrCriar() { const M = PTR.M, RES = ptrRES(), D = new Map(CMP_D.L.map((x) => [x.id, x])), pa = M.tipo === "pauta", C = [], ids = [];
+  M.G.forEach((g) => g.itens.forEach((it) => { const x = it.id && D.get(it.id);
+    const c = x ? ptCartao(x, RES[x.id]) : { n: it.n, ementa: it.ementa || "", autor: it.autor || "", tema: "", D: [["Situação", "Matéria fora do painel de Comissões (requerimento ou proposição que já saiu das comissões)."]], nota: "", com: "", fluxo: [] };
+    if (pa && g.rel) c.grupo = "Relator: Dep. " + g.rel;
+    if (pa && it.dv) { const v = ptrVista(x, g.rel); if (v) c.dv = v; else c.D.push(["Situação", "Volta à pauta com devolução de pedido de vista."]); }
+    C.push(c); if (x) ids.push(x.id); }));
+  const dr = M.data ? new Date(`${M.data}T${M.hora || "12:00"}:00-03:00`).toISOString() : null;
+  const row = { parlamentar: PARL.n, gabinete: PARL.u || PARL.n, tipo: M.tipo, origem: M.origem, titulo: M.titulo.trim() || (pa ? "Pauta" : "Lista") + " · " + new Date().toLocaleDateString("pt-BR"), subtitulo: M.sub || null, data_reuniao: dr, ids, cartoes: C, fonte: M.fonte, estrutura: pa ? M.estrutura || null : null,
+    quadros: [[String(C.length), C.length === 1 ? "matéria" : "matérias", 0], [String(new Set(C.map((c) => c.autor)).size), "autores", 0], [String(C.filter((c) => (c.fluxo || []).some((f) => f[1] === "ok")).length), "já com parecer de comissão", 0]] };
+  const { data, error } = await supabaseClient.from("gab_pautas").insert(row).select("id,token,tipo,origem,titulo,data_reuniao,ids,criado_em,acessos,fonte,estrutura").single();
+  if (error) throw error; PTS.L.unshift(data); return data; }
+// PDF da pauta lido no próprio navegador (pdf.js) com o mesmo leitor da rotina da meia-noite
+async function ptrLerPdf(file) {
+  if (!window.pdfjsLib) await new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  const doc = await window.pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise; let t = "";
+  for (let i = 1; i <= doc.numPages; i++) { const c = await (await doc.getPage(i)).getTextContent(); t += c.items.map((x) => x.str + (x.hasEOL ? "\n" : "")).join("") + "\n"; }
+  return window.lerPautaTexto(t, ptrConh()); }
+async function ptrAbrir() { const R = document.getElementById("ptrC"); if (!R || R.dataset.ok) return; R.dataset.ok = "1";
+  if (!document.getElementById("cmpCss") && typeof CMP_CSS !== "undefined") { const st = document.createElement("style"); st.id = "cmpCss"; st.textContent = CMP_CSS; document.head.appendChild(st); }
+  try { await ptrDados(); } catch (e) { R.innerHTML = `<p class="rh-nt">Não foi possível carregar: ${ptEsc(e.message || e)}</p>`; return; }
+  ptrDesenhar();
+  R.addEventListener("click", async (e) => { const t = e.target, M = PTR.M;
+    const a = t.closest("[data-ptraba]"); if (a) { PTR.aba = a.dataset.ptraba; ptrDesenhar(); return; }
+    const ab = t.closest("[data-ptabre]"); if (ab) { window.open(ptUrl(ab.dataset.ptabre), "_blank", "noopener"); return; }
+    const cp = t.closest("[data-ptcop]"); if (cp) { ptCopiar(cp.dataset.ptcop); return; }
+    const ap = t.closest("[data-ptapg]"); if (ap) { const p = PTS.L.find((q) => q.id === ap.dataset.ptapg); if (!p) return;
+      const ok = typeof confirmaVX === "function" ? await confirmaVX("Apagar este documento?", `"${ptEsc(p.titulo)}" sai da lista e o link deixa de funcionar.`) : confirm("Apagar? O link deixa de funcionar.");
+      if (!ok) return; const { error } = await supabaseClient.from("gab_pautas").delete().eq("id", p.id); if (error) { alert("Não foi possível apagar: " + error.message); return; } PTS.L = PTS.L.filter((q) => q !== p); ptrDesenhar(); return; }
+    const nv = t.closest("[data-ptrnova]"); if (nv) { ptrNovo(nv.dataset.ptrnova); return; }
+    const mo = t.closest("[data-ptrmonta]"); if (mo) { const r = PTR.prev.R.find((y) => y.pauta && y.pauta.u === mo.dataset.ptrmonta); if (!r) return;
+      const est = (r.com && r.com[0]) || ""; ptrNovo("pauta", ptrDeLeitura(r, { estrutura: r.com && r.com.length > 1 ? r.t.replace(/^Reuni[ãa]o (Ordin[áa]ria|Extraordin[áa]ria)( Presencial\/Virtual)? (da|das) /i, "") : est, data: r.d, hora: r.h || "", sub: [r.reuniao, r.local].filter(Boolean).join(" · "), fonte: r.pauta.u, origem: "importada" })); ptrAutoTitulo(); ptrDesenhar(); return; }
+    if (!M) return;
+    if (t.closest("[data-ptrfecha]") || t.matches("[data-ptrm]")) { if (M.G.some((g) => g.itens.length) && !confirm("Fechar sem criar? O que foi montado se perde.")) return; PTR.M = null; ptrDesenhar(); return; }
+    if (t.closest("[data-ptrgadd]")) { M.G.push({ rel: "", itens: [] }); ptrDesenhar(); return; }
+    const gi = +(t.closest("[data-gi]") || {}).dataset?.gi;
+    if (t.closest("[data-ptrgdel]")) { if (M.G[gi].itens.length && !confirm("Tirar este relator e as matérias dele?")) return; M.G.splice(gi, 1); if (!M.G.length) M.G.push({ rel: "", itens: [] }); ptrDesenhar(); return; }
+    if (t.closest("[data-ptridel]")) { M.G[gi].itens.splice(+t.closest("[data-ii]").dataset.ii, 1); ptrDesenhar(); return; }
+    const ad = t.closest("[data-ptradd]"); if (ad) { const x = CMP_D.L.find((y) => y.id === ad.dataset.ptradd); if (x && !M.G.some((g) => g.itens.some((i) => i.id === x.id))) M.G[gi].itens.push({ id: x.id, n: ptrN(x), dv: false }); ptrDesenhar(); document.querySelector(`.ptrg[data-gi="${gi}"] [data-ptrq]`)?.focus(); return; }
+    const cr = t.closest("[data-ptrcria]"); if (cr) { cr.disabled = true; try { const p = await ptrCriar(); PTR.M = null; PTR.aba = p.tipo === "lista" ? "lis" : PTR.aba === "prev" ? "prev" : "pau"; ptrDesenhar(); await ptCopiar(p.token, (p.tipo === "lista" ? "Lista" : "Pauta") + " criada · link copiado"); }
+      catch (err) { cr.disabled = false; alert("Não foi possível criar: " + (err.message || err)); } return; } });
+  R.addEventListener("change", async (e) => { const t = e.target, M = PTR.M;
+    if (t.matches("[data-ptrpdf]")) { const f = t.files && t.files[0]; if (!f) return; try { const L = await ptrLerPdf(f);
+      if (!L.itens.length) { alert("Não encontrei matérias neste PDF. Confira se é a pauta de uma reunião de comissão."); return; }
+      const est = ptrEstruturas().find((x) => ptrSem(x) === ptrSem(L.com)) || (L.com ? L.com.toLowerCase().replace(/^./, (c) => c.toUpperCase()) : "");
+      ptrNovo("pauta", ptrDeLeitura(L, { estrutura: est, data: L.data || "", hora: L.hora || "", sub: L.reuniao ? L.reuniao.charAt(0) + L.reuniao.slice(1).toLowerCase() : "", origem: "importada" })); ptrAutoTitulo(); ptrDesenhar(); }
+      catch (err) { alert("Não foi possível ler o PDF: " + (err.message || err)); } finally { t.value = ""; } return; }
+    if (!M) return;
+    if (t.matches("[data-ptrest]")) { let v = t.value; if (v === "__outra") { v = (prompt("Nome da estrutura (ex.: Reunião Conjunta das Comissões):") || "").trim(); if (!v) { ptrDesenhar(); return; } } M.estrutura = v; ptrAutoTitulo(); ptrDesenhar(); return; }
+    if (t.matches("[data-ptrdata]")) { M.data = t.value; ptrAutoTitulo(); ptrDesenhar(); return; }
+    if (t.matches("[data-ptrhora]")) { M.hora = t.value; ptrAutoTitulo(); ptrDesenhar(); return; }
+    if (t.matches("[data-ptrdv]")) { const gi = +t.closest("[data-gi]").dataset.gi; M.G[gi].itens[+t.closest("[data-ii]").dataset.ii].dv = t.checked; return; } });
+  R.addEventListener("input", (e) => { const t = e.target, M = PTR.M; if (!M) return;
+    if (t.matches("[data-ptrtit]")) { M.titulo = t.value; M.tituloEd = true; return; }
+    if (t.matches("[data-ptrrel]")) { M.G[+t.closest("[data-gi]").dataset.gi].rel = t.value.trim(); return; }
+    if (t.matches("[data-ptrq]")) { const box = t.nextElementSibling, L = ptrBusca(t.value);
+      box.innerHTML = L.map((x) => `<button data-ptradd="${ptEsc(x.id)}"><b>${ptEsc(ptrN(x))}</b><span>${ptEsc(x.ementa)}</span></button>`).join("") || (t.value.trim().length > 1 ? `<i>Nada encontrado no painel de Comissões.</i>` : ""); } });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && PTR.M) { PTR.M = null; ptrDesenhar(); } }); }
+(() => { if (document.getElementById("ptrCss")) return; const st = document.createElement("style"); st.id = "ptrCss"; st.textContent = `
+.ptr .ptrab{ display:flex; gap:6px; flex-wrap:wrap; margin:0 0 12px; }
+.ptr .ptra{ font:600 13px Inter,system-ui,sans-serif; background:var(--sup2); color:var(--sec); border:1px solid var(--linha); border-radius:999px; padding:7px 14px; cursor:pointer; }
+.ptr .ptra small{ font-weight:500; color:var(--ter); margin-left:6px; } .ptr .ptra.on{ background:var(--texto); color:var(--sup); border-color:var(--texto); } .ptr .ptra.on small{ color:var(--sup3); }
+.ptr .ptrdica{ font-size:12.5px; color:var(--sec); margin:0 0 10px; line-height:1.45; }
+.ptr .prvl{ display:grid; gap:6px; }
+.ptr .prv{ display:grid; grid-template-columns:86px minmax(0,1fr) auto auto; gap:12px; align-items:center; background:var(--sup2); border:1px solid var(--linha); border-radius:10px; padding:9px 12px; }
+.ptr .prv.sem{ opacity:.62; } .ptr .prvd{ display:grid; font-size:11.5px; color:var(--ter); } .ptr .prvd b{ font-size:12.5px; color:var(--texto); text-transform:capitalize; }
+.ptr .prvt{ display:grid; gap:2px; min-width:0; } .ptr .prvt b{ font-size:13px; color:var(--texto); line-height:1.3; } .ptr .prvt small{ font-size:11.5px; color:var(--ter); }
+.ptr .prvn{ font-size:12px; color:var(--sec); white-space:nowrap; }
+.ptr .ptb a,.ptr .ptb button{ font:600 11.5px Inter,system-ui,sans-serif; background:none; border:1px solid var(--linha2); color:var(--sec); border-radius:999px; padding:4px 10px; cursor:pointer; text-decoration:none; }
+.ptr .ptb .ok,.ptr .ptrbt .ok,.ptrm .ok{ background:var(--texto); color:var(--sup); border-color:var(--texto); }
+.ptr .ptrbt{ display:flex; gap:8px; margin:0 0 12px; } .ptr .ptrbt button,.ptr .ptrpdf{ font:600 12.5px Inter,system-ui,sans-serif; border:1px solid var(--linha2); background:var(--sup3); color:var(--texto); border-radius:999px; padding:7px 14px; cursor:pointer; }
+@media (max-width:700px){ .ptr .prv{ grid-template-columns:70px minmax(0,1fr); } .ptr .prvn,.ptr .prv .ptb{ grid-column:2; } }
+.ptrm{ position:fixed; inset:0; z-index:90; background:rgba(10,14,12,.55); display:grid; place-items:start center; overflow:auto; padding:40px 12px; }
+.ptrmc{ width:min(860px,100%); background:var(--sup); color:var(--texto); border:1px solid var(--linha); border-radius:16px; box-shadow:0 30px 80px rgba(0,0,0,.45); font:13px Inter,system-ui,sans-serif; }
+.ptrmh{ display:flex; justify-content:space-between; align-items:center; padding:14px 18px; border-bottom:1px solid var(--linha); } .ptrmh b{ font-size:15px; } .ptrmh button{ background:none; border:0; color:var(--sec); font-size:16px; cursor:pointer; }
+.ptrmf{ display:grid; grid-template-columns:minmax(0,2fr) 150px 110px; gap:10px; padding:14px 18px 4px; } .ptrmf .lg{ grid-column:1 / -1; }
+.ptrmf label{ display:grid; gap:4px; font-size:10.5px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--ter); }
+.ptrm input,.ptrm select{ font:400 13px Inter,system-ui,sans-serif; background:var(--sup2); color:var(--texto); border:1px solid var(--linha2); border-radius:8px; padding:7px 9px; min-width:0; }
+.ptrgs{ display:grid; gap:10px; padding:10px 18px; }
+.ptrg{ border:1px solid var(--linha); border-radius:12px; padding:10px; background:var(--sup2); }
+.ptrgh{ display:flex; align-items:center; gap:8px; margin-bottom:8px; } .ptrgh span{ font-size:10px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--ter); } .ptrgh input{ flex:1; }
+.ptrgh button,.ptri button{ background:none; border:0; color:var(--ter); cursor:pointer; font-size:13px; }
+.ptri{ display:grid; grid-template-columns:96px minmax(0,1fr) auto auto; gap:8px; align-items:center; padding:5px 2px; border-top:1px solid var(--linha); font-size:12px; }
+.ptri b{ font-size:11.5px; } .ptri span{ color:var(--sec); overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; } .ptri em{ color:var(--ter); }
+.ptri .dvc{ display:flex; gap:4px; align-items:center; font-size:11px; color:var(--ter); }
+.ptrq{ position:relative; margin-top:6px; } .ptrq input{ width:100%; box-sizing:border-box; }
+.ptrqr{ display:grid; } .ptrqr button{ display:grid; grid-template-columns:96px minmax(0,1fr); gap:8px; text-align:left; background:var(--sup); border:1px solid var(--linha); border-top:0; padding:6px 9px; cursor:pointer; color:var(--texto); font:12px Inter,system-ui,sans-serif; }
+.ptrqr button:hover{ background:var(--sup3); } .ptrqr span{ color:var(--sec); overflow:hidden; white-space:nowrap; text-overflow:ellipsis; } .ptrqr i{ font-size:12px; color:var(--ter); padding:6px 2px; }
+.ptrmais{ margin:0 18px; font:600 12px Inter,system-ui,sans-serif; background:none; border:1px dashed var(--linha2); color:var(--sec); border-radius:8px; padding:7px 14px; cursor:pointer; }
+.ptrmb{ display:flex; align-items:center; gap:8px; justify-content:flex-end; padding:14px 18px; border-top:1px solid var(--linha); margin-top:12px; } .ptrmb span{ margin-right:auto; color:var(--ter); }
+.ptrmb button{ font:600 13px Inter,system-ui,sans-serif; border:1px solid var(--linha2); background:none; color:var(--texto); border-radius:999px; padding:8px 16px; cursor:pointer; } .ptrmb button[disabled]{ opacity:.4; }
+@media (max-width:700px){ .ptrmf{ grid-template-columns:1fr 1fr; } .ptrmf label:first-child{ grid-column:1 / -1; } .ptri{ grid-template-columns:80px minmax(0,1fr) auto; } .ptri .dvc{ grid-column:2; } }`;
   document.head.appendChild(st); })();

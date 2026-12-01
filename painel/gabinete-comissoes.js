@@ -431,14 +431,13 @@ body.dm-escuro .cmp .dx .vbox{ background:#2B2213; border-color:#5A4521; color:#
 @media (max-width:700px){ .cmp .lin{ grid-template-columns:76px minmax(0,1fr); grid-template-areas:"le obj" "le aut" "le tmw" "le rel"; } .cmp .kpi{ grid-template-columns:repeat(2, minmax(0,1fr)); } }
 @media (prefers-reduced-motion:reduce){}`;
 let CMP_D = null, CMP_R = null, CMP_C = null;   // CMP_C: composição das comissões (alesc-comissoes.json), para o quórum
-const corpoPL = () => `<div class="rhb${S.fech.cmpB === false ? "" : " fech"}" id="cmpB"><h3 data-bk="cmpB">Comissões · proposições em tramitação<small id="cmpAt">proposições nas comissões permanentes · e-Legis</small></h3><div id="cmpC"><p class="rh-nt">Carregando…</p></div></div>`;
+const corpoPL = () => `<div class="rhb${S.fech.cmpB === false ? "" : " fech"}" id="cmpB"><h3 data-bk="cmpB">Comissões · proposições em tramitação<small id="cmpAt">proposições nas comissões permanentes · e-Legis</small></h3><div id="cmpC"><p class="rh-nt">Carregando…</p></div></div>` + (typeof corpoPTR === "function" ? corpoPTR() : "");
 async function cmpAbrir() { const R = document.getElementById("cmpC"); if (!R || R.dataset.ok) return; R.dataset.ok = "1";
   if (!document.getElementById("cmpCss")) { const st = document.createElement("style"); st.id = "cmpCss"; st.textContent = CMP_CSS; document.head.appendChild(st); }
   const v = new Date().toISOString().slice(0, 10);
   try { if (!CMP_D) [CMP_D, CMP_R] = await Promise.all([fetch("../dados/painel/alesc-comissoes-tram.json?v=" + v).then((r) => r.json()), fetch("../dados/painel/alesc-comissoes-resumos.json?v=" + v).then((r) => r.ok ? r.json() : { R: {} }).catch(() => ({ R: {} }))]); if (!CMP_C) CMP_C = await fetch("../dados/painel/alesc-comissoes.json?v=" + v).then((r) => r.ok ? r.json() : null).catch(() => null); }
   catch (e) { R.innerHTML = `<p class="rh-nt">Não foi possível carregar as comissões.</p>`; delete R.dataset.ok; return; }
   R.innerHTML = `<div class="cmp">
-  <div id="ptsBox"></div>
   <div class="kpi" id="kpi"></div>
   <div class="st"><span>Por comissão · toque para filtrar</span><span class="stdir"><span id="stc"></span><span class="cvis" role="group" aria-label="Formato"><button data-cv="cartoes" class="on">Card</button><button data-cv="grade">Tempo</button><button data-cv="rank">Ranking</button></span></span></div>
   <div class="coms" id="coms"></div>
