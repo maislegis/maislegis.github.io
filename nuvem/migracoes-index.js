@@ -2681,5 +2681,28 @@ const MIGRACOES_INDEX = [
     "gab_itens.cert"
    ]
   ]
+ },
+ {
+  "num": 126,
+  "arquivo": "migracao-126-gabinete-pautas.sql",
+  "descricao": "Migração 126 (01/12/2026): Processo legislativo › Pautas.",
+  "objetos": [
+   [
+    "table",
+    "gab_pautas"
+   ],
+   [
+    "index",
+    "gab_pautas_parl"
+   ],
+   [
+    "policy",
+    "gab_pautas_equipe"
+   ],
+   [
+    "function",
+    "pauta_abrir"
+   ]
+  ]
  }
 ];

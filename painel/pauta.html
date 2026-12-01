@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pauta · SimulaLEGIS</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Pauta / resumo de proposição compartilhado por link (01/12/2026, migração 126). Abre SEM LOGIN: lê só a pauta do
+   código (?c=) pela função pauta_abrir. Mesmo padrão do relatório impresso das pautas (pauta primeiro, resumos depois). */
+@page{size:A4;margin:14mm 12mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}body{font-family:Inter,system-ui,sans-serif;color:#111;margin:0;padding:0 3px}
+.agua{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:-1}.agua span{font-size:110px;font-weight:800;color:rgba(0,0,0,.035);transform:rotate(-24deg)}
+.cab{display:flex;align-items:flex-end;justify-content:space-between}.wm{font-size:18px;font-weight:800;line-height:1}.wm span{color:#1FA83A}.wms{font-size:7px;font-weight:800;letter-spacing:.2em;color:#6B7178;text-transform:uppercase;margin-top:3px}
+.meta{text-align:right;font-size:9px;color:#3F454B;line-height:1.5}.regra{margin:10px 0 14px;height:2px;background:#A9AEB3;position:relative}.regra:after{content:"";position:absolute;left:0;right:0;top:4px;height:1px;background:#D3D6D8}
+.tit{font-size:16px;font-weight:800}.sub{font-size:9.5px;color:#3F454B;margin:2px 0 10px;line-height:1.45}
+.res{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0 16px}.res div{border:1px solid #DCDFE2;border-radius:6px;padding:6px 8px;background:#F3F5F6}.res b{display:block;font-size:13px}.res span{font-size:7px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#6B7178}.res .al b{color:#C0561B}
+.sec1,.sec,.sec2{font-size:8px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#6B7178;margin:0 0 8px;padding-bottom:4px;border-bottom:1.5px solid #A9AEB3}
+.sec,.sec2{page-break-before:always;font-size:13px;letter-spacing:0;text-transform:none;color:#111;border:0;padding:0;margin-bottom:2px}.sec2{page-break-before:auto;margin-top:24px}
+.pj{border:1px solid #DCDFE2;border-radius:8px;padding:10px 12px;margin:0 0 12px;background:#fff}
+.pjh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;page-break-after:avoid}.cd{display:block;font-size:13px;font-weight:800}.tm{display:block;font-size:9px;color:#3F454B;margin-top:1px}
+.tg{display:flex;flex-direction:column;align-items:flex-end;gap:3px}.ms{font-size:7.5px;color:#9AA0A4}
+.ur,.nr,.ok{display:inline-block;font-size:7px;font-weight:800;letter-spacing:.06em;border-radius:3px;padding:2px 5px;line-height:1.2}.ur{background:#3F454B;color:#fff}.nr{box-shadow:inset 0 0 0 1px #A9AEB3;color:#6B7178;font-weight:600}.ok{background:#DDF3E1;color:#157A2B}
+.em{margin:8px 0 6px;background:#F3F5F6;border-left:3px solid #A9AEB3;border-radius:0 4px 4px 0;padding:6px 9px;font-size:9px;line-height:1.45;color:#3F454B;font-style:italic;page-break-inside:avoid}.em b{display:block;font-style:normal;font-size:6.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#6B7178;margin-bottom:2px}
+.dvs{display:flex;flex-direction:column}.dv{display:grid;grid-template-columns:118px 1fr;gap:10px;padding:5px 0;border-bottom:.5px solid #E6E8EA;font-size:9px;line-height:1.45;page-break-inside:avoid}.dv:last-child{border-bottom:0}.dv b{font-size:8.5px;font-weight:700;color:#111}.dv span{color:#222}
+.pjf{display:flex;justify-content:space-between;gap:14px;margin-top:6px;padding-top:6px;border-top:1px solid #DCDFE2;font-size:8px;color:#3F454B;line-height:1.4;page-break-inside:avoid}.nt{flex:1}.cms{flex:none;max-width:44%;text-align:right}.cms b{display:block;font-size:6.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#6B7178;margin-bottom:2px}.cm{display:inline-block;background:#EEF0F1;border-radius:3px;padding:1px 5px;margin:1px 0 1px 3px;font-size:7.5px}
+.tb{width:100%;border-collapse:collapse;margin-top:6px;font-size:9px}.tb th{font-size:7px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#6B7178;text-align:left;padding:6px;border-bottom:1.5px solid #A9AEB3}.tb thead{display:table-header-group}
+.tb td{padding:7px 6px;border-bottom:.5px solid #DCDFE2;vertical-align:top}.tb tr{page-break-inside:avoid}.tb small{display:block;color:#6B7178;font-size:7.5px;margin-top:2px;line-height:1.4}
+.c0{width:16px;color:#9AA0A4;text-align:right}.c1{width:96px}.c1 b{font-size:9.5px}.c3{width:118px;font-size:7.5px;color:#3F454B;line-height:1.45}.c4{width:44px;text-align:center}.c5{width:52px;text-align:center}.c2 b{font-weight:600}
+.tb tr.sl td{background:#E6F5EA}.tb tr.sl td.c0{box-shadow:inset 3px 0 0 #1FA83A;color:#1FA83A;font-weight:800}
+.lgs{border:1px solid #DCDFE2;border-radius:6px;padding:7px 9px;margin:12px 0 0;font-size:8px;color:#3F454B;display:flex;gap:6px 14px;align-items:center;flex-wrap:wrap;page-break-inside:avoid}.lgs b{font-size:7px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#6B7178}.lgs>span{display:inline-flex;gap:5px;align-items:center}
+.cal{margin-top:8px;position:relative}.cl{display:grid;grid-template-columns:110px 18px 1fr;align-items:start;padding:5px 0;page-break-inside:avoid;position:relative}
+.cl:before{content:"";position:absolute;left:118px;top:0;bottom:0;width:2px;background:#DCDFE2}.cl:first-child:before{top:12px}.cl:last-child:before{bottom:calc(100% - 12px)}
+.dt{text-align:right;padding-right:8px}.dt b{display:block;font-size:9px}.dt small{font-size:7.5px;color:#9AA0A4}
+.pt{width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 2px #A9AEB3;margin:2px 0 0 4px;position:relative;z-index:1}
+.cl div b{display:block;font-size:9.5px}.cl div span{display:block;font-size:8.5px;color:#3F454B;line-height:1.45;margin-top:1px}
+.cl.fe .pt{background:#1FA83A;box-shadow:none}.cl.at .pt{background:#3F454B;box-shadow:none}.cl.rc{background:#F3F5F6;border-radius:6px}.cl.rc .pt{background:#F3F5F6}.cl.fl .pt{background:#C0561B;box-shadow:none}.cl.fl div b{color:#C0561B}
+.pagfoot{display:flex;justify-content:space-between;font-size:7.5px;color:#9AA0A4;border-top:.5px solid #DCDFE2;margin-top:18px;padding-top:6px}
+
+.sec3{font-size:8px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#6B7178;margin:20px 0 0;padding-bottom:4px;border-bottom:1.5px solid #A9AEB3;page-break-after:avoid}.sub b{color:#111}
+
+.pjh .tm{display:block;font-size:9px;color:#3F454B;margin-top:3px;line-height:1.45;max-width:520px}
+
+.rz{margin:8px 0 6px;background:#EEF7F0;border-left:3px solid #1FA83A;border-radius:0 6px 6px 0;padding:8px 11px;font-size:11px;font-weight:600;line-height:1.5;color:#111;page-break-inside:avoid}.rz .ra{display:inline-block;background:#1FA83A;color:#fff;font-size:7.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;border-radius:4px;padding:2px 7px;margin-right:8px;vertical-align:1px}
+
+.c3{width:120px}.c4{width:120px}.c5{width:62px;text-align:center}
+.cm.ok{background:#DDF3E1;color:#157A2B;box-shadow:inset 0 0 0 1px #9FD8AC;font-weight:700}
+.cm.at{box-shadow:inset 0 0 0 1.2px #3F454B;color:#111;font-weight:700;background:#fff}
+.nc{color:#6B7178;font-style:italic}
+.dv b small{display:block;font-size:7px;font-weight:600;color:#9AA0A4;letter-spacing:.04em;margin-top:2px}
+.ems{display:flex;flex-direction:column;gap:5px}
+.emd{border-left:2px solid #A9AEB3;padding:1px 0 1px 7px}
+.emh{display:flex;flex-wrap:wrap;align-items:baseline;gap:5px;margin-bottom:1px}
+.emh b{font-size:9px}.emh i{font-style:normal;font-size:8px;color:#6B7178}
+.emt{font-size:6.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:3px;padding:1.5px 4px;background:#3F454B;color:#fff}
+.quebra{page-break-before:always}
+.leg{display:flex;gap:12px;font-size:7.5px;color:#6B7178;margin:-4px 0 10px}.leg .cm{font-size:7px}
+.tb td.c5 .emq{font-weight:700}
+
+html{background:#E9ECEE}
+.barra{position:sticky;top:0;z-index:5;display:flex;justify-content:center;gap:10px;align-items:center;padding:10px;background:#E9ECEE;font-family:Inter,system-ui,sans-serif}
+.barra button{font:600 13px Inter,system-ui,sans-serif;background:#1D2226;color:#fff;border:0;border-radius:999px;padding:9px 18px;cursor:pointer}
+.barra span{font-size:12px;color:#6B7178}
+.doc{background:#fff;max-width:210mm;margin:0 auto 30px;padding:14mm 12mm;box-shadow:0 10px 40px rgba(0,0,0,.12);position:relative}
+@media screen{.doc{zoom:1.3}}
+@media screen and (max-width:900px){.doc{zoom:1;padding:18px 14px;max-width:none;margin:0}.dv{grid-template-columns:1fr;gap:2px}.res{grid-template-columns:1fr 1fr}.pjf{flex-direction:column}.cms{max-width:none;text-align:left}.tb .c2{display:none}}
+@media print{html{background:#fff}.barra{display:none}.doc{box-shadow:none;margin:0;padding:0;max-width:none;zoom:1}}
+.vazio{font:14px Inter,system-ui,sans-serif;color:#3F454B;text-align:center;padding:80px 20px}
+</style></head>
+<body>
+<div class="barra"><button onclick="print()">Imprimir ou salvar PDF</button><span id="info"></span></div>
+<div class="doc" id="doc"><div class="vazio">Carregando…</div></div>
+<script>
+const SB = "https://uxqxhvzeptuedyggwguh.supabase.co", KEY = "sb_publishable_51xruPXb33u2lkXFuw1jjQ_fK4N-wph";
+const TOKEN = new URLSearchParams(location.search).get("c") || "";
+const e = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const br = (d) => d ? new Date(d).toLocaleDateString("pt-BR") : "";
+function chips(c) { const fl = Object.fromEntries((c.fluxo || []).map(([s, st]) => [s, st]));
+  return String(c.com || "").split(/\s+/).filter(Boolean).map((s) => { const st = fl[s] || "falta";
+    return `<span class="${st === "ok" ? "cm ok" : st === "atual" ? "cm at" : "cm"}" title="${st === "ok" ? "já deu parecer" : st === "atual" ? "está nesta comissão" : "ainda vai"}">${e(s)}${st === "ok" ? " ✓" : ""}</span>`; }).join(" "); }
+function emendas(L) { if (L === null || L === undefined) return "";
+  if (!L.length) return '<div class="dv"><b>Emendas</b><span class="nc">Não consta</span></div>';
+  return `<div class="dv"><b>Emendas<small>${L.length} apresentada${L.length > 1 ? "s" : ""}</small></b><div class="ems">${L.map(([a, t, d, o]) => `<div class="emd"><div class="emh"><span class="emt">${e(t)}</span><b>${e(a)}</b><i>${e(d)}</i></div><span>${e(o)}</span></div>`).join("")}</div></div>`; }
+function cartao(c) { return `<div class="pj"><div class="pjh"><div><span class="cd">${e(c.n)}</span><span class="tm">${e(c.tema)}</span></div><div class="tg"><span><span class="nr">${e(c.autor)}</span></span><span class="ms">${e(c.org)}</span></div></div>
+  ${c.ementa ? `<div class="em"><b>Ementa</b>${e(c.ementa)}</div>` : ""}<div class="dvs">${(c.D || []).map(([t, x]) => `<div class="dv"><b>${e(t)}</b><span>${e(x)}</span></div>`).join("")}${emendas(c.emendas)}</div>
+  <div class="pjf"><span class="nt">${e(c.nota)}</span><span class="cms"><b>Comissões</b>${chips(c)}</span></div></div>`; }
+function desenhar(P) { const C = P.cartoes || [], so = P.tipo === "resumo" && C.length === 1;
+  document.title = (so ? C[0].n + " · " : "") + P.titulo + " · SimulaLEGIS";
+  const temEm = C.some((c) => Array.isArray(c.emendas));
+  const tab = C.map((c, i) => `<tr><td class="c1"><b>${i + 1}. ${e(c.n)}</b></td><td class="c2">${e(c.ementa)}</td><td class="c3">${e(c.autor)}</td><td class="c4">${chips(c)}</td>${temEm ? `<td class="c5">${c.emendas && c.emendas.length ? `<span class="emq">${c.emendas.length}</span>` : "—"}</td>` : ""}</tr>`).join("");
+  const Q = (P.quadros || []).map(([b, s, a]) => `<div${a ? ' class="al"' : ""}><b>${e(b)}</b><span>${e(s)}</span></div>`).join("");
+  document.getElementById("doc").innerHTML = `<div class="agua"><span>SimulaLEGIS</span></div>
+  <div class="cab"><div><div class="wm">Simula<span>LEGIS</span></div><div class="wms">Gabinete · Processo legislativo</div></div><div class="meta"><b>Gabinete do dep. ${e(P.parlamentar)}</b><br>gerado em ${br(P.gerado)} · fonte: e-Legis (ALESC)</div></div><div class="regra"></div>
+  <div class="tit">${e(P.titulo)}</div>${P.subtitulo ? `<div class="sub">${e(P.subtitulo)}</div>` : ""}${Q ? `<div class="res">${Q}</div>` : ""}
+  ${so ? "" : `<div class="sec1">Pauta</div><div class="leg"><span><span class="cm ok">CCJ ✓</span> já deu parecer</span><span><span class="cm at">CCJ</span> está nesta comissão</span><span><span class="cm">CCJ</span> ainda vai</span></div>
+  <table class="tb"><thead><tr><th class="c1">Número</th><th class="c2">Ementa</th><th class="c3">Autor</th><th class="c4">Comissões</th>${temEm ? '<th class="c5">Emendas</th>' : ""}</tr></thead><tbody>${tab}</tbody></table><div class="quebra"></div>`}
+  <div class="sec1">${so ? "Resumo" : "Resumos"}</div>${C.map(cartao).join("")}
+  <div class="pagfoot"><span><b>Simula</b>LEGIS · documento gerado pelo app · fonte: e-Legis (ALESC), exposições de motivos e emendas apresentadas</span><span>${br(P.gerado)}</span></div>`;
+  document.getElementById("info").textContent = so ? "Resumo de proposição" : C.length + (C.length === 1 ? " matéria" : " matérias"); }
+(async () => {
+  if (!TOKEN) { document.getElementById("doc").innerHTML = '<div class="vazio">Link incompleto.</div>'; return; }
+  try { const r = await fetch(`${SB}/rest/v1/rpc/pauta_abrir`, { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_token: TOKEN }) });
+    const P = await r.json(); if (!r.ok || !P) throw new Error("não encontrada"); desenhar(P);
+  } catch (err) { document.getElementById("doc").innerHTML = '<div class="vazio">Esta pauta não foi encontrada. Confira o link com quem enviou.</div>'; }
+})();
+</script>
+</body></html>

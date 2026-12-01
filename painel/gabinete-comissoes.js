@@ -438,7 +438,7 @@ async function cmpAbrir() { const R = document.getElementById("cmpC"); if (!R ||
   try { if (!CMP_D) [CMP_D, CMP_R] = await Promise.all([fetch("../dados/painel/alesc-comissoes-tram.json?v=" + v).then((r) => r.json()), fetch("../dados/painel/alesc-comissoes-resumos.json?v=" + v).then((r) => r.ok ? r.json() : { R: {} }).catch(() => ({ R: {} }))]); if (!CMP_C) CMP_C = await fetch("../dados/painel/alesc-comissoes.json?v=" + v).then((r) => r.ok ? r.json() : null).catch(() => null); }
   catch (e) { R.innerHTML = `<p class="rh-nt">Não foi possível carregar as comissões.</p>`; delete R.dataset.ok; return; }
   R.innerHTML = `<div class="cmp">
-  
+  <div id="ptsBox"></div>
   <div class="kpi" id="kpi"></div>
   <div class="st"><span>Por comissão · toque para filtrar</span><span class="stdir"><span id="stc"></span><span class="cvis" role="group" aria-label="Formato"><button data-cv="cartoes" class="on">Card</button><button data-cv="grade">Tempo</button><button data-cv="rank">Ranking</button></span></span></div>
   <div class="coms" id="coms"></div>
@@ -457,7 +457,8 @@ async function cmpAbrir() { const R = document.getElementById("cmpC"); if (!R ||
   </div>
   <div class="res" id="res"></div>
   <div id="vista"></div>
-</div>`; cmpIniciar(CMP_D, R.querySelector(".cmp"), (CMP_R && CMP_R.R) || {}); }
+</div>`; cmpIniciar(CMP_D, R.querySelector(".cmp"), (CMP_R && CMP_R.R) || {});
+  if (typeof pautasIniciar === "function") pautasIniciar(R.querySelector(".cmp"), CMP_D, (CMP_R && CMP_R.R) || {}); }
 function cmpIniciar(D, R, RES) {
 
 
@@ -695,7 +696,7 @@ function detalhe(x) { const Z = RES[x.id] || null, c = x.fluxo.find((f) => f.st 
   const MI = { "+": ["mais", "v"], "-": ["menos", ""], "x": ["proib", "no"], "ok": ["ok", "ok"], "~": ["troca", ""], "$": ["din", "v"], "t": ["relog", ""], "p": ["band", ""] };
   return `<div class="dx" onclick="event.stopPropagation()">
   <div class="dh"><div><div class="dst"><i></i>${esc(situacao(x))}</div><div class="dsub"><a href="${EL}/proposicoes/${esc(x.id)}" target="_blank" rel="noopener">${esc(x.tipo)} ${esc(x.num)}/${esc(x.ano)} ${ic("ext")}</a><span>${esc(x.autor)}</span></div></div>
-    <div class="dac"><button data-ficha="${esc(x.id)}" title="Imprimir a ficha">${ic("impr")}</button><button data-fecha title="Fechar (Esc)">${ic("fecha")}</button></div></div>
+    <div class="dac"><button data-plink="${esc(x.id)}" title="Copiar link do resumo (abre sem login)">${ic("ext")}</button><button data-ficha="${esc(x.id)}" title="Imprimir a ficha">${ic("impr")}</button><button data-fecha title="Fechar (Esc)">${ic("fecha")}</button></div></div>
   <div class="mch"><div><h2>${esc(Z ? Z.m : x.resumo)}</h2><p>${esc(Z ? Z.f : x.ementa)}</p>${Z && Z.t ? `<div class="tms">${Z.t.map((q) => `<span class="tm"><span>${esc(q[0])}</span>${q[1] ? `<span>${esc(q.slice(1).filter(Boolean).join(" › "))}</span>` : ""}</span>`).join("")}</div>` : ""}</div>${anel(x)}</div>
   ${x.vista ? `<div class="vbox">${ic("relog")}<span><b>Pedido de vista${x.vista.quem ? " · " + esc(x.vista.quem) : ""}</b> desde ${br(x.vista.d)} (${ni(dd(x.vista.d, HOJE))} dias)${x.vista.re ? " · " + esc(x.vista.re) : ""}</span></div>` : ""}
   ${(x.vistas || []).length > (x.vista ? 1 : 0) ? `<div class="aviso" style="margin-top:6px">Vistas anteriores: ${(x.vistas || []).slice(0, x.vista ? -1 : undefined).map(([d, q]) => `${esc(q || "deputado")} (${br(d)})`).join(" · ")}</div>` : ""}
