@@ -98,7 +98,7 @@ function ajusta(f) {
   else { const c = f.querySelector('.nome'), w = c.parentElement.clientWidth; let s = parseFloat(getComputedStyle(c).fontSize); while (c.scrollWidth > w && s > 16) { s -= 1; c.style.fontSize = s + 'px'; } }
   const cen = f.querySelector('.centro'), els = [...f.querySelectorAll('.nome,.mun,.valor,.obj,.dados')], base = els.map((e) => parseFloat(getComputedStyle(e).fontSize));
   // nada passa das bordas: o miolo encolhe até caber entre o título e a assinatura (01/12/2026: nome longo empurrava a assinatura para fora)
-  const estoura = () => cen.scrollHeight > cen.clientHeight + 1 || [...cen.children].some((c) => c.scrollWidth > cen.clientWidth + 1);
+  const estoura = () => { const r = cen.getBoundingClientRect(), K = [...cen.children], a = K[0].getBoundingClientRect(), b = K[K.length - 1].getBoundingClientRect(); return a.top < r.top - 1 || b.bottom > r.bottom + 1 || K.some((c) => c.scrollWidth > cen.clientWidth + 1); };
   let k = 1; while (estoura() && k > .4) { k -= .03; els.forEach((e, i) => e.style.fontSize = base[i] * k + 'px'); }
 }
 document.fonts.ready.then(() => setTimeout(() => { document.querySelectorAll('.folha').forEach(ajusta); document.body.dataset.pronto = '1'; }, 80));
