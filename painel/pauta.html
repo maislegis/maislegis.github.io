@@ -318,14 +318,16 @@ function barra() { const x = document.getElementById("acoes"); if (!x) return; c
     (LIMPA ? "" : b("salvar", PODE ? "Salvar: o que você marca já fica salvo na pauta" : "Salvar na pauta (só para quem tem cadastro: pede o login)", IC.sal, PODE ? "on" : "lock") +
       b("link1", "Copiar o link com as anotações", IC.lnk) + b("limpar", "Borracha: apagar todas as seleções", IC.bor) + b("reset", "Reset: voltar a pauta à versão original", IC.res, P.ordem ? "" : "lock"));
   x.innerHTML = `${st}<span class="ag">${g1}</span>${so ? "" : `<span class="ag2"><button class="ab" data-todos="1" title="Abrir todos" aria-label="Abrir todos">${IC.abr}</button><button class="ab" data-todos="0" title="Fechar todos" aria-label="Fechar todos">${IC.fec}</button></span>`}`; }
-async function subirLocal() { const L = LOC; if (!L) return; const srv = P.encaminhamentos || {}, ks = new Set([...Object.keys(L.enc || {}), ...Object.keys(srv)]);
-  for (const k of ks) { const a = (L.enc || {})[k] || {}, b = srv[k] || {};
-    if ((a.s || "") !== (b.s || "")) await rpc("pauta_encaminhar", { p_token: TOKEN, p_item: k, p_status: a.s || "" });
-    if ((a.obs || "") !== (b.obs || "")) await rpc("pauta_observar", { p_token: TOKEN, p_item: k, p_obs: a.obs || "" });
-    if (!!a.fav !== !!b.fav) await rpc("pauta_favoritar", { p_token: TOKEN, p_item: k, p_fav: !!a.fav }); }
-  if (JSON.stringify(L.ordem ?? null) !== JSON.stringify(P.ordem ?? null)) await rpc("pauta_ordenar", { p_token: TOKEN, p_ordem: L.ordem });
-  if (JSON.stringify(L.notas || []) !== JSON.stringify(P.notas || [])) await rpc("pauta_notas", { p_token: TOKEN, p_notas: L.notas || [] });
-  if ("extras" in L && JSON.stringify(L.extras || []) !== JSON.stringify(P.extras || [])) await rpc("pauta_extras", { p_token: TOKEN, p_extras: L.extras || [] });
+// Salvar (depois do login): SÓ ACRESCENTA o que foi marcado no aparelho; nunca apaga o que já está na pauta
+// (01/12/2026: um aparelho sem marcações, ao salvar, zerava as 16 marcações da CCJ — corrigido)
+async function subirLocal() { const L = LOC; if (!L) return; const srv = P.encaminhamentos || {};
+  for (const [k, a] of Object.entries(L.enc || {})) { const b = srv[k] || {};
+    if (a.s && a.s !== b.s) await rpc("pauta_encaminhar", { p_token: TOKEN, p_item: k, p_status: a.s });
+    if (a.obs && a.obs !== b.obs) await rpc("pauta_observar", { p_token: TOKEN, p_item: k, p_obs: a.obs });
+    if (a.fav && !b.fav) await rpc("pauta_favoritar", { p_token: TOKEN, p_item: k, p_fav: true }); }
+  if (Array.isArray(L.ordem) && L.ordem.length && JSON.stringify(L.ordem) !== JSON.stringify(P.ordem ?? null)) await rpc("pauta_ordenar", { p_token: TOKEN, p_ordem: L.ordem });
+  const ks = new Set((P.extras || []).map((x) => x.k)), novos = (L.extras || []).filter((x) => !ks.has(x.k));
+  if (novos.length) await rpc("pauta_extras", { p_token: TOKEN, p_extras: (P.extras || []).concat(novos) });
   try { localStorage.removeItem(LK); localStorage.removeItem(SUBIR); } catch (_) {} LOC = null;
   const { data } = await SBC.rpc("pauta_abrir", { p_token: TOKEN }); if (data) { P = data; ENC = P.encaminhamentos || {}; } }
 function abrirFechar(el, v) { el.classList.toggle("fx", !v); ABERTOS[v ? "add" : "delete"](el.dataset.k); }
