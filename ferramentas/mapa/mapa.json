@@ -157,6 +157,10 @@
     [
       "01/12/2026",
       "Links de pauta e de resumo de proposição abrem sem conta ('é como se fosse um documento online', como os links dos líderes e gestores): 5ª exceção ao 'nada abre sem conta' de 05/11."
+    ],
+    [
+      "01/12/2026",
+      "Página pública da pauta: sem tabela-índice, grupos por relator que abrem e fecham, imprimir só ícone. Novo modo 'Anotar' para a equipe do gabinete (encaminhamento por item, observação, reordenar) e dois links: original (limpa) e com anotações; quem recebe só vê. Migrações 127 e 128."
     ]
   ],
   "paginas": [
@@ -886,8 +890,8 @@
       "status": "pronto",
       "arquivo": "painel/pauta.html",
       "ancora": "pauta_abrir",
-      "dados": "banco: função pauta_abrir (migração 126), só leitura",
-      "nota": "Abre SEM LOGIN para qualquer pessoa com o link (só leitura). Padrão do relatório impresso de pautas: pauta primeiro, resumos com ementa, tópicos, emendas, 'o que deixa de valer'; comissões em verde quando já deram parecer. Criada em Gabinete › Processo legislativo › Comissões › Pautas."
+      "dados": "banco: gab_pautas (migrações 126, 127 e 128); funções pauta_abrir (leitura, sem login), pauta_encaminhar, pauta_observar e pauta_ordenar (só equipe do gabinete)",
+      "nota": "Abre SEM LOGIN para qualquer pessoa com o link. Vai direto aos itens (sem tabela-índice); na CCJ os grupos por relator abrem e fecham ao clicar na faixa do relator. Botão de imprimir é só o ícone; subtítulo curto (primeira frase). Resumos com ementa, tópicos, emendas, 'o que deixa de valer'; comissões em verde quando já deram parecer. ANOTAR (só equipe do gabinete logada, permissão gab_edita): em cada item, encaminhamento na reunião (Aprovado, Rejeitado, Diligência, Vista, Retirado; aprovado pinta o item de verde claro, rejeitado de vermelho claro), campo Observação que salva sozinho, setas para reordenar dentro do mesmo relator e botão 'Ordem original'; resumo dos encaminhamentos no topo. Duas versões do link: 'Copiar link original' (?limpa=1, sem anotações, ordem original) e 'Copiar link com anotações' (padrão); quem recebe só vê. Criada em Gabinete › Processo legislativo › Comissões › Pautas."
     }
   ],
   "prototipos": "Protótipos e versões de teste ficam em prototipos/ (fora do caminho, não vão para o ar como página do menu). Decidido: prototipos/cota-visual/ (formas de exibir as cotas) teve a opção J aplicada em 24/11/2026 e, em 25/11/2026, decidido P7 · paleta Nórdica no lugar dela."
