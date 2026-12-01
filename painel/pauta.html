@@ -161,11 +161,11 @@ span.pb{cursor:default}.pb.lkel{width:auto;height:auto;display:inline-flex;place
 .pnl .pb.lkel{width:30px;height:30px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%}.pnl .pb.lkel svg{width:14px;height:14px;display:block;margin:0}
 .pgt{margin:14px 0 18px;padding:14px 16px 12px;border:1px solid #DCDFE2;border-radius:10px;background:#FAFBFB}
 .pgh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:9px}.pgh b{font-size:8.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#6B7178}.pgh span{font-size:11.5px;color:#3F454B}.pgh em{font-style:normal;font-weight:700;color:#1D2226;font-size:13px}
-.pgb{display:flex;gap:2px;height:8px;border-radius:4px;overflow:hidden;background:transparent}.pgb i{display:block;min-width:3px}.pgb i.rest{background:#E3E6E8}
+.pgb{display:flex;gap:2px;height:8px;border-radius:4px;overflow:hidden;background:transparent}.pgb .sg{display:block;min-width:3px;height:100%}.pgb .sg.rest{background:#E3E6E8}
 .pgl{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:10.5px;color:#3F454B}.pgl span{display:inline-flex;align-items:center;gap:6px}.pgl i{width:8px;height:8px;border-radius:2px;display:inline-block}.pgl b{font-weight:700;color:#1D2226}
-.gpg{display:inline-flex;align-items:center;gap:8px;margin-right:6px}.gpg .pgb{width:120px;height:5px;border-radius:3px}.gpg .pgb i.rest{background:rgba(255,255,255,.32)}.gpn{font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.gpg{display:inline-flex;align-items:center;gap:8px;margin-right:6px}.gpg .pgb{width:120px;height:5px;border-radius:3px}.gpg .pgb .sg.rest{background:rgba(255,255,255,.32)}.gpn{font-variant-numeric:tabular-nums;letter-spacing:.04em}
 .legf{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:22px 0 4px;padding-top:10px;border-top:1px solid #E6E8EA;font-size:10.5px;color:#3F454B}.legf>b{font-size:8.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#6B7178}
-@media print{.pgt,.pgb i{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media print{.pgt,.pgb .sg{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 @media screen and (max-width:900px){.gpg .pgb{width:60px}}
 .vazio{font:15px Inter,system-ui,sans-serif;color:#3F454B;text-align:center;padding:80px 20px}
 </style></head>
@@ -240,7 +240,7 @@ function xaddHtml(g) { if (!EDITA || LIMPA) return "";
 const ST_COR = { aprovado: "#2E7D4F", rejeitado: "#B3261E", diligencia: "#C8691C", vista: "#D4A72C", retirado: "#6B7178", apensado: "#4F6496", veto_mantido: "#7B4E9E", veto_derrubado: "#1F7A80", veto_parcial: "#3E6E9E" };
 function progresso(L, geral) { const n = {}, tot = L.length; let f = 0;
   L.forEach((c) => { const s = (ENC[chave(c)] || {}).s; if (s && ST_COR[s]) { n[s] = (n[s] || 0) + 1; f++; } });
-  const seg = ST_ALL.filter(([s]) => n[s]).map(([s, t]) => `<i style="flex:${n[s]};background:${ST_COR[s]}" title="${n[s]} ${t.toLowerCase()}"></i>`).join("") + (tot - f ? `<i class="rest" style="flex:${tot - f}"></i>` : "");
+  const seg = ST_ALL.filter(([s]) => n[s]).map(([s, t]) => `<span class="sg" style="flex:${n[s]};background:${ST_COR[s]}" title="${n[s]} ${t.toLowerCase()}"></span>`).join("") + (tot - f ? `<span class="sg rest" style="flex:${tot - f}"></span>` : "");
   if (!geral) return `<span class="gpg"><span class="pgb">${seg}</span><span class="gpn">${f}/${tot}</span></span>`;
   return `<div class="pgt"><div class="pgh"><b>Andamento da reunião</b><span><em>${f}</em> de ${qn(tot)} encaminhada${f === 1 ? "" : "s"}${tot ? ` · ${Math.round(100 * f / tot)}%` : ""}</span></div><div class="pgb">${seg}</div>${f ? `<div class="pgl">${ST_ALL.filter(([s]) => n[s]).map(([s, t]) => `<span><i style="background:${ST_COR[s]}"></i>${t}<b>${n[s]}</b></span>`).join("")}</div>` : ""}</div>`; }
 function encResumo() { const el = document.getElementById("encres"); if (!el) return; const n = {}, ks = new Set(todos().map(chave)); Object.entries(ENC).forEach(([k, x]) => { if (x.s && ks.has(k)) n[x.s] = (n[x.s] || 0) + 1; });
