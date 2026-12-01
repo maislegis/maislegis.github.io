@@ -139,6 +139,7 @@ span.pb{cursor:default}.pb.lkel{width:auto;height:auto;display:inline-flex;place
 @media screen and (max-width:900px){.ith{grid-template-columns:62px 1fr auto}.ith .au{display:none}}
 .pj.it .pjc .enc,.pj.it .pjc .obs{margin-left:0;margin-right:0}.pj.it .pjc .obs.ed{margin-bottom:2px}
 .barra .bt.ent{font-size:11px;padding:5px 11px;color:#6B7178;border-color:#DCDFE2}
+.pnl .pb{width:30px;height:30px;padding:0;justify-content:center;border-radius:50%}.pnl .pb svg{width:15px;height:15px}
 .vazio{font:15px Inter,system-ui,sans-serif;color:#3F454B;text-align:center;padding:80px 20px}
 </style></head>
 <body>
@@ -182,10 +183,10 @@ function cartao(c, so, n, hit) { const k = chave(c), a = ENC[k] || {}, aberto = 
   <div class="pjf"><span class="nt">${e(c.nota)}</span>${c.org ? `<span class="org">${e(c.org)}</span>` : ""}</div>${anot(k, a, c)}</div></div>`; }
 // mini painel do item: encaminhamento · link do e-Legis · favoritar (o favorito destaca a etiqueta)
 const IC_ESTRELA = '<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg>';
-function painel(c, a) { const lk = c.id ? `<a class="pb lkel" href="https://portalelegis.alesc.sc.gov.br/proposicoes/${encodeURIComponent(c.id)}" target="_blank" rel="noopener" title="Abrir o documento completo no e-Legis">${IC_LINK}<span>e-Legis</span></a>` : "";
-  if (EDITA) return `<div class="enc"><span class="eop">${ENC_OP.map(([s, t]) => `<button class="eb e-${s}${a.s === s ? " on" : ""}" data-enc="${s}">${t}</button>`).join("")}</span><span class="pnl">${lk}<button class="pb fv${a.fav ? " on" : ""}" data-fav title="${a.fav ? "Tirar dos favoritos" : "Favoritar: destaca a etiqueta"}">${IC_ESTRELA}<span>${a.fav ? "Favorito" : "Favoritar"}</span></button></span></div>`;
+function painel(c, a) { const lk = c.id ? `<a class="pb lkel" href="https://portalelegis.alesc.sc.gov.br/proposicoes/${encodeURIComponent(c.id)}" target="_blank" rel="noopener" title="Abrir o documento completo no e-Legis">${IC_LINK}</a>` : "";
+  if (EDITA) return `<div class="enc"><span class="eop">${ENC_OP.map(([s, t]) => `<button class="eb e-${s}${a.s === s ? " on" : ""}" data-enc="${s}">${t}</button>`).join("")}</span><span class="pnl">${lk}<button class="pb fv${a.fav ? " on" : ""}" data-fav title="${a.fav ? "Tirar dos favoritos" : "Favoritar: destaca a etiqueta"}">${IC_ESTRELA}</button></span></div>`;
   const st = ENC_OP.find((o) => o[0] === a.s);
-  return `<div class="enc vw">${st ? `<span class="eb e-${a.s} on">${st[1]}</span>` : ""}<span class="pnl">${lk}${a.fav ? `<span class="pb fv on">${IC_ESTRELA}<span>Favorito</span></span>` : ""}</span></div>`; }
+  return `<div class="enc vw">${st ? `<span class="eb e-${a.s} on">${st[1]}</span>` : ""}<span class="pnl">${lk}${a.fav ? `<span class="pb fv on" title="Favorito">${IC_ESTRELA}</span>` : ""}</span></div>`; }
 function anot(k, a, c) {
   if (EDITA) return painel(c, a) + `<div class="obs ed"><b>Observação</b><textarea data-obs rows="2" maxlength="2000" placeholder="Anotação sobre este item (salva sozinha)">${e(a.obs || "")}</textarea></div>`;
   return painel(c, a) + (a.obs ? `<div class="obs"><b>Observação</b><span>${e(a.obs).replace(/\n/g, "<br>")}</span></div>` : ""); }
@@ -239,7 +240,7 @@ function ligar() { const doc = document.getElementById("doc"), bar = document.qu
       pj.querySelectorAll(".eb").forEach((x) => x.classList.toggle("on", x === q && !!novo)); ENC_OP.forEach(([s]) => pj.classList.toggle("st-" + s, s === novo));
       try { ENC = (await rpc("pauta_encaminhar", { p_token: TOKEN, p_item: k, p_status: novo })) || {}; } catch (_) { desenhar(); } encResumo(); return; }
     const fv = ev.target.closest("[data-fav]"); if (fv) { const pj = fv.closest(".pj"), k = pj.dataset.k, novo = !fv.classList.contains("on");
-      fv.classList.toggle("on", novo); pj.classList.toggle("fav", novo); fv.querySelector("span").textContent = novo ? "Favorito" : "Favoritar";
+      fv.classList.toggle("on", novo); pj.classList.toggle("fav", novo); fv.title = novo ? "Tirar dos favoritos" : "Favoritar: destaca a etiqueta";
       try { ENC = (await rpc("pauta_favoritar", { p_token: TOKEN, p_item: k, p_fav: novo })) || {}; } catch (_) { desenhar(); } return; }
     const m = ev.target.closest("[data-mov]"); if (m) { ev.stopPropagation(); mover(m.closest(".pj").dataset.k, +m.dataset.mov); return; }
     if (ev.target.closest(".lkel")) return;
