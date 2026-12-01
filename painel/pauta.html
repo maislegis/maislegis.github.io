@@ -141,6 +141,7 @@ span.pb{cursor:default}.pb.lkel{width:auto;height:auto;display:inline-flex;place
 .barra .bt.ent{font-size:11px;padding:5px 11px;color:#6B7178;border-color:#DCDFE2}
 .pnl .pb{width:30px;height:30px;padding:0;justify-content:center;border-radius:50%}.pnl .pb svg{width:15px;height:15px}
 .ith .au{white-space:normal;line-height:1.25}.ith .te{font-size:11.5px;line-height:1.3;text-align:left;align-self:center}.ith .te b{font-size:11.5px}
+.barra .sv{font-size:12px;color:#1E8E3E;font-weight:600}.barra .sv.lc{color:#6B7178;font-weight:500}.barra .bt.sal{background:#1D2226;color:#fff;border-color:#1D2226}
 .vazio{font:15px Inter,system-ui,sans-serif;color:#3F454B;text-align:center;padding:80px 20px}
 </style></head>
 <body>
@@ -215,15 +216,38 @@ function desenhar() { const C0 = ordenados(), so = P.tipo === "resumo" && C0.len
   document.getElementById("doc").innerHTML = `<div class="agua"><span>SimulaLEGIS</span></div>
   <div class="cab"><div><div class="wm">Simula<span>LEGIS</span></div><div class="wms">Gabinete · Processo legislativo</div></div><div class="meta"><b>Gabinete do dep. ${e(P.parlamentar)}</b><br>gerado em ${br(P.gerado)} · fonte: e-Legis (ALESC)</div></div><div class="regra"></div>
   <div class="tit">${e(P.titulo)}</div>${sub ? `<div class="sub">${e(sub)}</div>` : ""}
-  ${so ? `<div class="sec1">Resumo</div>` : `<div class="topo"><span class="qtd">${qn(C.length)}</span><span class="leg"><span><span class="cm ok">CCJ ✓</span> já deu parecer</span><span><span class="cm at">CCJ</span> está nesta comissão</span><span><span class="cm">CCJ</span> ainda vai</span></span><span id="encres" class="encres"></span><span class="busca"><input id="busca" type="search" placeholder="Buscar nas proposições" value="${e(BUSCA)}"></span><span class="tgl"><button data-todos="1">Abrir todos</button><button data-todos="0">Fechar todos</button></span></div>`}${cards}${notasHtml()}
+  ${so ? `<div class="sec1">Resumo</div>` : `<div class="topo"><span class="qtd">${qn(C.length)}</span><span class="leg"><span><span class="cm ok">CCJ ✓</span> já deu parecer</span><span><span class="cm at">CCJ</span> está nesta comissão</span><span><span class="cm">CCJ</span> ainda vai</span></span><span id="encres" class="encres"></span><span class="busca"><input id="busca" type="search" placeholder="Buscar nas proposições" value="${e(BUSCA)}"></span><span class="tgl">${!LIMPA && P.ordem ? `<button data-ordem="1" title="Volta os itens para a ordem em que a pauta foi gerada">Ordem original</button>` : ""}<button data-todos="1">Abrir todos</button><button data-todos="0">Fechar todos</button></span></div>`}${cards}${notasHtml()}
   <div class="pagfoot"><span><b>Simula</b>LEGIS · documento gerado pelo app · fonte: e-Legis (ALESC), exposições de motivos e emendas apresentadas</span><span>${br(P.gerado)}</span></div>`;
   encResumo(); document.body.dataset.pronto = "1"; }
+// Quem abre o link mexe à vontade sem entrar (marca, anota, reordena, favorita): fica guardado só neste aparelho.
+// "Salvar" pede o login; se a pessoa for da equipe do gabinete, as anotações sobem para a pauta (e quem abre o link vê).
+const LK = "pauta-local:" + TOKEN, SUBIR = "pauta-subir:" + TOKEN;
+let LOC = null;
+function locLer() { try { return JSON.parse(localStorage.getItem(LK) || "null"); } catch (_) { return null; } }
+function locGravar() { LOC = { enc: ENC, ordem: P.ordem ?? null, notas: P.notas ?? null, em: Date.now() }; try { localStorage.setItem(LK, JSON.stringify(LOC)); } catch (_) {} barra(); }
+function opLocal(f, a) { const x = JSON.parse(JSON.stringify(ENC)), it = x[a.p_item] || {};
+  if (f === "pauta_encaminhar") { if (a.p_status) { it.s = a.p_status; it.em = new Date().toISOString(); } else { delete it.s; delete it.em; } }
+  else if (f === "pauta_observar") { const o = String(a.p_obs || "").trim(); if (o) it.obs = o; else delete it.obs; }
+  else if (f === "pauta_favoritar") { if (a.p_fav) it.fav = true; else delete it.fav; }
+  if (Object.keys(it).filter((k) => k !== "em").length) x[a.p_item] = it; else delete x[a.p_item]; return x; }
 function barra() { const so = P.tipo === "resumo" && (P.cartoes || []).length === 1;
-  document.getElementById("info").textContent = LIMPA ? "versão original, sem anotações" : so ? "Resumo de proposição" : "toque numa proposição para abrir ou fechar";
-  const x = document.getElementById("eqp"); if (!PODE) { x.innerHTML = LIMPA || SBC ? "" : `<button class="bt ent" data-acao="entrar" title="Para a equipe do gabinete marcar encaminhamentos e anotar">Equipe: entrar para anotar</button>`; return; }
-  x.innerHTML = `<button class="bt${EDITA ? " on" : ""}" data-acao="editar">${EDITA ? "✓ Anotando" : "Anotar"}</button>${EDITA && !so ? `<button class="bt" data-acao="ordem" title="Volta os itens para a ordem em que a pauta foi gerada">Ordem original</button>` : ""}<button class="bt" data-acao="link0">Copiar link original</button><button class="bt" data-acao="link1">Copiar link com anotações</button>`; }
+  document.getElementById("info").textContent = "";
+  const x = document.getElementById("eqp"); if (LIMPA) { x.innerHTML = ""; return; }
+  if (PODE) { x.innerHTML = `<span class="sv">✓ Salvo na pauta</span><button class="bt" data-acao="link1" title="Link com as anotações salvas">Copiar link</button><button class="bt" data-acao="link0" title="Link da versão original, sem anotações">Copiar original</button>`; return; }
+  x.innerHTML = `${LOC ? `<span class="sv lc">Anotações só neste aparelho</span>` : ""}<button class="bt sal" data-acao="salvar" title="Entre com a conta do gabinete para salvar as anotações na pauta">Salvar</button>`; }
+async function subirLocal() { const L = LOC; if (!L) return; const srv = P.encaminhamentos || {}, ks = new Set([...Object.keys(L.enc || {}), ...Object.keys(srv)]);
+  for (const k of ks) { const a = (L.enc || {})[k] || {}, b = srv[k] || {};
+    if ((a.s || "") !== (b.s || "")) await rpc("pauta_encaminhar", { p_token: TOKEN, p_item: k, p_status: a.s || "" });
+    if ((a.obs || "") !== (b.obs || "")) await rpc("pauta_observar", { p_token: TOKEN, p_item: k, p_obs: a.obs || "" });
+    if (!!a.fav !== !!b.fav) await rpc("pauta_favoritar", { p_token: TOKEN, p_item: k, p_fav: !!a.fav }); }
+  if (JSON.stringify(L.ordem ?? null) !== JSON.stringify(P.ordem ?? null)) await rpc("pauta_ordenar", { p_token: TOKEN, p_ordem: L.ordem });
+  if (JSON.stringify(L.notas || []) !== JSON.stringify(P.notas || [])) await rpc("pauta_notas", { p_token: TOKEN, p_notas: L.notas || [] });
+  try { localStorage.removeItem(LK); localStorage.removeItem(SUBIR); } catch (_) {} LOC = null;
+  const { data } = await SBC.rpc("pauta_abrir", { p_token: TOKEN }); if (data) { P = data; ENC = P.encaminhamentos || {}; } }
 function abrirFechar(el, v) { el.classList.toggle("fx", !v); ABERTOS[v ? "add" : "delete"](el.dataset.k); }
-async function rpc(f, a) { const { data, error } = await SBC.rpc(f, a); if (error) { alert("Não foi possível salvar: " + error.message); throw error; } return data; }
+async function rpc(f, a) {
+  if (!PODE) { let r = null; if (f === "pauta_ordenar") P.ordem = a.p_ordem; else if (f === "pauta_notas") P.notas = a.p_notas; else { r = opLocal(f, a); ENC = r; } locGravar(); return r; }
+  const { data, error } = await SBC.rpc(f, a); if (error) { alert("Não foi possível salvar: " + error.message); throw error; } return data; }
 async function mover(k, d) { const C = ordenados(), i = C.findIndex((c) => chave(c) === k), j = i + d;
   if (j < 0 || j >= C.length || (C[i].grupo || "") !== (C[j].grupo || "")) return; // move dentro do mesmo relator
   [C[i], C[j]] = [C[j], C[i]]; const O = C.map(chave), antes = P.ordem; P.ordem = O; desenhar();
@@ -232,6 +256,8 @@ async function mover(k, d) { const C = ordenados(), i = C.findIndex((c) => chave
 function copiar(url, el) { navigator.clipboard.writeText(url).then(() => { const t = el.textContent; el.textContent = "✓ Copiado"; setTimeout(() => (el.textContent = t), 1600); }, () => prompt("Copie o link:", url)); }
 function ligar() { const doc = document.getElementById("doc"), bar = document.querySelector(".barra");
   bar.addEventListener("click", async (ev) => { const b = ev.target.closest("[data-acao]"); if (!b) return; const a = b.dataset.acao, base = location.origin + location.pathname + "?c=" + encodeURIComponent(TOKEN);
+    if (a === "salvar") { if (SBC) { alert("Só a equipe do gabinete pode salvar nesta pauta. Suas anotações continuam guardadas neste aparelho; para enviar a alguém, imprima ou salve em PDF."); return; }
+      try { localStorage.setItem(SUBIR, "1"); localStorage.setItem("sl_volta", location.href); } catch (_) {} location.href = location.pathname.replace(/\/painel\/.*$/, "/") + "?entrar=1"; return; }
     if (a === "entrar") { try { localStorage.setItem("sl_volta", location.href); } catch (_) {} location.href = location.pathname.replace(/\/painel\/.*$/, "/") + "?entrar=1"; return; }
     if (a === "editar") { EDITA = !EDITA; try { localStorage.setItem("pauta-anotar", EDITA ? "1" : "0"); } catch (_) {} barra(); desenhar(); }
     else if (a === "ordem") { if (!confirm("Voltar todos os itens para a ordem original da pauta?")) return; const antes = P.ordem; P.ordem = null; desenhar(); try { await rpc("pauta_ordenar", { p_token: TOKEN, p_ordem: null }); } catch (_) { P.ordem = antes; desenhar(); } }
@@ -245,6 +271,7 @@ function ligar() { const doc = document.getElementById("doc"), bar = document.qu
       try { ENC = (await rpc("pauta_favoritar", { p_token: TOKEN, p_item: k, p_fav: novo })) || {}; } catch (_) { desenhar(); } return; }
     const m = ev.target.closest("[data-mov]"); if (m) { ev.stopPropagation(); mover(m.closest(".pj").dataset.k, +m.dataset.mov); return; }
     if (ev.target.closest(".lkel")) return;
+    if (ev.target.closest("[data-ordem]")) { if (!confirm("Voltar todos os itens para a ordem original da pauta?")) return; const antes = P.ordem; P.ordem = null; desenhar(); try { await rpc("pauta_ordenar", { p_token: TOKEN, p_ordem: null }); } catch (_) { P.ordem = antes; desenhar(); } return; }
     const b = ev.target.closest("[data-todos]"); if (b) { const v = b.dataset.todos === "1"; doc.querySelectorAll(".pj").forEach((x) => abrirFechar(x, v));
       doc.querySelectorAll(".gr").forEach((g) => { g.classList.toggle("gfx", !v); GFECH[v ? "delete" : "add"](g.dataset.g); }); return; }
     const g = ev.target.closest(".grph"); if (g) { const gr = g.parentElement, f = !gr.classList.contains("gfx"); gr.classList.toggle("gfx", f); GFECH[f ? "add" : "delete"](gr.dataset.g); return; }
@@ -278,7 +305,11 @@ function ligar() { const doc = document.getElementById("doc"), bar = document.qu
     if (!P) throw new Error("não encontrada");
   } catch (err) { document.getElementById("doc").innerHTML = '<div class="vazio">Esta pauta não foi encontrada. Confira o link com quem enviou.</div>'; return; }
   ENC = LIMPA ? {} : P.encaminhamentos || {}; PODE = !LIMPA && !!P.pode_editar && !!SBC;
-  let pref = "1"; try { pref = localStorage.getItem("pauta-anotar") ?? "1"; } catch (_) {} EDITA = PODE && pref === "1";
+  EDITA = !LIMPA;
+  if (!LIMPA) { LOC = locLer();
+    if (PODE && LOC) { let pedir = false; try { pedir = localStorage.getItem(SUBIR) === "1"; } catch (_) {}
+      if (pedir || confirm("Há anotações feitas sem login neste aparelho. Salvar na pauta?")) { try { await subirLocal(); } catch (_) {} } else { try { localStorage.removeItem(LK); } catch (_) {} LOC = null; } }
+    else if (!PODE && LOC) { ENC = LOC.enc || {}; P.ordem = LOC.ordem; P.notas = LOC.notas; } }
   barra(); desenhar(); ligar();
 })();
 </script>
