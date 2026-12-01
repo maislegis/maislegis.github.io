@@ -2670,5 +2670,16 @@ const MIGRACOES_INDEX = [
     "gestor_abrir"
    ]
   ]
+ },
+ {
+  "num": 125,
+  "arquivo": "migracao-125-certificado-emenda.sql",
+  "descricao": "Migração 125 (01/12/2026): dados do certificado de emenda (gerar direto no sistema).",
+  "objetos": [
+   [
+    "column",
+    "gab_itens.cert"
+   ]
+  ]
  }
 ];

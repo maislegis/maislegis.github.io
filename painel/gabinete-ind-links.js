@@ -169,7 +169,7 @@ const fmtP = (d) => new Date(d).toLocaleString("pt-BR", { day: "2-digit", month:
 function menuLink(b, l, T) { const st = estadoLink(l), q = propsDe(l);
   const quando = l.enviado_em ? "enviado " + fmtP(l.enviado_em) : l.aberto_em ? `aberto ${l.acessos}× · último ${fmtP(l.ult_acesso || l.aberto_em)}` : "ainda não aberto";
   const m = abreLk(b, `<div class="h"><b>${esc(l.nome)} · ${pctLink(l)}%</b>${l.itens.length} ${l.itens.length === 1 ? "emenda" : "emendas"} · ${quando}<br>${encerrado(l) ? "link fechado" : "fecha em " + fmtP(l.prazo)}${q.filter((p) => p.status === "enviado").length ? ` · <b style="display:inline;font-size:12px">${q.filter((p) => p.status === "enviado").length} para você aceitar</b>` : ""}</div>
-    ${l.pedido_reabrir_em ? `<button data-m="reab" class="lkdest">${lsv("cad")}Autorizar reabertura · pedido em ${fmtP(l.pedido_reabrir_em)}</button><hr>` : l.travado ? `<button data-m="reab">${lsv("cad")}Reabrir para ${esc(l.nome)} editar</button><hr>` : ""}<button data-m="msg">${lsv("cop")}Copiar mensagem com o link</button><button data-m="cop">${lsv("lnk")}Copiar só o link</button><button data-m="wpp">${lsv("wpp")}Enviar pelo WhatsApp</button><button data-m="abr">${lsv("olh")}Abrir para acompanhar</button><button data-m="cert">${lsv("chk")}Imprimir certificado</button><hr>
+    ${l.pedido_reabrir_em ? `<button data-m="reab" class="lkdest">${lsv("cad")}Autorizar reabertura · pedido em ${fmtP(l.pedido_reabrir_em)}</button><hr>` : l.travado ? `<button data-m="reab">${lsv("cad")}Reabrir para ${esc(l.nome)} editar</button><hr>` : ""}<button data-m="msg">${lsv("cop")}Copiar mensagem com o link</button><button data-m="cop">${lsv("lnk")}Copiar só o link</button><button data-m="wpp">${lsv("wpp")}Enviar pelo WhatsApp</button><button data-m="abr">${lsv("olh")}Abrir para acompanhar</button><button data-m="cert">${lsv("chk")}Imprimir comprovante de indicação</button><button data-m="gcl">${lsv("chk")}Gerar certificados (${l.itens.length})</button><hr>
     <button data-m="lmp">${lsv("lap")}${l.limpo ? "Abre limpo · passar a preenchido" : "Abre preenchido · passar a limpo"}</button><button data-m="prz">${lsv("rel")}Mudar o prazo</button><button data-m="fec">${lsv("cad")}${l.fechado ? "Reabrir o link" : "Fechar o link agora"}</button>${st === "gerado" && !q.length ? `<button data-m="apg" class="apg">${lsv("x")}Apagar o link</button>` : ""}`);
   const up = async (o) => { const { error } = await supabaseClient.from("gab_links").update(o).eq("id", l.id); if (error) throw error; Object.assign(l, o); };
   m.querySelectorAll("[data-m]").forEach((x) => x.onclick = async () => { const a = x.dataset.m; fechaLk();
@@ -180,6 +180,7 @@ function menuLink(b, l, T) { const st = estadoLink(l), q = propsDe(l);
         const v = prompt("Novo prazo (dia/mês/ano hora:min):", ini); if (!v) return; const k = v.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2})/); if (!k) return alert("Use o formato 23/11/2026 13:00.");
         await up({ prazo: new Date(+k[3], +k[2] - 1, +k[1], +k[4], +k[5]).toISOString(), fechado: false }); desenharInd(); }
       if (a === "cert") certificado(l, T);
+      if (a === "gcl") gerarCertEmenda(T, l.itens);
       // link do líder trancado ao enviar (migração 113): só o gabinete reabre
       if (a === "reab") { if (!(await confirmaVX("Reabrir o link?", `${l.nome} volta a poder mudar e enviar de novo as emendas deste link. O que você já aceitou continua aceito.`))) return; await up({ travado: false, pedido_reabrir_em: null }); desenharInd(); toastLk("Link reaberto · " + l.nome + " já pode editar"); }
       if (a === "lmp") { await up({ limpo: !l.limpo }); toastLk(l.limpo ? "O link abre limpo (sem objeto)" : "O link abre preenchido"); }
@@ -189,11 +190,12 @@ function menuLink(b, l, T) { const st = estadoLink(l), q = propsDe(l);
 function legendaE(b, x, T) { const e = etapaItem(x), L = linksDoItem(x.id), p = propItem(x.id), l = (p && L.find((y) => y.id === p.link_id)) || L[L.length - 1];
   const m = abreLk(b, `<div class="h"><b>${esc(x.municipio || "—")}${l ? " · " + esc(l.nome) : ""}</b>${l ? "link " + estadoLink(l) + (l.aberto_em ? ` · aberto ${l.acessos}×` : "") : "ainda sem link"}</div>
     <div class="lkleg">${ETP.map(([k, t], j) => { const fe = j < e.n, at = j === e.n - 1, xx = e.x && j === 4; return `<div class="${at ? "at" : fe ? "fe" : ""}"><span class="ep ${xx ? "f" : fe ? (j === 4 ? "ok" : "f") : ""}">${lsv(xx ? "x" : k)}</span>${xx ? "Recusado por você" : t}${at ? "<small>agora</small>" : ""}</div>`; }).join("")}</div><hr>
-    ${l ? `${x.lideranca && linkDoLider(x.lideranca) && linkDoLider(x.lideranca) !== l ? `<button data-m="lid">${lsv("cop")}Copiar link de ${esc(x.lideranca)}</button>` : ""}<button data-m="cop">${lsv("cop")}Copiar link de ${esc(l.nome)}</button><button data-m="abr">${lsv("olh")}Abrir para acompanhar</button><button data-m="cert1">${lsv("chk")}Imprimir certificado desta emenda</button>${l.itens.length > 1 ? `<button data-m="cert">${lsv("chk")}Imprimir certificado do link (${l.itens.length} emendas)</button>` : ""}` : ""}
+    ${l ? `${x.lideranca && linkDoLider(x.lideranca) && linkDoLider(x.lideranca) !== l ? `<button data-m="lid">${lsv("cop")}Copiar link de ${esc(x.lideranca)}</button>` : ""}<button data-m="cop">${lsv("cop")}Copiar link de ${esc(l.nome)}</button><button data-m="abr">${lsv("olh")}Abrir para acompanhar</button><button data-m="cert1">${lsv("chk")}Imprimir comprovante de indicação</button>${l.itens.length > 1 ? `<button data-m="cert">${lsv("chk")}Imprimir comprovante do link (${l.itens.length} emendas)</button>` : ""}` : ""}
+    <hr><button data-m="gc" class="lkdest">${lsv("chk")}Gerar certificado</button>${l && l.itens.length > 1 ? `<button data-m="gcl">${lsv("chk")}Gerar certificados do link (${l.itens.length})</button>` : ""}
     <button data-m="um">${lsv("lnk")}Gerar link só desta emenda</button>${x.lideranca && !linkDoLider(x.lideranca) ? `<button data-m="nl">${lsv("lnk")}Gerar link do líder ${esc(x.lideranca)}</button>` : ""}${String(x.contato || "").split(/\s*,\s*/).filter((n) => n && !linkDoLider("contato:" + n)).map((n) => `<button data-m="nc" data-nc="${esc(n)}">${lsv("lnk")}Gerar link do contato ${esc(n)}</button>`).join("")}`);
   m.querySelectorAll("[data-m]").forEach((y) => y.onclick = () => { const a = y.dataset.m; fechaLk();
     if (a === "lid") copiarMsg(linkDoLider(x.lideranca)); if (a === "cop") copiarMsg(l); if (a === "abr") window.open(linkUrl(l), "_blank", "noopener");
-    if (a === "cert") certificado(l, T); if (a === "cert1") certificado(l, T, [x.id]); if (a === "um") novoLinkItem(T, x); if (a === "nl") novoLinkLider(T, x.lideranca); if (a === "nc") novoLinkContato(T, y.dataset.nc); }); }
+    if (a === "cert") certificado(l, T); if (a === "cert1") certificado(l, T, [x.id]); if (a === "gc") gerarCertEmenda(T, [x.id]); if (a === "gcl") gerarCertEmenda(T, l.itens); if (a === "um") novoLinkItem(T, x); if (a === "nl") novoLinkLider(T, x.lideranca); if (a === "nc") novoLinkContato(T, y.dataset.nc); }); }
 // aceitar: os campos da proposta vão para a emenda; recusar: só marca
 async function decidir(id, aceita, T) { const p = LK.props.find((q) => q.id === id); if (!p) return; const x = AD.itens.find((y) => y.id === p.item_id); if (!x) return;
   try { if (aceita) { const g = regrasInd(T), t = p.benef_tipo || tipoDe(x) || "mun", ins = t === "ent" ? "Convênio" : "Transferência Especial", o = {};
@@ -355,6 +357,44 @@ function abreFx(b, T) { document.getElementById("ifxPop")?.remove(); const g = b
   q.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); const vis = [...pop.querySelectorAll("input[data-c]")]; if (q.value && vis.length) { secs.forEach((s) => s.O.forEach(([c]) => IND.fx[s.k].add(c))); vis.forEach((i) => IND.fx[i.dataset.k].delete(i.dataset.c)); } fecha(); } };
   setTimeout(() => { document.addEventListener("mousedown", fora, true); document.addEventListener("keydown", tk, true); }, 0); }
 
+// ---------- certificado de emenda (01/12/2026, padrão em DESIGN-CERTIFICADO.md; página painel/certificado.html) ----------
+// Menu da emenda › "Gerar certificado": caixa já preenchida (destino curto, objeto resumido, nº da emenda na LOA, orientação,
+// cor do selo); o que for ajustado fica salvo em gab_itens.cert (migração 125) e o certificado abre pronto para imprimir/PDF.
+function certPadrao(x, T) { const c = x.cert || {}, t = tipoDe(x), ent = t === "ent" || !!c.destino;
+  const orig = (T && T.L && (T.L.origem || "")) || "", pl = (orig.match(/PL\s*n[ºo°]?\s*[\d./]+/i) || [""])[0].replace(/\s+/g, " ");
+  return { id: x.id, ent, municipio: x.municipio || "", valor: +x.valor || 0, area: x.area || "",
+    destino: c.destino || (ent ? (x.razao_social || x.beneficiario || x.municipio || "") : (x.municipio || x.beneficiario || "")),
+    objeto: c.objeto || frase(x.objeto || ""), emenda: c.emenda || "", o: c.o || "h", cera: c.cera || "vermelho",
+    lei: "LOA " + ((T && IND.ano) || "") + (pl ? " · " + pl : "") }; }
+function gerarCertEmenda(T, ids) { const IT = ids.map((id) => AD.itens.find((x) => x.id === id)).filter(Boolean); if (!IT.length) return;
+  const C = IT.map((x) => certPadrao(x, T)); document.getElementById("cfCert")?.remove();
+  const lin = (d, i) => `<div class="cc-it" data-i="${i}"><div class="cc-h"><b>${esc(IT[i].municipio || "—")}</b><span>${rc(d.valor)}</span></div>
+    <label>Nome em destaque <input data-f="destino" value="${esc(d.destino)}" placeholder="cidade ou nome curto da entidade"></label>
+    <label>Objeto no certificado <textarea data-f="objeto" rows="2">${esc(d.objeto)}</textarea></label>
+    <label class="cc-n">Nº da emenda na LOA <input data-f="emenda" value="${esc(d.emenda)}" inputmode="numeric" placeholder="após a transmissão"></label></div>`;
+  document.body.insertAdjacentHTML("beforeend", `<div id="cfCert" class="cfp"><div class="cfb cfcert" role="dialog" aria-modal="true">
+    <b>${IT.length === 1 ? "Gerar certificado" : `Gerar ${IT.length} certificados`}</b><p>Confira o que vai no certificado. Os ajustes ficam salvos na emenda.</p>
+    <div class="cc-op"><span>Orientação</span><button data-o="h">Horizontal</button><button data-o="v">Vertical</button>
+      <span>Selo</span><button data-c="vermelho">Vermelho</button><button data-c="azul">Azul</button></div>
+    <div class="cc-ls">${C.map(lin).join("")}</div>
+    <div class="cc-ft"><button class="lk0" data-x>Cancelar</button><button class="cc-ok" data-ok>${lsv("chk")}Gerar certificado${IT.length > 1 ? "s" : ""}</button></div></div></div>`);
+  const w = document.getElementById("cfCert"); let O = C[0].o, CE = C[0].cera;
+  const marca = () => { w.querySelectorAll("[data-o]").forEach((b) => b.classList.toggle("on", b.dataset.o === O)); w.querySelectorAll("[data-c]").forEach((b) => b.classList.toggle("on", b.dataset.c === CE)); }; marca();
+  w.querySelectorAll("[data-o]").forEach((b) => b.onclick = () => { O = b.dataset.o; marca(); });
+  w.querySelectorAll("[data-c]").forEach((b) => b.onclick = () => { CE = b.dataset.c; marca(); });
+  const fim = () => { document.removeEventListener("keydown", tk, true); w.remove(); };
+  const tk = (e) => { if (e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); fim(); } }; document.addEventListener("keydown", tk, true);
+  w.onclick = (e) => { if (e.target === w) fim(); }; w.querySelector("[data-x]").onclick = fim;
+  w.querySelector("[data-ok]").onclick = async () => { const jan = window.open("", "_blank"); if (!jan) { alert("Libere as janelas pop-up do navegador para este site."); return; }
+    w.querySelectorAll(".cc-it").forEach((el) => { const d = C[+el.dataset.i]; el.querySelectorAll("[data-f]").forEach((f) => { d[f.dataset.f] = f.value.trim(); }); d.o = O; d.cera = CE; });
+    try { await Promise.all(IT.map((x, i) => { const d = C[i], pad = certPadrao({ ...x, cert: null }, T);
+        const cert = { emenda: d.emenda || undefined, o: d.o, cera: d.cera, destino: d.destino !== pad.destino ? d.destino : undefined, objeto: d.objeto !== pad.objeto ? d.objeto : undefined };
+        Object.keys(cert).forEach((k) => cert[k] === undefined && delete cert[k]);
+        if (JSON.stringify(cert) === JSON.stringify(x.cert || {})) return null; x.cert = cert;
+        return supabaseClient.from("gab_itens").update({ cert }).eq("id", x.id).then(({ error }) => { if (error) throw error; }); }));
+    } catch (e) { toastLk("Certificado gerado, mas os ajustes não foram salvos: " + (e.message || e)); }
+    localStorage.setItem("certLote", JSON.stringify(C)); fim(); jan.location.href = new URL("certificado.html", location.href).href; };
+  setTimeout(() => w.querySelector("[data-f]")?.focus(), 0); }
 // ---------- certificado de indicação (20/11/2026, protótipo aprovado: prototipos/indicacao/certificado.html) ----------
 // Documento A4 no padrão do impresso do Controle: confirma o envio do link e mostra cada emenda como no link (município,
 // área, despesa, valor, quem recebe, objeto, justificativa) com a situação de cada uma; declaração, assinaturas e código.
