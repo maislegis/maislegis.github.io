@@ -2704,5 +2704,24 @@ const MIGRACOES_INDEX = [
     "pauta_abrir"
    ]
   ]
+ },
+ {
+  "num": 127,
+  "arquivo": "migracao-127-pauta-encaminhamento.sql",
+  "descricao": "Migração 127 (01/12/2026): Pautas › encaminhamento de cada item na reunião.",
+  "objetos": [
+   [
+    "function",
+    "pauta_abrir"
+   ],
+   [
+    "function",
+    "pauta_encaminhar"
+   ],
+   [
+    "column",
+    "gab_pautas.encaminhamentos"
+   ]
+  ]
  }
 ];
