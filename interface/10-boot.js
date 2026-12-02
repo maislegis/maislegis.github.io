@@ -31,7 +31,7 @@ async function initColaborativo() {
     if (!pcState.souAdmin) supabaseClient.rpc("solicitar_acesso_parlamentares").then(() => {}, () => {});
     // Volta para a página de onde a pessoa saiu para entrar (ex.: Corrida da Mesa,
     // painel/mesa.html grava "sl_volta" antes de mandar pro login) — 08/10/2026
-    try { const v = localStorage.getItem("sl_volta"); if (v) { localStorage.removeItem("sl_volta"); location.href = v.replace(/#.*access_token=.*$/, ""); return; } } catch (e) {}
+    try { const v = localStorage.getItem("sl_volta"), fresco = (() => { try { const t = +localStorage.getItem("sl_volta_em") || 0; return !t || Date.now() - t < 15 * 60e3; } catch (_) { return true; } })(); if (v && !fresco) { localStorage.removeItem("sl_volta"); localStorage.removeItem("sl_volta_em"); } if (v && fresco) { localStorage.removeItem("sl_volta"); localStorage.removeItem("sl_volta_em"); location.href = v.replace(/#.*access_token=.*$/, ""); return; } } catch (e) {}
     // Página inicial: toda conta abre no Gabinete (11/11/2026; antes só quem tinha gab_pode, e os demais em
     // Parlamentares, hoje "Eleições 2026"). No 1º acesso o Gabinete pede o parlamentar ("Seu Gabinete"). O simulador
     // abre pelo menu do admin (?capa=1) ou por qualquer link com parâmetro.
