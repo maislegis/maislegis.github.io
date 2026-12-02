@@ -14,7 +14,9 @@ const cotaNome = { EX: "Excesso · Saúde", "0,55": "Adicional 0,55%", AN: "Impo
 function listaDaCota(ano, t) { return AD.listas.find((l) => anoLista(l) === ano && tipoLista(l) === t); }
 function etiquetas(ano) {
   const T = [];
-  if (MEU.some((r) => +r.ano === ano && !supr(r))) T.push({ k: "plan", nome: "Planilha do gabinete" });
+  // "Planilha do gabinete" é só a vista do Controle de Recursos do ano. Desde 02/12/2026 aparece apenas quando há emenda que NÃO veio
+  // de uma lista de indicação (planilha importada ou adicionada à mão): as que vieram das listas já aparecem na própria lista.
+  if (MEU.some((r) => +r.ano === ano && !supr(r) && !r.indicacao_id)) T.push({ k: "plan", nome: "Planilha do gabinete" });
   Object.entries(COTAS_LEGAIS[ano] || {}).forEach(([t, c]) => { const L = listaDaCota(ano, t); T.push({ k: "cota:" + t, nome: cotaNome[t] || COTA_T[t][0], cota: { t, ...c }, L }); });
   AD.listas.filter((l) => anoLista(l) === ano && !(COTAS_LEGAIS[ano] || {})[tipoLista(l)]).forEach((l) => T.push({ k: "l:" + l.id, nome: l.apelido || l.origem, L: l }));
   if (ano === anoAtual() && AD.itens.some((x) => !x.lista_id)) T.push({ k: "avulsos", nome: "Avulsos" });
@@ -531,8 +533,16 @@ function avisoCad(titulo, html, botao, perigo) { return new Promise((ok) => { le
   document.body.insertAdjacentHTML("beforeend", `<div id="cfCad" class="cfp"><div class="cfb icfb"><b>${titulo}</b><div class="icft">${html}</div><div><button class="lk0" data-x>Cancelar</button><button class="btnp ${perigo ? "ibtd" : "ibtv"}" data-ok>${botao}</button></div></div></div>`);
   w = document.getElementById("cfCad"); const fim = (v) => { w.remove(); ok(v); }; w.querySelector("[data-x]").onclick = () => fim(false); w.onclick = (e) => { if (e.target === w) fim(false); }; w.querySelector("[data-ok]").onclick = () => fim(true); }); }
 const linhaCtl = (x, T, ori, obs) => ({ parlamentar: PARL.n, ano: IND.ano, origem: ori, municipio: String(x.municipio || "").toUpperCase(), tags: T.L && T.L.apelido ? [T.L.apelido] : null, regiao: regDe(x) || null, beneficiario: tipoDe(x) === "ent" ? [x.razao_social || x.beneficiario, x.cnpj ? "CNPJ " + x.cnpj : ""].filter(Boolean).join(" · ") : tipoDe(x) === "est" ? "Estado" : "Município", objeto: x.objeto, funcao: x.area || regrasInd(T).trava || null, modalidade: SIG_I[x.modalidade] || x.modalidade || null, valor: +x.valor || null, natureza: x.natureza || null, pl: x.pl || null, ...(obs ? { status_manual: "🔄 Indicada", observacao: obs, indicacao_id: x.id, ...(x.lideranca || x.contato ? { contatos: [...String(x.lideranca || "").split(/\s*,\s*/).filter(Boolean).map((n) => ({ papel: "lider", nome: n, tel: "" })), ...String(x.contato || "").split(/\s*,\s*/).filter(Boolean).map((n) => ({ papel: "tecnico", nome: n, tel: "" }))] } : {}) } : {}) }); // o líder da lista vira o Líder do item no Controle (20/11/2026)
-async function fecharLista(T) {
-  const it = (T.L ? AD.itens.filter((x) => x.lista_id === T.L.id) : []).filter(cheia), nov = it.filter((x) => !x.chave_emenda), vel = it.filter((x) => x.chave_emenda);
+// trava (02/12/2026): em 30/11 a LOA27 foi fechada duas vezes em 8 s e 56 emendas entraram em dobro no Controle. Agora o
+// fechamento não roda duas vezes ao mesmo tempo e, antes de inserir, confere no banco quem já está no Controle.
+let FECHANDO = false;
+async function fecharLista(T) { if (FECHANDO) return; FECHANDO = true; try { await fecharLista0(T); } finally { FECHANDO = false; } }
+async function fecharLista0(T) {
+  const it = (T.L ? AD.itens.filter((x) => x.lista_id === T.L.id) : []).filter(cheia);
+  if (it.length) { const ids = it.filter((x) => !x.chave_emenda).map((x) => x.id); for (let i = 0; i < ids.length; i += 100) { // já levada ao Controle? religa em vez de duplicar
+      const { data: ja } = await supabaseClient.from("gab_recursos").select("id,indicacao_id").in("indicacao_id", ids.slice(i, i + 100));
+      for (const r of ja || []) { const x = it.find((y) => y.id === r.indicacao_id); if (x && !x.chave_emenda) { x.chave_emenda = r.id; try { await gravar("gab_itens", { id: x.id, status: "Enviado", chave_emenda: r.id }); } catch (_) {} } } } }
+  const nov = it.filter((x) => !x.chave_emenda), vel = it.filter((x) => x.chave_emenda);
   if (!it.length) { await avisoCad("Nada para fechar", "<p>A lista ainda não tem emendas preenchidas.</p>", "Entendi"); return; }
   const tot = it.reduce((s2, x) => s2 + (+x.valor || 0), 0);
   if (!(await avisoCad("Fechar a lista e levar ao Controle?", `<p>${it.length > 1 ? `As <b>${it.length} emendas</b>` : "A <b>emenda</b>"} (${rc(tot)}) ${it.length > 1 ? "passam" : "passa"} para o <b>Controle de Recursos</b>:</p><ul>${nov.length ? `<li>${nov.length} nova${nov.length > 1 ? "s" : ""} entra${nov.length > 1 ? "m" : ""} com status <b>Indicada</b>;</li>` : ""}${vel.length ? `<li>${vel.length} já levada${vel.length > 1 ? "s" : ""} recebe${vel.length > 1 ? "m" : ""} as alterações feitas aqui;</li>` : ""}<li>a lista fica travada para edição.</li></ul><p class="mut">Você pode reabrir a lista quando quiser, ou alterar as emendas direto no Controle de Recursos.</p>`, `${ici("cad")}Fechar lista`))) return;
