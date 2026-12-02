@@ -2901,5 +2901,16 @@ const MIGRACOES_INDEX = [
     "pauta_membros"
    ]
   ]
+ },
+ {
+  "num": 138,
+  "arquivo": "migracao-138-pauta-apensado.sql",
+  "descricao": "Migração 138 (02/12/2026): Pautas › \"Apensado\" passa a registrar a qual proposição o item foi apensado (pedido",
+  "objetos": [
+   [
+    "function",
+    "pauta_detalhe"
+   ]
+  ]
  }
 ];
