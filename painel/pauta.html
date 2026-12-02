@@ -225,7 +225,7 @@ const ENC_OP = [["aprovado", "Aprovado"], ["rejeitado", "Rejeitado"], ["diligenc
 const VETO_OP = [["veto_mantido", "Veto mantido"], ["veto_derrubado", "Veto derrubado"], ["veto_parcial", "Derrubada parcial"]], ST_ALL = ENC_OP.concat(VETO_OP);
 const ehVeto = (c) => /^MSV\b/.test(String(c.n || ""));
 const VABERTO = new Set();
-const Q = new URLSearchParams(location.search), LIMPA = Q.get("limpa") === "1", TODOS = Q.get("todos") === "1", VT = Q.get("v") || ""; // v = versão pessoal de alguém (migração 136)
+const Q = new URLSearchParams(location.search), LIMPA = Q.get("limpa") === "1", TODOS = Q.get("todos") === "1", VT = Q.get("ver") || ""; // ver = versão pessoal de alguém (migração 136)
 let MINHA = null, COPIA = null; const EDT = new Set();
 let P = null, ENC = {}, PODE = false, SBC = null, EDITA = false;
 const ABERTOS = new Set(), GFECH = new Set();
@@ -367,7 +367,7 @@ const estado = () => ({ enc: ENC, ordem: P.ordem ?? null, notas: P.notas ?? null
 async function salvarCopia() { const { data, error } = await SBC.rpc("pauta_copia_salvar", { p_pauta: TOKEN, p_dados: estado() });
   if (error) { alert("Não foi possível salvar na sua conta: " + error.message); return false; }
   MINHA = { token: data, em: new Date().toISOString() }; try { localStorage.removeItem(LK); localStorage.removeItem(SUBIR); } catch (_) {} LOC = null; SALVO = new Date(); barra(); return true; }
-const linkMinha = () => location.origin + location.pathname + "?c=" + encodeURIComponent(TOKEN) + "&v=" + encodeURIComponent(MINHA.token);
+const linkMinha = () => location.origin + location.pathname + "?c=" + encodeURIComponent(TOKEN) + "&ver=" + encodeURIComponent(MINHA.token);
 function abrirFechar(el, v) { el.classList.toggle("fx", !v); ABERTOS[v ? "add" : "delete"](el.dataset.k); }
 async function rpc(f, a) {
   if (!PODE) { let r = null; if (f === "pauta_limpar") { ENC = {}; r = {}; } else if (f === "pauta_ordenar") P.ordem = a.p_ordem; else if (f === "pauta_notas") P.notas = a.p_notas; else if (f === "pauta_extras") P.extras = a.p_extras; else { r = opLocal(f, a); ENC = r; } locGravar(); return r; }
