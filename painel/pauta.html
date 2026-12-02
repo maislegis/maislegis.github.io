@@ -180,7 +180,7 @@ span.pb{cursor:default}.pb.lkel{width:auto;height:auto;display:inline-flex;place
 @media screen and (max-width:900px){.grph{padding:9px 10px 9px 12px;gap:4px 8px}.gpg{gap:6px;margin-right:0}.gpg .pgb{width:64px!important;height:8px!important}.gpn{min-width:32px}.grph .gmv{margin:0 0 0 8px}.grph small i{margin-left:6px}}
 .alc{display:inline-grid;place-items:center;width:24px;height:32px;color:#A9AEB3;cursor:grab;touch-action:none;border-radius:6px;-webkit-user-select:none;user-select:none}.alc:hover{color:#3F454B;background:rgba(0,0,0,.05)}
 .grph .alc{color:rgba(255,255,255,.75);margin-left:12px}.grph .alc:hover{color:#fff;background:rgba(255,255,255,.14)}
-.pj.arrastando,.gr.arrastando{position:relative;z-index:4;box-shadow:0 10px 28px rgba(0,0,0,.18);border-radius:8px;background:#fff}body.arrastando,body.arrastando *{cursor:grabbing!important;-webkit-user-select:none;user-select:none}
+.pj,.gr{transition:box-shadow .2s,transform .2s}.pj.arrastando,.gr.arrastando{position:relative;z-index:4;box-shadow:0 14px 34px rgba(0,0,0,.2);border-radius:8px;background:#fff;transform:scale(1.01)}body.arrastando,body.arrastando *{cursor:grabbing!important;-webkit-user-select:none;user-select:none}
 .ith .te .ee,.dv>span,.em,.obs span,.pjf .nt,.dvl span{text-align:justify;-webkit-hyphens:auto;hyphens:auto}
 @media print{.alc{display:none!important}}
 .pjv,.pj.it .pjv,.grph small i{display:none!important}
@@ -203,8 +203,10 @@ span.pb{cursor:default}.pb.lkel{width:auto;height:auto;display:inline-flex;place
 .vst{font-size:11px;color:#3F454B;margin-left:4px}.vot .vto,.vot .det{flex-basis:100%;margin:2px 0 0}.vobs{flex-basis:100%;font:400 12px Inter,system-ui,sans-serif;border:1px solid #C9CDD1;border-radius:8px;padding:6px 9px;resize:vertical}
 @media screen and (max-width:900px){.vot{padding-left:8px}}@media print{.vot{display:none!important}}
 .prs{display:inline-grid;place-items:center;width:28px;height:28px;margin-left:10px;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.14);color:#fff;cursor:pointer;padding:0}.prs.a{background:#C5221F;border-color:#C5221F}.prs.s{background:#3E6E9E;border-color:#3E6E9E}span.prs{cursor:default}
-.gr.gvz{opacity:.55}.grph.gvz{cursor:default;background:#9AA0A6}.gvzt{font-size:10.5px;font-weight:600;letter-spacing:.02em;text-transform:none;color:#F3F5F6}
-@media print{.prs{display:none!important}.gr.gvz{opacity:.7}}
+.grph.gvz{cursor:default}.gpg .pgb.pgvz{background:rgba(255,255,255,.1)!important;border:1.5px solid rgba(255,255,255,.85);box-sizing:border-box}.grph.gvz .gpn{opacity:.75}
+.gr.gaus>.grph{opacity:.45}.gr.gaus>.pj{opacity:.55}
+.grph{display:flex!important;align-items:center}.grph .rl{flex:1 1 auto}.grph>.prs{margin:0 2px 0 -4px;flex:none}
+@media print{.prs{display:none!important}}
 .atl{width:26px;height:26px;padding:0;border-radius:50%;border:1px solid #D3D7DA;background:#fff;color:#9AA0A4;font:700 12px Inter,system-ui,sans-serif;cursor:pointer;display:inline-grid;place-items:center}.atl.ok:hover,.atl.ok.on{background:#1E8E3E;border-color:#1E8E3E;color:#fff}.atl.no:hover,.atl.no.on{background:#C5221F;border-color:#C5221F;color:#fff}
 .det{display:flex;flex-wrap:wrap;align-items:center;gap:5px;width:100%;padding:7px 9px;border-radius:8px;background:#F6F7F8;margin-top:6px}.det>small{font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#6B7178;margin-right:2px}.det .eb.on2{background:#1D2226;color:#fff;border-color:#1D2226}.dsp{width:8px}
 .dti{font:400 11.5px Inter,system-ui,sans-serif;border:1px solid #C9CDD1;border-radius:999px;padding:4px 10px;min-width:150px}.dta{flex-basis:100%;font:400 11.5px Inter,system-ui,sans-serif;border:1px solid #C9CDD1;border-radius:8px;padding:6px 8px;resize:vertical}.dlres{font-size:11px;color:#3F454B;flex-basis:100%}
@@ -311,8 +313,9 @@ function votHtml(c, a) { if ((MODO !== "votacao" && NIVEL < 2) || !EDITA) return
     ${VCOM.has(k) || a.obs ? `<textarea class="vobs" data-obs rows="1" maxlength="2000" placeholder="Comentário (salva sozinho)">${e(a.obs || "")}</textarea>` : ""}</div>`; }
 const relDe = (c) => String(c.grupo || "").replace(/^Relator:\s*(Dep\.\s*)?/i, "").trim();
 const mbInfo = () => (ENC._membros || {});
-const ausente = (nome) => { const m = mbInfo()[nome] || Object.entries(mbInfo()).find(([k]) => sem(k) === sem(nome))?.[1]; return !!(m && m.a); };
-const substituto = (nome) => { const m = mbInfo()[nome] || Object.entries(mbInfo()).find(([k]) => sem(k) === sem(nome))?.[1]; return m && m.sub ? m.sub : ""; };
+const ausente = (nome) => { const m = mbInfo()[nome] || Object.entries(mbInfo()).find(([k]) => nk(k) === nk(nome))?.[1]; return !!(m && m.a); };
+const substituto = (nome) => { const m = mbInfo()[nome] || Object.entries(mbInfo()).find(([k]) => nk(k) === nk(nome))?.[1]; return m && m.sub ? m.sub : ""; };
+const cargoDe = (nome) => (MEMB.find((m) => nk(m.nome) === nk(nome) && m.cargo) || {}).cargo || "";
 async function carregarMembros() { try { const r = await fetch("../dados/painel/agenda-alesc.json?v=" + new Date().toISOString().slice(0, 10)); if (!r.ok) return; const A = (await r.json()).comissoes || {};
   const txt = sem([(P.reuniao && P.reuniao.t) || "", P.titulo].join(" ")), M = [];
   Object.entries(A).forEach(([com, c]) => { const chave = sem(com.replace(/^Comiss[aã]o (de |da |do |dos |das )?/i, "").split(",")[0]); if (!chave || !txt.includes(chave)) return;
@@ -326,7 +329,7 @@ const IC_PRS = { p: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none"
 function prsBtn(nome) { const au = ausente(nome), sb = substituto(nome), k = sb ? "s" : au ? "a" : "p", t = sb ? "Substituído por " + sb : au ? "Ausente" : "Presente";
   if (EDITA) return `<button class="prs ${k}" data-prs="${e(nome)}" title="${e(t)} · toque para mudar">${IC_PRS[k]}</button>`;
   return k === "p" ? "" : `<span class="prs ${k}" title="${e(t)}">${IC_PRS[k]}</span>`; }
-async function salvarPresenca(nome, v) { const M = JSON.parse(JSON.stringify(mbInfo())); Object.keys(M).forEach((k) => { if (sem(k) === sem(nome)) delete M[k]; }); if (v) M[nome] = v;
+async function salvarPresenca(nome, v) { const M = JSON.parse(JSON.stringify(mbInfo())); Object.keys(M).forEach((k) => { if (nk(k) === nk(nome)) delete M[k]; }); if (v) M[nome] = v;
   try { ENC = (await rpc("pauta_membros", { p_token: TOKEN, p_mb: M })) || ENC; } catch (_) {} desenhar(); }
 function presencaMenu(anchor, nome) { document.getElementById("prsMenu")?.remove(); const r = anchor.getBoundingClientRect(), m = document.createElement("div"); m.id = "prsMenu";
   m.style.cssText = `position:fixed;z-index:220;left:${Math.max(8, Math.min(innerWidth - 270, r.right - 260))}px;top:${Math.min(r.bottom + 6, innerHeight - 120)}px;width:260px;max-height:${Math.max(200, innerHeight - r.bottom - 20)}px;overflow:auto;background:#1D2226;color:#fff;border-radius:12px;padding:6px;box-shadow:0 12px 36px rgba(0,0,0,.35);font:600 12.5px Inter,system-ui,sans-serif`;
@@ -336,9 +339,9 @@ function presencaMenu(anchor, nome) { document.getElementById("prsMenu")?.remove
   m.onclick = (ev) => { const b = ev.target.closest("[data-pm],[data-sub]"); if (!b) return;
     if (b.dataset.sub !== undefined) { fecha(); salvarPresenca(nome, { sub: b.dataset.sub }); return; }
     const a = b.dataset.pm; if (a === "p") { fecha(); salvarPresenca(nome, null); return; } if (a === "a") { fecha(); salvarPresenca(nome, { a: 1 }); return; }
-    const meu = BLOCOS.find((bl) => bl.membros.some((x) => sem(x) === sem(nome))), L = (meu ? [meu] : []).concat(BLOCOS.filter((bl) => bl !== meu));
-    m.innerHTML = `<div style="font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#A9AEB3;padding:5px 8px">Quem substitui Dep. ${e(nome)}?</div>` + (L.length ? L.map((bl) => `<div style="font-size:9.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:${bl === meu ? "#7FD18D" : "#A9AEB3"};padding:8px 10px 2px">${e(bl.nome)}${bl === meu ? " · bloco dele" : ""}</div>` +
-      bl.membros.filter((x) => sem(x) !== sem(nome)).map((x) => `<button data-sub="${e(x)}" style="all:unset;display:block;cursor:pointer;padding:6px 10px;border-radius:8px;font-weight:500">${e(x)}</button>`).join("")).join("") : `<div style="padding:8px 10px;color:#A9AEB3">Lista de blocos indisponível.</div>`); }; }
+    const meu = BLOCOS.find((bl) => bl.membros.some((x) => nk(x) === nk(nome))), L = (meu ? [meu] : []).concat(BLOCOS.filter((bl) => bl !== meu));
+    m.innerHTML = `<div style="font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#A9AEB3;padding:5px 8px">Quem substitui Dep. ${e(nome)}?</div>` + (L.length ? L.map((bl) => (() => { const O = bl.membros.filter((x) => nk(x) !== nk(nome)); return `<div style="margin:10px 2px 4px;padding:7px 10px;border-radius:8px;background:${bl === meu ? "#2F5D3A" : "#3A4046"};color:#fff;font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;display:flex;justify-content:space-between;gap:8px"><span>${e(bl.nome)}</span>${bl === meu ? `<span style="font-size:9.5px;color:#BFE8C6">mesmo bloco</span>` : ""}</div>` +
+      (O.length ? O.map((x) => `<button data-sub="${e(x)}" style="all:unset;display:block;cursor:pointer;padding:6px 12px;border-radius:8px;font-weight:500">${e(x)}</button>`).join("") : `<div style="padding:4px 12px 6px;color:#A9AEB3;font-weight:500;font-size:11.5px">nenhum outro membro</div>`); })()).join("") : `<div style="padding:8px 10px;color:#A9AEB3">Lista de blocos indisponível.</div>`); }; }
 function membrosHtml() { if (!MEMB.length) return ""; const coms = [...new Set(MEMB.map((m) => m.com))];
   return `<div class="mbl"><div class="mbh"><b>Membros da comissão${coms.length > 1 ? " (conjunta)" : ""}</b><span>${EDITA ? "toque no nome para marcar ausência ou substituição" : "presença na reunião"}</span></div>${coms.map((co) => `<div class="mbg">${coms.length > 1 ? `<small>${e(co.replace(/^Comiss[aã]o (de |da |do |dos |das )?/i, ""))}</small>` : ""}${MEMB.filter((m) => m.com === co).map((m) => { const au = ausente(m.nome), sb = substituto(m.nome);
     return `<${EDITA ? "button" : "span"} class="mbc${au ? " au" : ""}${sb ? " sb" : ""}" data-mb="${e(m.nome)}">${e(m.nome)}${m.cargo ? `<i>${m.cargo === "Presidente" ? "pres." : "vice"}</i>` : ""}${au ? `<em>ausente</em>` : sb ? `<em>→ ${e(sb)}</em>` : ""}</${EDITA ? "button" : "span"}>`; }).join("")}</div>`).join("")}${DEPS.length ? `<datalist id="dpl">${DEPS.map((d) => `<option value="${e(d)}">`).join("")}</datalist>` : ""}</div>`; }
@@ -387,6 +390,7 @@ function encResumo() { const el = document.getElementById("encres"); if (!el) re
 const qn = (n) => n + (n === 1 ? " proposição" : " proposições");
 let BUSCA = "";
 const sem = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const nk = (t) => sem(t).replace(/^((dra?|dep|deputad[oa])\.?\s+)+/, "").replace(/\s+/g, " ").trim(); // "Dr. Vicente Caropreso" = "Vicente Caropreso"
 // busca: só o número da proposição (com ou sem zeros e tipo) e os termos da ementa e do resumo
 const numeros = (n) => { const m = String(n || "").match(/^(\S+)\s+0*(\d+)\/(\d{4})/); return m ? [n, `${m[1]} ${m[2]}/${m[3]}`, `${m[1]} ${m[2]}`, `${m[2]}/${m[3]}`].join(" | ") : String(n || ""); };
 const texto = (c0) => { const c = aplicaEd(c0, (ENC[chave(c0)] || {}).ed); return sem([numeros(c.n), c.ementa, c.tema].join(" | ")); };
@@ -400,11 +404,11 @@ function desenhar() { const C0 = todos(), so = P.tipo === "resumo" && C0.length 
   const blocos = []; if (achou) blocos.push({ g: "", L: C, busca: true }); else C.forEach((c) => { const g = c.grupo || ""; if (!blocos.length || blocos[blocos.length - 1].g !== g) blocos.push({ g, L: [] }); blocos[blocos.length - 1].L.push(c); });
   const cartaoB = (c, b) => cartao(c, so, num.get(c), b.busca ? (achou.includes(c) ? 1 : 0) : null);
   const cards = (achou ? `<div class="bres">${achou.length ? `${achou.length} ${achou.length === 1 ? "proposição tem" : "proposições têm"} “${e(BUSCA.trim())}” — aparecem primeiro` : `Nenhuma proposição tem “${e(BUSCA.trim())}”`}</div>` : "") +
-    blocos.map((b, ix) => b.g ? `<div class="gr${GFECH.has(b.g) ? " gfx" : ""}" data-g="${e(b.g)}"><div class="grph${ix ? " qb" : ""}" role="button" tabindex="0"><span class="rl">${/^Relator:\s*/i.test(b.g) ? (() => { const nm = b.g.replace(/^Relator:\s*(Dep\.\s*)?/i, ""), au = ausente(nm), sb = substituto(nm); return `<em>Relator${au && !sb ? " · ausente" : sb ? " · substituído por " + e(sb) : ""}</em><b${au && !sb ? ' class="rau"' : ""}>${e(b.g.replace(/^Relator:\s*/i, ""))}</b>`; })() : `<b>${e(b.g)}</b>`}</span><small>${progresso(b.L, false)}${/^Relator:/i.test(b.g) && !so ? prsBtn(b.g.replace(/^Relator:\s*(Dep\.\s*)?/i, "")) : ""}${EDITA && !so && !achou ? `<span class="alc" data-arr="gr" title="Arraste para mudar a posição do relator">${IC_ALCA}</span>` : ""}<i>›</i></small></div>${b.L.map((c) => cartaoB(c, b)).join("")}${achou ? "" : xaddHtml(b.g)}</div>` : b.L.map((c) => cartaoB(c, b)).join("")).join("") +
+    blocos.map((b, ix) => b.g ? (() => { const rel = /^Relator:/i.test(b.g), nm = b.g.replace(/^Relator:\s*(Dep\.\s*)?/i, ""), aus = rel && ausente(nm) && !substituto(nm); return `<div class="gr${GFECH.has(b.g) ? " gfx" : ""}${aus ? " gaus" : ""}" data-g="${e(b.g)}"><div class="grph${ix ? " qb" : ""}" role="button" tabindex="0">${rel && !so ? prsBtn(nm) : ""}<span class="rl">${rel ? (() => { const au = ausente(nm), sb = substituto(nm), cg = cargoDe(nm); return `<em>Relator${cg ? " · " + cg.toLowerCase() : ""}${au && !sb ? " · ausente" : sb ? " · substituído por " + e(sb) : ""}</em><b${au && !sb ? ' class="rau"' : ""}>${e(b.g.replace(/^Relator:\s*/i, ""))}</b>`; })() : `<b>${e(b.g)}</b>`}</span><small>${progresso(b.L, false)}${EDITA && !so && !achou ? `<span class="alc" data-arr="gr" title="Arraste para mudar a posição do relator">${IC_ALCA}</span>` : ""}<i>›</i></small></div>${b.L.map((c) => cartaoB(c, b)).join("")}${achou ? "" : xaddHtml(b.g)}</div>`; })() : b.L.map((c) => cartaoB(c, b)).join("")).join("") +
     (achou || so || blocos.some((b) => b.g) ? "" : xaddHtml("")) +
-    (achou || so || !blocos.some((b) => /^Relator:/i.test(b.g)) ? "" : (() => { const tem = new Set(blocos.map((b) => sem(b.g.replace(/^Relator:\s*(Dep\.\s*)?/i, ""))));
-      return [...new Map(MEMB.filter((m) => !tem.has(sem(m.nome))).map((m) => [sem(m.nome), m])).values()].map((m) => { const au = ausente(m.nome), sb = substituto(m.nome);
-        return `<div class="gr gvz"><div class="grph gvz"><span class="rl"><em>Relator${au && !sb ? " · ausente" : sb ? " · substituído por " + e(sb) : ""}${m.cargo ? " · " + m.cargo.toLowerCase() : ""}</em><b${au && !sb ? ' class="rau"' : ""}>Dep. ${e(m.nome)}</b></span><small><span class="gvzt">sem matérias nesta pauta</span>${prsBtn(m.nome)}</small></div></div>`; }).join(""); })());
+    (achou || so || !blocos.some((b) => /^Relator:/i.test(b.g)) ? "" : (() => { const tem = new Set(blocos.map((b) => nk(b.g.replace(/^Relator:\s*/i, ""))));
+      return [...new Map(MEMB.filter((m) => !tem.has(nk(m.nome))).map((m) => [nk(m.nome), m])).values()].map((m) => { const au = ausente(m.nome), sb = substituto(m.nome), cg = cargoDe(m.nome);
+        return `<div class="gr gvz${au && !sb ? " gaus" : ""}"><div class="grph gvz">${prsBtn(m.nome)}<span class="rl"><em>Relator${cg ? " · " + cg.toLowerCase() : ""}${au && !sb ? " · ausente" : sb ? " · substituído por " + e(sb) : ""}</em><b${au && !sb ? ' class="rau"' : ""}>Dep. ${e(m.nome.replace(/^Dep\.\s*/i, ""))}</b></span><small><span class="gpg" title="Sem matérias nesta pauta"><span class="pgb pgvz"></span><span class="gpn">0</span></span>${EDITA ? `<span class="alc" style="visibility:hidden">${IC_ALCA}</span>` : ""}</small></div></div>`; }).join(""); })());
   const sub0 = String(P.subtitulo || "").split(/(?<=\.)\s/)[0], sub = sub0.length <= 90 ? sub0 : ""; // só a identificação curta da reunião
   document.getElementById("doc").innerHTML = `<div class="agua"><span>+LEGIS</span></div>
   <div class="cab"><div><div class="wm">${LOGO_ML}</div><div class="wms">Gabinete · Processo legislativo</div></div><div class="meta"><b>Gabinete do dep. ${e(P.parlamentar)}</b><br>gerado em ${br(P.gerado)} · fonte: e-Legis (ALESC)</div></div><div class="regra"></div>
@@ -580,7 +584,9 @@ function ligar() { const doc = document.getElementById("doc"), bar = doc;
   doc.addEventListener("pointermove", (ev) => { if (!DR) return; ev.preventDefault();
     const sibs = [...DR.el.parentElement.children].filter((x) => x !== DR.el && x.matches(DR.gr ? ".gr" : ".pj:not([data-x])"));
     for (const s of sibs) { const r = s.getBoundingClientRect(); if (ev.clientY >= r.top && ev.clientY <= r.bottom) { const ok = ev.clientY > r.top + r.height / 2 ? s.nextElementSibling !== DR.el : s.previousElementSibling !== DR.el;
-      if (ok) { ev.clientY > r.top + r.height / 2 ? s.after(DR.el) : s.before(DR.el); DR.mov = true; } break; } }
+      if (ok) { const V = sibs.concat(DR.el), A = new Map(V.map((x) => [x, x.getBoundingClientRect().top]));
+        ev.clientY > r.top + r.height / 2 ? s.after(DR.el) : s.before(DR.el); DR.mov = true;
+        V.forEach((x) => { const dy = A.get(x) - x.getBoundingClientRect().top; if (!dy) return; x.animate([{ transform: `translateY(${dy}px)` }, { transform: "none" }], { duration: 220, easing: "cubic-bezier(.2,.8,.2,1)" }); }); } break; } }
     if (ev.clientY < 70) scrollBy(0, -14); else if (ev.clientY > innerHeight - 70) scrollBy(0, 14); });
   const fimArr = async () => { if (!DR) return; const d = DR; DR = null; d.el.classList.remove("arrastando"); document.body.classList.remove("arrastando"); if (!d.mov) return;
     const O = [...doc.querySelectorAll(".pj[data-k]:not([data-x])")].map((x) => x.dataset.k), antes = P.ordem;
