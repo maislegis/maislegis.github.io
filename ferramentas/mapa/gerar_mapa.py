@@ -1,6 +1,6 @@
-# Mapa do site SimulaLEGIS (04/11/2026). Lê ferramentas/mapa/mapa.json (a lista oficial do que existe e para onde vai),
+# Mapa do site +LEGIS (04/11/2026). Lê ferramentas/mapa/mapa.json (a lista oficial do que existe e para onde vai),
 # confere cada item com o código (a âncora precisa existir no arquivo) e procura títulos que estão no código mas não no
-# mapa. Gera ferramentas/mapa/mapa.html (a página publicada como Artifact privado, "Mapa do SimulaLEGIS").
+# mapa. Gera ferramentas/mapa/mapa.html (a página publicada como Artifact privado, "Mapa do +LEGIS").
 # Uso: python3 ferramentas/mapa/gerar_mapa.py   → imprime o que não bate; sai com código 1 se houver divergência.
 import json, os, re, sys, html
 R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))) + '/'

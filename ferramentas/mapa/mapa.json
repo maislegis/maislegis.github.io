@@ -1,5 +1,5 @@
 {
-  "_leia": "Mapa do site SimulaLEGIS: a lista oficial do que existe, onde está e para onde vai. Fonte de verdade da organização. Quem mantém: o agente organizador-do-site (.claude/agents/organizador-do-site.md). Depois de editar, rodar: python3 ferramentas/mapa/gerar_mapa.py (confere com o código e gera ferramentas/mapa/mapa.html). Campos: status = pronto | construcao | prototipo | planejado | pausado; quem = visitante | cadastrado | gabinete (liberado pelo admin) | admin; arquivo + ancora = onde o item está no código (o gerador confere se o texto da âncora existe no arquivo); vai_para = mudança combinada com o usuário.",
+  "_leia": "Mapa do site +LEGIS: a lista oficial do que existe, onde está e para onde vai. Fonte de verdade da organização. Quem mantém: o agente organizador-do-site (.claude/agents/organizador-do-site.md). Depois de editar, rodar: python3 ferramentas/mapa/gerar_mapa.py (confere com o código e gera ferramentas/mapa/mapa.html). Campos: status = pronto | construcao | prototipo | planejado | pausado; quem = visitante | cadastrado | gabinete (liberado pelo admin) | admin; arquivo + ancora = onde o item está no código (o gerador confere se o texto da âncora existe no arquivo); vai_para = mudança combinada com o usuário.",
   "atualizado": "2026-12-01",
   "decisoes": [
     [
@@ -165,6 +165,10 @@
     [
       "01/12/2026",
       "Pautas e Relatórios vira subseção própria de Gabinete › Processo legislativo (ao lado de Comissões), com abas Pautas previstas, Pautas e Listas; o antigo bloco Pautas saiu de Comissões e foi juntado nela. As pautas previstas são geradas por rotina diária à meia-noite, sem usar o Supabase."
+    ],
+    [
+      "02/12/2026",
+      "O sistema passa a se chamar +LEGIS (logo marca/maislegis.svg). Processo legislativo ganha o bloco Pushing (reservado); selo 'Autoria' substitui 'Do gabinete'."
     ]
   ],
   "paginas": [
@@ -769,7 +773,7 @@
           "quem": "cadastrado",
           "arquivo": "painel/gabinete.js",
           "ancora": "Processo legislativo",
-          "nota": "Dois blocos no ar: Comissões · proposições em tramitação e Pautas e Relatórios. Os demais blocos do processo legislativo ainda estão planejados.",
+          "nota": "Três blocos: Comissões · proposições em tramitação, Pautas e Relatórios e Pushing (este ainda é só um lugar reservado). Os demais blocos do processo legislativo ainda estão planejados.",
           "filhos": [
             {
               "nome": "Comissões · proposições em tramitação",
@@ -786,8 +790,16 @@
               "quem": "gabinete",
               "arquivo": "painel/gabinete-pautas.js",
               "ancora": "Pautas e Relatórios",
-              "dados": "banco: gab_pautas (migrações 126 a 134); dados/painel/pautas-previstas.json (~17 KB, gerado todo dia à 0h por ferramentas/pautas/previstas.mjs, tarefa 'alesc-pautas-previstas'; não usa o Supabase); leitor de PDF/pautas compartilhado: painel/pauta-leitor.js",
-              "nota": "Subseção irmã de Comissões, com 3 abas. 'Pautas previstas': reuniões de comissão das próximas 2 semanas com a pauta já divulgada pela ALESC, lidas por relator, com botão Montar. 'Pautas': lista das pautas + Nova pauta (comissão permanente ou outra estrutura) e 'Ler PDF da ALESC' (lido no próprio navegador). 'Listas': + Nova lista, só com proposições escolhidas, sem relator nem comissão. Montador em janela: estrutura, data, hora, título, blocos por relator, busca de proposição por número ou ementa, marca de devolução de vista. JUNTADO (01/12/2026): absorveu o antigo bloco 'Pautas' (faixa dentro de Comissões); o botão 'Link do resumo' no detalhe da proposição continua em Comissões. A rotina roda à meia-noite (e na abertura do app se estava fechado) e chama a IA local (Gemma) para os resumos que faltam."
+              "dados": "banco: gab_pautas (migrações 126 a 136); dados/painel/pautas-previstas.json (~17 KB, gerado todo dia à 0h por ferramentas/pautas/previstas.mjs, tarefa 'alesc-pautas-previstas'; não usa o Supabase); leitor de PDF/pautas compartilhado: painel/pauta-leitor.js",
+              "nota": "Subseção irmã de Comissões, com 3 abas. 'Pautas previstas': reuniões de comissão das próximas 2 semanas com a pauta já divulgada pela ALESC, lidas por relator, com botão Montar. 'Pautas': lista das pautas + Nova pauta (comissão permanente ou outra estrutura) e 'Ler PDF da ALESC' (lido no próprio navegador). 'Listas': + Nova lista, só com proposições escolhidas, sem relator nem comissão. Montador em janela: estrutura, data, hora, título, blocos por relator, busca de proposição por número ou ementa, marca de devolução de vista. JUNTADO (01/12/2026): absorveu o antigo bloco 'Pautas' (faixa dentro de Comissões); o botão 'Link do resumo' no detalhe da proposição continua em Comissões. A rotina roda à meia-noite (e na abertura do app se estava fechado) e chama a IA local (Gemma) para os resumos que faltam. ATUALIZADO (02/12/2026): nova aba 'Ordem do Dia' (proposições prontas para o Plenário, agrupáveis por data, situação, tipo ou autor, com resumo ao abrir e criação de lista); 'Pautas' também como calendário (montadas + previstas); botão 'Atualizar agora' (Edge Function pautas-atualizar, sob demanda); 'Copiar link' com o nome formal da reunião; botão do Zoom (painel/zoom-salas.js). Selos nas proposições: 'Autoria' (proposição do parlamentar do gabinete ou veto a projeto dele, com faixa verde lateral; substituiu 'Do gabinete') e 'Acompanhando' (itens favoritados)."
+            },
+            {
+              "nome": "Pushing",
+              "status": "construcao",
+              "quem": "gabinete",
+              "arquivo": "painel/gabinete-pautas.js",
+              "ancora": "corpoPush",
+              "nota": "Vai mostrar as proposições marcadas como 'Acompanhando' (estrela nas pautas) e o aviso de cada nova movimentação no e-Legis. Ainda é só um lugar reservado (em construção)."
             }
           ]
         },
@@ -894,8 +906,8 @@
       "status": "pronto",
       "arquivo": "painel/pauta.html",
       "ancora": "pauta_abrir",
-      "dados": "banco: gab_pautas (migrações 126 a 134); funções pauta_abrir (leitura, sem login), pauta_encaminhar, pauta_observar e pauta_ordenar (só equipe do gabinete)",
-      "nota": "Abre SEM LOGIN para qualquer pessoa com o link. Vai direto aos itens (sem tabela-índice); na CCJ os grupos por relator abrem e fecham ao clicar na faixa do relator. Botão de imprimir é só o ícone; subtítulo curto (primeira frase). Resumos com ementa, tópicos, emendas, 'o que deixa de valer'; comissões em verde quando já deram parecer. ANOTAR (só equipe do gabinete logada, permissão gab_edita): em cada item, encaminhamento na reunião (Aprovado, Rejeitado, Diligência, Vista, Retirado; aprovado pinta o item de verde claro, rejeitado de vermelho claro), campo Observação que salva sozinho, setas para reordenar dentro do mesmo relator e botão 'Ordem original'; resumo dos encaminhamentos no topo. Duas versões do link: 'Copiar link original' (?limpa=1, sem anotações, ordem original) e 'Copiar link com anotações' (padrão); quem recebe só vê. Criada em Gabinete › Processo legislativo › Comissões › Pautas. ATUALIZAÇÃO 01/12/2026 (tarde): cada item voltou a ser uma linha (nº, etiqueta, autor, ementa, comissões, link do e-Legis, seta) que abre o corpo no padrão do relatório da Conjunta; linha do tempo 'Tramitação' em cada item (leitura no Expediente, chegada às comissões, relator designado, pareceres, vistas, diligências; gerada por ptLinha em painel/gabinete-pautas.js); botão com ícone de link abre a proposição no e-Legis; busca no topo que põe primeiro as proposições com a palavra; 'Anotações' no final em linhas (cada linha usada abre outra), só a equipe escreve (migração 129, gab_pautas.notas, pauta_notas); 'Fechar todos' também fecha os grupos de relator. ATUALIZAÇÃO 01/12/2026: a página também abre documentos do tipo 'lista' (migrações 131 a 134: extrapauta e vetos, borracha, borracha sem ordem, colunas fonte/estrutura e tipo 'lista'). Criada agora em Gabinete › Processo legislativo › Pautas e Relatórios."
+      "dados": "banco: gab_pautas (migrações 126 a 136); funções pauta_abrir (leitura, sem login), pauta_encaminhar, pauta_observar e pauta_ordenar (só equipe do gabinete); tabela gab_pauta_copias (cópia pessoal, migração 136)",
+      "nota": "Abre SEM LOGIN para qualquer pessoa com o link. Vai direto aos itens (sem tabela-índice); na CCJ os grupos por relator abrem e fecham ao clicar na faixa do relator. Botão de imprimir é só o ícone; subtítulo curto (primeira frase). Resumos com ementa, tópicos, emendas, 'o que deixa de valer'; comissões em verde quando já deram parecer. ANOTAR (só equipe do gabinete logada, permissão gab_edita): em cada item, encaminhamento na reunião (Aprovado, Rejeitado, Diligência, Vista, Retirado; aprovado pinta o item de verde claro, rejeitado de vermelho claro), campo Observação que salva sozinho, setas para reordenar dentro do mesmo relator e botão 'Ordem original'; resumo dos encaminhamentos no topo. Duas versões do link: 'Copiar link original' (?limpa=1, sem anotações, ordem original) e 'Copiar link com anotações' (padrão); quem recebe só vê. Criada em Gabinete › Processo legislativo › Comissões › Pautas. ATUALIZAÇÃO 01/12/2026 (tarde): cada item voltou a ser uma linha (nº, etiqueta, autor, ementa, comissões, link do e-Legis, seta) que abre o corpo no padrão do relatório da Conjunta; linha do tempo 'Tramitação' em cada item (leitura no Expediente, chegada às comissões, relator designado, pareceres, vistas, diligências; gerada por ptLinha em painel/gabinete-pautas.js); botão com ícone de link abre a proposição no e-Legis; busca no topo que põe primeiro as proposições com a palavra; 'Anotações' no final em linhas (cada linha usada abre outra), só a equipe escreve (migração 129, gab_pautas.notas, pauta_notas); 'Fechar todos' também fecha os grupos de relator. ATUALIZAÇÃO 01/12/2026: a página também abre documentos do tipo 'lista' (migrações 131 a 134: extrapauta e vetos, borracha, borracha sem ordem, colunas fonte/estrutura e tipo 'lista'). Criada agora em Gabinete › Processo legislativo › Pautas e Relatórios. ATUALIZADO (02/12/2026): qualquer pessoa pode editar o texto de cada item (lápis). Três pontos de partida: ?limpa=1 (original, editável no navegador), padrão (cópia oficial da equipe) e ?ver=TOKEN (versão pessoal). Quem tem cadastro salva a própria versão na conta, com link próprio. Selo 'Acompanhando' nos itens favoritados."
     }
   ],
   "prototipos": "Protótipos e versões de teste ficam em prototipos/ (fora do caminho, não vão para o ar como página do menu). Decidido: prototipos/cota-visual/ (formas de exibir as cotas) teve a opção J aplicada em 24/11/2026 e, em 25/11/2026, decidido P7 · paleta Nórdica no lugar dela."
