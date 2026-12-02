@@ -180,7 +180,7 @@ function ptrSemanas(L, caixa) { PTR.GRP = {}; const W = new Map();
 // dados formais de cada reunião de um grupo (prevista ou montada) e o link da pauta, se já montada
 function ptrRefInfo(x) { if (x.p) return { R: zoomReuniao(ptrReu(x.p), x.p.titulo, x.p.data_reuniao), link: ptUrl(x.p.token) };
   const r = x.r, ja = r.pauta && PTS.L.find((p) => p.fonte === r.pauta.u); return { R: { t: r.t, local: r.local || "", d: r.d, h: r.h || "" }, link: ja ? ptUrl(ja.token) : null, pdf: r.pauta ? r.pauta.u : null }; }
-async function ptrGrupo(k, ac, btn) { const refs = (PTR.GRP || {})[k] || [], rot = k.startsWith("dia|") ? new Date(k.slice(4) + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "2-digit" }) : "semana de " + ptrDdm(k.slice(4));
+async function ptrGrupo(k, ac, btn) { const refs = ((PTR.GRP || {})[k] || []).filter((x) => (x.p || x.r) && !x.cons), rot = k.startsWith("dia|") ? new Date(k.slice(4) + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "2-digit" }) : "semana de " + ptrDdm(k.slice(4));
   const I = refs.map(ptrRefInfo).sort((a, b) => ((a.R.d + a.R.h) < (b.R.d + b.R.h) ? -1 : 1)), copia = async (t, msg) => { try { await navigator.clipboard.writeText(t); ptAviso(msg); } catch (_) { prompt("Copie:", t); } };
   if (ac === "zoom") { const T = I.map((i) => { const sl = zoomSala(i.R.local); return sl ? zoomTexto(i.R, sl) : null; }).filter(Boolean);
     if (!T.length) { alert("Nenhuma dessas reuniões tem sala conhecida."); return; } return copia(T.join("\n\n— — —\n\n"), `Convites do Zoom copiados (${T.length})`); }
@@ -198,10 +198,10 @@ function ptrDesenhar() { const R = document.getElementById("ptrC"); if (!R) retu
   const ab = (k, t, n) => `<button class="ptra${PTR.aba === k ? " on" : ""}" data-ptraba="${k}">${t}<small>${n}</small></button>`;
   // cartão (02/12/2026): Abrir · Links (original limpo e o concluído — na Ordem do Dia, o resultado conferido; opaco até a conferência) · Reunião (Zoom, YouTube) · ✕
   const card = (p) => { const od = ptrEhOD(p), conf = od && /conferida/.test(p.subtitulo || ""), pa = p.tipo === "pauta";
-    return `<div class="ptc ptc2"><div class="pth"><span class="pte">${p.tipo === "lista" ? "lista" : od ? (conf ? "ordem do dia · conferida" : "ordem do dia · para acompanhar") : p.origem === "importada" ? "pauta de reunião" : "pauta"}</span><button class="ptx" data-ptapg="${ptEsc(p.id)}" title="Apagar">✕</button></div>
+    return `<div class="ptc ptc2"><div class="pth"><span class="pte">${p.tipo === "lista" ? "lista" : ptrEhCons(p) ? (conf ? "consolidada · conferida" : "consolidada · aguarda conferência") : od ? (conf ? "ordem do dia · conferida" : "ordem do dia · para acompanhar") : p.origem === "importada" ? "pauta de reunião" : "pauta"}</span><button class="ptx" data-ptapg="${ptEsc(p.id)}" title="Apagar">✕</button></div>
     <b>${ptEsc(p.titulo)}</b><small>${p.ids.length} ${p.ids.length === 1 ? "matéria" : "matérias"} · criada em ${new Date(p.criado_em).toLocaleDateString("pt-BR")}${p.acessos ? ` · aberta ${p.acessos}×` : ""}</small>
     <div class="ptb ptb2"><button class="ok" data-ptabre="${ptEsc(p.token)}">Abrir</button>
-      ${pa ? `<span class="ptg"><i>Links</i><button data-ptlk="o" data-tk="${ptEsc(p.token)}" title="Copiar o link do documento limpo, sem anotações">Original</button>${od ? `<button data-ptlk="r" data-tk="${ptEsc(p.token)}"${conf ? ' title="Copiar o link com o resultado da sessão"' : ' class="off" title="Disponível depois que a sessão for concluída e conferida"'}>Resultado</button>` : `<button data-ptlk="a" data-tk="${ptEsc(p.token)}" title="Copiar o link com as anotações da equipe">Com anotações</button>`}</span>` : `<button data-ptcop="${ptEsc(p.token)}">Copiar link</button>`}
+      ${pa ? `<span class="ptg"><i>Links</i><button data-ptlk="o" data-tk="${ptEsc(p.token)}" title="Copiar o link do documento limpo, sem anotações">Original</button>${od ? `<button data-ptlk="r" data-tk="${ptEsc(p.token)}"${conf ? ' title="Copiar o link com o resultado da sessão"' : ' class="off" title="${ptrEhCons(p) ? "Disponível depois que todas as sessões do dia forem conferidas" : "Disponível depois que a sessão for concluída e conferida"}"'}>Resultado</button>` : `<button data-ptlk="a" data-tk="${ptEsc(p.token)}" title="Copiar o link com as anotações da equipe">Com anotações</button>`}</span>` : `<button data-ptcop="${ptEsc(p.token)}">Copiar link</button>`}
       ${pa && typeof ZOOM_IC !== "undefined" ? `<span class="ptg"><i>Reunião</i><button class="tv" data-ptrzoom="${ptEsc(p.id)}" title="Copiar o convite do Zoom da sala da reunião">${ZOOM_IC}</button><a class="tv yt" href="${YT_ALESC}" target="_blank" rel="noopener" title="Assistir no canal da ALESC no YouTube">${YT_IC}</a></span>` : ""}</div></div>`; };
   let corpo = "";
   if (PTR.aba === "prev") { const ok = V.filter((r) => r.pauta && (r.itens || []).length);
@@ -231,9 +231,12 @@ function ptrDesenhar() { const R = document.getElementById("ptrC"); if (!R) retu
   if (PTR.aba === "pau") corpo = `<div class="ptrbt"><button class="ok" data-ptrnova="pauta">+ Nova pauta</button><label class="ptrpdf">Ler PDF da ALESC<input type="file" accept="application/pdf" data-ptrpdf hidden></label></div>${ptrAtuHtml()}${calendario()}`;
   if (PTR.aba === "lis") corpo = `<div class="ptrbt"><button class="ok" data-ptrnova="lista">+ Nova lista</button></div>${Li.length ? porData(Li) : `<p class="rh-nt">Nenhuma lista ainda. Uma lista reúne proposições escolhidas por você, no mesmo padrão da pauta, sem relatores nem comissão.</p>`}`;
   if (PTR.aba === "od") { const fal = ((PTR.odj && PTR.odj.S) || []).filter((S) => !POD.some((p) => p.fonte === S.fonte));
-    const L = POD.map((p) => ({ d: diaDe(p), h: quando(p).toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" }), p, html: card(p) }))
+    const SES = POD.filter((p) => !ptrEhCons(p)), dias = new Map(); SES.forEach((p) => { const d = diaDe(p); dias.set(d, (dias.get(d) || 0) + 1); });
+    const L = SES.map((p) => ({ d: diaDe(p), h: quando(p).toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" }), p, html: card(p) }))
+      .concat([...dias.entries()].filter(([, n]) => n > 1).map(([d, n]) => { const c = POD.find((p) => ptrEhCons(p) && p.fonte === "consolidada:" + d);
+        return { d, h: "99:98", cons: 1, p: c, html: c ? card(c) : `<div class="ptc prvc ptcons"><span class="pte">consolidada · a montar</span><b>Ordem do Dia consolidada · ${d.split("-").reverse().join("/")}</b><small>junta as ${n} sessões do dia num documento só, com o resultado final de cada proposição</small><span class="ptb"><button class="ok" data-odcons="${d}">Consolidar</button></span></div>` }; }))
       .concat(fal.map((S) => ({ d: S.d, h: S.h || "", html: `<div class="ptc prvc"><span class="pte">ordem do dia · montando…</span><b>${ptEsc(S.nome)} · ${ptrHora(S.h)}</b><small>${S.itens.length} ${S.itens.length === 1 ? "matéria" : "matérias"} · Plenário</small><span class="ptb"><a href="${ptEsc(S.fonte)}" target="_blank" rel="noopener">e-Legis</a></span></div>` })));
-    corpo = `<p class="ptrdica">Cada sessão do Plenário vira um documento no padrão das pautas, para acompanhar e anotar. Depois da sessão, a versão é <b>conferida</b> com o resultado de cada proposição (e-Legis). Para montar uma sessão, é só pedir.</p>
+    corpo = `<p class="ptrdica">Cada sessão do Plenário vira um documento no padrão das pautas, para acompanhar e anotar. Depois da sessão, a versão é <b>conferida</b> com o resultado de cada proposição (e-Legis). Nos dias com mais de uma sessão, <b>Consolidar</b> junta todas num documento só, com o resultado final de cada proposição. Para montar uma sessão, é só pedir.</p>
       ${L.length ? ptrSemanas(L, "ptsl") : `<p class="rh-nt">Nenhuma Ordem do Dia montada ainda.</p>`}
       <div class="rhb odpr${PTR.odPr ? "" : " fech"}"><h3 data-odpr>Prontas para o Plenário<small>${ptrOdBase().length} proposições aguardando discussão e votação ou a entrada na Ordem do Dia</small></h3><div>${PTR.odPr ? ptrOdHtml() : ""}</div></div>`;
     ptrOdSync(); }
@@ -242,6 +245,24 @@ function ptrDesenhar() { const R = document.getElementById("ptrC"); if (!R) retu
 // viram documentos no padrão das pautas (estrutura "Plenário"). Ao abrir a aba, quem é da equipe monta as que faltam e aplica a
 // conferência (resultado de cada proposição) nas sessões já conferidas — sem apagar nada que a equipe tenha marcado.
 const ptrEhOD = (p) => p.estrutura === "Plenário" || /\/sessoes-plenarias\//.test(p.fonte || "");
+const ptrEhCons = (p) => /^consolidada:/.test(p.fonte || "");
+// consolidada (02/12/2026): as sessões do dia num documento só. Cada proposição aparece uma vez, no bloco da última sessão em que
+// foi votada; o resultado é o da última votação e a observação junta o que houve em cada sessão.
+async function ptrConsolidar(d, row) { const SES = PTS.L.filter((p) => ptrEhOD(p) && !ptrEhCons(p) && new Date(p.data_reuniao).toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" }) === d).sort((a, b) => new Date(a.data_reuniao) - new Date(b.data_reuniao));
+  if (SES.length < 2) return null; const { data: Q, error } = await supabaseClient.from("gab_pautas").select("id,cartoes,encaminhamentos").in("id", SES.map((p) => p.id)); if (error || !Q) throw error || new Error("sem dados");
+  const M = new Map(), E = {}, curto = (p) => p.titulo.split(" · ")[0];
+  SES.forEach((p) => { const q = Q.find((x) => x.id === p.id); if (!q) return; const en = q.encaminhamentos || {}, g = curto(p) + " · " + ptrHora(new Date(p.data_reuniao).toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" }));
+    (q.cartoes || []).forEach((c) => { const k = c.id || c.n, a = en[k] || {}; M.delete(k); M.set(k, { ...c, grupo: g });
+      const e = E[k] || {}; if (a.s) e.s = a.s; if (a.fav) e.fav = true; ["ema", "vq", "dl", "ap"].forEach((f) => { if (a[f] !== undefined) e[f] = a[f]; });
+      if (a.obs) e.obs = (e.obs ? e.obs + "\n" : "") + curto(p) + ": " + a.obs.replace(/\n/g, " · "); E[k] = e; }); });
+  const C = [...M.values()], conf = SES.every((p) => /conferida/.test(p.subtitulo || "")), quadros = [[String(C.length), C.length === 1 ? "matéria" : "matérias", 0], [String(SES.length), "sessões", 0], [String(Object.values(E).filter((e) => e.s).length), conf ? "com resultado conferido" : "com resultado", 0]];
+  const sub = `Ordem do Dia consolidada · ${SES.length} sessões (${SES.map(curto).join(", ")})${conf ? " · versão conferida com o resultado das sessões (e-Legis)" : ""}`;
+  if (row) { const { data: cur } = await supabaseClient.from("gab_pautas").select("encaminhamentos").eq("id", row.id).single(); const V = (cur && cur.encaminhamentos) || {};
+    Object.entries(V).forEach(([k, a]) => { const e = E[k] || {}; E[k] = { ...e, ...a, obs: [e.obs, a.obs].filter(Boolean).filter((x, i, L) => L.indexOf(x) === i).join("\n") || undefined }; if (!E[k].obs) delete E[k].obs; });
+    const { error: e2 } = await supabaseClient.from("gab_pautas").update({ cartoes: C, ids: C.map((c) => c.id).filter(Boolean), encaminhamentos: E, subtitulo: sub, quadros }).eq("id", row.id); if (e2) throw e2; row.subtitulo = sub; row.ids = C.map((c) => c.id).filter(Boolean); return row; }
+  const r = { parlamentar: PARL.n, gabinete: PARL.u || PARL.n, tipo: "pauta", origem: "importada", titulo: `Ordem do Dia consolidada · ${d.split("-").reverse().join("/")}`, subtitulo: sub, data_reuniao: new Date(`${d}T23:00:00-03:00`).toISOString(),
+    ids: C.map((c) => c.id).filter(Boolean), cartoes: C, encaminhamentos: E, fonte: "consolidada:" + d, estrutura: "Plenário", reuniao: { d, h: (SES[0].reuniao || {}).h || "14:00", t: "Sessões Plenárias da Assembleia Legislativa", local: "Plenário Deputado Osni Régis" }, quadros };
+  const { data, error: e3 } = await supabaseClient.from("gab_pautas").insert(r).select("id,token,tipo,origem,titulo,subtitulo,data_reuniao,ids,criado_em,acessos,fonte,estrutura,reuniao").single(); if (e3) throw e3; PTS.L.unshift(data); return data; }
 async function ptrOdSync() { if (PTR.odSyncando || !PTR.odj || !CMP_D) return; PTR.odSyncando = true; let mudou = 0;
   try { const D = new Map(ptrL().map((x) => [x.id, x])), RES = ptrRES();
     for (const S of PTR.odj.S || []) { const row = PTS.L.find((p) => p.fonte === S.fonte), conf = !!S.conferida;
@@ -256,8 +277,11 @@ async function ptrOdSync() { if (PTR.odSyncando || !PTR.odj || !CMP_D) return; P
         if (!error && data) { PTS.L.unshift(data); mudou++; } continue; }
       if (conf && !/conferida/.test(row.subtitulo || "")) { const { data: cur } = await supabaseClient.from("gab_pautas").select("encaminhamentos,cartoes").eq("id", row.id).single(); if (!cur) continue;
         const E = { ...(cur.encaminhamentos || {}) }; Object.entries(S.enc || {}).forEach(([k, v]) => { const a = E[k] || {}; E[k] = { ...v, ...a, obs: [a.obs, v.obs].filter(Boolean).filter((x, i, L) => L.indexOf(x) === i).join("\n") || undefined }; if (!E[k].obs) delete E[k].obs; });
-        const { error } = await supabaseClient.from("gab_pautas").update({ encaminhamentos: E, subtitulo: sub, quadros: quadros(cur.cartoes || [], E) }).eq("id", row.id); if (!error) { row.subtitulo = sub; mudou++; } } } }
-  catch (e) { console.error(e); } PTR.odSyncando = false; if (mudou && PTR.aba === "od") ptrDesenhar(); }
+        const { error } = await supabaseClient.from("gab_pautas").update({ encaminhamentos: E, subtitulo: sub, quadros: quadros(cur.cartoes || [], E) }).eq("id", row.id); if (!error) { row.subtitulo = sub; mudou++; } } }
+    for (const c of PTS.L.filter((p) => ptrEhCons(p) && !/conferida/.test(p.subtitulo || ""))) { const d = c.fonte.slice(12);
+      const SES = PTS.L.filter((p) => ptrEhOD(p) && !ptrEhCons(p) && new Date(p.data_reuniao).toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" }) === d);
+      if (SES.length > 1 && SES.every((p) => /conferida/.test(p.subtitulo || ""))) { try { await ptrConsolidar(d, c); mudou++; } catch (e) { console.error(e); } } }
+  } catch (e) { console.error(e); } PTR.odSyncando = false; if (mudou && PTR.aba === "od") ptrDesenhar(); }
 // --- Ordem do Dia (01/12/2026): tudo o que já está pronto para o Plenário, organizável por data, tipo, autor e situação ---
 const PTR_OD_SIT = [[/Turno [ÚU]nico da Admissibilidade/i, "Admissibilidade (PEC)"], [/1º Turno|1o Turno|Primeiro Turno/i, "Votação em 1º turno"], [/2º Turno/i, "Votação em 2º turno"], [/Turno [ÚU]nico/i, "Votação em turno único"],
   [/Ordem do Dia \(Parecer CONTR/i, "Aguarda entrar na Ordem do Dia · parecer contrário"], [/autoriza[çc][ãa]o para entrar na Ordem do Dia/i, "Aguarda entrar na Ordem do Dia"], [/votação do Parecer .* em Plen[áa]rio/i, "Votação de parecer pedida (RQS)"]];
@@ -342,6 +366,7 @@ async function ptrAbrir() { const R = document.getElementById("ptrC"); if (!R ||
   R.addEventListener("click", async (e) => { const t = e.target, M = PTR.M;
     const a = t.closest("[data-ptraba]"); if (a) { PTR.aba = a.dataset.ptraba; ptrDesenhar(); return; }
     if (t.closest("[data-odpr]")) { PTR.odPr = !PTR.odPr; ptrDesenhar(); return; }
+    const oc = t.closest("[data-odcons]"); if (oc) { oc.disabled = true; oc.textContent = "Consolidando…"; try { const p = await ptrConsolidar(oc.dataset.odcons); ptrDesenhar(); if (p) ptAviso("Ordem do Dia consolidada criada"); } catch (e) { alert("Não foi possível consolidar: " + (e.message || e)); ptrDesenhar(); } return; }
     const ab = t.closest("[data-ptabre]"); if (ab) { window.open(ptUrl(ab.dataset.ptabre), "_blank", "noopener"); return; }
     const lk = t.closest("[data-ptlk]"); if (lk) { if (lk.classList.contains("off")) { ptAviso("O link do resultado fica disponível depois que a sessão for conferida"); return; }
       const p = PTS.L.find((q) => q.token === lk.dataset.tk); if (!p) return; const v = lk.dataset.ptlk, url = ptUrl(p.token) + (v === "o" ? "&limpa=1" : "");
@@ -437,7 +462,7 @@ async function ptrAbrir() { const R = document.getElementById("ptrC"); if (!R ||
 .ptr .ptb2{ flex-wrap:wrap; align-items:center; gap:8px 10px; margin-top:8px; padding-top:9px; border-top:1px solid var(--linha); }
 .ptr .ptg{ display:inline-flex; align-items:center; gap:5px; } .ptr .ptg>i{ font-style:normal; font-size:9px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--ter); margin-right:1px; }
 .ptr .ptg+.ptg{ padding-left:10px; border-left:1px solid var(--linha); } .ptr .ptb .off{ opacity:.38; cursor:not-allowed; border-style:dashed; }
-.ptr .prvc{ border-style:dashed; background:transparent; } .ptr .prvc .pte{ color:var(--ter); }
+.ptr .prvc{ border-style:dashed; background:transparent; } .ptr .ptcons{ border-color:var(--sec); } .ptr .prvc .pte{ color:var(--ter); }
 @media (max-width:700px){ .ptr .odr{ padding-left:14px; } .ptr .odrv{ grid-template-columns:1fr; gap:2px; } } .ptr .odi{ display:grid; grid-template-columns:18px 96px minmax(0,1fr) 190px; gap:10px; align-items:center; background:var(--sup2); border:1px solid var(--linha); border-radius:10px; padding:8px 11px; cursor:pointer; }
 .ptr .odi.on{ border-color:var(--ok); background:var(--okb); } .ptr .odi.dogab{ box-shadow:inset 4px 0 0 #1FA83A; } .ptr .odi b{ font-size:12px; color:var(--texto); }
 .ptr .odt{ font-size:12.5px; color:var(--texto); line-height:1.35; display:grid; gap:2px; } .ptr .odt small{ font-size:11px; color:var(--ter); }
