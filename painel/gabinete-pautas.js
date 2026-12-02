@@ -112,9 +112,9 @@ async function pautasIniciar(R, D, RES) {
 // padrão das pautas (painel/pauta.html?c=…), com link aberto.
 const corpoPTR = () => `<div class="rhb${S.fech.ptrB === false ? "" : " fech"}" id="ptrB"><h3 data-bk="ptrB">Pautas e Relatórios<small>listas, pautas das comissões e as pautas previstas na agenda da ALESC</small></h3><div id="ptrC"><p class="rh-nt">Carregando…</p></div></div>`;
 // ---------- Processo legislativo › Pushing (02/12/2026, em construção) ----------
-// Pedido do usuário: os itens marcados como "Acompanhando" (favoritados nas pautas) vão receber aviso de cada nova
+// Pedido do usuário: os itens marcados como "Favoritado" (favoritados nas pautas) vão receber aviso de cada nova
 // movimentação no e-Legis. Por enquanto a subseção existe só como lugar reservado; a mecânica será desenhada depois.
-const corpoPush = () => `<div class="rhb${S.fech.pshB === false ? "" : " fech"}" id="pshB"><h3 data-bk="pshB">Pushing<small>avisos de movimentação das proposições que você acompanha</small></h3><div><div class="obra">Em construção. Aqui vão aparecer as proposições marcadas como <b>Acompanhando</b> (a estrela nas pautas) e o aviso de cada nova movimentação no e-Legis: relator designado, parecer, vista, diligência, entrada na Ordem do Dia, votação e sanção.</div></div></div>`;
+const corpoPush = () => `<div class="rhb${S.fech.pshB === false ? "" : " fech"}" id="pshB"><h3 data-bk="pshB">Pushing<small>avisos de movimentação das proposições que você acompanha</small></h3><div><div class="obra">Em construção. Aqui vão aparecer as proposições marcadas como <b>Favoritado</b> (a estrela nas pautas) e o aviso de cada nova movimentação no e-Legis: relator designado, parecer, vista, diligência, entrada na Ordem do Dia, votação e sanção.</div></div></div>`;
 const PTR = { prev: null, ag: null, aba: "prev", M: null, od: { g: "data", sit: "", tipo: "", aut: "", q: "", sel: new Set() } };
 const ptrSem = (t) => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const ptrDia = (d) => { const x = new Date(d + "T12:00:00"); return x.toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", "") + " " + x.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }); };
