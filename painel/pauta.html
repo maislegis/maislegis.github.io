@@ -200,7 +200,17 @@ span.pb{cursor:default}.pb.lkel{width:auto;height:auto;display:inline-flex;place
 .ab.modo{display:inline-flex;align-items:center;gap:6px}.ab.modo span{font:700 11px Inter,system-ui,sans-serif}.ab.modo.on{background:#1D2226;color:#fff;border-color:#1D2226}
 .vot{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 8px 8px 78px;margin-top:-2px}.vb{display:inline-grid;place-items:center;min-width:32px;height:30px;padding:0 8px;border-radius:999px;border:1px solid #D3D7DA;background:#fff;color:#6B7178;font:700 13px Inter,system-ui,sans-serif;cursor:pointer}
 .vb.ok.on{background:#1E8E3E;border-color:#1E8E3E;color:#fff}.vb.no.on{background:#C5221F;border-color:#C5221F;color:#fff}.vb.vi.on{background:#E0B400;border-color:#E0B400;color:#1D2226}.vb.rt.on{background:#5F6368;border-color:#5F6368;color:#fff}.vb.vtx{font-size:11px}.vb.vtx.on{background:#8A4FB5;border-color:#8A4FB5;color:#fff}.vb.cm.on{background:#EEF4FA;border-color:#3E6E9E;color:#3E6E9E}
-.vst{font-size:11px;color:#3F454B;margin-left:4px}.vot .vto,.vot .det{flex-basis:100%;margin:2px 0 0}.vobs{flex-basis:100%;font:400 12px Inter,system-ui,sans-serif;border:1px solid #C9CDD1;border-radius:8px;padding:6px 9px;resize:vertical}
+.vst{font-size:11px;color:#3F454B;margin-left:4px}
+.vot .vbs{display:inline-flex;flex-wrap:wrap;gap:6px}.vtgs{display:inline-flex;flex-wrap:wrap;gap:5px;flex:1 1 auto;min-width:0}.vot>.pnl{margin-left:auto;display:inline-flex;gap:6px}
+.vtg{display:inline-flex;align-items:center;gap:5px;font:600 10.5px Inter,system-ui,sans-serif;border:1px solid #C9CDD1;background:#fff;color:#1D2226;border-radius:999px;padding:3px 4px 3px 10px}.vtg[role=button]{cursor:pointer;padding-right:10px}
+.vtg button{all:unset;cursor:pointer;width:16px;height:16px;border-radius:50%;display:inline-grid;place-items:center;font-size:9px;color:#6B7178}.vtg button:hover{background:#EEF0F1;color:#1D2226}
+.vtg.e-aprovado{border-color:#7FA48C;background:#EEF5F0}.vtg.e-rejeitado{border-color:#C08A84;background:#F8EEED}.vtg.e-vista{border-color:#DCC78A;background:#FBF6E6}.vtg.e-diligencia{border-color:#7F9CC0;background:#EEF2F8}
+.vb.sel{box-shadow:0 0 0 3px rgba(29,34,38,.18)}.vb.dl.on{background:#3E6E9E;border-color:#3E6E9E;color:#fff}.vb.ap2.on{background:#8C7A5E;border-color:#8C7A5E;color:#fff}.eb.ok2{background:#1D2226;color:#fff;border-color:#1D2226}
+.cmb{display:inline-flex;align-items:center;gap:3px;margin-left:6px;padding:1px 7px 1px 5px;border-radius:999px;border:1px solid #9DB4CC;background:#EEF4FA;color:#3E6E9E;vertical-align:1px;cursor:pointer}.cmb svg{width:11px;height:11px}.cmb b{font-size:9px!important;font-weight:700!important;color:#3E6E9E!important}.cmb.on{background:#3E6E9E;color:#fff}.cmb.on b{color:#fff!important}
+.vcm{margin:0 8px 8px 78px;padding:8px 10px;border-radius:8px;background:#F6F7F8;display:grid;gap:5px}.vci{display:flex;gap:8px;align-items:flex-start;font-size:11.5px;color:#1D2226;line-height:1.4}.vci span{flex:1}.vci.vz{color:#8A9095}
+.vci button{all:unset;cursor:pointer;color:#9AA0A4;font-size:10px;padding:0 4px}.vcn{display:flex;gap:6px}.vcn input{flex:1;font:400 12px Inter,system-ui,sans-serif;border:1px solid #C9CDD1;border-radius:999px;padding:6px 12px}
+.enc3{justify-content:flex-end}.ab.lks{display:inline-flex;align-items:center;gap:6px;width:auto;padding:0 12px;border-radius:999px}.ab.lks span{font:700 11px Inter,system-ui,sans-serif}
+@media screen and (max-width:900px){.vcm{margin-left:8px}}.obsp{display:none!important}@media print{.vcm,.cmb{display:none!important}.obsp{display:flex!important}}.vot .vto,.vot .det{flex-basis:100%;margin:2px 0 0}.vobs{flex-basis:100%;font:400 12px Inter,system-ui,sans-serif;border:1px solid #C9CDD1;border-radius:8px;padding:6px 9px;resize:vertical}
 @media screen and (max-width:900px){.vot{padding-left:8px}}@media print{.vot{display:none!important}}
 .prs{display:inline-grid;place-items:center;width:28px;height:28px;margin-left:10px;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.14);color:#fff;cursor:pointer;padding:0}.prs.a{background:#C5221F;border-color:#C5221F}.prs.s{background:#3E6E9E;border-color:#3E6E9E}span.prs{cursor:default}
 .grph.gvz{cursor:default}.gpg .pgb.pgvz{background:rgba(255,255,255,.1)!important;border:1.5px solid rgba(255,255,255,.85);box-sizing:border-box}.grph.gvz .gpn{opacity:.75}
@@ -279,7 +289,7 @@ function edForm(k, c0, c, a) { const ta = (f, v, r) => `<textarea data-ef="${f}"
     <button class="edmais" data-edadd>+ Tópico</button><label>Nota (rodapé do item)${ta("nota", c.nota, 2)}</label>
     <div class="edb">${a.ed ? `<button data-edo>Voltar ao texto original</button>` : ""}<button data-edc>Cancelar</button><button class="ok" data-eds>Salvar texto</button></div></div>`; }
 function cartao(c, so, n, hit) { const k = chave(c), a = ENC[k] || {}, c0 = c; c = aplicaEd(c, a.ed); const aberto = so || TODOS || ABERTOS.has(k), st = ST_ALL.find((o) => o[0] === a.s), dg = doGab(c);
-  return `<div class="pj it${dg ? " dogab" : ""}${aberto ? "" : " fx"}${a.s ? " st-" + a.s : ""}${a.fav ? " fav" : ""}${hit === 1 ? " hit" : hit === 0 ? " miss" : ""}"${c.extra ? ' data-x="1"' : ""} data-k="${e(k)}"><div class="pjh ith" role="button" tabindex="0">${etq(c.n)}<span class="te">${dg ? `<span class="dgb" title="${dg === 2 ? "Veto a projeto de autoria do parlamentar do gabinete" : "Proposição de autoria do parlamentar do gabinete"}">Autoria</span>` : ""}${a.fav ? `<span class="acb" title="Item acompanhado (favorito); o aviso de movimentação (Pushing) vem depois">Acompanhando</span>` : ""}${devVista(c) ? `<span class="dvb">Devolução de vista</span>` : ""}${st ? `<span class="eb e-${a.s} on mini">${e(stTexto(a, st))}</span>` : ""}<b class="ee">${e(c.ementa || c.tema)}</b>${c.autor ? `<span class="aut">Autor: ${e(String(c.autor).replace(/^Governador do Estado$/, "Governador"))}</span>` : ""}</span><span class="ac">${EDITA && !so && !c.extra && !BUSCA.trim() ? `<span class="alc" data-arr="pj" title="Arraste para mudar a posição">${IC_ALCA}</span>` : ""}<span class="pjv" aria-hidden="true">›</span></span></div>${votHtml(c, a)}
+  return `<div class="pj it${dg ? " dogab" : ""}${aberto ? "" : " fx"}${a.s ? " st-" + a.s : ""}${a.fav ? " fav" : ""}${hit === 1 ? " hit" : hit === 0 ? " miss" : ""}"${c.extra ? ' data-x="1"' : ""} data-k="${e(k)}"><div class="pjh ith" role="button" tabindex="0">${etq(c.n)}<span class="te">${dg ? `<span class="dgb" title="${dg === 2 ? "Veto a projeto de autoria do parlamentar do gabinete" : "Proposição de autoria do parlamentar do gabinete"}">Autoria</span>` : ""}${a.fav ? `<span class="acb" title="Item acompanhado (favorito); o aviso de movimentação (Pushing) vem depois">Acompanhando</span>` : ""}${devVista(c) ? `<span class="dvb">Devolução de vista</span>` : ""}${st ? `<span class="eb e-${a.s} on mini">${e(stTexto(a, st))}</span>` : ""}${a.obs ? `<span class="cmb${VCOM.has(k) ? " on" : ""}" data-vco role="button" title="Comentários · toque para ver">${IC_V.com}<b>${coms(a).length}</b></span>` : ""}<b class="ee">${e(c.ementa || c.tema)}</b>${c.autor ? `<span class="aut">Autor: ${e(String(c.autor).replace(/^Governador do Estado$/, "Governador"))}</span>` : ""}</span><span class="ac">${EDITA && !so && !c.extra && !BUSCA.trim() ? `<span class="alc" data-arr="pj" title="Arraste para mudar a posição">${IC_ALCA}</span>` : ""}<span class="pjv" aria-hidden="true">›</span></span></div>${votHtml(c, a)}${comHtml(k, a)}
   <div class="pjc">${EDITA && EDT.has(k) ? edForm(k, c0, c, a) + anot(k, a, c) : `${vistaHtml(c)}${c.com ? `<div class="cml"><b>Comissões em que tramita</b><span class="itc">${chips(c)}</span></div>` : ""}<div class="dvs">${c.ementa && c.tema ? `<div class="dv"><b>Resumo</b><span>${e(c.tema)}</span></div>` : ""}${(c.D || []).map(([t, x]) => `<div class="dv"><b>${e(t)}</b><span>${e(x)}</span></div>`).join("")}${emendas(c.emendas)}</div>
   ${c.extra ? (EDITA ? `<div class="pjf"><span class="nt">Incluído na reunião (extrapauta)</span><button class="xdel" data-xdel>Excluir</button></div>` : "") : `<div class="pjf"><span class="nt">${e(c.nota)}</span>${c.org ? `<span class="org">${e(c.org)}</span>` : ""}</div>`}${anot(k, a, c)}`}</div></div>`; }
 // devolução de vista: destaque no título; no corpo, o relator original e a data da relatoria (dados do e-Legis, campo dv)
@@ -297,20 +307,43 @@ const MODOS = [["normal", "Normal"], ["votacao", "Votação"]]; let MODO = (() =
 const VCOM = new Set();
 // camadas (02/12/2026): um botão só; a seta para baixo vai abrindo (0 só relatores · 1 itens · 2 painéis abaixo dos itens · 3 tudo aberto)
 // e, na última, vira seta para cima e vai fechando. Primeiro acesso: tudo fechado; depois guarda a camada no aparelho.
-const NIVEIS = ["só os relatores", "relatores e itens", "itens com os painéis de votação", "tudo aberto"];
-let NIVEL = 0, NDIR = 1; try { const v = JSON.parse(localStorage.getItem("pautaNivel:" + TOKEN) || "null"); if (v) { NIVEL = v.n; NDIR = v.d; } } catch (_) {}
+const NIVEIS = ["só os relatores", "relatores e itens", "tudo aberto"];
+let NIVEL = 0, NDIR = 1; try { const v = JSON.parse(localStorage.getItem("pautaNivel:" + TOKEN) || "null"); if (v) { NIVEL = Math.min(2, v.n); NDIR = NIVEL >= 2 ? -1 : v.d; } } catch (_) {}
 function aplicarNivel() { const C = todos(); GFECH.clear(); ABERTOS.clear();
   if (NIVEL === 0) new Set(C.map((c) => c.grupo || "").filter(Boolean)).forEach((g) => GFECH.add(g));
-  if (NIVEL >= 3) C.forEach((c) => ABERTOS.add(chave(c))); }
+  if (NIVEL >= 2) C.forEach((c) => ABERTOS.add(chave(c))); }
 const IC_V = { olho: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/></svg>',
   ret: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>',
   com: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
   modo: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg>' };
-function votHtml(c, a) { if ((MODO !== "votacao" && NIVEL < 2) || !EDITA) return ""; const k = chave(c), vt = VETO_OP.some((o) => o[0] === a.s), vab = vt || VABERTO.has(k), on = (s) => (a.s === s ? " on" : "");
-  return `<div class="vot"><button class="vb ok${on("aprovado")}" data-enc="aprovado" title="Aprova">✓</button><button class="vb no${on("rejeitado")}" data-enc="rejeitado" title="Rejeita">✕</button><button class="vb vi${on("vista")}" data-enc="vista" title="Vista">${IC_V.olho}</button><button class="vb rt${on("retirado")}" data-enc="retirado" title="Retirado">${IC_V.ret}</button>${ehVeto(c) ? `<button class="vb vtx${vt ? " on" : ""}" data-vetos title="Situações do veto">Veto ${vab ? "▴" : "▾"}</button>` : ""}<button class="vb cm${a.obs || VCOM.has(k) ? " on" : ""}" data-vco title="Comentário">${IC_V.com}</button>
-    ${a.s ? `<span class="vst">${e(stTexto(a, ST_ALL.find((o) => o[0] === a.s)))}</span>` : ""}
-    ${ehVeto(c) && vab ? `<div class="vto">${VETO_OP.map(([s, t]) => `<button class="eb e-${s}${a.s === s ? " on" : ""}" data-enc="${s}">${t}</button>`).join("")}</div>` : ""}${detHtml(c, a)}
-    ${VCOM.has(k) || a.obs ? `<textarea class="vobs" data-obs rows="1" maxlength="2000" placeholder="Comentário (salva sozinho)">${e(a.obs || "")}</textarea>` : ""}</div>`; }
+// faixa de votação (02/12/2026, 2ª versão): só no modo Votação. Os botões são seletores: escolhem e viram etiquetas, e o
+// seletor fecha. Aprovado aceita mais de um tipo de emenda; vista, mais de um membro. Comentários: lista + campo (obs, um por linha).
+const VSEL = new Map();
+const IC_V2 = { dil: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8 14h8M8 17h5"/></svg>',
+  ape: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.4 11.1l-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg>' };
+const emaL = (a) => Array.isArray(a.ema) ? a.ema : a.ema ? [a.ema] : [];
+const coms = (a) => String(a.obs || "").split("\n").map((x) => x.trim()).filter(Boolean);
+function tresBotoes(c, a) { const lk = c.id ? `<a class="pb lkel" href="https://portalelegis.alesc.sc.gov.br/proposicoes/${encodeURIComponent(c.id)}" target="_blank" rel="noopener" title="Abrir o documento completo no e-Legis">${IC_LINK}</a>` : "";
+  return `<span class="pnl"><button class="pb edtb${a.ed ? " on" : ""}" data-edt title="${a.ed ? "Texto editado nesta versão · editar de novo" : "Editar o texto deste item"}">${IC_LAPIS}</button>${lk}<button class="pb fv${a.fav ? " on" : ""}" data-fav title="${a.fav ? "Tirar dos favoritos" : "Favoritar: destaca a etiqueta"}">${IC_ESTRELA}</button></span>`; }
+function votHtml(c, a) { if (MODO !== "votacao" || !EDITA) return ""; const k = chave(c), sel = VSEL.get(k) || "", on = (s) => (a.s === s ? " on" : "");
+  const bt = (v, cl, t, ic, ativo) => `<button class="vb ${cl}${ativo ? " on" : ""}${sel === v ? " sel" : ""}" data-vb="${v}" title="${t}">${ic}</button>`;
+  const tg = (t, cl, kind, v = "") => `<span class="vtg ${cl}">${e(t)}<button data-vtag="${kind}" data-v="${e(v)}" title="Tirar">✕</button></span>`;
+  const st = ST_ALL.find((o) => o[0] === a.s), dl = a.dl || {};
+  const tags = (st ? tg(st[1], "e-" + a.s, "s") : "") + (a.s === "aprovado" ? emaL(a).map((t) => tg("Emenda " + t.toLowerCase(), "", "ema", t)).join("") : "") +
+    (a.s === "vista" ? (a.vq || []).map((n) => tg("Vista: " + n, "", "vq", n)).join("") : "") +
+    (a.s === "diligencia" && (dl.org || dl.r) ? `<span class="vtg" data-vb="dil" role="button">${e((dl.org || "Diligência") + (dl.r === "sim" ? " · respondida" : dl.r === "nao" ? " · sem resposta" : ""))}</span>` : "");
+  let caixa = "";
+  if (sel === "ap") caixa = `<small>Emenda</small><button class="eb" data-vsel="ema" data-v="">Sem emenda</button>${EMENDAS.filter((t) => !emaL(a).includes(t)).map((t) => `<button class="eb" data-vsel="ema" data-v="${t}">${t}</button>`).join("")}`;
+  if (sel === "vi") { const L = [...new Set(MEMB.map((m) => m.nome))].filter((n) => !(a.vq || []).includes(n));
+    caixa = `<small>Quem pediu vista</small>${L.map((n) => `<button class="eb" data-vsel="vq" data-v="${e(n)}">${e(n)}</button>`).join("")}<input class="dti" data-vqx list="dpl" placeholder="${L.length ? "outro deputado" : "nome do deputado"} + Enter">`; }
+  if (sel === "vt") caixa = `<small>Veto</small>${VETO_OP.map(([s2, t]) => `<button class="eb e-${s2}${a.s === s2 ? " on" : ""}" data-vsel="veto" data-v="${s2}">${t}</button>`).join("")}`;
+  if (sel === "dil") caixa = `<small>Diligência</small><input class="dti dlo" data-detx="org" value="${e(dl.org || "")}" placeholder="Órgão ou entidade"><small>Respondida?</small><button class="eb${dl.r === "nao" ? " on2" : ""}" data-det="dlr" data-v="nao">Não</button><button class="eb${dl.r === "sim" ? " on2" : ""}" data-det="dlr" data-v="sim">Sim</button>${dl.r === "sim" ? `<textarea class="dta" data-detx="res" rows="2" placeholder="Resumo da resposta">${e(dl.res || "")}</textarea>` : ""}<button class="eb ok2" data-vsel="fechar">OK</button>`;
+  return `<div class="vot"><span class="vbs">${bt("ap", "ok", "Aprova (escolha a emenda)", "✓", a.s === "aprovado")}${bt("rj", "no", "Rejeita", "✕", a.s === "rejeitado")}${bt("vi", "vi", "Vista (escolha quem pediu)", IC_V.olho, a.s === "vista")}${bt("rt", "rt", "Retirado", IC_V.ret, a.s === "retirado")}${bt("dil", "dl", "Diligência", IC_V2.dil, a.s === "diligencia")}${bt("ape", "ap2", "Apensado", IC_V2.ape, a.s === "apensado")}${ehVeto(c) ? `<button class="vb vtx${VETO_OP.some((o) => o[0] === a.s) ? " on" : ""}${sel === "vt" ? " sel" : ""}" data-vb="vt" title="Situações do veto">Veto ▾</button>` : ""}<button class="vb cm${VCOM.has(k) ? " on" : ""}" data-vco title="Comentários">${IC_V.com}</button></span>
+    <span class="vtgs">${tags}</span>${tresBotoes(c, a)}${caixa ? `<div class="det vsel">${caixa}</div>` : ""}</div>`; }
+// comentários: abre pelo balão (etiqueta no item) ou pelo botão da faixa de votação; lista os anteriores e o campo para um novo
+function comHtml(k, a) { if (!VCOM.has(k)) return ""; const L = coms(a);
+  return `<div class="vcm">${L.length ? L.map((t, i) => `<div class="vci"><span>${e(t)}</span>${EDITA ? `<button data-cdel="${i}" title="Apagar este comentário">✕</button>` : ""}</div>`).join("") : `<div class="vci vz">Nenhum comentário ainda.</div>`}
+    ${EDITA ? `<div class="vcn"><input data-cnovo maxlength="400" placeholder="Escreva um comentário e tecle Enter"><button class="eb ok2" data-cadd>Adicionar</button></div>` : ""}</div>`; }
 const relDe = (c) => String(c.grupo || "").replace(/^Relator:\s*(Dep\.\s*)?/i, "").trim();
 const mbInfo = () => (ENC._membros || {});
 const ausente = (nome) => { const m = mbInfo()[nome] || Object.entries(mbInfo()).find(([k]) => nk(k) === nk(nome))?.[1]; return !!(m && m.a); };
@@ -348,7 +381,7 @@ function membrosHtml() { if (!MEMB.length) return ""; const coms = [...new Set(M
 // ---- detalhes do encaminhamento (migração 137): emenda no aprovado, quem pediu vista, diligência
 const EMENDAS = ["Aditiva", "Modificativa", "Supressiva", "Substitutiva", "Substitutivo global", "De redação"];
 function stTexto(a, st) { if (!st) return ""; let t = st[1];
-  if (a.s === "aprovado" && a.ema !== undefined) t += a.ema ? ` · c/ emenda ${a.ema.toLowerCase()}` : " · com emenda";
+  if (a.s === "aprovado" && a.ema !== undefined) t += emaL(a).length ? ` · c/ emenda ${emaL(a).map((x) => x.toLowerCase()).join(", ")}` : " · com emenda";
   if (a.s === "vista" && a.vq && a.vq.length) t += " · " + a.vq.join(", ");
   if (a.s === "diligencia" && a.dl && (a.dl.org || a.dl.r)) t += (a.dl.org ? " · " + a.dl.org : "") + (a.dl.r === "sim" ? " (respondida)" : a.dl.r === "nao" ? " (sem resposta)" : "");
   return t; }
@@ -360,12 +393,11 @@ function detHtml(c, a) { if (!EDITA) return "";
     return `<div class="det dg"><small>Diligência</small><input class="dti dlo" data-detx="org" value="${e(d.org || "")}" placeholder="Órgão ou entidade"><small>Respondida?</small><button class="eb${d.r === "nao" ? " on2" : ""}" data-det="dlr" data-v="nao">Não</button><button class="eb${d.r === "sim" ? " on2" : ""}" data-det="dlr" data-v="sim">Sim</button>${d.r === "sim" ? `<textarea class="dta" data-detx="res" rows="2" placeholder="Resumo da resposta">${e(d.res || "")}</textarea>` : ""}</div>`; }
   return ""; }
 function painel(c, a) { const lk = c.id ? `<a class="pb lkel" href="https://portalelegis.alesc.sc.gov.br/proposicoes/${encodeURIComponent(c.id)}" target="_blank" rel="noopener" title="Abrir o documento completo no e-Legis">${IC_LINK}</a>` : "";
-  const vt = VETO_OP.some((o) => o[0] === a.s), vab = vt || VABERTO.has(chave(c));
-  if (EDITA) return `<div class="enc"><span class="eop">${ENC_OP.map(([s, t]) => `<button class="eb e-${s}${a.s === s ? " on" : ""}" data-enc="${s}">${t}</button>`).join("")}${ehVeto(c) ? `<button class="eb vtg${vab ? " ab" : ""}" data-vetos title="Situações do veto">Veto ${vab ? "▴" : "▾"}</button>` : ""}</span><span class="pnl"><button class="pb edtb${a.ed ? " on" : ""}" data-edt title="${a.ed ? "Texto editado nesta versão · editar de novo" : "Editar o texto deste item"}">${IC_LAPIS}</button>${lk}<button class="pb fv${a.fav ? " on" : ""}" data-fav title="${a.fav ? "Tirar dos favoritos" : "Favoritar: destaca a etiqueta"}">${IC_ESTRELA}</button></span>${ehVeto(c) && vab ? `<div class="vto"><small>Veto</small>${VETO_OP.map(([s, t]) => `<button class="eb e-${s}${a.s === s ? " on" : ""}" data-enc="${s}">${t}</button>`).join("")}</div>` : ""}${detHtml(c, a)}</div>`;
+  if (EDITA) return MODO === "votacao" ? "" : `<div class="enc enc3">${tresBotoes(c, a)}</div>`;
   const st = ST_ALL.find((o) => o[0] === a.s);
   return `<div class="enc vw">${st ? `<span class="eb e-${a.s} on">${e(stTexto(a, st))}</span>` : ""}${a.s === "diligencia" && a.dl && a.dl.res ? `<span class="dlres">Resposta: ${e(a.dl.res)}</span>` : ""}<span class="pnl">${lk}${a.fav ? `<span class="pb fv on" title="Favorito">${IC_ESTRELA}</span>` : ""}</span></div>`; }
 function anot(k, a, c) {
-  if (EDITA) return painel(c, a) + `<div class="obs ed"><b>Observação</b><textarea data-obs rows="2" maxlength="2000" placeholder="Anotação sobre este item (salva sozinha)">${e(a.obs || "")}</textarea></div>`;
+  if (EDITA) return painel(c, a) + (a.obs ? `<div class="obs obsp"><b>Comentários</b><span>${e(a.obs).replace(/\n/g, "<br>")}</span></div>` : "");
   return painel(c, a) + (a.obs ? `<div class="obs"><b>Observação</b><span>${e(a.obs).replace(/\n/g, "<br>")}</span></div>` : ""); }
 function ordenados() { const C = (P.cartoes || []).slice(), O = Array.isArray(P.ordem) ? P.ordem : null; if (!O) return C;
   const pos = new Map(O.map((k, i) => [k, i])); return C.map((c, i) => [c, pos.has(chave(c)) ? pos.get(chave(c)) : 1e6 + i]).sort((x, y) => x[1] - y[1]).map((x) => x[0]); }
@@ -447,10 +479,10 @@ function barra() { const x = document.getElementById("acoes"); if (!x) return; c
   const st = PODE ? `<span class="sv">✓ Salvo na pauta${ult ? " · " + hora(ult) : ""}</span>` : MINHA && !LOC ? `<span class="sv">✓ Sua versão salva na conta${MINHA.em ? " · " + hora(MINHA.em) : ""}</span>` : LIMPA ? `<span class="sv lc">Versão original (limpa)</span>` : VT ? `<span class="sv lc">Versão compartilhada</span>` : "";
   const ab = BOPEN || !!BUSCA, bs = so ? "" : b("buscar", ab ? "Fechar a busca" : "Buscar por número ou ementa", IC.bus, ab ? "bon" : "");
   const md = MODOS.find((m) => m[0] === MODO) || MODOS[0], modoBt = so || !EDITA ? "" : `<button class="ab ztx modo${MODO !== "normal" ? " on" : ""}" data-acao="modo" title="Modo de ver a pauta: ${md[1]} · toque para trocar">${IC_V.modo}<span>${md[1]}</span></button>`;
-  const g1 = modoBt + bs + b("imp", "Imprimir ou salvar em PDF", IC.imp, "imp") + b("link0", "Copiar o link da versão original (sem anotações)", IC.cop) + (so ? "" : b("zoom", "Copiar o convite do Zoom da sala da reunião", ZOOM_IC, "ztx") + b("yt", "Assistir no canal da ALESC no YouTube", YT_IC)) +
+  const g1 = modoBt + bs + b("imp", "Imprimir ou salvar em PDF", IC.imp, "imp") + `<button class="ab ztx lks" data-acao="links" title="Links: Zoom, YouTube e links do documento">${IC.lnk}<span>Links</span>▾</button>` +
     b("salvar", PODE ? "Salvar: o que você marca já fica salvo na pauta" : SBC ? "Salvar a sua versão na sua conta" : "Salvar a sua versão (pede o login; cadastro gratuito)", IC.sal, PODE || (MINHA && !LOC) ? "on" : SBC ? "" : "lock") +
-      b("link1", PODE ? "Copiar o link com as anotações da equipe" : MINHA ? "Copiar o link da sua versão (com as suas alterações)" : "Copiar o link com as suas alterações (precisa salvar)", IC.lnk) + b("limpar", "Borracha: apagar todas as seleções", IC.bor) + b("reset", "Reset: voltar a pauta à versão original", IC.res, P.ordem ? "" : "lock");
-  x.innerHTML = `<span class="ag">${g1}</span>${so ? "" : `<span class="ag2"><button class="ab nvb" data-acao="nivel" title="Camada ${NIVEL + 1} de 4: ${NIVEIS[NIVEL]} · ${NDIR > 0 ? "toque para abrir mais" : "toque para fechar"}" aria-label="${NDIR > 0 ? "Abrir mais" : "Fechar"}">${NDIR > 0 ? IC.abr : IC.fec}<i class="nvd">${[0, 1, 2, 3].map((i) => `<b${i <= NIVEL ? ' class="on"' : ""}></b>`).join("")}</i></button></span>`}${ab && !so ? `<div class="bsr"><input id="busca" class="bsi" type="search" placeholder="Buscar por número (ex.: 735) ou termo da ementa" value="${e(BUSCA)}"></div>` : ""}`; }
+      b("limpar", "Borracha: apagar todas as seleções", IC.bor) + b("reset", "Reset: voltar a pauta à versão original", IC.res, P.ordem ? "" : "lock");
+  x.innerHTML = `<span class="ag">${g1}</span>${so ? "" : `<span class="ag2"><button class="ab nvb" data-acao="nivel" title="Camada ${NIVEL + 1} de 3: ${NIVEIS[NIVEL]} · ${NDIR > 0 ? "toque para abrir mais" : "toque para fechar"}" aria-label="${NDIR > 0 ? "Abrir mais" : "Fechar"}">${NDIR > 0 ? IC.abr : IC.fec}<i class="nvd">${[0, 1, 2].map((i) => `<b${i <= NIVEL ? ' class="on"' : ""}></b>`).join("")}</i></button></span>`}${ab && !so ? `<div class="bsr"><input id="busca" class="bsi" type="search" placeholder="Buscar por número (ex.: 735) ou termo da ementa" value="${e(BUSCA)}"></div>` : ""}`; }
 // Salvar (depois do login): SÓ ACRESCENTA o que foi marcado no aparelho; nunca apaga o que já está na pauta
 // (01/12/2026: um aparelho sem marcações, ao salvar, zerava as 16 marcações da CCJ — corrigido)
 async function subirLocal() { const L = LOC; if (!L) return; const srv = P.encaminhamentos || {};
@@ -495,9 +527,18 @@ function aviso(t) { document.getElementById("avs")?.remove(); const d = document
 function copiar(url, el, txt) { navigator.clipboard.writeText(txt || url).then(() => { el.classList.add("ok"); const t = el.title; el.title = "✓ Copiado"; setTimeout(() => { el.classList.remove("ok"); el.title = t; }, 1600); }, () => prompt("Copie o link:", url)); }
 function ligar() { const doc = document.getElementById("doc"), bar = doc;
   bar.addEventListener("click", async (ev) => { const b = ev.target.closest("[data-acao]"); if (!b) return; const a = b.dataset.acao, base = location.origin + location.pathname + "?c=" + encodeURIComponent(TOKEN);
-    if (a === "nivel") { NIVEL += NDIR; if (NIVEL >= 3) { NIVEL = 3; NDIR = -1; } else if (NIVEL <= 0) { NIVEL = 0; NDIR = 1; }
+    if (a === "nivel") { NIVEL += NDIR; if (NIVEL >= 2) { NIVEL = 2; NDIR = -1; } else if (NIVEL <= 0) { NIVEL = 0; NDIR = 1; }
       try { localStorage.setItem("pautaNivel:" + TOKEN, JSON.stringify({ n: NIVEL, d: NDIR })); } catch (_) {} aplicarNivel(); desenhar(); return; }
     if (a === "modo") { const i = MODOS.findIndex((m) => m[0] === MODO); MODO = MODOS[(i + 1) % MODOS.length][0]; try { localStorage.setItem("pautaModo", MODO); } catch (_) {} desenhar(); return; }
+    if (a === "links") { document.getElementById("impMenu")?.remove(); const r = b.getBoundingClientRect(), m = document.createElement("div"); m.id = "impMenu";
+      m.style.cssText = `position:fixed;z-index:200;left:${Math.max(8, Math.min(innerWidth - 250, r.left - 60))}px;top:${r.bottom + 6}px;background:#1D2226;color:#fff;border-radius:12px;padding:6px;box-shadow:0 12px 36px rgba(0,0,0,.35);font:600 12.5px Inter,system-ui,sans-serif;display:grid;gap:2px;width:240px`;
+      const tit = (t) => `<div style="font-size:9.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#A9AEB3;padding:8px 10px 2px">${t}</div>`;
+      const op = (k, t, d) => `<button data-lk="${k}" style="all:unset;cursor:pointer;padding:7px 10px;border-radius:8px">${t}<br><small style="font-weight:400;color:#A9AEB3">${d}</small></button>`;
+      const so2 = P.tipo === "resumo" && (P.cartoes || []).length === 1;
+      m.innerHTML = (so2 ? "" : tit("Reunião") + op("zoom", "Zoom", "copia o convite da sala da reunião") + op("yt", "YouTube", "assistir no canal da ALESC")) +
+        tit("Link do documento") + op("link0", "Original", "versão limpa, sem anotações") + op("link1", "Comentado", PODE ? "com as anotações da equipe" : MINHA ? "a sua versão, com as suas anotações" : "com as suas anotações (precisa salvar)");
+      document.body.appendChild(m); const fora = (e2) => { if (!m.contains(e2.target)) { m.remove(); document.removeEventListener("mousedown", fora, true); } }; setTimeout(() => document.addEventListener("mousedown", fora, true), 0);
+      m.onclick = (e2) => { const x = e2.target.closest("[data-lk]"); if (!x) return; m.remove(); document.removeEventListener("mousedown", fora, true); const f = document.createElement("button"); f.dataset.acao = x.dataset.lk; f.style.cssText = "position:absolute;width:1px;height:1px;opacity:0;pointer-events:none"; b.after(f); f.click(); setTimeout(() => f.remove(), 2000); }; return; }
     if (a === "imp") { document.getElementById("impMenu")?.remove(); const r = b.getBoundingClientRect(), m = document.createElement("div"); m.id = "impMenu";
       m.style.cssText = `position:fixed;z-index:200;left:${Math.max(8, Math.min(innerWidth - 230, r.left - 80))}px;top:${r.bottom + 6}px;background:#1D2226;color:#fff;border-radius:12px;padding:6px;box-shadow:0 12px 36px rgba(0,0,0,.35);font:600 12.5px Inter,system-ui,sans-serif;display:grid;gap:2px;width:220px`;
       const op = (k, t, d) => `<button data-imp="${k}" style="all:unset;cursor:pointer;padding:8px 10px;border-radius:8px">${t}<br><small style="font-weight:400;color:#A9AEB3">${d}</small></button>`;
@@ -532,7 +573,27 @@ function ligar() { const doc = document.getElementById("doc"), bar = doc;
     const q = ev.target.closest("[data-enc]"); if (q) { const pj = q.closest(".pj"), k = pj.dataset.k, novo = q.classList.contains("on") ? "" : q.dataset.enc;
       pj.querySelectorAll(".eb").forEach((x) => x.classList.toggle("on", x === q && !!novo)); ST_ALL.forEach(([s]) => pj.classList.toggle("st-" + s, s === novo));
       try { ENC = (await rpc("pauta_encaminhar", { p_token: TOKEN, p_item: k, p_status: novo })) || {}; } catch (_) {} desenhar(); return; }
-    const vc = ev.target.closest("[data-vco]"); if (vc) { const k = vc.closest(".pj").dataset.k; VCOM.has(k) ? VCOM.delete(k) : VCOM.add(k); desenhar(); document.querySelector(`.pj[data-k="${CSS.escape(k)}"] .vobs`)?.focus(); return; }
+    const vc = ev.target.closest("[data-vco]"); if (vc) { const k = vc.closest(".pj").dataset.k; VCOM.has(k) ? VCOM.delete(k) : VCOM.add(k); desenhar(); document.querySelector(`.pj[data-k="${CSS.escape(k)}"] [data-cnovo]`)?.focus(); return; }
+    const vb = ev.target.closest("[data-vb]"); if (vb) { const k = vb.closest(".pj").dataset.k, a = ENC[k] || {}, v = vb.dataset.vb, aberto = VSEL.get(k) === v;
+      const direto = { rj: "rejeitado", rt: "retirado", ape: "apensado" }, comSel = { ap: "aprovado", vi: "vista", dil: "diligencia" };
+      VSEL.delete(k);
+      if (direto[v]) { try { ENC = (await rpc("pauta_encaminhar", { p_token: TOKEN, p_item: k, p_status: a.s === direto[v] ? "" : direto[v] })) || {}; } catch (_) {} desenhar(); return; }
+      if (v === "vt") { if (!aberto) VSEL.set(k, "vt"); desenhar(); return; }
+      if (comSel[v] && a.s !== comSel[v]) { try { ENC = (await rpc("pauta_encaminhar", { p_token: TOKEN, p_item: k, p_status: comSel[v] })) || {}; } catch (_) {} VSEL.set(k, v); }
+      else if (!aberto) VSEL.set(k, v);
+      desenhar(); document.querySelector(`.pj[data-k="${CSS.escape(k)}"] .vsel input`)?.focus(); return; }
+    const vs = ev.target.closest("[data-vsel]"); if (vs) { const k = vs.closest(".pj").dataset.k, a = ENC[k] || {}, v = vs.dataset.v, t = vs.dataset.vsel; VSEL.delete(k);
+      if (t === "veto") { try { ENC = (await rpc("pauta_encaminhar", { p_token: TOKEN, p_item: k, p_status: a.s === v ? "" : v })) || {}; } catch (_) {} desenhar(); return; }
+      if (t === "ema") { const L = emaL(a); await salvarDet(k, { ema: v ? [...new Set(L.concat(v))] : undefined, vq: a.vq, dl: a.dl }); return; }
+      if (t === "vq") { await salvarDet(k, { ema: a.ema, vq: [...new Set((a.vq || []).concat(v))], dl: a.dl }); return; }
+      desenhar(); return; }
+    const vt0 = ev.target.closest("[data-vtag]"); if (vt0) { const k = vt0.closest(".pj").dataset.k, a = ENC[k] || {}, v = vt0.dataset.v, t = vt0.dataset.vtag;
+      if (t === "s") { try { ENC = (await rpc("pauta_encaminhar", { p_token: TOKEN, p_item: k, p_status: "" })) || {}; } catch (_) {} desenhar(); return; }
+      if (t === "ema") { const L = emaL(a).filter((x) => x !== v); await salvarDet(k, { ema: L.length ? L : undefined, vq: a.vq, dl: a.dl }); return; }
+      if (t === "vq") { await salvarDet(k, { ema: a.ema, vq: (a.vq || []).filter((x) => x !== v), dl: a.dl }); return; } }
+    const cd = ev.target.closest("[data-cdel]"); if (cd) { const k = cd.closest(".pj").dataset.k, L = coms(ENC[k] || {}); if (!confirm("Apagar este comentário?")) return; L.splice(+cd.dataset.cdel, 1);
+      try { ENC = (await rpc("pauta_observar", { p_token: TOKEN, p_item: k, p_obs: L.join("\n") })) || {}; } catch (_) {} desenhar(); return; }
+    if (ev.target.closest("[data-cadd]")) { addCom(ev.target.closest(".pj").querySelector("[data-cnovo]")); return; }
     const pr = ev.target.closest("[data-prs]"); if (pr) { ev.stopPropagation(); presencaMenu(pr, pr.dataset.prs); return; }
     const mb = ev.target.closest("button[data-mb]"); if (mb && EDITA) { const nm = mb.dataset.mb, M = JSON.parse(JSON.stringify(mbInfo())), cur = M[nm] || {};
       if (!cur.a && !cur.sub) M[nm] = { a: 1 }; else if (cur.a) { const sub = (prompt(`Quem substitui ${nm}? (deixe em branco para marcar só como ausente; Cancelar volta a presente)`, "") ?? null); if (sub === null) delete M[nm]; else if (sub.trim()) M[nm] = { sub: sub.trim() }; else M[nm] = { a: 1 }; }
@@ -575,6 +636,7 @@ function ligar() { const doc = document.getElementById("doc"), bar = doc;
     const b = ev.target.closest("[data-todos]"); if (b) { const v = b.dataset.todos === "1"; doc.querySelectorAll(".pj").forEach((x) => abrirFechar(x, v));
       doc.querySelectorAll(".gr").forEach((g) => { g.classList.toggle("gfx", !v); GFECH[v ? "delete" : "add"](g.dataset.g); }); return; }
     const g = ev.target.closest(".grph"); if (g) { const gr = g.parentElement, f = !gr.classList.contains("gfx"); gr.classList.toggle("gfx", f); GFECH[f ? "add" : "delete"](gr.dataset.g); return; }
+    if (ev.target.closest("[data-vco],.vot,.vcm")) return;
     const h = ev.target.closest(".pjh"); if (h) abrirFechar(h.parentElement, h.parentElement.classList.contains("fx")); });
   // alças: arrastar para mudar a posição do item (dentro do relator) ou do bloco do relator (mouse e toque)
   let DR = null;
@@ -595,6 +657,9 @@ function ligar() { const doc = document.getElementById("doc"), bar = doc;
   doc.addEventListener("pointerup", fimArr); doc.addEventListener("pointercancel", fimArr);
   doc.addEventListener("click", (ev) => { if (ev.target.closest(".alc")) { ev.stopPropagation(); ev.preventDefault(); } }, true);
   doc.addEventListener("keydown", (ev) => { const h = ev.target.closest(".pjh,.grph"); if (h && (ev.key === "Enter" || ev.key === " ") && ev.target === h && !ev.target.closest("input,textarea")) { ev.preventDefault(); h.click(); } });
+  async function addCom(inp) { if (!inp) return; const v = inp.value.replace(/\s+/g, " ").trim(); if (!v) return; const k = inp.closest(".pj").dataset.k, L = coms(ENC[k] || {});
+    const n = new Date(), q = n.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) + " " + n.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    L.push(q + " — " + v); try { ENC = (await rpc("pauta_observar", { p_token: TOKEN, p_item: k, p_obs: L.join("\n").slice(-2000) })) || {}; } catch (_) {} VCOM.add(k); desenhar(); document.querySelector(`.pj[data-k="${CSS.escape(k)}"] [data-cnovo]`)?.focus(); }
   // observação: salva sozinha ao parar de digitar (1,2 s) ou ao sair do campo
   const tm = new Map(); const salvarObs = async (t) => { const pj = t.closest(".pj"), k = pj.dataset.k, v = t.value; if (((ENC[k] || {}).obs || "") === v.trim()) return;
     pj.classList.add("salvando"); try { ENC = (await rpc("pauta_observar", { p_token: TOKEN, p_item: k, p_obs: v })) || {}; } catch (_) {} pj.classList.remove("salvando"); };
@@ -611,6 +676,9 @@ function ligar() { const doc = document.getElementById("doc"), bar = doc;
   doc.addEventListener("change", (ev) => { const t = ev.target.closest("[data-detx]"); if (!t) return; const k = t.closest(".pj").dataset.k, a = ENC[k] || {}, d = { ema: a.ema, vq: (a.vq || []).slice(), dl: { ...(a.dl || {}) } }, v = t.value.trim();
     if (t.dataset.detx === "vq") { if (v && !d.vq.includes(v)) d.vq.push(v); } else if (t.dataset.detx === "org") d.dl.org = v || undefined; else if (t.dataset.detx === "res") d.dl.res = v || undefined;
     salvarDet(k, d); });
+  doc.addEventListener("keydown", async (ev) => { if (ev.key !== "Enter") return; const t = ev.target;
+    if (t.matches("[data-cnovo]")) { ev.preventDefault(); addCom(t); return; }
+    if (t.matches("[data-vqx]") && t.value.trim()) { ev.preventDefault(); const k = t.closest(".pj").dataset.k, a = ENC[k] || {}; VSEL.delete(k); await salvarDet(k, { ema: a.ema, vq: [...new Set((a.vq || []).concat(t.value.trim()))], dl: a.dl }); } });
   doc.addEventListener("input", (ev) => { const t = ev.target.closest("[data-obs]"); if (!t) return; clearTimeout(tm.get(t)); tm.set(t, setTimeout(() => salvarObs(t), 1200)); });
   doc.addEventListener("focusout", (ev) => { const t = ev.target.closest("[data-obs]"); if (t) { clearTimeout(tm.get(t)); salvarObs(t); } });
   // impressão sai como quem recebe o link vê (anotações em texto, sem botões nem campos)
