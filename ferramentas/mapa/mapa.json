@@ -647,7 +647,7 @@
           "ancora": "\"Administrativo\"",
           "filhos": [
             {
-              "nome": "Controle de Recursos (Controle, Cotas, Transparência SC e Outros deputados)",
+              "nome": "Controle de Recursos (Controle, Analítico, Transparência SC e Outros deputados)",
               "status": "pronto",
               "quem": "cadastrado",
               "arquivo": "painel/gabinete.js",
@@ -687,7 +687,7 @@
                   "quem": "cadastrado"
                 },
                 {
-                  "nome": "Cotas",
+                  "nome": "Analítico (antes 'Cotas'; renomeado em 02/12/2026 — as cotas são um dos itens: valores, distribuição regional e outras análises)",
                   "status": "pronto",
                   "arquivo": "painel/gabinete-cotas.js",
                   "ancora": "painelCotas",
