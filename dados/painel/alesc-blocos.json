@@ -1,0 +1,107 @@
+{
+ "fonte": "Site da ALESC, página de cada deputado (partido atual), lido em 02/12/2026",
+ "provisorio": true,
+ "nota": "PROVISÓRIO: a composição oficial dos blocos parlamentares não está publicada no site da ALESC; por enquanto cada bancada partidária é um bloco. Trocar por 'blocos' oficiais (nome + membros) quando o gabinete informar. Usado na substituição de relator nas pautas.",
+ "blocos": [
+  {
+   "nome": "Bancada PL",
+   "membros": [
+    "Alex Brasil",
+    "Ana Campagnolo",
+    "Camilo Martins",
+    "Carlos Humberto",
+    "Ivan Naatz",
+    "Jair Miotto",
+    "Jessé Lopes",
+    "Junior Cardoso",
+    "Marcius Machado",
+    "Marcos da Rosa",
+    "Maurício Eskudlark",
+    "Maurício Peixer",
+    "Oscar Gutz",
+    "Sargento Lima"
+   ]
+  },
+  {
+   "nome": "Bancada MDB",
+   "membros": [
+    "Antídio Lunelli",
+    "Fernando Krelling",
+    "Jerry Comper",
+    "Mauro De Nadal",
+    "Tiago Zilli",
+    "Volnei Weber"
+   ]
+  },
+  {
+   "nome": "Bancada PSD",
+   "membros": [
+    "Berlanda",
+    "Julio Garcia",
+    "Mário Motta",
+    "Napoleão Bernardes"
+   ]
+  },
+  {
+   "nome": "Bancada PT",
+   "membros": [
+    "Fabiano da Luz",
+    "Luciane Carminatti",
+    "Neodi Saretta",
+    "Padre Pedro Baldissera"
+   ]
+  },
+  {
+   "nome": "Bancada PP",
+   "membros": [
+    "Altair Silva",
+    "José Milton Scheffer",
+    "Pepê Collaço"
+   ]
+  },
+  {
+   "nome": "Bancada Republicanos",
+   "membros": [
+    "Lucas Neves",
+    "Sergio Motta"
+   ]
+  },
+  {
+   "nome": "Bancada União Brasil",
+   "membros": [
+    "Dr. Vicente Caropreso",
+    "Sérgio Guimarães"
+   ]
+  },
+  {
+   "nome": "Bancada Novo",
+   "membros": [
+    "Matheus Cadorin"
+   ]
+  },
+  {
+   "nome": "Bancada PDT",
+   "membros": [
+    "Rodrigo Minotto"
+   ]
+  },
+  {
+   "nome": "Bancada PSDB",
+   "membros": [
+    "Marcos Vieira"
+   ]
+  },
+  {
+   "nome": "Bancada PSOL",
+   "membros": [
+    "Marquito"
+   ]
+  },
+  {
+   "nome": "Bancada Podemos",
+   "membros": [
+    "Paulinha"
+   ]
+  }
+ ]
+}

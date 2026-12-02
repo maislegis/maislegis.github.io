@@ -44,7 +44,7 @@ for (const r of R) { if (!r.pauta) continue;
     const P = globalThis.lerPautaTexto(txt, CONH);
     r.reuniao = P.reuniao || null; r.grupos = P.grupos;
     r.itens = P.itens.map((x) => { const id = IDX.get(`${x.tipo}|${+x.num}|${x.ano}`) || null; if (id && !RES[id]) semResumo.add(id);
-      return { n: x.n, id, g: x.g || "", ...(x.dv ? { dv: 1 } : {}), ...(id ? {} : { autor: x.autor, ementa: x.ementa.slice(0, 600) }) }; });
+      return { n: x.n, id, g: x.g || "", ...(x.dv ? { dv: 1 } : {}), ...(x.outro ? { outro: 1 } : {}), ...(id ? {} : { autor: x.autor, ementa: x.ementa.slice(0, 600) }) }; });
     if (!r.itens.length) r.semItens = 1; }
   catch (e) { r.erro = String(e.message).slice(0, 120); log(`falha na pauta de ${r.d} (${r.t.slice(0, 60)}): ${r.erro}`); } }
 // limpa do cache os PDFs que já não estão na janela

@@ -271,7 +271,7 @@ function ptrDeLeitura(L, extra) { // L: { itens:[{n,tipo,num,ano,id?,g,dv,autor,
   if ((L.itens || []).some((x) => !x.g)) grupo("");
   (L.grupos || []).forEach(grupo);
   (L.itens || []).forEach((x) => { const m = String(x.n).match(/^(\S+)\s+0*(\d+)\/(\d{4})/) || [], id = x.id !== undefined ? x.id : idx.get(`${m[1]}|${+m[2]}|${m[3]}`) || null;
-    grupo(x.g || "").itens.push({ id, n: x.n, dv: !!x.dv, autor: x.autor || "", ementa: x.ementa || "" }); });
+    grupo(x.g || "").itens.push({ id: x.outro ? null : id, n: x.n, dv: !!x.dv, outro: !!x.outro, autor: x.autor || "", ementa: x.ementa || "" }); });
   return Object.assign({ G: G.length ? G : [{ rel: "", itens: [] }] }, extra); }
 function ptrMontadorHtml() { const M = PTR.M, pa = M.tipo === "pauta", est = ptrEstruturas(), conh = ptrConh(), D = CMP_D ? new Map(ptrL().map((x) => [x.id, x])) : new Map();
   const tot = M.G.reduce((n, g) => n + g.itens.length, 0);
@@ -281,14 +281,14 @@ function ptrMontadorHtml() { const M = PTR.M, pa = M.tipo === "pauta", est = ptr
       <label class="lg">Título<input data-ptrtit value="${ptEsc(M.titulo)}" placeholder="${pa ? "Ex.: Comissão de Constituição e Justiça · 08/12/2026, 10h" : "Ex.: Projetos de saúde para a reunião com a SES"}"></label></div>
     <datalist id="ptrDeps">${conh.map((c) => `<option value="${ptEsc(c)}">`).join("")}</datalist>
     <div class="ptrgs">${M.G.map((g, gi) => `<div class="ptrg" data-gi="${gi}">${pa ? `<div class="ptrgh"><span>Relator</span><input list="ptrDeps" data-ptrrel value="${ptEsc(g.rel)}" placeholder="${gi === 0 && !g.rel ? "sem relator (ex.: requerimentos)" : "Nome do deputado"}"><button data-ptrgdel title="Tirar este relator">✕</button></div>` : ""}
-      ${g.itens.map((it, ii) => { const x = it.id && D.get(it.id); return `<div class="ptri${ptrDoGab(x) ? " dogab" : ""}" data-ii="${ii}"><b>${ptEsc(it.n)}</b><span>${ptrDoGab(x) ? `<span class="dgb">Autoria</span>` : ""}${ptEsc(x ? x.ementa : it.ementa || "")}${x ? "" : `<em> · fora do painel de Comissões</em>`}</span>${pa ? `<label class="dvc" title="Devolução de vista"><input type="checkbox" data-ptrdv${it.dv ? " checked" : ""}>vista</label>` : ""}<button data-ptridel title="Tirar">✕</button></div>`; }).join("")}
+      ${g.itens.map((it, ii) => { const x = it.id && D.get(it.id); return `<div class="ptri${ptrDoGab(x) ? " dogab" : ""}" data-ii="${ii}"><b>${ptEsc(it.n)}</b><span>${ptrDoGab(x) ? `<span class="dgb">Autoria</span>` : ""}${ptEsc(x ? x.ementa : it.ementa || "")}${x || it.outro ? "" : `<em> · fora do painel de Comissões</em>`}</span>${pa ? `<label class="dvc" title="Devolução de vista"><input type="checkbox" data-ptrdv${it.dv ? " checked" : ""}>vista</label>` : ""}<button data-ptridel title="Tirar">✕</button></div>`; }).join("")}
       <div class="ptrq"><input data-ptrq placeholder="Adicionar proposição: número (ex.: 735 ou PL 735/2026) ou termo da ementa" autocomplete="off"><div class="ptrqr"></div></div></div>`).join("")}</div>
     ${pa ? `<button class="ptrmais" data-ptrgadd>+ Relator</button>` : ""}
     <div class="ptrmb"><span>${tot} ${tot === 1 ? "matéria" : "matérias"}</span><button data-ptrfecha>Cancelar</button><button class="ok" data-ptrcria${tot ? "" : " disabled"}>Criar e copiar link</button></div></div></div>`; }
 function ptrAutoTitulo() { const M = PTR.M; if (M.tipo === "pauta" && !M.tituloEd) M.titulo = ptrTitulo(M.estrutura, M.data, M.hora); }
 async function ptrCriar() { const M = PTR.M, RES = ptrRES(), D = new Map(ptrL().map((x) => [x.id, x])), pa = M.tipo === "pauta", C = [], ids = [];
   M.G.forEach((g) => g.itens.forEach((it) => { const x = it.id && D.get(it.id);
-    const c = x ? ptCartao(x, RES[x.id]) : { n: it.n, ementa: it.ementa || "", autor: it.autor || "", tema: "", D: [["Situação", "Matéria fora do painel de Comissões (requerimento ou proposição que já saiu das comissões)."]], nota: "", com: "", fluxo: [] };
+    const c = x ? ptCartao(x, RES[x.id]) : it.outro ? { n: it.n, ementa: it.ementa || "", autor: "", tema: "", D: [], nota: "", com: "", fluxo: [], outro: 1 } : { n: it.n, ementa: it.ementa || "", autor: it.autor || "", tema: "", D: [["Situação", "Matéria fora do painel de Comissões (requerimento ou proposição que já saiu das comissões)."]], nota: "", com: "", fluxo: [] };
     if (pa && g.rel) c.grupo = "Relator: Dep. " + g.rel;
     if (pa && it.dv) { const v = ptrVista(x, g.rel); if (v) c.dv = v; else c.D.push(["Situação", "Volta à pauta com devolução de pedido de vista."]); }
     C.push(c); if (x) ids.push(x.id); }));

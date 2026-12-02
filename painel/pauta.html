@@ -196,6 +196,9 @@ span.pb{cursor:default}.pb.lkel{width:auto;height:auto;display:inline-flex;place
 @media screen and (max-width:900px){.edt1{grid-template-columns:1fr auto}.edt1 textarea{grid-column:1/-1}}
 @media print{.edtb,.edf{display:none!important}}
 .bsr{flex-basis:100%;display:flex;justify-content:flex-end}.bsr .bsi{width:100%;max-width:520px}
+.prs{display:inline-grid;place-items:center;width:28px;height:28px;margin-left:10px;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.14);color:#fff;cursor:pointer;padding:0}.prs.a{background:#C5221F;border-color:#C5221F}.prs.s{background:#3E6E9E;border-color:#3E6E9E}span.prs{cursor:default}
+.gr.gvz{opacity:.55}.grph.gvz{cursor:default;background:#9AA0A6}.gvzt{font-size:10.5px;font-weight:600;letter-spacing:.02em;text-transform:none;color:#F3F5F6}
+@media print{.prs{display:none!important}.gr.gvz{opacity:.7}}
 .atl{width:26px;height:26px;padding:0;border-radius:50%;border:1px solid #D3D7DA;background:#fff;color:#9AA0A4;font:700 12px Inter,system-ui,sans-serif;cursor:pointer;display:inline-grid;place-items:center}.atl.ok:hover,.atl.ok.on{background:#1E8E3E;border-color:#1E8E3E;color:#fff}.atl.no:hover,.atl.no.on{background:#C5221F;border-color:#C5221F;color:#fff}
 .det{display:flex;flex-wrap:wrap;align-items:center;gap:5px;width:100%;padding:7px 9px;border-radius:8px;background:#F6F7F8;margin-top:6px}.det>small{font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#6B7178;margin-right:2px}.det .eb.on2{background:#1D2226;color:#fff;border-color:#1D2226}.dsp{width:8px}
 .dti{font:400 11.5px Inter,system-ui,sans-serif;border:1px solid #C9CDD1;border-radius:999px;padding:4px 10px;min-width:150px}.dta{flex-basis:100%;font:400 11.5px Inter,system-ui,sans-serif;border:1px solid #C9CDD1;border-radius:8px;padding:6px 8px;resize:vertical}.dlres{font-size:11px;color:#3F454B;flex-basis:100%}
@@ -230,7 +233,7 @@ function emendas(L) { if (L === null || L === undefined) return "";
 const TIPO_COR = { PL: ["#E6E8EA", "#0B0F0D"], PLC: ["#C9CDD1", "#0B0F0D"], PEC: ["#A9AEB3", "#0B0F0D"], PRS: ["#8A9096", "#fff"], PDL: ["#767C82", "#fff"], MSV: ["#5E646A", "#fff"], OF: ["#4A5056", "#fff"], REQ: ["#3F454B", "#fff"] };
 // etiqueta em pé do sistema: tipo em cima, número/ano embaixo (mesma do painel de Comissões)
 function etq(n) { const m = String(n).match(/^(\S+)\s+0*(\d+)\/(\d{4})/) || [, n, "", ""], c = TIPO_COR[m[1]] || ["#33393E", "#fff"];
-  return `<span class="eto"><b style="background:${c[0]};color:${c[1]}">${e(m[1])}</b><span>${e(m[2])}/${e(m[3])}</span></span>`; }
+  return `<span class="eto"><b style="background:${c[0]};color:${c[1]}">${e(m[1])}</b><span>${m[2] ? `${e(m[2])}/${e(m[3])}` : "&nbsp;"}</span></span>`; }
 // cartão no padrão do relatório da Conjunta; na tela abre e fecha pelo cabeçalho (impressão: sempre aberto)
 // Anotações (migrações 127/128): a equipe do gabinete marca o encaminhamento na reunião, escreve observação e
 // reorganiza a ordem. O link tem duas versões: a salva (padrão) e a original limpa (?limpa=1).
@@ -280,7 +283,7 @@ const IC_LAPIS = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" st
 const IC_ALCA = '<svg viewBox="0 0 12 18" width="10" height="16" fill="currentColor"><circle cx="3" cy="3" r="1.6"/><circle cx="9" cy="3" r="1.6"/><circle cx="3" cy="9" r="1.6"/><circle cx="9" cy="9" r="1.6"/><circle cx="3" cy="15" r="1.6"/><circle cx="9" cy="15" r="1.6"/></svg>';
 const IC_ESTRELA = '<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg>';
 // ---- membros da comissão (migração 137): legenda com todos os membros, ausência e substituição (encaminhamentos._membros)
-let MEMB = [], DEPS = [];
+let MEMB = [], DEPS = [], BLOCOS = [];
 const relDe = (c) => String(c.grupo || "").replace(/^Relator:\s*(Dep\.\s*)?/i, "").trim();
 const mbInfo = () => (ENC._membros || {});
 const ausente = (nome) => { const m = mbInfo()[nome] || Object.entries(mbInfo()).find(([k]) => sem(k) === sem(nome))?.[1]; return !!(m && m.a); };
@@ -289,7 +292,28 @@ async function carregarMembros() { try { const r = await fetch("../dados/painel/
   const txt = sem([(P.reuniao && P.reuniao.t) || "", P.titulo].join(" ")), M = [];
   Object.entries(A).forEach(([com, c]) => { const chave = sem(com.replace(/^Comiss[aã]o (de |da |do |dos |das )?/i, "").split(",")[0]); if (!chave || !txt.includes(chave)) return;
     [[c.presidente, "Presidente"], [c.vice, "Vice"], ...(c.membros || []).map((n) => [n, ""])].filter(([n]) => n).forEach(([n, cg]) => M.push({ com, nome: n, cargo: cg })); });
+  try { const b = await fetch("../dados/painel/alesc-blocos.json?v=" + new Date().toISOString().slice(0, 10)); if (b.ok) BLOCOS = (await b.json()).blocos || []; } catch (_) {}
   MEMB = M; DEPS = [...new Set(Object.values(A).flatMap((c) => [c.presidente, c.vice, ...(c.membros || [])]).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt")); desenhar(); } catch (_) {} }
+// presença do relator (02/12/2026): ícone em toda faixa de relator; Presente · Ausente · Substituído (lista por bloco, o dele primeiro)
+const IC_PRS = { p: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 11l2 2 4-4"/></svg>',
+  a: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M17 9l4 4M21 9l-4 4"/></svg>',
+  s: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>' };
+function prsBtn(nome) { const au = ausente(nome), sb = substituto(nome), k = sb ? "s" : au ? "a" : "p", t = sb ? "Substituído por " + sb : au ? "Ausente" : "Presente";
+  if (EDITA) return `<button class="prs ${k}" data-prs="${e(nome)}" title="${e(t)} · toque para mudar">${IC_PRS[k]}</button>`;
+  return k === "p" ? "" : `<span class="prs ${k}" title="${e(t)}">${IC_PRS[k]}</span>`; }
+async function salvarPresenca(nome, v) { const M = JSON.parse(JSON.stringify(mbInfo())); Object.keys(M).forEach((k) => { if (sem(k) === sem(nome)) delete M[k]; }); if (v) M[nome] = v;
+  try { ENC = (await rpc("pauta_membros", { p_token: TOKEN, p_mb: M })) || ENC; } catch (_) {} desenhar(); }
+function presencaMenu(anchor, nome) { document.getElementById("prsMenu")?.remove(); const r = anchor.getBoundingClientRect(), m = document.createElement("div"); m.id = "prsMenu";
+  m.style.cssText = `position:fixed;z-index:220;left:${Math.max(8, Math.min(innerWidth - 270, r.right - 260))}px;top:${Math.min(r.bottom + 6, innerHeight - 120)}px;width:260px;max-height:${Math.max(200, innerHeight - r.bottom - 20)}px;overflow:auto;background:#1D2226;color:#fff;border-radius:12px;padding:6px;box-shadow:0 12px 36px rgba(0,0,0,.35);font:600 12.5px Inter,system-ui,sans-serif`;
+  const bt = (a, t) => `<button data-pm="${a}" style="all:unset;display:block;cursor:pointer;padding:8px 10px;border-radius:8px">${t}</button>`;
+  m.innerHTML = `<div style="font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#A9AEB3;padding:5px 8px">Dep. ${e(nome)}</div>` + bt("p", "Presente") + bt("a", "Ausente") + bt("s", "Substituído por…");
+  document.body.appendChild(m); const fecha = () => { m.remove(); document.removeEventListener("mousedown", fora, true); }, fora = (ev) => { if (!m.contains(ev.target)) fecha(); }; setTimeout(() => document.addEventListener("mousedown", fora, true), 0);
+  m.onclick = (ev) => { const b = ev.target.closest("[data-pm],[data-sub]"); if (!b) return;
+    if (b.dataset.sub !== undefined) { fecha(); salvarPresenca(nome, { sub: b.dataset.sub }); return; }
+    const a = b.dataset.pm; if (a === "p") { fecha(); salvarPresenca(nome, null); return; } if (a === "a") { fecha(); salvarPresenca(nome, { a: 1 }); return; }
+    const meu = BLOCOS.find((bl) => bl.membros.some((x) => sem(x) === sem(nome))), L = (meu ? [meu] : []).concat(BLOCOS.filter((bl) => bl !== meu));
+    m.innerHTML = `<div style="font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#A9AEB3;padding:5px 8px">Quem substitui Dep. ${e(nome)}?</div>` + (L.length ? L.map((bl) => `<div style="font-size:9.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:${bl === meu ? "#7FD18D" : "#A9AEB3"};padding:8px 10px 2px">${e(bl.nome)}${bl === meu ? " · bloco dele" : ""}</div>` +
+      bl.membros.filter((x) => sem(x) !== sem(nome)).map((x) => `<button data-sub="${e(x)}" style="all:unset;display:block;cursor:pointer;padding:6px 10px;border-radius:8px;font-weight:500">${e(x)}</button>`).join("")).join("") : `<div style="padding:8px 10px;color:#A9AEB3">Lista de blocos indisponível.</div>`); }; }
 function membrosHtml() { if (!MEMB.length) return ""; const coms = [...new Set(MEMB.map((m) => m.com))];
   return `<div class="mbl"><div class="mbh"><b>Membros da comissão${coms.length > 1 ? " (conjunta)" : ""}</b><span>${EDITA ? "toque no nome para marcar ausência ou substituição" : "presença na reunião"}</span></div>${coms.map((co) => `<div class="mbg">${coms.length > 1 ? `<small>${e(co.replace(/^Comiss[aã]o (de |da |do |dos |das )?/i, ""))}</small>` : ""}${MEMB.filter((m) => m.com === co).map((m) => { const au = ausente(m.nome), sb = substituto(m.nome);
     return `<${EDITA ? "button" : "span"} class="mbc${au ? " au" : ""}${sb ? " sb" : ""}" data-mb="${e(m.nome)}">${e(m.nome)}${m.cargo ? `<i>${m.cargo === "Presidente" ? "pres." : "vice"}</i>` : ""}${au ? `<em>ausente</em>` : sb ? `<em>→ ${e(sb)}</em>` : ""}</${EDITA ? "button" : "span"}>`; }).join("")}</div>`).join("")}${DEPS.length ? `<datalist id="dpl">${DEPS.map((d) => `<option value="${e(d)}">`).join("")}</datalist>` : ""}</div>`; }
@@ -351,13 +375,16 @@ function desenhar() { const C0 = todos(), so = P.tipo === "resumo" && C0.length 
   const blocos = []; if (achou) blocos.push({ g: "", L: C, busca: true }); else C.forEach((c) => { const g = c.grupo || ""; if (!blocos.length || blocos[blocos.length - 1].g !== g) blocos.push({ g, L: [] }); blocos[blocos.length - 1].L.push(c); });
   const cartaoB = (c, b) => cartao(c, so, num.get(c), b.busca ? (achou.includes(c) ? 1 : 0) : null);
   const cards = (achou ? `<div class="bres">${achou.length ? `${achou.length} ${achou.length === 1 ? "proposição tem" : "proposições têm"} “${e(BUSCA.trim())}” — aparecem primeiro` : `Nenhuma proposição tem “${e(BUSCA.trim())}”`}</div>` : "") +
-    blocos.map((b, ix) => b.g ? `<div class="gr${GFECH.has(b.g) ? " gfx" : ""}" data-g="${e(b.g)}"><div class="grph${ix ? " qb" : ""}" role="button" tabindex="0"><span class="rl">${/^Relator:\s*/i.test(b.g) ? (() => { const nm = b.g.replace(/^Relator:\s*(Dep\.\s*)?/i, ""), au = ausente(nm), sb = substituto(nm); return `<em>Relator${au && !sb ? " · ausente" : sb ? " · substituído por " + e(sb) : ""}</em><b${au && !sb ? ' class="rau"' : ""}>${e(b.g.replace(/^Relator:\s*/i, ""))}</b>`; })() : `<b>${e(b.g)}</b>`}</span><small>${progresso(b.L, false)}${EDITA && !so && !achou ? `<span class="alc" data-arr="gr" title="Arraste para mudar a posição do relator">${IC_ALCA}</span>` : ""}<i>›</i></small></div>${b.L.map((c) => cartaoB(c, b)).join("")}${achou ? "" : xaddHtml(b.g)}</div>` : b.L.map((c) => cartaoB(c, b)).join("")).join("") +
-    (achou || so || blocos.some((b) => b.g) ? "" : xaddHtml(""));
+    blocos.map((b, ix) => b.g ? `<div class="gr${GFECH.has(b.g) ? " gfx" : ""}" data-g="${e(b.g)}"><div class="grph${ix ? " qb" : ""}" role="button" tabindex="0"><span class="rl">${/^Relator:\s*/i.test(b.g) ? (() => { const nm = b.g.replace(/^Relator:\s*(Dep\.\s*)?/i, ""), au = ausente(nm), sb = substituto(nm); return `<em>Relator${au && !sb ? " · ausente" : sb ? " · substituído por " + e(sb) : ""}</em><b${au && !sb ? ' class="rau"' : ""}>${e(b.g.replace(/^Relator:\s*/i, ""))}</b>`; })() : `<b>${e(b.g)}</b>`}</span><small>${progresso(b.L, false)}${/^Relator:/i.test(b.g) && !so ? prsBtn(b.g.replace(/^Relator:\s*(Dep\.\s*)?/i, "")) : ""}${EDITA && !so && !achou ? `<span class="alc" data-arr="gr" title="Arraste para mudar a posição do relator">${IC_ALCA}</span>` : ""}<i>›</i></small></div>${b.L.map((c) => cartaoB(c, b)).join("")}${achou ? "" : xaddHtml(b.g)}</div>` : b.L.map((c) => cartaoB(c, b)).join("")).join("") +
+    (achou || so || blocos.some((b) => b.g) ? "" : xaddHtml("")) +
+    (achou || so || !blocos.some((b) => /^Relator:/i.test(b.g)) ? "" : (() => { const tem = new Set(blocos.map((b) => sem(b.g.replace(/^Relator:\s*(Dep\.\s*)?/i, ""))));
+      return [...new Map(MEMB.filter((m) => !tem.has(sem(m.nome))).map((m) => [sem(m.nome), m])).values()].map((m) => { const au = ausente(m.nome), sb = substituto(m.nome);
+        return `<div class="gr gvz"><div class="grph gvz"><span class="rl"><em>Relator${au && !sb ? " · ausente" : sb ? " · substituído por " + e(sb) : ""}${m.cargo ? " · " + m.cargo.toLowerCase() : ""}</em><b${au && !sb ? ' class="rau"' : ""}>Dep. ${e(m.nome)}</b></span><small><span class="gvzt">sem matérias nesta pauta</span>${prsBtn(m.nome)}</small></div></div>`; }).join(""); })());
   const sub0 = String(P.subtitulo || "").split(/(?<=\.)\s/)[0], sub = sub0.length <= 90 ? sub0 : ""; // só a identificação curta da reunião
   document.getElementById("doc").innerHTML = `<div class="agua"><span>+LEGIS</span></div>
   <div class="cab"><div><div class="wm">${LOGO_ML}</div><div class="wms">Gabinete · Processo legislativo</div></div><div class="meta"><b>Gabinete do dep. ${e(P.parlamentar)}</b><br>gerado em ${br(P.gerado)} · fonte: e-Legis (ALESC)</div></div><div class="regra"></div>
   <div class="tit">${e(P.titulo)}</div>${sub ? `<div class="sub">${e(sub)}</div>` : ""}
-  ${so ? `<div class="sec1">Resumo</div>` : `<div class="topo"><span class="tgl"></span></div>`}${so ? "" : progresso(C0, true)}<div id="acoes" class="acoes"></div>${so ? "" : membrosHtml()}${cards}${notasHtml()}${so ? "" : `<div class="legf"><b>Legenda das comissões</b><span><span class="cm ok">CCJ ✓</span> já deu parecer</span><span><span class="cm at">CCJ</span> está nesta comissão</span><span><span class="cm">CCJ</span> ainda vai</span></div>`}
+  ${so ? `<div class="sec1">Resumo</div>` : `<div class="topo"><span class="tgl"></span></div>`}${so ? "" : progresso(C0, true)}<div id="acoes" class="acoes"></div>${cards}${notasHtml()}${so ? "" : `<div class="legf"><b>Legenda das comissões</b><span><span class="cm ok">CCJ ✓</span> já deu parecer</span><span><span class="cm at">CCJ</span> está nesta comissão</span><span><span class="cm">CCJ</span> ainda vai</span></div>`}
   <div class="pagfoot"><span><b>+LEGIS</b> · documento gerado pelo app · fonte: e-Legis (ALESC), exposições de motivos e emendas apresentadas</span><span>${br(P.gerado)}</span></div>`;
   encResumo(); barra(); document.body.dataset.pronto = "1"; }
 // Quem abre o link mexe à vontade sem entrar (marca, anota, reordena, favorita): fica guardado só neste aparelho.
@@ -393,7 +420,7 @@ function barra() { const x = document.getElementById("acoes"); if (!x) return; c
   const g1 = bs + b("imp", "Imprimir ou salvar em PDF", IC.imp, "imp") + b("link0", "Copiar o link da versão original (sem anotações)", IC.cop) + (so ? "" : b("zoom", "Copiar o convite do Zoom da sala da reunião", ZOOM_IC, "ztx") + b("yt", "Assistir no canal da ALESC no YouTube", YT_IC)) +
     b("salvar", PODE ? "Salvar: o que você marca já fica salvo na pauta" : SBC ? "Salvar a sua versão na sua conta" : "Salvar a sua versão (pede o login; cadastro gratuito)", IC.sal, PODE || (MINHA && !LOC) ? "on" : SBC ? "" : "lock") +
       b("link1", PODE ? "Copiar o link com as anotações da equipe" : MINHA ? "Copiar o link da sua versão (com as suas alterações)" : "Copiar o link com as suas alterações (precisa salvar)", IC.lnk) + b("limpar", "Borracha: apagar todas as seleções", IC.bor) + b("reset", "Reset: voltar a pauta à versão original", IC.res, P.ordem ? "" : "lock");
-  x.innerHTML = `${st}<span class="ag">${g1}</span>${so ? "" : `<span class="ag2"><button class="ab" data-todos="1" title="Abrir todos" aria-label="Abrir todos">${IC.abr}</button><button class="ab" data-todos="0" title="Fechar todos" aria-label="Fechar todos">${IC.fec}</button></span>`}${ab && !so ? `<div class="bsr"><input id="busca" class="bsi" type="search" placeholder="Buscar por número (ex.: 735) ou termo da ementa" value="${e(BUSCA)}"></div>` : ""}`; }
+  x.innerHTML = `<span class="ag">${g1}</span>${so ? "" : `<span class="ag2"><button class="ab" data-todos="1" title="Abrir todos" aria-label="Abrir todos">${IC.abr}</button><button class="ab" data-todos="0" title="Fechar todos" aria-label="Fechar todos">${IC.fec}</button></span>`}${ab && !so ? `<div class="bsr"><input id="busca" class="bsi" type="search" placeholder="Buscar por número (ex.: 735) ou termo da ementa" value="${e(BUSCA)}"></div>` : ""}`; }
 // Salvar (depois do login): SÓ ACRESCENTA o que foi marcado no aparelho; nunca apaga o que já está na pauta
 // (01/12/2026: um aparelho sem marcações, ao salvar, zerava as 16 marcações da CCJ — corrigido)
 async function subirLocal() { const L = LOC; if (!L) return; const srv = P.encaminhamentos || {};
@@ -440,9 +467,15 @@ function ligar() { const doc = document.getElementById("doc"), bar = doc;
   bar.addEventListener("click", async (ev) => { const b = ev.target.closest("[data-acao]"); if (!b) return; const a = b.dataset.acao, base = location.origin + location.pathname + "?c=" + encodeURIComponent(TOKEN);
     if (a === "imp") { document.getElementById("impMenu")?.remove(); const r = b.getBoundingClientRect(), m = document.createElement("div"); m.id = "impMenu";
       m.style.cssText = `position:fixed;z-index:200;left:${Math.max(8, Math.min(innerWidth - 230, r.left - 80))}px;top:${r.bottom + 6}px;background:#1D2226;color:#fff;border-radius:12px;padding:6px;box-shadow:0 12px 36px rgba(0,0,0,.35);font:600 12.5px Inter,system-ui,sans-serif;display:grid;gap:2px;width:220px`;
-      m.innerHTML = `<button data-imp="c" style="all:unset;cursor:pointer;padding:8px 10px;border-radius:8px">Completo<br><small style="font-weight:400;color:#A9AEB3">tudo: resumos, tópicos, emendas e anotações</small></button><button data-imp="s" style="all:unset;cursor:pointer;padding:8px 10px;border-radius:8px">Simplificado<br><small style="font-weight:400;color:#A9AEB3">itens abertos só com ementa, situação, observação e comissões</small></button>`;
+      const op = (k, t, d) => `<button data-imp="${k}" style="all:unset;cursor:pointer;padding:8px 10px;border-radius:8px">${t}<br><small style="font-weight:400;color:#A9AEB3">${d}</small></button>`;
+      m.innerHTML = op("c", "Completo", "tudo: resumos, tópicos, emendas e anotações") + op("s", "Simplificado", "itens abertos só com ementa, situação, observação e comissões") + `<div style="height:1px;background:rgba(255,255,255,.12);margin:4px 6px"></div>` +
+        op("o", "Original", "versão limpa, sem anotações: relatorias, ementas e comissões") + op("oc", "Original completa", "versão limpa, sem anotações, com os resumos abertos");
       document.body.appendChild(m); const fora = (e2) => { if (!m.contains(e2.target)) { m.remove(); document.removeEventListener("mousedown", fora, true); } }; setTimeout(() => document.addEventListener("mousedown", fora, true), 0);
-      m.onclick = (e2) => { const x = e2.target.closest("[data-imp]"); if (!x) return; m.remove(); document.removeEventListener("mousedown", fora, true); document.body.classList.toggle("simp", x.dataset.imp === "s"); setTimeout(() => print(), 50); };
+      m.onclick = (e2) => { const x = e2.target.closest("[data-imp]"); if (!x) return; m.remove(); document.removeEventListener("mousedown", fora, true); const k = x.dataset.imp;
+        document.body.classList.toggle("simp", k === "s" || k === "o");
+        if (k === "o" || k === "oc") { const e0 = ENC, o0 = P.ordem, x0 = P.extras; ENC = {}; P.ordem = null; P.extras = null; desenhar();   // versão limpa, sem anotações
+          addEventListener("afterprint", () => { ENC = e0; P.ordem = o0; P.extras = x0; desenhar(); }, { once: true }); }
+        setTimeout(() => print(), 80); };
       addEventListener("afterprint", () => document.body.classList.remove("simp"), { once: true }); return; }
     if (a === "reset") { if (!P.ordem) { alert("A pauta já está na ordem original."); return; }
       if (!confirm("Deseja resetar a pauta à versão original?\n\nOs itens e os relatores voltam à ordem em que a pauta foi gerada. As seleções e observações continuam.")) return;
@@ -466,6 +499,7 @@ function ligar() { const doc = document.getElementById("doc"), bar = doc;
     const q = ev.target.closest("[data-enc]"); if (q) { const pj = q.closest(".pj"), k = pj.dataset.k, novo = q.classList.contains("on") ? "" : q.dataset.enc;
       pj.querySelectorAll(".eb").forEach((x) => x.classList.toggle("on", x === q && !!novo)); ST_ALL.forEach(([s]) => pj.classList.toggle("st-" + s, s === novo));
       try { ENC = (await rpc("pauta_encaminhar", { p_token: TOKEN, p_item: k, p_status: novo })) || {}; } catch (_) {} desenhar(); return; }
+    const pr = ev.target.closest("[data-prs]"); if (pr) { ev.stopPropagation(); presencaMenu(pr, pr.dataset.prs); return; }
     const mb = ev.target.closest("button[data-mb]"); if (mb && EDITA) { const nm = mb.dataset.mb, M = JSON.parse(JSON.stringify(mbInfo())), cur = M[nm] || {};
       if (!cur.a && !cur.sub) M[nm] = { a: 1 }; else if (cur.a) { const sub = (prompt(`Quem substitui ${nm}? (deixe em branco para marcar só como ausente; Cancelar volta a presente)`, "") ?? null); if (sub === null) delete M[nm]; else if (sub.trim()) M[nm] = { sub: sub.trim() }; else M[nm] = { a: 1 }; }
       else delete M[nm];

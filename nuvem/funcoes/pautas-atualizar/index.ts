@@ -32,7 +32,7 @@ async function ler() {
     try { const buf = new Uint8Array(await (await pegar(r.pauta.u)).arrayBuffer()), doc = await getDocumentProxy(buf); let txt = "";
       for (let i = 1; i <= doc.numPages; i++) { const tc = await (await doc.getPage(i)).getTextContent(); txt += tc.items.map((x: any) => x.str + (x.hasEOL ? "\n" : "")).join("") + "\n"; }
       const P = lerPautaTexto(txt, []); r.reuniao = P.reuniao || null; r.grupos = P.grupos;
-      r.itens = P.itens.map((x: any) => ({ n: x.n, g: x.g || "", ...(x.dv ? { dv: 1 } : {}), autor: x.autor, ementa: String(x.ementa || "").slice(0, 600) })); if (!r.itens.length) r.semItens = 1; }
+      r.itens = P.itens.map((x: any) => ({ n: x.n, g: x.g || "", ...(x.dv ? { dv: 1 } : {}), ...(x.outro ? { outro: 1 } : {}), autor: x.autor, ementa: String(x.ementa || "").slice(0, 600) })); if (!r.itens.length) r.semItens = 1; }
     catch (e) { r.erro = String((e as Error).message).slice(0, 120); } }));
   return { fonte: "ALESC — agenda das comissões e PDF de cada pauta (leitura sob demanda)", gerado: new Date().toISOString(), de: dia(hoje), ate: dia(ate), R, aoVivo: 1 };
 }
