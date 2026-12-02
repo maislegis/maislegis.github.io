@@ -1,5 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#101214"/>
-  <rect x="0.5" y="0.5" width="63" height="63" rx="13.5" fill="none" stroke="#2B2F33"/>
-  <text x="32" y="43" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="30" font-weight="800" text-anchor="middle"><tspan fill="#34E84A">S</tspan><tspan fill="#F2F4F5">L</tspan></text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#101820"/><g transform="translate(-95 80) scale(0.95)"><path d="M467,43 L459,50 L410,158 L407,167 L393,196 L391,203 L380,226 L378,233 L368,254 L342,318 L342,322 L344,325 L349,317 L353,305 L395,206Z M449,42 L410,42 L404,43 L386,50 L377,57 L363,75 L331,146 L325,156 L216,156 L208,158 L198,163 L183,178 L159,225 L160,227 L181,227 L182,226 L224,226 L225,227 L226,226 L243,226 L244,227 L247,226 L259,226 L260,227 L291,226 L292,227 L293,226 L299,228 L256,324 L256,327 L306,327 L319,323 L324,320 L331,313 L341,292 L345,280 L383,191 L445,54Z" fill="#FFFFFF" fill-rule="evenodd"/><path d="M547,42 L470,42 L468,43 L419,156 L410,174 L409,179 L390,220 L346,326 L554,326 L541,312 L535,295 L535,276 L541,257 L532,257 L531,256 L530,257 L456,257 L455,256 L460,242 L474,213 L477,204 L548,46Z" fill="#39E653" fill-rule="evenodd"/></g></svg>

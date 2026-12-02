@@ -38,7 +38,7 @@ async function piExcel() { if (!window.ExcelJS) await new Promise((ok, er) => { 
 async function montarPlanilhaInd(T) {
   await piExcel();
   const L = T.L, g = regrasInd(T), c = T.cota || {}, it = L ? AD.itens.filter((x) => x.lista_id === L.id && cheia(x)) : [];
-  const wb = new ExcelJS.Workbook(); wb.creator = "SimulaLEGIS"; wb.calcProperties.fullCalcOnLoad = true;
+  const wb = new ExcelJS.Workbook(); wb.creator = "+LEGIS"; wb.calcProperties.fullCalcOnLoad = true;
   const ESC = "FF1D2226", MUT = "FF6E767D", BD = "FFDEE2E5", SF = "FFF1F3F4", TL = "FFF8F9FA", OR = "FFE8822A", VD = "FF1FA845", AZ = "FF3D7BFF", AM = "FFFFF8DB";
   const fill = (x) => ({ type: "pattern", pattern: "solid", fgColor: { argb: x } }), fino = { style: "thin", color: { argb: BD } }, R$ = '"R$" #,##0.00', R0 = '"R$" #,##0', PCT = "0%";
   const N = Math.max(g.max || 0, it.length + 20, 30), r0 = PI_R0, r1 = r0 + N - 1, ano = IND.ano, tit = `${T.nome} · ${ano}`, FN = `Indicação ${T.cota ? ({ AN: "LOA", "0,55": "0,55%", EX: "Excesso" }[T.cota.t] || "") : ""} ${ano}`.replace(/\s+/g, " ");
@@ -134,7 +134,7 @@ async function montarPlanilhaInd(T) {
   const bar = (p, n = 20) => `REPT("█",ROUND(MAX(0,MIN(1,${p}))*${n},0))&REPT("░",${n}-ROUND(MAX(0,MIN(1,${p}))*${n},0))`;
   const cel = (r, c2, v, f, font) => { const x = pn.getCell(r, c2); x.value = v; if (f) x.numFmt = f; if (font) x.font = font; return x; };
   const titulo = (r, t, sub) => { pn.mergeCells(r, 2, r, 8); cel(r, 2, t, null, { size: 12, bold: true, color: { argb: ESC } }).border = { bottom: { style: "medium", color: { argb: ESC } } }; if (sub) { pn.mergeCells(r + 1, 2, r + 1, 8); cel(r + 1, 2, sub, null, { size: 9, italic: true, color: { argb: MUT } }); } };
-  pn.mergeCells("B2:H2"); cel(2, 2, "SimulaLEGIS · Gabinete · Painel de recursos", null, { size: 9, bold: true, color: { argb: MUT } });
+  pn.mergeCells("B2:H2"); cel(2, 2, "+LEGIS · Gabinete · Painel de recursos", null, { size: 9, bold: true, color: { argb: MUT } });
   pn.mergeCells("B3:H3"); cel(3, 2, `${PARL.u || ""} · ${PARL.p || ""}`, null, { size: 22, bold: true, color: { argb: ESC } });
   pn.mergeCells("B4:H4"); cel(4, 2, `${PI_HIST} (portal da SEF${META.coletado_em ? ", coleta de " + new Date(META.coletado_em).toLocaleDateString("pt-BR") : ""}) + ${FN} (aba Indicação). A área das emendas antigas sem ligação com a planilha do gabinete é estimada pelo objeto.`, null, { size: 9, italic: true, color: { argb: MUT } });
   titulo(6, "Filtros", "Escolha nas células amarelas; tudo abaixo (e o mapa, no Google Planilhas) muda junto.");

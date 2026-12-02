@@ -493,11 +493,11 @@ function montarImpressaoDuelo(desafio, nomeDesafiante) {
       </div>`).join("");
   }
   return `
-    <div class="di-agua"><span><b>Simula</b>LEGIS</span></div>
+    <div class="di-agua"><span><b>+LEGIS</b></span></div>
     <div class="di-conteudo">
       <div class="di-cab">
         <div class="di-marca">
-          <div class="di-wm"><b>Simula</b><span>LEGIS</span></div>
+          <div class="di-wm">${LOGO_ML}</div>
           <div class="di-wmsub">Simulador Eleitoral Legislativo 2026</div>
         </div>
         <div class="di-meta"><b>${nomeEstado}</b> · Duelo 1×1 "${desafio.nome}"${desafio.codigo ? ` · ${desafio.codigo}` : ""}<br>${meuNome} × ${nomeDesafiante} · selado em ${dataTxt}</div>
@@ -517,7 +517,7 @@ function montarImpressaoDuelo(desafio, nomeDesafiante) {
         <span><b>P·V / P·R</b>&nbsp;= pontos de ${meuNome.split(" ")[0]} e de ${nomeDesafiante.split(" ")[0]} (acerto de eleição + proximidade de votos)</span>
       </div>
       ${docRodape()}
-      <div class="di-pagfoot"><span><b>Simula</b>LEGIS · documento gerado pelo app</span><span>${dataTxt} ${horaTxt}</span></div>
+      <div class="di-pagfoot"><span><b>+LEGIS</b> · documento gerado pelo app</span><span>${dataTxt} ${horaTxt}</span></div>
     </div>`;
 }
 
@@ -530,11 +530,11 @@ function montarDocumentoImpresso(cargosParaGerar, op) {
   const nomeAutor = op.anonimo ? "" : (pcState.perfil && pcState.perfil.nome) || "";
   const ordemLabel = ({ crescente: "votos em ordem crescente", decrescente: "votos em ordem decrescente" })[op.ordenacao] || "eleitos primeiro";
   return `
-    <div class="di-agua"><span><b>Simula</b>LEGIS</span></div>
+    <div class="di-agua"><span><b>+LEGIS</b></span></div>
     <div class="di-conteudo">
       <div class="di-cab">
         <div class="di-marca">
-          <div class="di-wm"><b>Simula</b><span>LEGIS</span></div>
+          <div class="di-wm">${LOGO_ML}</div>
           <div class="di-wmsub">Simulador Eleitoral Legislativo 2026</div>
         </div>
         <div class="di-meta"><b>${nomeEstado}</b>${nomeAutor ? ` · Lista de ${nomeAutor}` : ""}<br>gerada em ${dataTxt} · ${ordemLabel}</div>
@@ -544,7 +544,7 @@ function montarDocumentoImpresso(cargosParaGerar, op) {
       ${cargosParaGerar.map((c, i) => `<div class="di-cargo-bloco${i > 0 ? " di-quebra" : ""}">${montarSecaoImpressaoCargo(c, op)}</div>`).join("")}
       ${op.registrar ? docRegistro(dataTxt, horaTxt, op.anonimo) : ""}
       ${docRodape()}
-      <div class="di-pagfoot"><span><b>Simula</b>LEGIS · documento gerado pelo app</span><span>${dataTxt} ${horaTxt}</span></div>
+      <div class="di-pagfoot"><span><b>+LEGIS</b> · documento gerado pelo app</span><span>${dataTxt} ${horaTxt}</span></div>
     </div>`;
 }
 

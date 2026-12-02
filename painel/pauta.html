@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pauta · SimulaLEGIS</title>
+<title>Pauta · +LEGIS</title>
 <meta name="robots" content="noindex">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -192,7 +192,9 @@ span.pb{cursor:default}.pb.lkel{width:auto;height:auto;display:inline-flex;place
 <body>
 
 <div class="doc" id="doc"><div class="vazio">Carregando…</div></div>
-<script src="zoom-salas.js?cb=1"></script>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<script src="../marca/logo.js?cb=2"></script>
+<script src="zoom-salas.js?cb=2"></script>
 <script>
 const SB = "https://uxqxhvzeptuedyggwguh.supabase.co", KEY = "sb_publishable_51xruPXb33u2lkXFuw1jjQ_fK4N-wph";
 const TOKEN = new URLSearchParams(location.search).get("c") || "";
@@ -284,7 +286,7 @@ function notasHtml() { if (LIMPA) return ""; const L = (P.notas || []).slice();
 function desenhar() { const C0 = todos(), so = P.tipo === "resumo" && C0.length === 1;
   const q = sem(BUSCA).trim(), achou = q ? C0.filter((c) => texto(c).includes(q)) : null;
   const C = achou ? achou.concat(C0.filter((c) => !achou.includes(c))) : C0, num = new Map(C0.map((c, i) => [c, i + 1]));
-  document.title = (so ? C[0].n + " · " : "") + P.titulo + (LIMPA ? " (original)" : "") + " · SimulaLEGIS";
+  document.title = (so ? C[0].n + " · " : "") + P.titulo + (LIMPA ? " (original)" : "") + " · +LEGIS";
   // grupos (relator) em blocos que abrem e fecham; cada bloco é uma sequência contínua de itens do mesmo grupo
   const blocos = []; if (achou) blocos.push({ g: "", L: C, busca: true }); else C.forEach((c) => { const g = c.grupo || ""; if (!blocos.length || blocos[blocos.length - 1].g !== g) blocos.push({ g, L: [] }); blocos[blocos.length - 1].L.push(c); });
   const cartaoB = (c, b) => cartao(c, so, num.get(c), b.busca ? (achou.includes(c) ? 1 : 0) : null);
@@ -292,11 +294,11 @@ function desenhar() { const C0 = todos(), so = P.tipo === "resumo" && C0.length 
     blocos.map((b, ix) => b.g ? `<div class="gr${GFECH.has(b.g) ? " gfx" : ""}" data-g="${e(b.g)}"><div class="grph${ix ? " qb" : ""}" role="button" tabindex="0"><span class="rl">${/^Relator:\s*/i.test(b.g) ? `<em>Relator</em><b>${e(b.g.replace(/^Relator:\s*/i, ""))}</b>` : `<b>${e(b.g)}</b>`}</span><small>${progresso(b.L, false)}${EDITA && !so && !achou ? `<span class="alc" data-arr="gr" title="Arraste para mudar a posição do relator">${IC_ALCA}</span>` : ""}<i>›</i></small></div>${b.L.map((c) => cartaoB(c, b)).join("")}${achou ? "" : xaddHtml(b.g)}</div>` : b.L.map((c) => cartaoB(c, b)).join("")).join("") +
     (achou || so || blocos.some((b) => b.g) ? "" : xaddHtml(""));
   const sub0 = String(P.subtitulo || "").split(/(?<=\.)\s/)[0], sub = sub0.length <= 90 ? sub0 : ""; // só a identificação curta da reunião
-  document.getElementById("doc").innerHTML = `<div class="agua"><span>SimulaLEGIS</span></div>
-  <div class="cab"><div><div class="wm">Simula<span>LEGIS</span></div><div class="wms">Gabinete · Processo legislativo</div></div><div class="meta"><b>Gabinete do dep. ${e(P.parlamentar)}</b><br>gerado em ${br(P.gerado)} · fonte: e-Legis (ALESC)</div></div><div class="regra"></div>
+  document.getElementById("doc").innerHTML = `<div class="agua"><span>+LEGIS</span></div>
+  <div class="cab"><div><div class="wm">${LOGO_ML}</div><div class="wms">Gabinete · Processo legislativo</div></div><div class="meta"><b>Gabinete do dep. ${e(P.parlamentar)}</b><br>gerado em ${br(P.gerado)} · fonte: e-Legis (ALESC)</div></div><div class="regra"></div>
   <div class="tit">${e(P.titulo)}</div>${sub ? `<div class="sub">${e(sub)}</div>` : ""}
   ${so ? `<div class="sec1">Resumo</div>` : `<div class="topo"><span class="tgl"></span></div>`}${so ? "" : progresso(C0, true)}<div id="acoes" class="acoes"></div>${cards}${notasHtml()}${so ? "" : `<div class="legf"><b>Legenda das comissões</b><span><span class="cm ok">CCJ ✓</span> já deu parecer</span><span><span class="cm at">CCJ</span> está nesta comissão</span><span><span class="cm">CCJ</span> ainda vai</span></div>`}
-  <div class="pagfoot"><span><b>Simula</b>LEGIS · documento gerado pelo app · fonte: e-Legis (ALESC), exposições de motivos e emendas apresentadas</span><span>${br(P.gerado)}</span></div>`;
+  <div class="pagfoot"><span><b>+LEGIS</b> · documento gerado pelo app · fonte: e-Legis (ALESC), exposições de motivos e emendas apresentadas</span><span>${br(P.gerado)}</span></div>`;
   encResumo(); barra(); document.body.dataset.pronto = "1"; }
 // Quem abre o link mexe à vontade sem entrar (marca, anota, reordena, favorita): fica guardado só neste aparelho.
 // "Salvar" pede o login; se a pessoa for da equipe do gabinete, as anotações sobem para a pauta (e quem abre o link vê).

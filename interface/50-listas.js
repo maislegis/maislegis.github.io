@@ -314,7 +314,7 @@ function gerarImagemCedulaResumo({ nomeExibido, cargosEleitos, codigo, cargosCom
   fundo.addColorStop(0, "#1B1E22"); fundo.addColorStop(0.52, "#101214"); fundo.addColorStop(1, "#0C0E10");
   ctx.fillStyle = fundo; ctx.fillRect(0, 0, W, H);
 
-  // Wordmark SimulaLEGIS (decisão 20/08/2026): "Simula" verde vivo +
+  // Wordmark +LEGIS (decisão 20/08/2026): "Simula" verde vivo +
   // "LEGIS" branco — mesma marca do cabeçalho do fluxo de acesso.
   ctx.font = "800 40px Inter, sans-serif";
   const wSim = ctx.measureText("Simula").width, wLeg = ctx.measureText("LEGIS").width;

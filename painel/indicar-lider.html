@@ -221,6 +221,8 @@ textarea.ed.jx{min-height:58px;resize:none;overflow:hidden}
 .ijm{display:inline-block;align-self:flex-start;background:none;border:0;padding:0;margin:2px 8px 0;font:600 11px Inter,sans-serif;color:#2F5D8A;cursor:pointer}
 </style></head><body><main id="app"></main>
 <datalist id="muns"></datalist>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<script src="../marca/logo.js?cb=2"></script>
 <script>
 // Indicação de emendas por link (20/11/2026): página PÚBLICA, sem login. O gabinete manda indicar-lider.html?t=TOKEN
 // a um líder (ou a uma pessoa só). Tudo passa pelas funções link_abrir / link_salvar / link_enviar (migração 103),
@@ -360,13 +362,13 @@ ${css}
 .tot{display:flex;justify-content:space-between;font-weight:800;font-size:11px;padding:8px 2px;border-top:1.5px solid #A9AEB3;margin-top:2px}.tot b{color:#1FA83A}
 .em.mk{background:color-mix(in srgb,var(--mkf) 45%,#fff);box-shadow:inset 3px 0 0 var(--mk);padding-left:8px;border-radius:2px}.et{font-size:7.5px;font-weight:700;border-radius:999px;padding:2px 8px;white-space:nowrap}.rc{color:#B3261E;font-weight:600}
 .pagfoot{display:flex;justify-content:space-between;font-size:7.5px;color:#9AA0A4;border-top:.5px solid #DCDFE2;margin-top:16px;padding-top:6px}
-</style></head><body><div class="agua"><span>SimulaLEGIS</span></div>
-<div class="cab"><div><div class="wm">Simula<span>LEGIS</span></div><div class="wms">${esc(org || "Gabinete")} · Indicação de emendas</div></div><div class="meta"><b>${esc(L.nome)}</b><br>gerado em ${dt} às ${hr}</div></div><div class="regra"></div>
+</style></head><body><div class="agua"><span>+LEGIS</span></div>
+<div class="cab"><div><div class="wm">${LOGO_ML}</div><div class="wms">${esc(org || "Gabinete")} · Indicação de emendas</div></div><div class="meta"><b>${esc(L.nome)}</b><br>gerado em ${dt} às ${hr}</div></div><div class="regra"></div>
 <div class="tit">${esc(tit)} · ${esc(L.nome)}</div><div class="sub">${prazoTx()} · ${IT.length} ${IT.length === 1 ? "emenda" : "emendas"}${L.enviado_em ? " · enviado ao gabinete em " + new Date(L.enviado_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : " · ainda não enviado ao gabinete"}</div>
 ${quadroLider()}
 <div class="st">Emendas</div>${lin}
 <div class="tot"><span>Total · ${IT.length} ${IT.length === 1 ? "emenda" : "emendas"}</span><b>${brl(IT.reduce((t, x) => t + (+x.valor || 0), 0))}</b></div>
-<div class="pagfoot"><span><b>Simula</b>LEGIS · documento gerado pelo app · indicação de emendas</span><span>${dt} ${hr}</span></div>
+<div class="pagfoot"><span><b>+LEGIS</b> · documento gerado pelo app · indicação de emendas</span><span>${dt} ${hr}</span></div>
 <script>document.fonts.ready.then(()=>setTimeout(()=>print(),300))<\/script></body></html>`); w.document.close(); }
 // visualização em tabela (28/11/2026): uma linha por emenda, com o objeto (abre a escolha do Portfólio), a justificativa
 // editável e os botões ✓ ✕ comentar; o recado do gabinete aparece embaixo do objeto. Os cartões continuam como antes.

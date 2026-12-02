@@ -85,7 +85,7 @@ body.arr{ user-select:none; -webkit-user-select:none; cursor:grabbing; }
   .regras{ display:none; } .rod{ font-size:11px; }
 }
 </style></head><body><div class="pg">
-<div class="olho">SimulaLEGIS · ALESC · legislatura 2027–2031</div>
+<div class="olho">+LEGIS · ALESC · legislatura 2027–2031</div>
 <h1>Calculadora das comissões.</h1>
 <p class="lead">Quantas vagas cada bancada ou bloco teria nas 24 comissões permanentes (4 de 9 membros e 20 de 7). Arraste a etiqueta de um partido para outra linha da tabela. Enquanto você arrasta, a linha fica verde se cabe ou vermelha se não cabe, e a barra e o aviso de baixo mostram como ficariam os assentos. Para criar um bloco, solte um partido sobre outro. Para tirar do bloco, solte na <b>Minoria</b>; para desfazer o bloco inteiro, arraste pelo símbolo no começo da linha.</p>
 <div class="card">
@@ -103,8 +103,10 @@ body.arr{ user-select:none; -webkit-user-select:none; cursor:grabbing; }
   <div><b>Bloco em formação</b>Partidos juntos que ainda não somam 5 ficam tracejados: até completar 5, contam como minoria.</div>
   <div><b>Conta das vagas</b>Deputados ÷ quociente, parte inteira e as maiores frações; empate vai para a bancada maior (art. 30).</div>
 </div>
-<p class="rod">Bancadas: deputados estaduais eleitos em 2026 (TSE), pelo partido da eleição. Regras: Regimento Interno da ALESC (Resolução 001/2019), arts. 20, 29 e 30; quociente conferido na tabela oficial "Quociente · 1º de fevereiro de 2027". Os cenários salvos ficam só neste navegador. Material de apoio, sem vínculo oficial com a Assembleia. · <a href="../">SimulaLEGIS</a></p>
+<p class="rod">Bancadas: deputados estaduais eleitos em 2026 (TSE), pelo partido da eleição. Regras: Regimento Interno da ALESC (Resolução 001/2019), arts. 20, 29 e 30; quociente conferido na tabela oficial "Quociente · 1º de fevereiro de 2027". Os cenários salvos ficam só neste navegador. Material de apoio, sem vínculo oficial com a Assembleia. · <a href="../">+LEGIS</a></p>
 </div>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<script src="../marca/logo.js?cb=2"></script>
 <script>
 let BAN = { "PL": 16, "PT/PC do B/PV": 5, "UNIÃO/PP": 4, "MDB": 4, "REPUBLICANOS": 3, "PSD": 3, "PODE": 2, "PSOL/REDE": 1, "NOVO": 1, "PDT": 1 };
 const COR = { "PL": "#3D7BFF", "PT/PC do B/PV": "#E5383B", "MDB": "#34C759", "UNIÃO/PP": "#17B8C9", "PSD": "#1E4FB0", "REPUBLICANOS": "#8E6CF0", "PODE": "#7BC67E", "NOVO": "#A3B53A", "PSOL/REDE": "#F28C28", "PDT": "#E8579B" };
@@ -272,7 +274,7 @@ function imprimir(L) {
     <p class="lead">Um quadro por cenário: a barra mostra os ${TOT} assentos das 24 comissões; a tabela junta as comissões de 9 e de 7 lado a lado, com a conta e os assentos de cada grupo na mesma linha.</p><div class="regra"></div>
     <div class="ler"><div><b>Comissões de 9 membros · 4</b><span>CCJ, Finanças, Trabalho e Ética. Vagas: deputados do grupo ÷ 5 (÷ 4,4 se não sobrar bancada pequena fora de bloco).</span></div><div><b>Comissões de 7 membros · 20</b><span>As demais. Vagas: deputados do grupo ÷ 6,6 (÷ 5,7 sem bancada pequena fora de bloco).</span></div>
       <div><b>Como as vagas fecham</b><span>A parte inteira é vaga certa; as que faltam vão às maiores frações. Só bancadas ou blocos com 5 ou mais entram; as menores, fora de blocos, formam a minoria, com 1 vaga por comissão. Regimento, arts. 29 e 30.</span><div class="leg"><span>${sim({ cor: "#6B7178" })} partido sozinho</span><span>${sim({ cor: "#6B7178", bloco: true })} bloco (cor do maior partido)</span><span>${sim({ cor: "#8A9096" })} minoria</span></div></div></div>
-    ${C.map(cenario).join("")}${comparacao()}<p class="rod">Bancadas pelos eleitos de 2026 (TSE). Cálculo conferido na tabela oficial "Quociente · 1º de fevereiro de 2027". SimulaLEGIS · Calculadora das comissões.</p></body></html>`;
+    ${C.map(cenario).join("")}${comparacao()}<p class="rod">Bancadas pelos eleitos de 2026 (TSE). Cálculo conferido na tabela oficial "Quociente · 1º de fevereiro de 2027". +LEGIS · Calculadora das comissões.</p></body></html>`;
   const ov = document.createElement("div"); ov.style.cssText = "position:fixed;inset:0;z-index:100;background:#0B0F0D;display:flex;flex-direction:column";
   ov.innerHTML = `<div style="display:flex;gap:8px;justify-content:flex-end;padding:10px 14px;border-bottom:1px solid var(--linha)"><button data-imp class="bcria">Imprimir</button><button data-fec class="bcria sec">Fechar</button></div><iframe style="flex:1;border:0;background:#fff"></iframe>`;
   document.body.appendChild(ov); const f = ov.querySelector("iframe"); f.srcdoc = html; ov.querySelector("[data-imp]").onclick = () => f.contentWindow.print(); ov.querySelector("[data-fec]").onclick = () => ov.remove();

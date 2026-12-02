@@ -804,7 +804,7 @@ function renderLanding() {
     <div class="pc-capa-console">
       <div class="pc-capa-icone">${iconeSvg("ballot", 30)}</div>
       <div class="pc-capa-marca">
-        <span class="pc-capa-wordmark"><i>Simula</i>LEGIS</span>
+        <span class="pc-capa-wordmark">${LOGO_ML}</span>
         <span class="pc-capa-marca-sub">Simulador Eleitoral Legislativo 2026</span>
       </div>
       <h2 class="pc-capa-h2">Pronto pra testar seu faro político?</h2>

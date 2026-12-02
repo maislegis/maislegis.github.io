@@ -865,7 +865,7 @@ async function renderAceitarDesafio() {
             </svg>
           </span>
         </div>
-        <div style="font-size:11px; font-weight:800; letter-spacing:.08em; color:var(--pc-ink-dim); margin-bottom:14px;"><b style="color:var(--pc-accent);">Simula</b><span style="color:var(--pc-ink);">LEGIS</span></div>
+        <div style="font-size:11px; font-weight:800; letter-spacing:.08em; color:var(--pc-ink-dim); margin-bottom:14px;">${LOGO_ML}</div>
 
         <h2 style="margin-bottom:6px;">Duelo 1×1</h2>
         <div class="pc-sub" style="margin-bottom:16px;">${nomeDesafiante} te desafiou para o 1×1 <b style="color:var(--pc-ink);">"${_nomeDueloLimpo(desafio.nome)}"</b> — indique o seu palpite para os candidatos da lista.</div>
@@ -1335,7 +1335,7 @@ function renderDueloSelado(desafio, nomeDesafiante) {
   });
   const btnCompartilhar = document.getElementById("pcBtnCompartilharDuelo");
   if (btnCompartilhar) btnCompartilhar.addEventListener("click", async () => {
-    const texto = `Selei um duelo 1×1 "${nomeLimpo}" contra ${nomeDesafiante} no SimulaLEGIS — o resultado sai na apuração oficial de 2026. Quer medir o seu faro político também? ${window.location.origin + window.location.pathname}`;
+    const texto = `Selei um duelo 1×1 "${nomeLimpo}" contra ${nomeDesafiante} no +LEGIS — o resultado sai na apuração oficial de 2026. Quer medir o seu faro político também? ${window.location.origin + window.location.pathname}`;
     if (_ehDispositivoMovel() && navigator.share) { try { await navigator.share({ text: texto }); return; } catch (_) {} }
     // Computador: WhatsApp Web direto com o texto pronto, em vez do menu
     // do sistema (sem WhatsApp) ou de só jogar no clipboard sem avisar.
@@ -1451,7 +1451,7 @@ async function renderComparacaoDesafio() {
 
       <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:1px solid var(--pc-glass-border); padding-bottom:12px; margin-bottom:14px;">
         <div>
-          <div style="font-size:18px; font-weight:800;"><b style="color:var(--pc-accent);">Simula</b>LEGIS</div>
+          <div style="font-size:18px; font-weight:800;">${LOGO_ML}</div>
           <div style="font-size:8px; font-weight:800; letter-spacing:.1em; color:var(--pc-ink-dim);">SIMULADOR ELEITORAL LEGISLATIVO 2026</div>
         </div>
         <div style="text-align:right; font-size:11px;">
@@ -1524,7 +1524,7 @@ async function renderComparacaoDesafio() {
   const ptsV = Number(venci ? meusPontos : pontosOutro) || 0;
   const ptsP = Number(venci ? pontosOutro : meusPontos) || 0;
   const dadosCard = { nomeVencedor, nomePerdedor, ptsV, ptsP, nomeDuelo: _nomeDueloLimpo(d.nome) };
-  const textoVitoria = `${nomeVencedor} venceu o duelo "${dadosCard.nomeDuelo}" por ${ptsV} pontos a ${ptsP} no SimulaLEGIS. Quer medir o seu faro político? ${window.location.origin + window.location.pathname}`;
+  const textoVitoria = `${nomeVencedor} venceu o duelo "${dadosCard.nomeDuelo}" por ${ptsV} pontos a ${ptsP} no +LEGIS. Quer medir o seu faro político? ${window.location.origin + window.location.pathname}`;
   const compartilharCard = async (altura, nomeArq, paraWhatsapp) => {
     const canvas = gerarImagemCardVitoria(dadosCard, altura);
     const dataUrl = canvas.toDataURL("image/png");

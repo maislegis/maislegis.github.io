@@ -187,7 +187,7 @@ function cascaAcessoTopo(voltarId) {
   return `<div class="pc-acesso-topo">
     ${voltarId ? `<button class="pc-acesso-voltar" id="${voltarId}" title="Voltar">${iconeSvg("setaEsquerda", 14)}</button>` : ""}
     <span class="pc-acesso-marca${voltarId ? " com-voltar" : ""}">
-      <span class="pc-acesso-wordmark"><i>Simula</i>LEGIS</span>
+      <span class="pc-acesso-wordmark">${LOGO_ML}</span>
       <span class="pc-acesso-marca-sub">Simulador Eleitoral Legislativo 2026</span>
     </span>
   </div>`;

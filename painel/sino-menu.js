@@ -11,7 +11,7 @@ function sinoMenuAdmin(URL_SB, CHAVE, token){ if(!token) return; var H={"Content
 function hrefGab(){ return "gabinete.html"; } /* o Gabinete abre no parlamentar vinculado à conta (gab_vinculo) */
 function poeGabinete(){ document.querySelectorAll("a[href^='gabinete']").forEach(function(a){ if(!/\?d=/.test(a.getAttribute("href"))||a.dataset.g!=="1"){ a.href=hrefGab(); a.dataset.g="1"; } }); var nv=document.querySelector(".sl-nav"); if(nv&&!nv.querySelector(":scope > a[href^='gabinete']")){ var t=document.createElement("a"); t.href=hrefGab(); t.dataset.g="1"; t.textContent="Gabinete"; var w=nv.querySelector(":scope > .mnuw"); w?w.before(t):nv.appendChild(t); }
   var mg=document.querySelector(".mnu"); if(mg&&!mg.querySelector(".mgab")){ var g=document.createElement("a"); g.href=hrefGab(); g.dataset.g="1"; g.className="mgab"; g.textContent="Gabinete"; mg.appendChild(g); } }
-/* 11/11/2026: SimulaLEGIS (simulador, .msim) e Mesa só aparecem no menu do administrador (sl_gab = "1", gravado
+/* 11/11/2026: +LEGIS (simulador, .msim) e Mesa só aparecem no menu do administrador (sl_gab = "1", gravado
    quando sou_admin responde true). Escondidos por padrão, antes de desenhar; o Gabinete aparece para todos. */
 function slSoAdmin(adm){ var st=document.getElementById("slSoAdm"); if(adm){ if(st) st.remove(); return; } if(st) return; st=document.createElement("style"); st.id="slSoAdm"; st.textContent=".mnu .msim,#topoSL a[href^='mesa'],.psell a[href^='mesa'],.mnu a[href*='capa=1']{display:none!important}"; (document.head||document.documentElement).appendChild(st); }
 (function(){ var adm=false; try{adm=localStorage.getItem("sl_gab")==="1"}catch(e){} slSoAdmin(adm); })();

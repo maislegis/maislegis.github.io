@@ -485,8 +485,8 @@ body{margin:0;background:#E9ECEE;font-family:Inter,system-ui,sans-serif;color:#1
 .nota{max-width:210mm;margin:0 auto 40px;font-size:12px;color:#6B7178;line-height:1.5;padding:0 4px}
 @media print{.nota{display:none}}
  .it:before{background:var(--b,#1FA83A)} </style></head><body>
-  <div class="barra"><button onclick="print()">Imprimir ou salvar PDF</button></div><div class="folha"><div class="agua"><span>SimulaLEGIS</span></div>
-  <div class="cab"><div><div class="wm">Simula<span>LEGIS</span></div><div class="wmsub">Gabinete · indicação de recursos</div></div>
+  <div class="barra"><button onclick="print()">Imprimir ou salvar PDF</button></div><div class="folha"><div class="agua"><span>+LEGIS</span></div>
+  <div class="cab"><div><div class="wm">${LOGO_ML}</div><div class="wmsub">Gabinete · indicação de recursos</div></div>
     <div class="meta"><b>Dep. ${e2(PARL.u || PARL.n)}${PARL.p ? " · " + e2(PARL.p) : ""}</b><br>${e2(lista)}<br>emitido em ${new Date().toLocaleDateString("pt-BR")}</div></div>
   <div class="regra"></div>
   <div class="topo"><div><div class="olho">Certificado de indicação</div><div class="tit">Emendas indicadas por ${e2(l.nome)}</div>
@@ -501,6 +501,6 @@ body{margin:0;background:#E9ECEE;font-family:Inter,system-ui,sans-serif;color:#1
   <div class="tot"><span>Total · ${IT.length} ${IT.length === 1 ? "emenda" : "emendas"}</span><b>${brl(tot)}</b></div>
   <div class="dec">Este documento confirma o envio das indicações por meio do link individual gerado pelo gabinete do <b>Deputado ${e2(PARL.u || PARL.n)}</b> e a situação de cada emenda na conferência do gabinete. Os valores, as áreas e o tipo de despesa foram definidos pelo gabinete; o objeto segue o Portfólio de objetos padronizados do Poder Executivo.</div>
   <div class="ass"><div><b>${e2(l.nome)}</b>indicação</div><div><b>Gabinete do Dep. ${e2(PARL.u || PARL.n)}</b>conferência e aceite</div></div>
-  <div class="rod"><span>SimulaLEGIS · certificado gerado pelo sistema</span><span>código de conferência <span class="cod">${cod}</span></span></div></div>
+  <div class="rod"><span>+LEGIS · certificado gerado pelo sistema</span><span>código de conferência <span class="cod">${cod}</span></span></div></div>
   <script>document.fonts.ready.then(()=>setTimeout(()=>print(),300))<\/script></body></html>`;
   w.document.write(html); w.document.close(); }

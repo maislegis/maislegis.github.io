@@ -1,5 +1,5 @@
 // Relatórios impressos do painel (08/10/2026). Mesmo padrão dos documentos feitos
-// à mão até aqui: cabeçalho SimulaLEGIS, cartões de totais, mapa na 1ª página e
+// à mão até aqui: cabeçalho +LEGIS, cartões de totais, mapa na 1ª página e
 // lista em camadas. Usa o estado do painel (candidato, comparação, recorte,
 // cidade selecionada) e abre o documento numa aba nova, pronto para imprimir/PDF.
 //   1 Ficha do candidato · município   2 Ficha do candidato · região/estado
@@ -64,10 +64,10 @@ const fmt = (v) => Math.round(v).toLocaleString("pt-BR"), pc = (v) => nf(v) + "%
 const sinal = (d) => `${d >= 0 ? "+" : "−"}${fmt(Math.abs(d))}`;
 function docHtml(titulo, sub, cards, corpo) {
   const agora = new Date().toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
-  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>${titulo.replace(/<[^>]+>/g, "")} · SimulaLEGIS</title><style>${R_CSS}</style></head><body><div class="ctt" style="position:fixed;top:0;right:0;font-size:7px;color:#8A9096">Dúvidas e sugestões: Neto · (48) 99120-5200</div><div class="pg">
-  <div class="cab"><div class="wm"><b>Simula</b>LEGIS<small>Simulador Eleitoral Legislativo 2026</small></div><div class="meta"><b>${UFI.nome}</b> · Resultado 2026<br>gerado em ${agora}</div></div><div class="regra"></div>
+  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>${titulo.replace(/<[^>]+>/g, "")} · +LEGIS</title><style>${R_CSS}</style></head><body><div class="ctt" style="position:fixed;top:0;right:0;font-size:7px;color:#8A9096">Dúvidas e sugestões: Neto · (48) 99120-5200</div><div class="pg">
+  <div class="cab"><div class="wm">${LOGO_ML}<small>Simulador Eleitoral Legislativo 2026</small></div><div class="meta"><b>${UFI.nome}</b> · Resultado 2026<br>gerado em ${agora}</div></div><div class="regra"></div>
   <div class="olho">${sub.split(" · ").slice(0, 2).join(" · ")}</div><div class="tit">${titulo}</div><div class="sub">${sub}</div>${cards ? `<div class="kp">${cards.map(([v, r]) => `<div><b>${v}</b><span>${r}</span></div>`).join("")}</div>` : ""}
-  ${corpo}<div class="rod">Dados oficiais do TSE (2026 e 2022), IBGE (Censo 2022) e MDS. Não é pesquisa eleitoral. SimulaLEGIS · documento gerado pelo painel.</div></div>
+  ${corpo}<div class="rod">Dados oficiais do TSE (2026 e 2022), IBGE (Censo 2022) e MDS. Não é pesquisa eleitoral. +LEGIS · documento gerado pelo painel.</div></div>
   <script>document.fonts.ready.then(()=>setTimeout(()=>print(),300))<\/script></body></html>`;
 }
 const linha = (cls, pos, nome, a, b, c, d) => `<div class="l ${cls}"><span>${pos}</span><span>${nome}</span><span>${a}</span><span>${b}</span><span>${c}</span><span>${d ?? ""}</span></div>`;

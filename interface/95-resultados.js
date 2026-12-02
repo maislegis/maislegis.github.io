@@ -480,7 +480,7 @@ function _resSomaP(lista) {
 }
 
 // Documento impresso da Apuração — MESMO padrão do palpite (fundo branco,
-// marca d'água, cabeçalho SimulaLEGIS, classes .di-*), pedido de 28/09/2026
+// marca d'água, cabeçalho +LEGIS, classes .di-*), pedido de 28/09/2026
 // depois do PDF da tela escura sair desconfigurado. Mapa redesenhado pra
 // papel: malha em cinza médio com traço fino e fundo vazado; bolhas com
 // transparência pra ver sobreposição.
@@ -540,10 +540,10 @@ function _resDocImpresso(st, cargo, cands) {
       [...cands].sort((a, b) => b.total - a.total).map((c) => `<div class="di-rlin di-rcand"><span>${pos.get(c.sq)}º</span>${chip(c)}<span><b>${esc(c.nomeUrna)}</b> <i>${esc(nomePartidoExibicao(c.partido))}</i></span><span>${_resFmt(c.total)}</span></div>`).join("");
   }
   return `
-    <div class="di-agua"><span><b>Simula</b>LEGIS</span></div>
+    <div class="di-agua"><span><b>+LEGIS</b></span></div>
     <div class="di-conteudo">
       <div class="di-cab">
-        <div class="di-marca"><div class="di-wm"><b>Simula</b><span>LEGIS</span></div><div class="di-wmsub">Simulador Eleitoral Legislativo 2026</div></div>
+        <div class="di-marca"><div class="di-wm">${LOGO_ML}</div><div class="di-wmsub">Simulador Eleitoral Legislativo 2026</div></div>
         <div class="di-meta"><b>Santa Catarina</b> · Resultado ${st.anoApurado}<br>gerado em ${dataTxt} · ${horaTxt}</div>
       </div>
       <div class="di-regra"></div>
@@ -551,7 +551,7 @@ function _resDocImpresso(st, cargo, cands) {
       <div class="di-sub">${sub}</div>
       ${corpo}
       <div class="di-sub" style="margin-top:12px;">Dados oficiais do TSE. Jogo de palpites entre participantes — não é pesquisa eleitoral.</div>
-      <div class="di-pagfoot"><span><b>Simula</b>LEGIS · documento gerado pelo app</span><span>${dataTxt} ${horaTxt}</span></div>
+      <div class="di-pagfoot"><span><b>+LEGIS</b> · documento gerado pelo app</span><span>${dataTxt} ${horaTxt}</span></div>
     </div>`;
 }
 
@@ -1687,7 +1687,7 @@ function _resImpRender(ctx) {
   }
   const resumo = _resImpResumo(ctx);
   const html = `<div class="pc-overlay-fade pc-imp-fundo"><div class="pc-imp-caixa">
-    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;"><b style="font-size:15px; color:#F2F4F5;">Imprimir</b><span style="font-size:10.5px; color:#8A9096;">documento SimulaLEGIS</span></div>
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;"><b style="font-size:15px; color:#F2F4F5;">Imprimir</b><span style="font-size:10.5px; color:#8A9096;">documento +LEGIS</span></div>
     ${h}
     <div class="pc-imp-resumo">Vai imprimir: <b>${esc(resumo)}</b></div>
     <div style="display:flex; gap:8px;"><button type="button" class="ghost" data-imp-acao="fechar" style="flex:1;">Cancelar</button><button type="button" class="pc-imp-ok" data-imp-acao="ok"${resumo ? "" : " disabled"}>Imprimir</button></div>
@@ -1970,10 +1970,10 @@ function _resDocCasca(titulo, sub, corpo, ano) {
   const agora = new Date();
   const dataTxt = agora.toLocaleDateString("pt-BR"), horaTxt = agora.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
   return `
-    <div class="di-agua"><span><b>Simula</b>LEGIS</span></div>
+    <div class="di-agua"><span><b>+LEGIS</b></span></div>
     <div class="di-conteudo">
       <div class="di-cab">
-        <div class="di-marca"><div class="di-wm"><b>Simula</b><span>LEGIS</span></div><div class="di-wmsub">Simulador Eleitoral Legislativo 2026</div></div>
+        <div class="di-marca"><div class="di-wm">${LOGO_ML}</div><div class="di-wmsub">Simulador Eleitoral Legislativo 2026</div></div>
         <div class="di-meta"><b>Santa Catarina</b> · Resultado ${ano}<br>gerado em ${dataTxt} · ${horaTxt}</div>
       </div>
       <div class="di-regra"></div>
@@ -1981,7 +1981,7 @@ function _resDocCasca(titulo, sub, corpo, ano) {
       <div class="di-sub">${sub}</div>
       ${corpo}
       <div class="di-sub" style="margin-top:12px;">Dados oficiais do TSE. Jogo de palpites entre participantes — não é pesquisa eleitoral.</div>
-      <div class="di-pagfoot"><span><b>Simula</b>LEGIS · documento gerado pelo app</span><span>${dataTxt} ${horaTxt}</span></div>
+      <div class="di-pagfoot"><span><b>+LEGIS</b> · documento gerado pelo app</span><span>${dataTxt} ${horaTxt}</span></div>
     </div>`;
 }
 
@@ -2474,7 +2474,7 @@ async function _resGarantirLinks(cargo) {
 // arquivo novo + mudanças dos favoritos (posição no partido / situação) e o
 // percentual no título da aba do navegador.
 function _resAvisarNovidades(cargo, meta, cands, favs) {
-  const base = "SimulaLEGIS";
+  const base = "+LEGIS";
   if (!meta) { document.title = base; return; }
   const pct = (meta.pctSecoes || 0).toLocaleString("pt-BR", { maximumFractionDigits: 1 });
   document.title = `(${pct}%) Resultado · ${base}`;

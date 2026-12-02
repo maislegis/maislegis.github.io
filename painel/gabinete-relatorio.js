@@ -43,7 +43,7 @@ function relAbrir() { document.getElementById("relOv")?.remove(); const L = relL
   const ck = (A) => A.map(([k, t, d]) => `<button data-pt="${k}" class="${PT.has(k) ? "on" : ""}" aria-pressed="${PT.has(k)}"><i></i><b>${t}</b><small>${d}</small></button>`).join("");
   const pinta = () => { ov.innerHTML = `<div class="relmd" role="dialog" aria-label="Imprimir ou exportar"><div class="relh"><b>Imprimir ou exportar</b><button class="relx" data-rx aria-label="Fechar">×</button></div>
     <p class="relf"><span>Conforme o filtro</span>${esc(relFiltro())} · <b>${ni(L.length)} ${L.length === 1 ? "item" : "itens"}</b></p>
-    <div class="relg"><span>Formato</span><div class="relop">${[["pdf", "Imprimir / PDF", "documento no padrão SimulaLEGIS"], ["xlsx", "Excel", "planilha .xlsx"]].map(([k, t, d]) => `<button data-fmt="${k}" class="${fmt === k ? "on" : ""}"><b>${t}</b><small>${d}</small></button>`).join("")}</div></div>
+    <div class="relg"><span>Formato</span><div class="relop">${[["pdf", "Imprimir / PDF", "documento no padrão +LEGIS"], ["xlsx", "Excel", "planilha .xlsx"]].map(([k, t, d]) => `<button data-fmt="${k}" class="${fmt === k ? "on" : ""}"><b>${t}</b><small>${d}</small></button>`).join("")}</div></div>
     <div class="relg"><span>Incluir o detalhamento?</span><div class="relop">${[[true, "Sim", "página com o pagamento e as somas por instrumento e função"], [false, "Não", "só a lista"]].map(([k, t, d]) => `<button data-det="${k}" class="${det === k ? "on" : ""}"><b>${t}</b><small>${d}</small></button>`).join("")}</div></div>
     <div class="relg"><span>No documento</span><div class="relck">${ck(REL_P.filter(([k]) => k === "leg" || k === "sup"))}</div></div>
     ${det ? `<div class="relg"><span>No detalhamento (página própria)</span><div class="relck">${ck(REL_P.filter(([k]) => k !== "leg" && k !== "sup"))}</div></div>` : ""}
@@ -174,8 +174,8 @@ async function relPDF(L0, P, comSup) { const w = window.open("", "_blank"); if (
   .pt-lg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}.pt-lg > b{flex-basis:100%;font-size:7px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#6B7178}
   .pt-lg > span{display:inline-flex;align-items:center;gap:5px}.pt-lg .pt-val{min-width:0;padding:3px 5px}
   .di-lgs .pt-eto{display:inline-grid;gap:0}.di-lgs .pt-eto b,.di-lgs .pt-eto span{display:flex;flex-basis:auto;gap:0;font-size:7.5px;letter-spacing:.03em;text-transform:none}
-  .di-lgs .pt-eto.ei b,.di-lgs .pt-eto.cv b{color:#fff}.di-lgs .pt-eto.cv b{font-size:7px}.di-lgs .pt-eto.ei span,.di-lgs .pt-eto.cv span{color:#3F454B}.di-lgs .pt-eto.ou b{color:#6B7178}</style></head><body><div class="di-agua"><span>SimulaLEGIS</span></div><div class="di-folha">
-  <div class="di-cab"><div><div class="di-wm">Simula<span>LEGIS</span></div><div class="di-wmsub">Gabinete · Controle de Recursos</div></div><div class="di-meta"><b>${esc(PARL.u || "")}</b> · ${esc(PARL.p || "")}<br>gerado em ${dt} às ${hr}</div></div><div class="di-regra"></div>
+  .di-lgs .pt-eto.ei b,.di-lgs .pt-eto.cv b{color:#fff}.di-lgs .pt-eto.cv b{font-size:7px}.di-lgs .pt-eto.ei span,.di-lgs .pt-eto.cv span{color:#3F454B}.di-lgs .pt-eto.ou b{color:#6B7178}</style></head><body><div class="di-agua"><span>+LEGIS</span></div><div class="di-folha">
+  <div class="di-cab"><div><div class="di-wm">${LOGO_ML}</div><div class="di-wmsub">Gabinete · Controle de Recursos</div></div><div class="di-meta"><b>${esc(PARL.u || "")}</b> · ${esc(PARL.p || "")}<br>gerado em ${dt} às ${hr}</div></div><div class="di-regra"></div>
   <div class="di-tit">Controle de Recursos</div><div class="di-sub"><b>Filtro:</b> ${esc(relFiltro())}</div>
   <div class="di-rres"><div><b>${brl(T.v)}</b><span>valor total</span></div><div class="ok"><b>${brl(T.p)}</b><span>pago · ${pc(T.p, T.v)}</span></div><div><b>${brl(T.ap)}</b><span>a pagar · ${pc(T.ap, T.v)}</span></div><div><b>${ni(T.n)}</b><span>${T.n === 1 ? "projeto" : "projetos"} · ${ni(T.mun)} ${T.mun === 1 ? "município" : "municípios"}</span></div></div>
   ${barra}
@@ -189,11 +189,11 @@ async function relPDF(L0, P, comSup) { const w = window.open("", "_blank"); if (
     ${tem("mun") ? tab("Por município", T.mns) : ""}
     <div class="di-rod">Valores em reais. "Pago" vem do portal da SEF quando a emenda está ligada ao Controle; nos demais, da etapa registrada pelo gabinete.${LS.length ? "" : " Suprimidas ficam fora deste documento."}</div></div>` : ""}
   ${tem("graf") ? relGraficos(L) : ""}
-  <div class="di-pagfoot"><span><b>Simula</b>LEGIS · documento gerado pelo app · uso interno do gabinete</span><span>${dt} ${hr}</span></div></div><script>document.fonts.ready.then(()=>setTimeout(()=>print(),300))<\/script></body></html>`;
+  <div class="di-pagfoot"><span><b>+LEGIS</b> · documento gerado pelo app · uso interno do gabinete</span><span>${dt} ${hr}</span></div></div><script>document.fonts.ready.then(()=>setTimeout(()=>print(),300))<\/script></body></html>`;
   w.document.open(); w.document.write(html); w.document.close(); }
 
 // ---------- planilha Excel ----------
-async function relXLSX(L, P, comSup) { const det = P && P.size, tem = (k) => P && P.has(k); await piExcel(); const T = relSomas(L), wb = new ExcelJS.Workbook(); wb.creator = "SimulaLEGIS";
+async function relXLSX(L, P, comSup) { const det = P && P.size, tem = (k) => P && P.has(k); await piExcel(); const T = relSomas(L), wb = new ExcelJS.Workbook(); wb.creator = "+LEGIS";
   const ws = wb.addWorksheet("Recursos", { views: [{ state: "frozen", ySplit: 4 }] }), V = "#,##0.00", B = { bold: true };
   ws.addRow([`Controle de Recursos · ${PARL.u || ""} (${PARL.p || ""})`]).font = { bold: true, size: 14 };
   ws.addRow([`Filtro: ${relFiltro()} · gerado em ${new Date().toLocaleString("pt-BR")}`]).font = { color: { argb: "FF6B7178" } }; ws.addRow([]);

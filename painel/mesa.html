@@ -1,10 +1,12 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<script src="exige-conta.js?cb=4"></script>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<script src="../marca/logo.js?cb=2"></script>
+<script src="exige-conta.js?cb=5"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Corrida da Mesa · SimulaLEGIS</title>
+<title>Corrida da Mesa · +LEGIS</title>
 <!-- Corrida da Mesa (versão funcional 08/10/2026). Acesso: logado + liberado pelo
      admin (migração 62: pode_acessar_mesa / admin_definir_acesso_mesa). Cenário
      salvo em mesa_cenarios (um por usuário) com cópia no navegador. Regras:
@@ -116,22 +118,22 @@ section{ padding-top:36px; scroll-margin-top:70px; }
 .topo .dir{ display:flex; align-items:center; gap:2px; } .topo .dir > a{ font:700 13px "Inter"; color:var(--sec); text-decoration:none; padding:7px 10px; border-radius:999px; margin-left:0 !important; } .topo .dir .mnu a{ margin-left:0; }
 @media (max-width:760px){ #topoSL .salvo{ display:none; } }
 </style>
-<script src="uf.js?cb=8"></script>
+<script src="uf.js?cb=9"></script>
 <link rel="preload" href="../fontes/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="topo.css?cb=16">
+<link rel="stylesheet" href="topo.css?cb=17">
 </head>
 <body>
 <style>.topo .dir a.ent.ico{ width:32px; height:32px; border-radius:50%; border:1px solid rgba(242,244,245,.18); display:inline-flex; align-items:center; justify-content:center; vertical-align:middle; color:var(--texto); }</style>
-<header class="topo" id="topoSL"><a class="wm" href="gabinete.html"><b>Simula</b>LEGIS</a><span class="sl-meio" style="display:flex;gap:2px"><a class="t" href="#s1">1 · Jogo da Mesa</a><a class="t" href="#s2">2 · Estrutura política</a><a class="t" href="#s3">3 · Outros cargos</a></span><span class="salvo" id="salvo" style="margin-left:auto"></span><nav class="sl-nav" style="margin-left:0"><a href="novos.html?v=8">Eleições 2026</a><a href="index.html?v=8#ranking">Ranking</a><a href="mesa.html?v=8" class="on">Mesa</a></nav><span class="mnuw"><button class="mnub" aria-label="Menu" title="Menu"><svg viewBox="0 0 16 16" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/></svg></button><span class="mnu" hidden><a href="../?entrar=1" class="mconta" onclick="try{localStorage.setItem('sl_volta',location.href)}catch(e){}">Entrar ou cadastrar<small>login com e-mail ou Google</small></a><a href="../?capa=1" class="msim">Sistema SimulaLEGIS<small>resultado, duelos, grupos e suas listas</small></a><a href="novos.html?v=8">Eleições 2026</a><a href="index.html?v=8#ranking">Ranking</a><a href="mesa.html?v=8">Mesa</a></span></span></header>
+<header class="topo" id="topoSL"><a class="wm" href="gabinete.html"><img class="logo-ml" src="../marca/maislegis.svg" alt="+LEGIS" style="height:1.3em;width:auto;vertical-align:middle;display:inline-block"></a><span class="sl-meio" style="display:flex;gap:2px"><a class="t" href="#s1">1 · Jogo da Mesa</a><a class="t" href="#s2">2 · Estrutura política</a><a class="t" href="#s3">3 · Outros cargos</a></span><span class="salvo" id="salvo" style="margin-left:auto"></span><nav class="sl-nav" style="margin-left:0"><a href="novos.html?v=8">Eleições 2026</a><a href="index.html?v=8#ranking">Ranking</a><a href="mesa.html?v=8" class="on">Mesa</a></nav><span class="mnuw"><button class="mnub" aria-label="Menu" title="Menu"><svg viewBox="0 0 16 16" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/></svg></button><span class="mnu" hidden><a href="../?entrar=1" class="mconta" onclick="try{localStorage.setItem('sl_volta',location.href)}catch(e){}">Entrar ou cadastrar<small>login com e-mail ou Google</small></a><a href="../?capa=1" class="msim">Sistema +LEGIS<small>resultado, duelos, grupos e suas listas</small></a><a href="novos.html?v=8">Eleições 2026</a><a href="index.html?v=8#ranking">Ranking</a><a href="mesa.html?v=8">Mesa</a></span></span></header>
 <div id="app"><div class="bloq"><p style="color:#6B7178">Carregando…</p></div></div>
 <div id="sel" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="../nuvem/config.js?cb=3"></script>
+<script src="../nuvem/config.js?cb=4"></script>
 <script>const supabaseClient = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) : null;</script>
-<script src="mesa.js?cb=61"></script>
-<script src="../nuvem/visitas.js?cb=2"></script>
+<script src="mesa.js?cb=62"></script>
+<script src="../nuvem/visitas.js?cb=3"></script>
 <script>(function(){var b=document.querySelector(".mnub"),m=document.querySelector(".mnu");if(!b)return;b.onclick=function(e){e.stopPropagation();m.hidden=!m.hidden;};document.addEventListener("click",function(e){if(!e.target.closest(".mnuw"))m.hidden=true;});/* logado? lê a sessão do Supabase guardada pelo app (mesma origem); Sair apaga a sessão local */try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^sb-.*-auth-token$/.test(k)){var ss=JSON.parse(localStorage.getItem(k)),u=ss&&(ss.user||(ss.currentSession&&ss.currentSession.user));if(u){var md=u.user_metadata||{},ct=m.querySelector(".mconta"),nm=md.full_name||md.nome||u.email,esc=function(x){return String(x||"").replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});};ct.innerHTML="<b>"+esc(nm)+"</b><small>"+esc(u.email)+" · minha conta</small>";ct.href="../?capa=1";ct.onclick=null;ct.classList.remove("mconta");var sa=document.createElement("a");sa.href="#";sa.className="mconta msair";sa.textContent="Sair da conta";sa.onclick=(function(kk){return function(e){e.preventDefault();try{localStorage.removeItem(kk);}catch(er){}location.reload();};})(k);ct.after(sa);}}}}catch(e){}})();</script>
-<script src="sino-menu.js?cb=12"></script>
+<script src="sino-menu.js?cb=13"></script>
 <script>(function(){var t=null;try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^sb-.*-auth-token$/.test(k)){var s=JSON.parse(localStorage.getItem(k));t=s&&(s.access_token||(s.currentSession&&s.currentSession.access_token));}}}catch(e){}var go=function(){sinoMenuAdmin("https://uxqxhvzeptuedyggwguh.supabase.co","sb_publishable_51xruPXb33u2lkXFuw1jjQ_fK4N-wph",t);};document.querySelector(".mnu")?go():setTimeout(go,1500);})();</script>
 </body>
 </html>

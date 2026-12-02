@@ -409,15 +409,15 @@ table.pd{width:100%;border-collapse:collapse;font-size:9px}table.pd td{padding:6
 .ln{margin:5px 0 0 24px;font-size:9.5px;line-height:1.45}.ln i{color:#9AA0A4}.tk{display:block;font-size:6.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#6B7178;margin-bottom:1px}.nt2{color:#B3261E;font-weight:600}.ob{font-size:9px;color:#333;margin-top:1px}.ob b{color:#6B7178;font-weight:700}
 .tot{display:flex;justify-content:space-between;font-weight:800;font-size:11px;padding:8px 2px;border-top:1.5px solid #A9AEB3;margin-top:2px}.tot b{color:#1FA83A}
 .pagfoot{display:flex;justify-content:space-between;font-size:7.5px;color:#9AA0A4;border-top:.5px solid #DCDFE2;margin-top:16px;padding-top:6px}
-</style></head><body><div class="agua"><span>SimulaLEGIS</span></div>
-<div class="cab"><div><div class="wm">Simula<span>LEGIS</span></div><div class="wms">Gabinete · Indicação de recursos</div></div><div class="meta"><b>${esc(PARL.u || "")}</b>${PARL.p ? " · " + esc(PARL.p) : ""}<br>gerado em ${dt} às ${hr}</div></div><div class="regra"></div>
+</style></head><body><div class="agua"><span>+LEGIS</span></div>
+<div class="cab"><div><div class="wm">${LOGO_ML}</div><div class="wms">Gabinete · Indicação de recursos</div></div><div class="meta"><b>${esc(PARL.u || "")}</b>${PARL.p ? " · " + esc(PARL.p) : ""}<br>gerado em ${dt} às ${hr}</div></div><div class="regra"></div>
 <div class="tit">${esc(T.nome)} ${IND.ano}${T.L.origem ? " · " + esc(T.L.origem) : ""}</div><div class="sub">${filtro}</div>
 ${quadro}
 <div class="st">Pendências<span>${P.length} ${P.length === 1 ? "emenda" : "emendas"} · ${brl(P.reduce((t, x) => t + val(x), 0))}</span></div>
 ${!P.length ? `<div class="sub">Nenhuma pendência neste recorte.</div>` : P.length === R.length ? `<div class="sub">${P.length === 1 ? "A emenda do recorte está pendente" : "Todas as " + P.length + " emendas do recorte estão pendentes"} — notas e detalhes logo abaixo, marcadas com a faixa laranja.</div>` : `<table class="pd"><tbody>${lp}</tbody></table><div class="sub">As notas de cada pendência aparecem no detalhe da emenda, abaixo (faixa laranja).</div>`}
 <div class="st">Emendas${fx ? " do recorte" : ""}<span>${R.length} · ${brl(totR)}</span></div>${em}
 <div class="tot"><span>Total · ${R.length} ${R.length === 1 ? "emenda" : "emendas"}</span><b>${brl(totR)}</b></div>
-<div class="pagfoot"><span><b>Simula</b>LEGIS · documento gerado pelo app · uso interno do gabinete</span><span>${dt} ${hr}</span></div>
+<div class="pagfoot"><span><b>+LEGIS</b> · documento gerado pelo app · uso interno do gabinete</span><span>${dt} ${hr}</span></div>
 <script>document.fonts.ready.then(()=>setTimeout(()=>print(),400))<\/script></body></html>`); w.document.close(); }
 function documentoIndSimples(T) {
   const L = T.L, g = regrasInd(T), it = L ? AD.itens.filter((x) => x.lista_id === L.id && cheia(x)) : [], tot = it.reduce((s, x) => s + (+x.valor || 0), 0), c = T.cota || {};
@@ -434,8 +434,8 @@ function documentoIndSimples(T) {
   .di-pos{width:18px;flex:none;color:#6B7178;font-size:9.5px;text-align:right}.di-cand{width:150px;flex:none}.di-n{display:block;font-size:11px;font-weight:600}.di-p{display:block;font-size:7.5px;color:#9AA0A4;letter-spacing:.04em;text-transform:uppercase;margin-top:1px}
   .di-obj{flex:1;font-size:9.5px;line-height:1.4}.di-obj small{display:block;color:#6B7178;font-size:8px;margin-top:2px}.di-votos{flex:none;width:86px;background:#F3F5F6;border:1px solid #DCDFE2;border-radius:6px;padding:4px 8px;text-align:right;font-size:10px;font-variant-numeric:tabular-nums}.di-hdr .di-votos{background:none;border:0}
   .di-tot{display:flex;justify-content:space-between;font-weight:800;font-size:11px;padding:8px 0}.di-tot b{color:#1FA83A}.di-al{border:1px solid #E8432A;color:#A32D2D;border-radius:6px;padding:5px 8px;font-size:9px;margin:4px 0}
-  .di-rod{margin-top:18px;font-size:8px;color:#6B7178;line-height:1.5}.di-pagfoot{display:flex;justify-content:space-between;font-size:7.5px;color:#9AA0A4;border-top:.5px solid #DCDFE2;margin-top:16px;padding-top:6px}</style></head><body><div class="di-agua"><span>SimulaLEGIS</span></div><div class="pg">
-  <div class="di-cab"><div><div class="di-wm">Simula<span>LEGIS</span></div><div class="di-wmsub">Gabinete · Indicação de recursos</div></div><div class="di-meta"><b>${esc(PARL.u || "")}</b> · ${esc(PARL.p || "")}<br>gerado em ${dt} às ${hr}</div></div><div class="di-regra"></div>
+  .di-rod{margin-top:18px;font-size:8px;color:#6B7178;line-height:1.5}.di-pagfoot{display:flex;justify-content:space-between;font-size:7.5px;color:#9AA0A4;border-top:.5px solid #DCDFE2;margin-top:16px;padding-top:6px}</style></head><body><div class="di-agua"><span>+LEGIS</span></div><div class="pg">
+  <div class="di-cab"><div><div class="di-wm">${LOGO_ML}</div><div class="di-wmsub">Gabinete · Indicação de recursos</div></div><div class="di-meta"><b>${esc(PARL.u || "")}</b> · ${esc(PARL.p || "")}<br>gerado em ${dt} às ${hr}</div></div><div class="di-regra"></div>
   <div class="di-tit">${esc(tit)}</div><div class="di-sub">${esc(c.doc || (L && L.origem) || "")}${c.prazo ? ` · prazo ${new Date(c.prazo).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}${c.entrega ? " " + c.entrega : ""}` : ""}${g.trava ? ` · área ${g.trava}` : ""}</div>
   <div class="di-rres"><div><b>${g.disp ? "R$ " + nf(g.disp, 2) : "—"}</b><span>disponível</span></div><div><b>R$ ${nf(tot, 2)}</b><span>indicado</span></div><div><b>${g.disp ? "R$ " + nf(g.disp - tot, 2) : "—"}</b><span>saldo</span></div><div><b>${it.length}</b><span>emendas${g.max ? " (até " + g.max + ")" : ""}</span></div></div>
   ${g.min ? it.filter((x) => +x.valor && +x.valor < g.min).map((x) => `<div class="di-al">${esc(x.municipio || "Item")}: abaixo do mínimo de ${fm(g.min)}</div>`).join("") : ""}${g.disp && tot > g.disp ? `<div class="di-al">Passou do disponível em R$ ${nf(tot - g.disp, 2)}</div>` : ""}
@@ -443,7 +443,7 @@ function documentoIndSimples(T) {
   ${it.map(lin).join("")}
   <div class="di-tot"><span>Total</span><b>R$ ${nf(tot, 2)}</b></div>
   <div class="di-rod">Documento de trabalho do gabinete. A entrega oficial segue a planilha modelo do setor de Orçamento${c.entrega ? " " + esc(c.entrega) : ""}.</div>
-  <div class="di-pagfoot"><span><b>Simula</b>LEGIS · documento gerado pelo app</span><span>${dt} ${hr}</span></div></div><script>document.fonts.ready.then(()=>setTimeout(()=>print(),300))<\/script></body></html>`;
+  <div class="di-pagfoot"><span><b>+LEGIS</b> · documento gerado pelo app</span><span>${dt} ${hr}</span></div></div><script>document.fonts.ready.then(()=>setTimeout(()=>print(),300))<\/script></body></html>`;
   const w = window.open("", "_blank"); if (!w) { alert("Libere as janelas pop-up para gerar o documento."); return; } w.document.write(html); w.document.close();
 }
 // a planilha de indicação (.xlsx / Google Drive) e a importação ficam em gabinete-ind-planilha.js (02/11/2026)

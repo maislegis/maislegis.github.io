@@ -56,7 +56,7 @@ async function soeArquivo(T, R, disp) {
   const t = (ref, st, v) => `<c r="${ref}" s="${st}" t="inlineStr"><is><t xml:space="preserve">${soeX(v)}</t></is></c>`, nv = (ref, st, v) => `<c r="${ref}" s="${st}"><v>${v}</v></c>`;
   const linhas = R.map((r, k) => { const i = k + 5;
     return `<row r="${i}">${nv("A" + i, 8, r.n)}${t("B" + i, 9, dep)}${t("C" + i, 9, r.mun)}${t("D" + i, 10, r.qr)}${t("E" + i, 10, r.org)}${t("F" + i, 9, r.tg)}${nv("G" + i, 11, r.v)}${t("H" + i, 12, r.ob)}${t("I" + i, 9, r.cmp)}${t("J" + i, 12, r.j)}<c r="K${i}" s="9"/>${nv("L" + i, 13, r.dt)}${t("M" + i, 9, r.cnpj)}${t("N" + i, 12, r.rs)}<c r="O${i}" s="12"/><c r="P${i}" s="15"/></row>`; }).join("");
-  const last = 4 + Math.max(1, R.length), sub = `Emendas lançadas por ${dep} · gerado em ${dd(ag.getDate())}/${dd(ag.getMonth() + 1)}/${ag.getFullYear()} às ${dd(ag.getHours())}:${dd(ag.getMinutes())} · SimulaLEGIS · ${R.length} ${R.length === 1 ? "emenda lançada" : "emendas lançadas"}`;
+  const last = 4 + Math.max(1, R.length), sub = `Emendas lançadas por ${dep} · gerado em ${dd(ag.getDate())}/${dd(ag.getMonth() + 1)}/${ag.getFullYear()} às ${dd(ag.getHours())}:${dd(ag.getMinutes())} · +LEGIS · ${R.length} ${R.length === 1 ? "emenda lançada" : "emendas lançadas"}`;
   const troca = async (p, f) => zip.file(p, f(await zip.file(p).async("string")));
   await troca("xl/worksheets/sheet1.xml", (s) => s.replace("%%SUB%%", soeX(sub)).replace("%%ROWS%%", linhas).replace("%%LAST%%", last));
   await troca("xl/tables/table1.xml", (s) => s.split("%%LAST%%").join(last));

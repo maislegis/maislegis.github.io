@@ -583,7 +583,7 @@ async function renderPainelPrincipal() {
 
     <div class="lb2">
     <header class="lb2-topo">
-      <a class="lb2-wm" href="painel/gabinete.html" title="Início: Gabinete" style="text-decoration:none;color:inherit"><b>Simula</b>LEGIS</a><span class="lb2-sep">Simulador 2026 · ${pcState.perfil && pcState.perfil.escopo === "partido" ? esc2(pcState.perfil.partido_escopo) : "chapa completa"}</span>
+      <a class="lb2-wm" href="painel/gabinete.html" title="Início: Gabinete" style="text-decoration:none;color:inherit">${LOGO_ML}</a><span class="lb2-sep">Simulador 2026 · ${pcState.perfil && pcState.perfil.escopo === "partido" ? esc2(pcState.perfil.partido_escopo) : "chapa completa"}</span>
       <nav class="lb2-vistas"><a href="painel/gabinete.html">Gabinete</a><a href="painel/novos.html">Eleições 2026</a><a href="painel/index.html#ranking">Ranking</a><a href="painel/mesa.html">Mesa</a></nav>
       <span class="lb2-icones">
         ${pcState.perfil && ECONOMIA_ATIVA ? `<button class="lb2-cred" id="pcBtnSaldoTopo" title="Seus créditos">${iconeSvg("credito", 13)}<span>${Number((pcState.perfil && pcState.perfil.creditos) || 0)}</span></button>` : ""}
@@ -726,7 +726,7 @@ async function renderPainelPrincipal() {
     const linkConvite = window.location.origin + window.location.pathname + "?conv=" + pcState.perfil.codigo_convite;
     const texto = `Bora dar um PITACO na eleição legislativa 2026?\n\nSimulador grátis: você monta o seu palpite pra Estadual, Federal e Senador com a matemática real da eleição (quociente, sobras, tudo), usando a votação de 2022 como base.\n\n${linkConvite}\n\n*É GRÁTIS*`;
     if (_ehDispositivoMovel() && navigator.share) {
-      try { await navigator.share({ title: "SimulaLEGIS", text: texto }); } catch (e) { /* cancelou */ }
+      try { await navigator.share({ title: "+LEGIS", text: texto }); } catch (e) { /* cancelou */ }
     } else {
       window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, "_blank");
     }

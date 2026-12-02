@@ -115,7 +115,7 @@ function cgDoc(G) {
     <div class="duas cm"><div>${h4("Por tipo")}<div class="tipos">${["E", "C", "O"].map((k) => { const v = k === "C" ? T.C + TR : T[k], p = k === "C" ? T.Cp + TRp : T[k + "p"]; return `<div class="tp"><i style="background:${CORT[k]}"></i><span>${ROTT[k]}</span><b>${cgFm(v)}</b><em>${cgPct(p, v)} pago</em></div>`; }).join("")}</div>
       ${h4("Por ano")}${barrasAno}</div><div><div class="mapw">${mapaTipos}</div><div class="leg"><span><i style="background:${CG_AZ}"></i>emenda</span><span><i style="background:${CG_LJ}"></i>convênio</span><span><i style="background:${CG_CZ}"></i>outros</span><span><i class="ring"></i>pago</span></div></div></div>
     <p class="fonte">Emendas: portal da SEF · convênios e outros: Controle do gabinete${reg.length ? ` · ${cgFm(TR)} sem município` : ""}</p></div>`;
-  const capa = `<section class="pg capa" data-t="1 · Capa"><div class="topo"><span class="wm">Simula<b>LEGIS</b></span><span>Caderno de recursos</span></div>
+  const capa = `<section class="pg capa" data-t="1 · Capa"><div class="topo"><span class="wm">${LOGO_ML}</span><span>Caderno de recursos</span></div>
     <div class="cid"><img src="${foto(PARL.n)}" alt="" onerror="this.style.visibility='hidden'"><div><div class="olho">Deputado estadual · SC · ${cgE(PARL.p)}</div><h1>${cgE(nm.slice(0, -1).join(" "))} <i>${cgE(nm.slice(-1)[0])}.</i></h1></div></div>
     ${c ? sub("Impositivas LOA 2027", blocoLoa) : ""}${sub("Distribuição do mandato", blocoMand)}</section>`;
   // ===== 2 · lista para preencher à caneta: ícones para marcar (área Saúde/FUNDAM, instrumento, natureza) e o líder; 120 linhas
@@ -236,7 +236,7 @@ function cgDoc(G) {
   }
   const outros = slots.length || pares ? pg("6 · Outros parlamentares", `${sec("6", "Análise de outros parlamentares", "Comparações para estudar: candidatos escolhidos, cruzamento com o mandato e os pares da Assembleia.")}
     ${slots.map((s, k) => estudo(s, cores[k % 2])).join("")}${cruz}${pares}`) : "";
-  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><base href="${location.href.split("#")[0]}"><title>Caderno de recursos · ${cgE(PARL.u)}</title><style>${CG_CSS}</style></head><body>${capa}${lista}${regional}${lideres}${simul}${outros}<div class="rod">SimulaLEGIS · Caderno de recursos · ${new Date().toLocaleDateString("pt-BR")} · Emendas: portal da SEF${META.coletado_em ? " (" + new Date(META.coletado_em).toLocaleDateString("pt-BR") + ")" : ""} · Controle do gabinete · Votos: TSE</div></body></html>`;
+  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><base href="${location.href.split("#")[0]}"><title>Caderno de recursos · ${cgE(PARL.u)}</title><style>${CG_CSS}</style></head><body>${capa}${lista}${regional}${lideres}${simul}${outros}<div class="rod">+LEGIS · Caderno de recursos · ${new Date().toLocaleDateString("pt-BR")} · Emendas: portal da SEF${META.coletado_em ? " (" + new Date(META.coletado_em).toLocaleDateString("pt-BR") + ")" : ""} · Controle do gabinete · Votos: TSE</div></body></html>`;
 }
 
 // escala de espaço: 4 · 8 · 12 · 16 · 24 · 32 (px); uma só largura de texto; títulos com o mesmo recuo
