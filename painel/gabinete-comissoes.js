@@ -431,7 +431,7 @@ body.dm-escuro .cmp .dx .vbox{ background:#2B2213; border-color:#5A4521; color:#
 @media (max-width:700px){ .cmp .lin{ grid-template-columns:76px minmax(0,1fr); grid-template-areas:"le obj" "le aut" "le tmw" "le rel"; } .cmp .kpi{ grid-template-columns:repeat(2, minmax(0,1fr)); } }
 @media (prefers-reduced-motion:reduce){}`;
 let CMP_D = null, CMP_R = null, CMP_C = null;   // CMP_C: composição das comissões (alesc-comissoes.json), para o quórum
-const corpoPL = () => `<div class="rhb${S.fech.cmpB === false ? "" : " fech"}" id="cmpB"><h3 data-bk="cmpB">Comissões · proposições em tramitação<small id="cmpAt">proposições nas comissões permanentes · e-Legis</small></h3><div id="cmpC"><p class="rh-nt">Carregando…</p></div></div>` + (typeof corpoPTR === "function" ? corpoPTR() : "");
+const corpoPL = () => `<div class="rhb${S.fech.cmpB === false ? "" : " fech"}" id="cmpB"><h3 data-bk="cmpB">Comissões · proposições em tramitação<small id="cmpAt">proposições nas comissões permanentes · e-Legis</small></h3><div id="cmpC"><p class="rh-nt">Carregando…</p></div></div>` + (typeof corpoPTR === "function" ? corpoPTR() : "") + (typeof corpoPush === "function" ? corpoPush() : "");
 async function cmpAbrir() { const R = document.getElementById("cmpC"); if (!R || R.dataset.ok) return; R.dataset.ok = "1";
   if (!document.getElementById("cmpCss")) { const st = document.createElement("style"); st.id = "cmpCss"; st.textContent = CMP_CSS; document.head.appendChild(st); }
   const v = new Date().toISOString().slice(0, 10);
@@ -722,7 +722,7 @@ function doGab(x) { const nm = norm(String((typeof PARL !== "undefined" && PARL 
   if (norm(x.autor).includes(nm)) return 1;
   if (x.tipo === "MSV" && new RegExp("autoria d[oa]s? (senhora? )?(deputad[oa] )?" + nm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).test(norm(x.ementa))) return 2;
   return 0; }
-const doGabSelo = (x) => { const g = doGab(x); return g ? `<span class="dgb">${g === 2 ? "Veto a projeto do gabinete" : "Do gabinete"}</span>` : ""; };
+const doGabSelo = (x) => { const g = doGab(x); return g ? `<span class="dgb">Autoria</span>` : ""; };
 function linha(x) {
   return `<div class="lin${F.ab === x.id ? " ab" : ""}${doGab(x) ? " dogab" : ""}" data-id="${esc(x.id)}"><div class="le">${etq(x, 1)}</div>
     <div class="obj">${doGabSelo(x)}<b>${esc(RES[x.id] ? RES[x.id].m : x.resumo)}</b><small>${esc(x.ementa)}</small></div>
