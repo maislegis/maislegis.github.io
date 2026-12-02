@@ -125,6 +125,9 @@ async function ptrDados() { const v = new Date().toISOString().slice(0, 10), j =
   [PTR.prev, PTR.ag] = await Promise.all([j("../dados/painel/pautas-previstas.json"), j("../dados/painel/agenda-alesc.json")]);
   try { const L = JSON.parse(localStorage.getItem("ptrPrev") || "null"); if (L && L.gerado && (!PTR.prev || L.gerado > PTR.prev.gerado) && Date.now() - new Date(L.gerado) < 864e5) PTR.prev = L; } catch (_) {}
   try { await ptCarregar(); } catch (e) {} }
+// todas as proposições: o painel de Comissões, ao abrir, separa as que estão fora das comissões em CMP_D.F (02/12/2026: a
+// Ordem do Dia, que só tem proposições fora das comissões, aparecia vazia quando Comissões era aberto antes)
+const ptrL = () => (CMP_D ? (CMP_D.F ? CMP_D.L.concat(CMP_D.F) : CMP_D.L) : []);
 const ptrRES = () => (CMP_R && CMP_R.R) || {};
 const ptrConh = () => [...new Set(Object.values((PTR.ag && PTR.ag.comissoes) || {}).flatMap((c) => [c.presidente, c.vice, ...(c.membros || [])]).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt"));
 const ptrEstruturas = () => [...new Set([...Object.keys((PTR.ag && PTR.ag.comissoes) || {}), ...PTS.L.map((p) => p.estrutura).filter(Boolean)])].sort((a, b) => a.localeCompare(b, "pt"));
@@ -136,7 +139,7 @@ function ptrVista(x, rel) { if (!x || !rel) return null; const k = ptrSem(rel);
   return null; }
 function ptrBusca(q) { const s = ptrSem(q).trim(); if (s.length < 2 || !CMP_D) return [];
   const m = s.match(/^(?:([a-z]+)\.?\s*)?0*(\d{1,4})(?:\/(\d{4}))?$/);
-  return CMP_D.L.filter((x) => m ? (+x.num === +m[2] && (!m[1] || ptrSem(x.tipo) === m[1]) && (!m[3] || x.ano === m[3])) : ptrSem(x.ementa + " " + (x.resumo || "")).includes(s)).slice(0, 8); }
+  return ptrL().filter((x) => m ? (+x.num === +m[2] && (!m[1] || ptrSem(x.tipo) === m[1]) && (!m[3] || x.ano === m[3])) : ptrSem(x.ementa + " " + (x.resumo || "")).includes(s)).slice(0, 8); }
 // destaque do gabinete: autoria do parlamentar do gabinete ou veto a projeto dele (mesma regra do painel de Comissões e da pauta)
 function ptrDoGab(x) { const nm = ptrSem(PARL && (PARL.u || PARL.nome)).replace(/^dep(utad[oa])?\.?\s+/, "").trim(); if (!x || nm.length < 4) return 0;
   if (ptrSem(x.autor).includes(nm)) return 1;
@@ -151,12 +154,44 @@ const ptrAtuHtml = () => `<div class="ptratu"><span>Agenda da ALESC lida em <b>$
 async function ptrAtualizar() { if (PTR.lendo) return; PTR.lendo = true; ptrDesenhar();
   try { const { data, error } = await supabaseClient.functions.invoke("pautas-atualizar", { body: { parlamentar: PARL.n } });
     if (error || !data || data.erro) { let msg = (data && data.erro) || (error && error.message) || "sem resposta"; try { const c = error && error.context && (await error.context.json()); if (c && c.erro) msg = c.erro; } catch (_) {} throw new Error(msg); }
-    const idx = new Map(CMP_D.L.map((x) => [`${x.tipo}|${+x.num}|${x.ano}`, x.id]));
+    const idx = new Map(ptrL().map((x) => [`${x.tipo}|${+x.num}|${x.ano}`, x.id]));
     (data.R || []).forEach((r) => (r.itens || []).forEach((x) => { const m = String(x.n).match(/^(\S+)\s+0*(\d+)\/(\d{4})/) || []; x.id = idx.get(`${m[1]}|${+m[2]}|${m[3]}`) || null; if (x.id) { delete x.autor; delete x.ementa; } }));
     PTR.prev = data; try { localStorage.setItem("ptrPrev", JSON.stringify(data)); } catch (_) {}
     const n = (data.R || []).filter((r) => (r.itens || []).length).length; ptAviso(`Agenda atualizada: ${n} ${n === 1 ? "reunião" : "reuniões"} com pauta divulgada`); }
   catch (e) { alert("Não foi possível atualizar agora: " + (e.message || e) + "\nA rotina da meia-noite continua valendo."); }
   finally { PTR.lendo = false; ptrDesenhar(); } }
+// ---- semanas e dias (02/12/2026): subtítulos por semana (abre e fecha; só a semana corrente aberta, a não ser que o usuário
+// mude) e por dia, com botões de grupo: Zoom de todas as reuniões, mensagem com os links das pautas e Montar todas
+const ptrHoje = () => new Date().toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" });
+const ptrSeg = (d) => { const x = new Date(d + "T12:00:00"); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x.toLocaleDateString("sv-SE"); };
+const ptrDdm = (d) => d.split("-").reverse().slice(0, 2).join("/");
+function ptrSemAberta(wk) { try { const M = JSON.parse(localStorage.getItem("ptrSem") || "{}"); if (wk in M) return M[wk]; } catch (_) {} return wk === ptrSeg(ptrHoje()); }
+function ptrSemGuardar(wk, v) { try { const M = JSON.parse(localStorage.getItem("ptrSem") || "{}"); M[wk] = v; localStorage.setItem("ptrSem", JSON.stringify(M)); } catch (_) {} }
+// L: [{ d, h, html, r (prevista) , p (montada) }] · caixa: classe do contêiner dos itens do dia
+function ptrSemanas(L, caixa) { PTR.GRP = {}; const W = new Map();
+  L.forEach((x) => { const wk = ptrSeg(x.d); if (!W.has(wk)) W.set(wk, new Map()); const D = W.get(wk); if (!D.has(x.d)) D.set(x.d, []); D.get(x.d).push(x); });
+  const cur = ptrSeg(ptrHoje()), ord = [...W.keys()].sort((a, b) => { const ka = a === cur ? 0 : a > cur ? 1 : 2, kb = b === cur ? 0 : b > cur ? 1 : 2; return ka - kb || (ka === 2 ? (a < b ? 1 : -1) : (a < b ? -1 : 1)); });
+  const bts = (k, refs) => { PTR.GRP[k] = refs; const nm = refs.filter((x) => x.r && x.r.pauta && (x.r.itens || []).length && !PTS.L.some((p) => p.fonte === x.r.pauta.u)).length;
+    return `<span class="ptgb"><button data-grp="${k}" data-gac="zoom" title="Copiar os convites do Zoom de todas as reuniões">${typeof ZOOM_IC !== "undefined" ? ZOOM_IC : ""} Zoom</button><button data-grp="${k}" data-gac="links" title="Copiar a mensagem com os links das pautas">🔗 Links</button>${nm ? `<button data-grp="${k}" data-gac="montar" title="Montar de uma vez as pautas que ainda não foram montadas">Montar ${nm === 1 ? "a pendente" : "as " + nm}</button>` : ""}</span>`; };
+  return ord.map((wk) => { const D = W.get(wk), fim = new Date(wk + "T12:00:00"); fim.setDate(fim.getDate() + 6); const ab = ptrSemAberta(wk), tot = [...D.values()].reduce((n, a) => n + a.length, 0), refs = [...D.values()].flat();
+    const dias = [...D.keys()].sort().map((d) => { const I = D.get(d).sort((a, b) => ((a.h || "99") < (b.h || "99") ? -1 : 1));
+      return `<div class="ptrdia"><b>${new Date(d + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "2-digit" })}</b><small>${I.length} ${I.length === 1 ? "reunião" : "reuniões"}</small>${bts("dia|" + d, I)}</div><div class="${caixa}">${I.map((x) => x.html).join("")}</div>`; }).join("");
+    return `<div class="ptsem${ab ? " ab" : ""}" data-sem="${wk}"><div class="ptsemh"><button class="ptsemt" data-semt="${wk}"><i>${ab ? "▾" : "▸"}</i><b>Semana de ${ptrDdm(wk)} a ${ptrDdm(fim.toLocaleDateString("sv-SE"))}</b><small>${wk === cur ? "esta semana · " : ""}${tot} ${tot === 1 ? "reunião" : "reuniões"}</small></button>${bts("sem|" + wk, refs)}</div>${ab ? `<div class="ptsemc">${dias}</div>` : ""}</div>`; }).join(""); }
+// dados formais de cada reunião de um grupo (prevista ou montada) e o link da pauta, se já montada
+function ptrRefInfo(x) { if (x.p) return { R: zoomReuniao(ptrReu(x.p), x.p.titulo, x.p.data_reuniao), link: ptUrl(x.p.token) };
+  const r = x.r, ja = r.pauta && PTS.L.find((p) => p.fonte === r.pauta.u); return { R: { t: r.t, local: r.local || "", d: r.d, h: r.h || "" }, link: ja ? ptUrl(ja.token) : null, pdf: r.pauta ? r.pauta.u : null }; }
+async function ptrGrupo(k, ac, btn) { const refs = (PTR.GRP || {})[k] || [], rot = k.startsWith("dia|") ? new Date(k.slice(4) + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "2-digit" }) : "semana de " + ptrDdm(k.slice(4));
+  const I = refs.map(ptrRefInfo).sort((a, b) => ((a.R.d + a.R.h) < (b.R.d + b.R.h) ? -1 : 1)), copia = async (t, msg) => { try { await navigator.clipboard.writeText(t); ptAviso(msg); } catch (_) { prompt("Copie:", t); } };
+  if (ac === "zoom") { const T = I.map((i) => { const sl = zoomSala(i.R.local); return sl ? zoomTexto(i.R, sl) : null; }).filter(Boolean);
+    if (!T.length) { alert("Nenhuma dessas reuniões tem sala conhecida."); return; } return copia(T.join("\n\n— — —\n\n"), `Convites do Zoom copiados (${T.length})`); }
+  if (ac === "links") { const T = [`Pautas das comissões · ${rot}`, ""].concat(I.map((i) => [i.R.t, `🗓️ ${zoomData(i.R.d)} · 🕔 ${zoomHora(i.R.h)}${i.R.local ? " · 📍 " + i.R.local : ""}`, i.link ? i.link : i.pdf ? "Pauta (PDF da ALESC): " + i.pdf : "Pauta ainda não divulgada", ""].join("\n")));
+    return copia(T.join("\n").trim(), `Mensagem com ${I.length} ${I.length === 1 ? "pauta" : "pautas"} copiada`); }
+  if (ac === "montar") { const pend = refs.filter((x) => x.r && x.r.pauta && (x.r.itens || []).length && !PTS.L.some((p) => p.fonte === x.r.pauta.u)).map((x) => x.r);
+    if (!pend.length || !confirm(`Montar ${pend.length} ${pend.length === 1 ? "pauta" : "pautas"} (${rot})?\n\nCada uma vira um documento no formato do sistema, com link, organizado por relator.`)) return;
+    btn.disabled = true; let ok = 0;
+    for (const r of pend) { try { const est = (r.com && r.com[0]) || ""; PTR.M = Object.assign({ tipo: "pauta", estrutura: "", data: "", hora: "", titulo: "", tituloEd: false, sub: "", fonte: null, origem: "manual" }, ptrDeLeitura(r, { estrutura: r.com && r.com.length > 1 ? r.t.replace(/^Reuni[ãa]o (Ordin[áa]ria|Extraordin[áa]ria)( Presencial\/Virtual)? (da|das) /i, "") : est, data: r.d, hora: r.h || "", sub: [r.reuniao, r.local].filter(Boolean).join(" · "), fonte: r.pauta.u, origem: "importada", reuniao: { t: r.t, local: r.local || "", d: r.d, h: r.h || "" } }));
+      ptrAutoTitulo(); await ptrCriar(); ok++; } catch (e) { console.error(e); } }
+    PTR.M = null; ptrDesenhar(); ptAviso(`${ok} ${ok === 1 ? "pauta montada" : "pautas montadas"}`); } }
 function ptrDesenhar() { const R = document.getElementById("ptrC"); if (!R) return;
   const P = PTS.L.filter((p) => p.tipo === "pauta"), Li = PTS.L.filter((p) => p.tipo === "lista"), V = ((PTR.prev && PTR.prev.R) || []).filter((r) => r.d >= new Date().toISOString().slice(0, 10) || r.pauta);
   const ab = (k, t, n) => `<button class="ptra${PTR.aba === k ? " on" : ""}" data-ptraba="${k}">${t}<small>${n}</small></button>`;
@@ -166,10 +201,10 @@ function ptrDesenhar() { const R = document.getElementById("ptrC"); if (!R) retu
   let corpo = "";
   if (PTR.aba === "prev") { const ok = V.filter((r) => r.pauta && (r.itens || []).length);
     corpo = `<p class="ptrdica">Reuniões de comissão das próximas 2 semanas na agenda da ALESC. As que já têm pauta divulgada vêm lidas por relator; <b>Montar</b> transforma no formato do sistema.</p>${ptrAtuHtml()}
-    ${V.length ? `<div class="prvl">${(PTR.V = V).map((r, vi) => { const ja = r.pauta && PTS.L.find((p) => p.fonte === r.pauta.u), n = (r.itens || []).length, g = (r.grupos || []).length;
+    ${V.length ? ptrSemanas((PTR.V = V).map((r, vi) => ({ d: r.d, h: r.h, r, html: (() => { const ja = r.pauta && PTS.L.find((p) => p.fonte === r.pauta.u), n = (r.itens || []).length, g = (r.grupos || []).length;
       return `<div class="prv${r.pauta && n ? "" : " sem"}"><span class="prvd"><b>${ptrDia(r.d)}</b>${ptrHora(r.h)}</span><span class="prvt"><b>${ptEsc((r.com && r.com.length ? r.com.join(" e ") : r.t))}</b><small>${ptEsc(r.reuniao || r.t)}${r.local ? " · " + ptEsc(r.local) : ""}</small></span>
         <span class="prvn">${r.pauta ? (n ? `${n} ${n === 1 ? "matéria" : "matérias"}${g ? ` · ${g} ${g === 1 ? "relator" : "relatores"}` : ""}` : r.erro ? "não foi possível ler" : "sem matérias") : "pauta ainda não divulgada"}</span>
-        <span class="ptb">${r.pauta ? `<a href="${ptEsc(r.pauta.u)}" target="_blank" rel="noopener">PDF</a>` : ""}${typeof ZOOM_IC !== "undefined" ? `<button class="tv" data-ptrzi="${vi}" title="Copiar o convite do Zoom da sala da reunião">${ZOOM_IC}</button>` : ""}${ja ? `<button data-ptabre="${ptEsc(ja.token)}">Abrir</button><button data-ptcop="${ptEsc(ja.token)}">Copiar link</button>` : r.pauta && n ? `<button class="ok" data-ptrmonta="${ptEsc(r.pauta.u)}">Montar</button>` : ""}</span></div>`; }).join("")}</div>` : `<p class="rh-nt">Nenhuma reunião de comissão marcada nas próximas 2 semanas.</p>`}
+        <span class="ptb">${r.pauta ? `<a href="${ptEsc(r.pauta.u)}" target="_blank" rel="noopener">PDF</a>` : ""}${typeof ZOOM_IC !== "undefined" ? `<button class="tv" data-ptrzi="${vi}" title="Copiar o convite do Zoom da sala da reunião">${ZOOM_IC}</button>` : ""}${ja ? `<button data-ptabre="${ptEsc(ja.token)}">Abrir</button><button data-ptcop="${ptEsc(ja.token)}">Copiar link</button>` : r.pauta && n ? `<button class="ok" data-ptrmonta="${ptEsc(r.pauta.u)}">Montar</button>` : ""}</span></div>`; })() })), "prvl") : `<p class="rh-nt">Nenhuma reunião de comissão marcada nas próximas 2 semanas.</p>`}
     ${ok.length ? "" : ""}`; }
   // grupos por data (pautas: dia da reunião; listas: dia em que foram criadas), do mais recente para o mais antigo; no dia, pelo horário
   const quando = (p) => new Date(p.tipo === "pauta" && p.data_reuniao ? p.data_reuniao : p.criado_em), diaDe = (p) => quando(p).toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" });
@@ -182,21 +217,21 @@ function ptrDesenhar() { const R = document.getElementById("ptrC"); if (!R) retu
     return `<div class="ptc prvc"><span class="pte">${r.pauta && n ? "prevista · a montar" : r.pauta ? "prevista · pauta sem matérias lidas" : "prevista · pauta ainda não divulgada"}</span><b>${ptEsc((r.com && r.com.length ? r.com.join(" e ") : r.t))} · ${ptrHora(r.h)}</b>
       <small>${ptEsc(r.reuniao || "")}${n ? `${r.reuniao ? " · " : ""}${n} ${n === 1 ? "matéria" : "matérias"}` : ""}${r.local ? " · " + ptEsc(r.local) : ""}</small>
       <span class="ptb">${r.pauta ? `<a href="${ptEsc(r.pauta.u)}" target="_blank" rel="noopener">PDF</a>` : ""}${r.pauta && n ? `<button class="ok" data-ptrmonta="${ptEsc(r.pauta.u)}">Montar</button>` : ""}${typeof ZOOM_IC !== "undefined" ? `<button class="tv" data-ptrzp="${i}" title="Copiar o convite do Zoom da sala da reunião">${ZOOM_IC}</button>` : ""}</span></div>`; };
-  const calendario = () => { const G = new Map(), add = (d, t, h) => { if (!G.has(d)) G.set(d, []); G.get(d).push([t, h]); };
-    P.forEach((p) => { const x = quando(p); add(diaDe(p), x.toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" }), card(p)); });
-    PTR.PV.forEach((r, i) => add(r.d, r.h || "99:99", cardPrev(r, i)));
-    if (!G.size) return `<p class="rh-nt">Nenhuma pauta ainda.</p>`;
+  const calendario = () => { const L = P.map((p) => ({ d: diaDe(p), h: quando(p).toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" }), p, html: card(p) }))
+      .concat(PTR.PV.map((r, i) => ({ d: r.d, h: r.h || "99:99", r, html: cardPrev(r, i) })));
+    if (!L.length) return `<p class="rh-nt">Nenhuma pauta ainda.</p>`; return ptrSemanas(L, "ptsl");
+    const G = new Map();
     return [...G.entries()].sort((a, b) => (a[0] < b[0] ? 1 : -1)).map(([d, L]) => { L.sort((a, b) => (a[0] < b[0] ? -1 : 1)); const nm = L.filter((x) => !x[1].includes("prvc")).length, np = L.length - nm;
       return `<div class="ptrdia"><b>${new Date(d + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" })}</b><small>${[nm ? `${nm} ${nm === 1 ? "montada" : "montadas"}` : "", np ? `${np} ${np === 1 ? "prevista" : "previstas"}` : ""].filter(Boolean).join(" · ")}</small></div><div class="ptsl">${L.map((x) => x[1]).join("")}</div>`; }).join(""); };
   if (PTR.aba === "pau") corpo = `<div class="ptrbt"><button class="ok" data-ptrnova="pauta">+ Nova pauta</button><label class="ptrpdf">Ler PDF da ALESC<input type="file" accept="application/pdf" data-ptrpdf hidden></label></div>${ptrAtuHtml()}${calendario()}`;
   if (PTR.aba === "lis") corpo = `<div class="ptrbt"><button class="ok" data-ptrnova="lista">+ Nova lista</button></div>${Li.length ? porData(Li) : `<p class="rh-nt">Nenhuma lista ainda. Uma lista reúne proposições escolhidas por você, no mesmo padrão da pauta, sem relatores nem comissão.</p>`}`;
   if (PTR.aba === "od") corpo = ptrOdHtml();
-  R.innerHTML = `<div class="cmp ptr"><div class="ptrab">${ab("prev", "Pautas previstas", V.filter((r) => r.pauta && (r.itens || []).length).length)}${ab("pau", "Pautas", P.length)}${ab("lis", "Listas", Li.length)}${ab("od", "Ordem do Dia", ptrOdBase().length)}</div>${corpo}</div>${PTR.M ? ptrMontadorHtml() : ""}`; }
+  R.innerHTML = `<div class="cmp ptr"><div class="ptrab">${ab("prev", "Pautas", V.filter((r) => r.pauta && (r.itens || []).length).length)}${ab("pau", "Montadas", P.length)}${ab("lis", "Listas", Li.length)}${ab("od", "Ordem do Dia", ptrOdBase().length)}</div>${corpo}</div>${PTR.M ? ptrMontadorHtml() : ""}`; }
 // --- Ordem do Dia (01/12/2026): tudo o que já está pronto para o Plenário, organizável por data, tipo, autor e situação ---
 const PTR_OD_SIT = [[/Turno [ÚU]nico da Admissibilidade/i, "Admissibilidade (PEC)"], [/1º Turno|1o Turno|Primeiro Turno/i, "Votação em 1º turno"], [/2º Turno/i, "Votação em 2º turno"], [/Turno [ÚU]nico/i, "Votação em turno único"],
   [/Ordem do Dia \(Parecer CONTR/i, "Aguarda entrar na Ordem do Dia · parecer contrário"], [/autoriza[çc][ãa]o para entrar na Ordem do Dia/i, "Aguarda entrar na Ordem do Dia"], [/votação do Parecer .* em Plen[áa]rio/i, "Votação de parecer pedida (RQS)"]];
 const ptrOdSit = (x) => { const m = PTR_OD_SIT.find(([re]) => re.test(x.sit || "")); return m ? m[1] : null; };
-const ptrOdBase = () => (CMP_D ? CMP_D.L.filter((x) => ptrOdSit(x)) : []);
+const ptrOdBase = () => (CMP_D ? ptrL().filter((x) => ptrOdSit(x)) : []);
 function ptrOdFiltra() { const o = PTR.od, q = ptrSem(o.q).trim();
   return ptrOdBase().filter((x) => (!o.sit || ptrOdSit(x) === o.sit) && (!o.tipo || x.tipo === o.tipo) && (!o.aut || x.autor === o.aut) && (!q || ptrSem([ptrN(x), x.num, x.ementa, x.resumo, x.autor].join(" ")).includes(q))); }
 const ptrOdDesde = (x) => x.chegou || x.entrou || x.prot || "";
@@ -231,14 +266,14 @@ function ptrOdSel() { const R = document.getElementById("ptrC"), o = PTR.od, b =
 // --- montador (nova pauta, nova lista, montar prevista, PDF lido) ---
 function ptrNovo(tipo, base) { PTR.M = Object.assign({ tipo, estrutura: "", data: "", hora: "", titulo: "", tituloEd: false, sub: "", fonte: null, origem: "manual", G: [{ rel: "", itens: [] }] }, base || {}); ptrDesenhar(); }
 function ptrDeLeitura(L, extra) { // L: { itens:[{n,tipo,num,ano,id?,g,dv,autor,ementa}], grupos }
-  const idx = CMP_D ? new Map(CMP_D.L.map((x) => [`${x.tipo}|${+x.num}|${x.ano}`, x.id])) : new Map(), G = [];
+  const idx = CMP_D ? new Map(ptrL().map((x) => [`${x.tipo}|${+x.num}|${x.ano}`, x.id])) : new Map(), G = [];
   const grupo = (g) => { let o = G.find((y) => y.rel === g); if (!o) { o = { rel: g, itens: [] }; G.push(o); } return o; };
   if ((L.itens || []).some((x) => !x.g)) grupo("");
   (L.grupos || []).forEach(grupo);
   (L.itens || []).forEach((x) => { const m = String(x.n).match(/^(\S+)\s+0*(\d+)\/(\d{4})/) || [], id = x.id !== undefined ? x.id : idx.get(`${m[1]}|${+m[2]}|${m[3]}`) || null;
     grupo(x.g || "").itens.push({ id, n: x.n, dv: !!x.dv, autor: x.autor || "", ementa: x.ementa || "" }); });
   return Object.assign({ G: G.length ? G : [{ rel: "", itens: [] }] }, extra); }
-function ptrMontadorHtml() { const M = PTR.M, pa = M.tipo === "pauta", est = ptrEstruturas(), conh = ptrConh(), D = CMP_D ? new Map(CMP_D.L.map((x) => [x.id, x])) : new Map();
+function ptrMontadorHtml() { const M = PTR.M, pa = M.tipo === "pauta", est = ptrEstruturas(), conh = ptrConh(), D = CMP_D ? new Map(ptrL().map((x) => [x.id, x])) : new Map();
   const tot = M.G.reduce((n, g) => n + g.itens.length, 0);
   return `<div class="ptrm" data-ptrm><div class="ptrmc"><div class="ptrmh"><b>${M.fonte ? "Montar pauta da ALESC" : pa ? "Nova pauta" : "Nova lista"}</b><button data-ptrfecha title="Fechar">✕</button></div>
     <div class="ptrmf">${pa ? `<label>Estrutura<select data-ptrest><option value="">Escolha a comissão…</option>${est.map((e) => `<option${e === M.estrutura ? " selected" : ""}>${ptEsc(e)}</option>`).join("")}${M.estrutura && !est.includes(M.estrutura) ? `<option selected>${ptEsc(M.estrutura)}</option>` : ""}<option value="__outra">Outra estrutura…</option></select></label>
@@ -251,7 +286,7 @@ function ptrMontadorHtml() { const M = PTR.M, pa = M.tipo === "pauta", est = ptr
     ${pa ? `<button class="ptrmais" data-ptrgadd>+ Relator</button>` : ""}
     <div class="ptrmb"><span>${tot} ${tot === 1 ? "matéria" : "matérias"}</span><button data-ptrfecha>Cancelar</button><button class="ok" data-ptrcria${tot ? "" : " disabled"}>Criar e copiar link</button></div></div></div>`; }
 function ptrAutoTitulo() { const M = PTR.M; if (M.tipo === "pauta" && !M.tituloEd) M.titulo = ptrTitulo(M.estrutura, M.data, M.hora); }
-async function ptrCriar() { const M = PTR.M, RES = ptrRES(), D = new Map(CMP_D.L.map((x) => [x.id, x])), pa = M.tipo === "pauta", C = [], ids = [];
+async function ptrCriar() { const M = PTR.M, RES = ptrRES(), D = new Map(ptrL().map((x) => [x.id, x])), pa = M.tipo === "pauta", C = [], ids = [];
   M.G.forEach((g) => g.itens.forEach((it) => { const x = it.id && D.get(it.id);
     const c = x ? ptCartao(x, RES[x.id]) : { n: it.n, ementa: it.ementa || "", autor: it.autor || "", tema: "", D: [["Situação", "Matéria fora do painel de Comissões (requerimento ou proposição que já saiu das comissões)."]], nota: "", com: "", fluxo: [] };
     if (pa && g.rel) c.grupo = "Relator: Dep. " + g.rel;
@@ -284,13 +319,15 @@ async function ptrAbrir() { const R = document.getElementById("ptrC"); if (!R ||
       const ok = typeof confirmaVX === "function" ? await confirmaVX("Apagar este documento?", `"${ptEsc(p.titulo)}" sai da lista e o link deixa de funcionar.`) : confirm("Apagar? O link deixa de funcionar.");
       if (!ok) return; const { error } = await supabaseClient.from("gab_pautas").delete().eq("id", p.id); if (error) { alert("Não foi possível apagar: " + error.message); return; } PTS.L = PTS.L.filter((q) => q !== p); ptrDesenhar(); return; }
     if (t.closest("[data-ptratu]")) { ptrAtualizar(); return; }
+    const sm = t.closest("[data-semt]"); if (sm) { const wk = sm.dataset.semt; ptrSemGuardar(wk, !ptrSemAberta(wk)); ptrDesenhar(); return; }
+    const gb = t.closest("[data-grp]"); if (gb) { ptrGrupo(gb.dataset.grp, gb.dataset.gac, gb); return; }
     const nv = t.closest("[data-ptrnova]"); if (nv) { ptrNovo(nv.dataset.ptrnova); return; }
     const ow = t.closest("[data-odw]"); if (ow && !t.closest("input,a,.odr")) { PTR.odAb = PTR.odAb || new Set(); const k = ow.dataset.odw; PTR.odAb.has(k) ? PTR.odAb.delete(k) : PTR.odAb.add(k);
       const l = document.getElementById("ptrOdL"), y = ow.getBoundingClientRect().top; if (l) { l.innerHTML = ptrOdLista(); const n = l.querySelector(`[data-odw="${CSS.escape(k)}"]`); if (n) scrollBy(0, n.getBoundingClientRect().top - y); } return; }
     if (t.closest("[data-odtodas]")) { ptrOdFiltra().forEach((x) => PTR.od.sel.add(x.id)); ptrDesenhar(); return; }
     if (t.closest("[data-odlimpa]")) { PTR.od.sel.clear(); ptrDesenhar(); return; }
     const og = t.closest("[data-odg]"); if (og) { const ids = og.dataset.odg.split(","), todos = ids.every((i) => PTR.od.sel.has(i)); ids.forEach((i) => (todos ? PTR.od.sel.delete(i) : PTR.od.sel.add(i))); ptrDesenhar(); return; }
-    if (t.closest("[data-odcria]")) { const D = new Map(CMP_D.L.map((x) => [x.id, x])), ids = [];
+    if (t.closest("[data-odcria]")) { const D = new Map(ptrL().map((x) => [x.id, x])), ids = [];
       ptrOdGrupos(ptrOdBase().filter((x) => PTR.od.sel.has(x.id))).forEach(([, G]) => G.forEach((x) => ids.push(x.id)));
       ptrNovo("lista", { titulo: "Ordem do Dia · " + new Date().toLocaleDateString("pt-BR"), tituloEd: true, sub: "Proposições prontas para o Plenário (e-Legis)", G: [{ rel: "", itens: ids.map((id) => ({ id, n: ptrN(D.get(id)), dv: false })) }] }); return; }
     const mo = t.closest("[data-ptrmonta]"); if (mo) { const r = PTR.prev.R.find((y) => y.pauta && y.pauta.u === mo.dataset.ptrmonta); if (!r) return;
@@ -301,7 +338,7 @@ async function ptrAbrir() { const R = document.getElementById("ptrC"); if (!R ||
     const gi = +(t.closest("[data-gi]") || {}).dataset?.gi;
     if (t.closest("[data-ptrgdel]")) { if (M.G[gi].itens.length && !confirm("Tirar este relator e as matérias dele?")) return; M.G.splice(gi, 1); if (!M.G.length) M.G.push({ rel: "", itens: [] }); ptrDesenhar(); return; }
     if (t.closest("[data-ptridel]")) { M.G[gi].itens.splice(+t.closest("[data-ii]").dataset.ii, 1); ptrDesenhar(); return; }
-    const ad = t.closest("[data-ptradd]"); if (ad) { const x = CMP_D.L.find((y) => y.id === ad.dataset.ptradd); if (x && !M.G.some((g) => g.itens.some((i) => i.id === x.id))) M.G[gi].itens.push({ id: x.id, n: ptrN(x), dv: false }); ptrDesenhar(); document.querySelector(`.ptrg[data-gi="${gi}"] [data-ptrq]`)?.focus(); return; }
+    const ad = t.closest("[data-ptradd]"); if (ad) { const x = ptrL().find((y) => y.id === ad.dataset.ptradd); if (x && !M.G.some((g) => g.itens.some((i) => i.id === x.id))) M.G[gi].itens.push({ id: x.id, n: ptrN(x), dv: false }); ptrDesenhar(); document.querySelector(`.ptrg[data-gi="${gi}"] [data-ptrq]`)?.focus(); return; }
     const cr = t.closest("[data-ptrcria]"); if (cr) { cr.disabled = true; try { const p = await ptrCriar(); PTR.M = null; PTR.aba = p.tipo === "lista" ? "lis" : PTR.aba === "prev" ? "prev" : "pau"; ptrDesenhar(); await ptCopiar(p.token, (p.tipo === "lista" ? "Lista" : "Pauta") + " criada · link copiado"); }
       catch (err) { cr.disabled = false; alert("Não foi possível criar: " + (err.message || err)); } return; } });
   R.addEventListener("change", async (e) => { const t = e.target, M = PTR.M;
@@ -341,6 +378,12 @@ async function ptrAbrir() { const R = document.getElementById("ptrC"); if (!R ||
 .ptr .ptb a,.ptr .ptb button{ font:600 11.5px Inter,system-ui,sans-serif; background:none; border:1px solid var(--linha2); color:var(--sec); border-radius:999px; padding:4px 10px; cursor:pointer; text-decoration:none; }
 .ptr .ptrdia{ display:flex; align-items:baseline; gap:10px; margin:16px 0 8px; padding-bottom:6px; border-bottom:1px solid var(--linha); } .ptr .ptrdia:first-of-type{ margin-top:4px; }
 .ptr .ptrdia b{ font-size:13px; font-weight:800; color:var(--texto); text-transform:capitalize; } .ptr .ptrdia small{ font-size:11.5px; color:var(--ter); }
+.ptr .ptsem{ border:1px solid var(--linha); border-radius:12px; margin:0 0 10px; overflow:hidden; } .ptr .ptsem.ab{ background:rgba(255,255,255,.015); }
+.ptr .ptsemh{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px 8px 6px; }
+.ptr .ptsemt{ all:unset; cursor:pointer; display:flex; align-items:baseline; gap:8px; padding:4px 6px; } .ptr .ptsemt i{ font-style:normal; color:var(--ter); width:12px; } .ptr .ptsemt b{ font-size:14px; font-weight:800; color:var(--texto); } .ptr .ptsemt small{ font-size:11.5px; color:var(--ter); }
+.ptr .ptsemc{ padding:0 12px 12px; } .ptr .ptsemc .ptrdia:first-child{ margin-top:2px; }
+.ptr .ptrdia{ flex-wrap:wrap; } .ptr .ptgb{ display:inline-flex; gap:6px; margin-left:auto; } .ptr .ptgb button{ display:inline-flex; align-items:center; gap:5px; font:600 11px Inter,system-ui,sans-serif; background:none; border:1px solid var(--linha2); color:var(--sec); border-radius:999px; padding:4px 10px; cursor:pointer; }
+.ptr .ptgb button:hover{ color:var(--texto); border-color:var(--sec); } .ptr .ptgb button svg{ width:13px; height:13px; } .ptr .ptgb button[disabled]{ opacity:.5; }
 .ptr .ptratu{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin:0 0 12px; padding:8px 12px; border:1px solid var(--linha); border-radius:10px; font-size:12px; color:var(--sec); }
 .ptr .ptratu button{ font:600 12px Inter,system-ui,sans-serif; background:var(--texto); color:var(--sup); border:0; border-radius:999px; padding:6px 14px; cursor:pointer; } .ptr .ptratu button[disabled]{ opacity:.6; cursor:wait; }
 .ptr .odbar{ display:flex; flex-wrap:wrap; gap:8px 10px; margin:0 0 10px; } .ptr .odbar label{ display:grid; gap:3px; font-size:10px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--ter); }
