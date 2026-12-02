@@ -3984,3 +3984,6 @@
 #modoColaborativoWrap .lb2 .lb2-sh h2{ font-size:28px; font-weight:900; letter-spacing:-.04em; margin:0; color:#F2F4F5; }
 #modoColaborativoWrap .lb2 .lb2-hero h1{ font-size:clamp(44px,7vw,92px); line-height:.9; font-weight:900; letter-spacing:-.05em; color:#F2F4F5; }
 #modoColaborativoWrap:has(.lb2) #pcFarolBloco{ display:none; }
+
+/* marca +LEGIS (01/12/2026): logo maior na entrada e na capa */
+.pc-acesso-wordmark .logo-ml,.pc-capa-wordmark .logo-ml{height:38px!important}
