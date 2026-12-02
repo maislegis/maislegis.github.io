@@ -8,12 +8,12 @@ const ZOOM_SALAS = {
 const ZOOM_LOCAL = { plenario: "Plenário Deputado Osni Régis", sala1: "Coordenadoria das Comissões - sala nº 01", sala2: "Coordenadoria das Comissões - sala nº 02" };
 const ZOOM_ORIENT = `Orientações para participação on-line:
 
-- Acesse a reunião com antecedência testes de áudio e vídeo.
-- Identifique-se no Zoom com nome completo e órgão/instituição que representa (Ex.: Maria Machado – Prefeitura de Blumenau). Usuário não identificado será excluído da reunião.
-- Mantenha o microfone desligado enquanto não estiver com a palavra.
-- Sempre que possível, mantenha a câmera ligada durante sua participação.
-- Evite acessar a reunião por ambientes com excesso de ruído ou conexão instável.
-- Eventuais problemas de acesso deverão ser comunicados pelo chat ou no contato da assessoria.`;
+* Acesse a reunião com antecedência testes de áudio e vídeo.
+* Identifique-se no Zoom com nome completo e órgão/instituição que representa (Ex.: Maria Machado – Prefeitura de Blumenau). Usuário não identificado será excluído da reunião.
+* Mantenha o microfone desligado enquanto não estiver com a palavra.
+* Sempre que possível, mantenha a câmera ligada durante sua participação.
+* Evite acessar a reunião por ambientes com excesso de ruído ou conexão instável.
+* Eventuais problemas de acesso deverão ser comunicados pelo chat ou no contato da assessoria.`;
 const zoomSem = (t) => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 // sala a partir do local da agenda: "Plenário Deputado Osni Régis" · "… sala nº 01" · "… sala nº 02"
 function zoomSala(local) { const s = zoomSem(local); if (/plenario/.test(s)) return "plenario"; if (/sala\D{0,6}0?1\b/.test(s)) return "sala1"; if (/sala\D{0,6}0?2\b/.test(s)) return "sala2"; return null; }
@@ -21,7 +21,9 @@ const zoomHora = (h) => { const m = String(h || "").match(/^(\d{1,2}):(\d{2})/);
 const zoomData = (d) => { const m = String(d || "").match(/^\d{4}-(\d\d)-(\d\d)/); return m ? `${m[2]}/${m[1]}` : ""; };
 // convite completo, no formato da Coordenadoria das Comissões. R = { t: nome formal, local, d: "AAAA-MM-DD", h: "HH:MM" }
 function zoomTexto(R, sala) { const z = ZOOM_SALAS[sala]; if (!z) return "";
-  return [R.t || "", `📍 Local: ${R.local || ZOOM_LOCAL[sala]}`, `🕔 Horário: ${zoomHora(R.h)}`, `🗓️ Data: ${zoomData(R.d)}`, "", `ID da reunião: ${z.id}`, `Senha: ${z.senha}`, "", "Link de acesso:", z.link, "", ZOOM_ORIENT].join("\n"); }
+  // formato novo (02/12/2026): "Reunião Ordinária Presencial/Virtual da Comissão…", linha em branco e tópicos com "*"
+  const t = String(R.t || "").replace(/^(Reuni[ãa]o (?:Ordin[áa]ria|Extraordin[áa]ria|Conjunta))(?!\s+Presencial)/i, "$1 Presencial/Virtual");
+  return [t, "", `📍 Local: ${R.local || ZOOM_LOCAL[sala]}`, `🕔 Horário: ${zoomHora(R.h)}`, `🗓️ Data: ${zoomData(R.d)}`, "", `ID da reunião: ${z.id}`, `Senha: ${z.senha}`, "", "Link de acesso:", z.link, "", ZOOM_ORIENT].join("\n"); }
 // texto de "Copiar link": o nome formal da reunião e o link embaixo
 // mensagem de "Copiar link": nome formal da reunião, data · hora · local e o link (com a indicação de qual versão é)
 const zoomCopiaLink = (R, titulo, url, nota) => [(R && R.t) || titulo || "", R && (R.d || R.h) ? `🗓️ ${zoomData(R.d)}${R.h ? " · 🕔 " + zoomHora(R.h) : ""}${R.local ? " · 📍 " + R.local : ""}` : "", (nota ? nota + ": " : "") + url].filter(Boolean).join("\n");
