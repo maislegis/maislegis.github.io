@@ -25,7 +25,10 @@ function zoomTexto(R, sala) { const z = ZOOM_SALAS[sala]; if (!z) return "";
 // texto de "Copiar link": o nome formal da reunião e o link embaixo
 // mensagem de "Copiar link": nome formal da reunião, data · hora · local e o link (com a indicação de qual versão é)
 const zoomCopiaLink = (R, titulo, url, nota) => [(R && R.t) || titulo || "", R && (R.d || R.h) ? `🗓️ ${zoomData(R.d)}${R.h ? " · 🕔 " + zoomHora(R.h) : ""}${R.local ? " · 📍 " + R.local : ""}` : "", (nota ? nota + ": " : "") + url].filter(Boolean).join("\n");
-const ZOOM_IC = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M17 2l-5 5-5-5"/></svg>';
+// botão do Zoom: a palavra "Zoom" no mesmo formato redondo (02/12/2026, pedido do usuário) · botão do YouTube: canal oficial da ALESC
+const ZOOM_IC = '<span class="zic" style="font:800 10.5px Inter,system-ui,sans-serif;letter-spacing:.01em;line-height:1">Zoom</span>';
+const YT_ALESC = "https://www.youtube.com/assembleiasc";
+const YT_IC = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="1.5" y="5" width="21" height="14" rx="4" fill="#FF0000"/><path d="M10 9v6l5.2-3z" fill="#fff"/></svg>';
 // reunião sem sala conhecida: menu pequeno para escolher Plenário, Sala 1 ou Sala 2
 function zoomEscolher(anchor, cb) { document.getElementById("zoomMenu")?.remove(); const r = anchor.getBoundingClientRect(), m = document.createElement("div"); m.id = "zoomMenu";
   m.style.cssText = `position:fixed;z-index:200;left:${Math.max(8, Math.min(innerWidth - 190, r.left - 60))}px;top:${r.bottom + 6}px;background:#1D2226;color:#fff;border-radius:12px;padding:6px;box-shadow:0 12px 36px rgba(0,0,0,.35);font:600 12.5px Inter,system-ui,sans-serif;display:grid;gap:2px;min-width:170px`;
