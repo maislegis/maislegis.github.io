@@ -157,6 +157,10 @@ com `copiar-supabase.command` / `restaurar-no-novo.command`. Essa cópia levou
     `webhook-mercadopago`;
   - a URL da rotina de apuração em `config_privada` ainda aponta para o
     **projeto antigo**.
+- **Edge Function publicada no projeto novo (01/12/2026):** `pautas-atualizar`
+  (código em `nuvem/funcoes/pautas-atualizar/`). É o botão "Atualizar agora" das
+  Pautas e Relatórios: lê a agenda e os PDFs das pautas da ALESC sob demanda e
+  não grava nada. Pede login e `gab_edita`. A saída fica em ~20 KB por toque.
 
 **Decisão do dono (29/10/2026): fica tudo desligado** — a apuração ao vivo
 não tem função por enquanto. Conferido no banco: `apuracao_ativa = false` e

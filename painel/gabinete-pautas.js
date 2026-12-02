@@ -119,6 +119,7 @@ const ptrTitulo = (est, d, h) => [est, [d ? d.split("-").reverse().join("/") : "
 async function ptrDados() { const v = new Date().toISOString().slice(0, 10), j = (u) => fetch(u + "?v=" + v).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   if (!CMP_D) { CMP_D = await j("../dados/painel/alesc-comissoes-tram.json"); CMP_R = (await j("../dados/painel/alesc-comissoes-resumos.json")) || { R: {} }; }
   [PTR.prev, PTR.ag] = await Promise.all([j("../dados/painel/pautas-previstas.json"), j("../dados/painel/agenda-alesc.json")]);
+  try { const L = JSON.parse(localStorage.getItem("ptrPrev") || "null"); if (L && L.gerado && (!PTR.prev || L.gerado > PTR.prev.gerado) && Date.now() - new Date(L.gerado) < 864e5) PTR.prev = L; } catch (_) {}
   try { await ptCarregar(); } catch (e) {} }
 const ptrRES = () => (CMP_R && CMP_R.R) || {};
 const ptrConh = () => [...new Set(Object.values((PTR.ag && PTR.ag.comissoes) || {}).flatMap((c) => [c.presidente, c.vice, ...(c.membros || [])]).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt"));
@@ -141,6 +142,17 @@ function ptrDoGab(x) { const nm = ptrSem(PARL && (PARL.u || PARL.nome)).replace(
 function ptrReu(p) { if (p.reuniao) return p.reuniao; const r = p.fonte && PTR.prev && (PTR.prev.R || []).find((y) => y.pauta && y.pauta.u === p.fonte); return r ? { t: r.t, local: r.local || "", d: r.d, h: r.h || "" } : null; }
 const ptrN = (x) => `${x.tipo} ${String(x.num).padStart(4, "0")}/${x.ano}`;
 // --- tela ---
+// "Atualizar agora" (Edge Function pautas-atualizar): relê a agenda e as pautas da ALESC na hora, sem esperar a rotina da meia-noite
+const ptrAtuHtml = () => `<div class="ptratu"><span>Agenda da ALESC lida em <b>${PTR.prev ? new Date(PTR.prev.gerado).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "—"}</b>${PTR.prev && PTR.prev.aoVivo ? " (atualizada agora)" : " (rotina da meia-noite)"}</span><button data-ptratu${PTR.lendo ? " disabled" : ""}>${PTR.lendo ? "Lendo a agenda da ALESC…" : "↻ Atualizar agora"}</button></div>`;
+async function ptrAtualizar() { if (PTR.lendo) return; PTR.lendo = true; ptrDesenhar();
+  try { const { data, error } = await supabaseClient.functions.invoke("pautas-atualizar", { body: { parlamentar: PARL.n } });
+    if (error || !data || data.erro) { let msg = (data && data.erro) || (error && error.message) || "sem resposta"; try { const c = error && error.context && (await error.context.json()); if (c && c.erro) msg = c.erro; } catch (_) {} throw new Error(msg); }
+    const idx = new Map(CMP_D.L.map((x) => [`${x.tipo}|${+x.num}|${x.ano}`, x.id]));
+    (data.R || []).forEach((r) => (r.itens || []).forEach((x) => { const m = String(x.n).match(/^(\S+)\s+0*(\d+)\/(\d{4})/) || []; x.id = idx.get(`${m[1]}|${+m[2]}|${m[3]}`) || null; if (x.id) { delete x.autor; delete x.ementa; } }));
+    PTR.prev = data; try { localStorage.setItem("ptrPrev", JSON.stringify(data)); } catch (_) {}
+    const n = (data.R || []).filter((r) => (r.itens || []).length).length; ptAviso(`Agenda atualizada: ${n} ${n === 1 ? "reunião" : "reuniões"} com pauta divulgada`); }
+  catch (e) { alert("Não foi possível atualizar agora: " + (e.message || e) + "\nA rotina da meia-noite continua valendo."); }
+  finally { PTR.lendo = false; ptrDesenhar(); } }
 function ptrDesenhar() { const R = document.getElementById("ptrC"); if (!R) return;
   const P = PTS.L.filter((p) => p.tipo === "pauta"), Li = PTS.L.filter((p) => p.tipo === "lista"), V = ((PTR.prev && PTR.prev.R) || []).filter((r) => r.d >= new Date().toISOString().slice(0, 10) || r.pauta);
   const ab = (k, t, n) => `<button class="ptra${PTR.aba === k ? " on" : ""}" data-ptraba="${k}">${t}<small>${n}</small></button>`;
@@ -149,7 +161,7 @@ function ptrDesenhar() { const R = document.getElementById("ptrC"); if (!R) retu
     <span class="ptb"><button data-ptabre="${ptEsc(p.token)}">Abrir</button><button data-ptcop="${ptEsc(p.token)}">Copiar link</button>${typeof ZOOM_IC !== "undefined" && p.tipo === "pauta" ? `<button class="tv" data-ptrzoom="${ptEsc(p.id)}" title="Copiar o convite do Zoom da sala da reunião">${ZOOM_IC}</button>` : ""}<button data-ptapg="${ptEsc(p.id)}" title="Apagar">✕</button></span></div>`;
   let corpo = "";
   if (PTR.aba === "prev") { const ok = V.filter((r) => r.pauta && (r.itens || []).length);
-    corpo = `<p class="ptrdica">Reuniões de comissão das próximas 2 semanas na agenda da ALESC. As que já têm pauta divulgada vêm lidas por relator; <b>Montar</b> transforma no formato do sistema.${PTR.prev ? ` Atualizado em ${new Date(PTR.prev.gerado).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}.` : ""}</p>
+    corpo = `<p class="ptrdica">Reuniões de comissão das próximas 2 semanas na agenda da ALESC. As que já têm pauta divulgada vêm lidas por relator; <b>Montar</b> transforma no formato do sistema.</p>${ptrAtuHtml()}
     ${V.length ? `<div class="prvl">${(PTR.V = V).map((r, vi) => { const ja = r.pauta && PTS.L.find((p) => p.fonte === r.pauta.u), n = (r.itens || []).length, g = (r.grupos || []).length;
       return `<div class="prv${r.pauta && n ? "" : " sem"}"><span class="prvd"><b>${ptrDia(r.d)}</b>${ptrHora(r.h)}</span><span class="prvt"><b>${ptEsc((r.com && r.com.length ? r.com.join(" e ") : r.t))}</b><small>${ptEsc(r.reuniao || r.t)}${r.local ? " · " + ptEsc(r.local) : ""}</small></span>
         <span class="prvn">${r.pauta ? (n ? `${n} ${n === 1 ? "matéria" : "matérias"}${g ? ` · ${g} ${g === 1 ? "relator" : "relatores"}` : ""}` : r.erro ? "não foi possível ler" : "sem matérias") : "pauta ainda não divulgada"}</span>
@@ -172,7 +184,7 @@ function ptrDesenhar() { const R = document.getElementById("ptrC"); if (!R) retu
     if (!G.size) return `<p class="rh-nt">Nenhuma pauta ainda.</p>`;
     return [...G.entries()].sort((a, b) => (a[0] < b[0] ? 1 : -1)).map(([d, L]) => { L.sort((a, b) => (a[0] < b[0] ? -1 : 1)); const nm = L.filter((x) => !x[1].includes("prvc")).length, np = L.length - nm;
       return `<div class="ptrdia"><b>${new Date(d + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" })}</b><small>${[nm ? `${nm} ${nm === 1 ? "montada" : "montadas"}` : "", np ? `${np} ${np === 1 ? "prevista" : "previstas"}` : ""].filter(Boolean).join(" · ")}</small></div><div class="ptsl">${L.map((x) => x[1]).join("")}</div>`; }).join(""); };
-  if (PTR.aba === "pau") corpo = `<div class="ptrbt"><button class="ok" data-ptrnova="pauta">+ Nova pauta</button><label class="ptrpdf">Ler PDF da ALESC<input type="file" accept="application/pdf" data-ptrpdf hidden></label></div>${calendario()}`;
+  if (PTR.aba === "pau") corpo = `<div class="ptrbt"><button class="ok" data-ptrnova="pauta">+ Nova pauta</button><label class="ptrpdf">Ler PDF da ALESC<input type="file" accept="application/pdf" data-ptrpdf hidden></label></div>${ptrAtuHtml()}${calendario()}`;
   if (PTR.aba === "lis") corpo = `<div class="ptrbt"><button class="ok" data-ptrnova="lista">+ Nova lista</button></div>${Li.length ? porData(Li) : `<p class="rh-nt">Nenhuma lista ainda. Uma lista reúne proposições escolhidas por você, no mesmo padrão da pauta, sem relatores nem comissão.</p>`}`;
   if (PTR.aba === "od") corpo = ptrOdHtml();
   R.innerHTML = `<div class="cmp ptr"><div class="ptrab">${ab("prev", "Pautas previstas", V.filter((r) => r.pauta && (r.itens || []).length).length)}${ab("pau", "Pautas", P.length)}${ab("lis", "Listas", Li.length)}${ab("od", "Ordem do Dia", ptrOdBase().length)}</div>${corpo}</div>${PTR.M ? ptrMontadorHtml() : ""}`; }
@@ -267,6 +279,7 @@ async function ptrAbrir() { const R = document.getElementById("ptrC"); if (!R ||
     const ap = t.closest("[data-ptapg]"); if (ap) { const p = PTS.L.find((q) => q.id === ap.dataset.ptapg); if (!p) return;
       const ok = typeof confirmaVX === "function" ? await confirmaVX("Apagar este documento?", `"${ptEsc(p.titulo)}" sai da lista e o link deixa de funcionar.`) : confirm("Apagar? O link deixa de funcionar.");
       if (!ok) return; const { error } = await supabaseClient.from("gab_pautas").delete().eq("id", p.id); if (error) { alert("Não foi possível apagar: " + error.message); return; } PTS.L = PTS.L.filter((q) => q !== p); ptrDesenhar(); return; }
+    if (t.closest("[data-ptratu]")) { ptrAtualizar(); return; }
     const nv = t.closest("[data-ptrnova]"); if (nv) { ptrNovo(nv.dataset.ptrnova); return; }
     const ow = t.closest("[data-odw]"); if (ow && !t.closest("input,a,.odr")) { PTR.odAb = PTR.odAb || new Set(); const k = ow.dataset.odw; PTR.odAb.has(k) ? PTR.odAb.delete(k) : PTR.odAb.add(k);
       const l = document.getElementById("ptrOdL"), y = ow.getBoundingClientRect().top; if (l) { l.innerHTML = ptrOdLista(); const n = l.querySelector(`[data-odw="${CSS.escape(k)}"]`); if (n) scrollBy(0, n.getBoundingClientRect().top - y); } return; }
@@ -324,6 +337,8 @@ async function ptrAbrir() { const R = document.getElementById("ptrC"); if (!R ||
 .ptr .ptb a,.ptr .ptb button{ font:600 11.5px Inter,system-ui,sans-serif; background:none; border:1px solid var(--linha2); color:var(--sec); border-radius:999px; padding:4px 10px; cursor:pointer; text-decoration:none; }
 .ptr .ptrdia{ display:flex; align-items:baseline; gap:10px; margin:16px 0 8px; padding-bottom:6px; border-bottom:1px solid var(--linha); } .ptr .ptrdia:first-of-type{ margin-top:4px; }
 .ptr .ptrdia b{ font-size:13px; font-weight:800; color:var(--texto); text-transform:capitalize; } .ptr .ptrdia small{ font-size:11.5px; color:var(--ter); }
+.ptr .ptratu{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin:0 0 12px; padding:8px 12px; border:1px solid var(--linha); border-radius:10px; font-size:12px; color:var(--sec); }
+.ptr .ptratu button{ font:600 12px Inter,system-ui,sans-serif; background:var(--texto); color:var(--sup); border:0; border-radius:999px; padding:6px 14px; cursor:pointer; } .ptr .ptratu button[disabled]{ opacity:.6; cursor:wait; }
 .ptr .odbar{ display:flex; flex-wrap:wrap; gap:8px 10px; margin:0 0 10px; } .ptr .odbar label{ display:grid; gap:3px; font-size:10px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--ter); }
 .ptr .odbar select,.ptr .odbar input{ font:400 12.5px Inter,system-ui,sans-serif; background:var(--sup2); color:var(--texto); border:1px solid var(--linha2); border-radius:8px; padding:6px 8px; max-width:220px; } .ptr .odq{ flex:1; min-width:160px; } .ptr .odq input{ max-width:none; }
 .ptr .odsel{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:0 0 6px; font-size:12.5px; color:var(--sec); } .ptr .odsel span{ margin-right:auto; }
