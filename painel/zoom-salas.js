@@ -23,7 +23,8 @@ const zoomData = (d) => { const m = String(d || "").match(/^\d{4}-(\d\d)-(\d\d)/
 function zoomTexto(R, sala) { const z = ZOOM_SALAS[sala]; if (!z) return "";
   return [R.t || "", `📍 Local: ${R.local || ZOOM_LOCAL[sala]}`, `🕔 Horário: ${zoomHora(R.h)}`, `🗓️ Data: ${zoomData(R.d)}`, "", `ID da reunião: ${z.id}`, `Senha: ${z.senha}`, "", "Link de acesso:", z.link, "", ZOOM_ORIENT].join("\n"); }
 // texto de "Copiar link": o nome formal da reunião e o link embaixo
-const zoomCopiaLink = (R, titulo, url) => `${(R && R.t) || titulo || ""}\n${url}`;
+// mensagem de "Copiar link": nome formal da reunião, data · hora · local e o link (com a indicação de qual versão é)
+const zoomCopiaLink = (R, titulo, url, nota) => [(R && R.t) || titulo || "", R && (R.d || R.h) ? `🗓️ ${zoomData(R.d)}${R.h ? " · 🕔 " + zoomHora(R.h) : ""}${R.local ? " · 📍 " + R.local : ""}` : "", (nota ? nota + ": " : "") + url].filter(Boolean).join("\n");
 const ZOOM_IC = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M17 2l-5 5-5-5"/></svg>';
 // reunião sem sala conhecida: menu pequeno para escolher Plenário, Sala 1 ou Sala 2
 function zoomEscolher(anchor, cb) { document.getElementById("zoomMenu")?.remove(); const r = anchor.getBoundingClientRect(), m = document.createElement("div"); m.id = "zoomMenu";

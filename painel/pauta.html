@@ -202,7 +202,7 @@ span.pb{cursor:default}.pb.lkel{width:auto;height:auto;display:inline-flex;place
 <div class="doc" id="doc"><div class="vazio">Carregando…</div></div>
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
 <script src="../marca/logo.js?cb=2"></script>
-<script src="zoom-salas.js?cb=2"></script>
+<script src="zoom-salas.js?cb=3"></script>
 <script>
 const SB = "https://uxqxhvzeptuedyggwguh.supabase.co", KEY = "sb_publishable_51xruPXb33u2lkXFuw1jjQ_fK4N-wph";
 const TOKEN = new URLSearchParams(location.search).get("c") || "";
@@ -383,6 +383,10 @@ async function moverGrupo(g, d) { const C = ordenados(), B = []; C.forEach((c) =
   [B[i], B[j]] = [B[j], B[i]]; const O = B.flatMap((b) => b.L.map(chave)), antes = P.ordem; P.ordem = O; desenhar();
   document.querySelector(`.gr[data-g="${CSS.escape(g)}"]`)?.scrollIntoView({ block: "nearest" });
   try { await rpc("pauta_ordenar", { p_token: TOKEN, p_ordem: O }); } catch (_) { P.ordem = antes; desenhar(); } }
+const REU = () => zoomReuniao(P.reuniao, P.titulo, P.data_reuniao);
+function aviso(t) { document.getElementById("avs")?.remove(); const d = document.createElement("div"); d.id = "avs"; d.textContent = t;
+  d.style.cssText = "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:300;background:#1D2226;color:#fff;font:600 13px Inter,system-ui,sans-serif;border-radius:999px;padding:10px 18px;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:90vw;text-align:center";
+  document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
 function copiar(url, el, txt) { navigator.clipboard.writeText(txt || url).then(() => { el.classList.add("ok"); const t = el.title; el.title = "✓ Copiado"; setTimeout(() => { el.classList.remove("ok"); el.title = t; }, 1600); }, () => prompt("Copie o link:", url)); }
 function ligar() { const doc = document.getElementById("doc"), bar = doc;
   bar.addEventListener("click", async (ev) => { const b = ev.target.closest("[data-acao]"); if (!b) return; const a = b.dataset.acao, base = location.origin + location.pathname + "?c=" + encodeURIComponent(TOKEN);
@@ -394,15 +398,16 @@ function ligar() { const doc = document.getElementById("doc"), bar = doc;
     if (a === "limpar") { if (!confirm("Apagar todas as seleções desta pauta?\n\nEncaminhamentos, observações e favoritos são apagados. A ordem e os itens extrapauta continuam.\nIsso não pode ser desfeito.")) return;
       const e0 = ENC; ENC = {}; desenhar(); try { await rpc("pauta_limpar", { p_token: TOKEN }); } catch (_) { ENC = e0; } desenhar(); return; }
     if (a === "salvar") { if (PODE) { alert("Tudo o que você marca já fica salvo na pauta" + (SALVO ? " (último às " + hora(SALVO) + ")" : "") + "."); return; }
-      if (SBC) { if (await salvarCopia()) copiar(linkMinha(), b, zoomCopiaLink(P.reuniao, P.titulo, linkMinha())); return; }
+      if (SBC) { if (await salvarCopia()) { copiar(linkMinha(), b, zoomCopiaLink(REU(), P.titulo, linkMinha(), "Pauta com as minhas anotações")); aviso("Salvo na sua conta · link da sua versão copiado"); } return; }
       try { localStorage.setItem(SUBIR, "1"); localStorage.setItem("sl_volta", location.href); } catch (_) {} location.href = location.pathname.replace(/\/painel\/.*$/, "/") + "?entrar=1"; return; }
     if (a === "entrar") { try { localStorage.setItem("sl_volta", location.href); } catch (_) {} location.href = location.pathname.replace(/\/painel\/.*$/, "/") + "?entrar=1"; return; }
     if (a === "editar") { EDITA = !EDITA; try { localStorage.setItem("pauta-anotar", EDITA ? "1" : "0"); } catch (_) {} barra(); desenhar(); }
     else if (a === "ordem") { if (!confirm("Voltar todos os itens para a ordem original da pauta?")) return; const antes = P.ordem; P.ordem = null; desenhar(); try { await rpc("pauta_ordenar", { p_token: TOKEN, p_ordem: null }); } catch (_) { P.ordem = antes; desenhar(); } }
-    else if (a === "link0") copiar(base + "&limpa=1", b, zoomCopiaLink(P.reuniao, P.titulo, base + "&limpa=1")); else if (a === "link1") { if (PODE) copiar(base, b, zoomCopiaLink(P.reuniao, P.titulo, base));
-      else if (MINHA) { if (LOC && SBC) await salvarCopia(); copiar(linkMinha(), b, zoomCopiaLink(P.reuniao, P.titulo, linkMinha())); }
+    else if (a === "link0") { copiar(base + "&limpa=1", b, zoomCopiaLink(REU(), P.titulo, base + "&limpa=1", "Pauta (versão original, sem anotações)")); aviso("Copiado: link da versão original, sem anotações"); }
+    else if (a === "link1") { if (PODE) { copiar(base, b, zoomCopiaLink(REU(), P.titulo, base, "Pauta com as anotações do gabinete")); aviso("Copiado: link com as anotações do gabinete"); }
+      else if (MINHA) { if (LOC && SBC) await salvarCopia(); copiar(linkMinha(), b, zoomCopiaLink(REU(), P.titulo, linkMinha(), "Pauta com as minhas anotações")); aviso("Copiado: link da sua versão, com as suas anotações"); }
       else if (confirm("Para compartilhar as suas alterações, salve a sua versão (é preciso entrar com uma conta; o cadastro é gratuito).\n\nEntrar agora?")) { try { localStorage.setItem(SUBIR, "1"); localStorage.setItem("sl_volta", location.href); } catch (_) {} location.href = location.pathname.replace(/\/painel\/.*$/, "/") + "?entrar=1"; } }
-    else if (a === "zoom") zoomCopiar(b, zoomReuniao(P.reuniao, P.titulo, P.data_reuniao), () => { b.classList.add("ok"); setTimeout(() => b.classList.remove("ok"), 1600); }); });
+    else if (a === "zoom") zoomCopiar(b, REU(), (m) => { aviso(m); b.classList.add("ok"); setTimeout(() => b.classList.remove("ok"), 1600); }); });
   doc.addEventListener("click", async (ev) => {
     const q = ev.target.closest("[data-enc]"); if (q) { const pj = q.closest(".pj"), k = pj.dataset.k, novo = q.classList.contains("on") ? "" : q.dataset.enc;
       pj.querySelectorAll(".eb").forEach((x) => x.classList.toggle("on", x === q && !!novo)); ST_ALL.forEach(([s]) => pj.classList.toggle("st-" + s, s === novo));

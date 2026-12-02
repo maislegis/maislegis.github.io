@@ -311,7 +311,7 @@ async function ptrAbrir() { const R = document.getElementById("ptrC"); if (!R ||
   R.addEventListener("click", async (e) => { const t = e.target, M = PTR.M;
     const a = t.closest("[data-ptraba]"); if (a) { PTR.aba = a.dataset.ptraba; ptrDesenhar(); return; }
     const ab = t.closest("[data-ptabre]"); if (ab) { window.open(ptUrl(ab.dataset.ptabre), "_blank", "noopener"); return; }
-    const cp = t.closest("[data-ptcop]"); if (cp) { const p = PTS.L.find((q) => q.token === cp.dataset.ptcop); ptCopiar(cp.dataset.ptcop, "Link copiado com o nome da reunião", p && typeof zoomCopiaLink === "function" ? zoomCopiaLink(ptrReu(p), p.titulo, ptUrl(p.token)) : null); return; }
+    const cp = t.closest("[data-ptcop]"); if (cp) { const p = PTS.L.find((q) => q.token === cp.dataset.ptcop); ptCopiar(cp.dataset.ptcop, "Copiado: nome da reunião, data, local e link da pauta", p && typeof zoomCopiaLink === "function" ? zoomCopiaLink(zoomReuniao(ptrReu(p), p.titulo, p.data_reuniao), p.titulo, ptUrl(p.token), "Pauta") : null); return; }
     const zb = t.closest("[data-ptrzoom]"); if (zb) { const p = PTS.L.find((q) => q.id === zb.dataset.ptrzoom); if (p) zoomCopiar(zb, zoomReuniao(ptrReu(p), p.titulo, p.data_reuniao), ptAviso); return; }
     const zp = t.closest("[data-ptrzp]"); if (zp) { const r = (PTR.PV || [])[+zp.dataset.ptrzp]; if (r) zoomCopiar(zp, { t: r.t, local: r.local || "", d: r.d, h: r.h }, ptAviso); return; }
     const zr = t.closest("[data-ptrzi]"); if (zr) { const r = (PTR.V || [])[+zr.dataset.ptrzi]; if (r) zoomCopiar(zr, { t: r.t, local: r.local || "", d: r.d, h: r.h }, ptAviso); return; }
