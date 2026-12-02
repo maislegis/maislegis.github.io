@@ -192,6 +192,7 @@ span.pb{cursor:default}.pb.lkel{width:auto;height:auto;display:inline-flex;place
 <body>
 
 <div class="doc" id="doc"><div class="vazio">Carregando…</div></div>
+<script src="zoom-salas.js?cb=1"></script>
 <script>
 const SB = "https://uxqxhvzeptuedyggwguh.supabase.co", KEY = "sb_publishable_51xruPXb33u2lkXFuw1jjQ_fK4N-wph";
 const TOKEN = new URLSearchParams(location.search).get("c") || "";
@@ -324,7 +325,7 @@ function barra() { const x = document.getElementById("acoes"); if (!x) return; c
   const ult = SALVO || Object.values(ENC).map((v) => v.em).filter(Boolean).sort().pop();
   const st = LIMPA ? `<span class="sv lc">Versão original</span>` : PODE ? `<span class="sv">✓ Salvo na pauta${ult ? " · " + hora(ult) : ""}</span>` : "";
   const ab = BOPEN || !!BUSCA, bs = so ? "" : `${ab ? `<input id="busca" class="bsi" type="search" placeholder="Número ou termo da ementa" value="${e(BUSCA)}">` : ""}${b("buscar", ab ? "Fechar a busca" : "Buscar por número ou ementa", IC.bus, ab ? "bon" : "")}`;
-  const g1 = bs + b("imp", "Imprimir ou salvar em PDF", IC.imp, "imp") + b("link0", "Copiar o link da versão original (sem anotações)", IC.cop) +
+  const g1 = bs + b("imp", "Imprimir ou salvar em PDF", IC.imp, "imp") + b("link0", "Copiar o link da versão original (sem anotações)", IC.cop) + (so ? "" : b("zoom", "Copiar o convite do Zoom da sala da reunião", ZOOM_IC)) +
     (LIMPA ? "" : b("salvar", PODE ? "Salvar: o que você marca já fica salvo na pauta" : "Salvar na pauta (só para quem tem cadastro: pede o login)", IC.sal, PODE ? "on" : "lock") +
       b("link1", "Copiar o link com as anotações", IC.lnk) + b("limpar", "Borracha: apagar todas as seleções", IC.bor) + b("reset", "Reset: voltar a pauta à versão original", IC.res, P.ordem ? "" : "lock"));
   x.innerHTML = `${st}<span class="ag">${g1}</span>${so ? "" : `<span class="ag2"><button class="ab" data-todos="1" title="Abrir todos" aria-label="Abrir todos">${IC.abr}</button><button class="ab" data-todos="0" title="Fechar todos" aria-label="Fechar todos">${IC.fec}</button></span>`}`; }
@@ -354,7 +355,7 @@ async function moverGrupo(g, d) { const C = ordenados(), B = []; C.forEach((c) =
   [B[i], B[j]] = [B[j], B[i]]; const O = B.flatMap((b) => b.L.map(chave)), antes = P.ordem; P.ordem = O; desenhar();
   document.querySelector(`.gr[data-g="${CSS.escape(g)}"]`)?.scrollIntoView({ block: "nearest" });
   try { await rpc("pauta_ordenar", { p_token: TOKEN, p_ordem: O }); } catch (_) { P.ordem = antes; desenhar(); } }
-function copiar(url, el) { navigator.clipboard.writeText(url).then(() => { el.classList.add("ok"); const t = el.title; el.title = "✓ Copiado"; setTimeout(() => { el.classList.remove("ok"); el.title = t; }, 1600); }, () => prompt("Copie o link:", url)); }
+function copiar(url, el, txt) { navigator.clipboard.writeText(txt || url).then(() => { el.classList.add("ok"); const t = el.title; el.title = "✓ Copiado"; setTimeout(() => { el.classList.remove("ok"); el.title = t; }, 1600); }, () => prompt("Copie o link:", url)); }
 function ligar() { const doc = document.getElementById("doc"), bar = doc;
   bar.addEventListener("click", async (ev) => { const b = ev.target.closest("[data-acao]"); if (!b) return; const a = b.dataset.acao, base = location.origin + location.pathname + "?c=" + encodeURIComponent(TOKEN);
     if (a === "imp") { print(); return; }
@@ -370,7 +371,8 @@ function ligar() { const doc = document.getElementById("doc"), bar = doc;
     if (a === "entrar") { try { localStorage.setItem("sl_volta", location.href); } catch (_) {} location.href = location.pathname.replace(/\/painel\/.*$/, "/") + "?entrar=1"; return; }
     if (a === "editar") { EDITA = !EDITA; try { localStorage.setItem("pauta-anotar", EDITA ? "1" : "0"); } catch (_) {} barra(); desenhar(); }
     else if (a === "ordem") { if (!confirm("Voltar todos os itens para a ordem original da pauta?")) return; const antes = P.ordem; P.ordem = null; desenhar(); try { await rpc("pauta_ordenar", { p_token: TOKEN, p_ordem: null }); } catch (_) { P.ordem = antes; desenhar(); } }
-    else if (a === "link0") copiar(base + "&limpa=1", b); else if (a === "link1") copiar(base, b); });
+    else if (a === "link0") copiar(base + "&limpa=1", b, zoomCopiaLink(P.reuniao, P.titulo, base + "&limpa=1")); else if (a === "link1") copiar(base, b, zoomCopiaLink(P.reuniao, P.titulo, base));
+    else if (a === "zoom") zoomCopiar(b, zoomReuniao(P.reuniao, P.titulo, P.data_reuniao), () => { b.classList.add("ok"); setTimeout(() => b.classList.remove("ok"), 1600); }); });
   doc.addEventListener("click", async (ev) => {
     const q = ev.target.closest("[data-enc]"); if (q) { const pj = q.closest(".pj"), k = pj.dataset.k, novo = q.classList.contains("on") ? "" : q.dataset.enc;
       pj.querySelectorAll(".eb").forEach((x) => x.classList.toggle("on", x === q && !!novo)); ST_ALL.forEach(([s]) => pj.classList.toggle("st-" + s, s === novo));

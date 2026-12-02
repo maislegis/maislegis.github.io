@@ -2840,5 +2840,20 @@ const MIGRACOES_INDEX = [
     "gab_pautas.estrutura"
    ]
   ]
+ },
+ {
+  "num": 135,
+  "arquivo": "migracao-135-pauta-reuniao.sql",
+  "descricao": "Migração 135 (01/12/2026): Pautas › dados formais da reunião.",
+  "objetos": [
+   [
+    "function",
+    "pauta_abrir"
+   ],
+   [
+    "column",
+    "gab_pautas.reuniao"
+   ]
+  ]
  }
 ];
