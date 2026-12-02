@@ -2886,5 +2886,20 @@ const MIGRACOES_INDEX = [
     "pauta_copia_abrir"
    ]
   ]
+ },
+ {
+  "num": 137,
+  "arquivo": "migracao-137-pauta-detalhes-membros.sql",
+  "descricao": "Migração 137 (02/12/2026): Pautas › detalhes do encaminhamento e situação dos membros da comissão.",
+  "objetos": [
+   [
+    "function",
+    "pauta_detalhe"
+   ],
+   [
+    "function",
+    "pauta_membros"
+   ]
+  ]
  }
 ];
