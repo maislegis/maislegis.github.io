@@ -73,3 +73,8 @@ returns jsonb language sql stable security definer set search_path = public as $
 $$;
 revoke all on function public.pauta_copia_abrir(text) from public;
 grant execute on function public.pauta_copia_abrir(text) to anon, authenticated;
+
+-- o Supabase dá EXECUTE a anon por padrão em funções novas: só quem está logado usa estas três
+revoke execute on function public.pauta_copia_salvar(text, jsonb) from anon;
+revoke execute on function public.pauta_copia_minha(text) from anon;
+revoke execute on function public.pauta_editar(text, text, jsonb) from anon;
