@@ -428,7 +428,7 @@ const nk = (t) => sem(t).replace(/^((dra?|dep|deputad[oa])\.?\s+)+/, "").replace
 const numeros = (n) => { const m = String(n || "").match(/^(\S+)\s+0*(\d+)\/(\d{4})/); return m ? [n, `${m[1]} ${m[2]}/${m[3]}`, `${m[1]} ${m[2]}`, `${m[2]}/${m[3]}`].join(" | ") : String(n || ""); };
 // busca (02/12/2026, 2ª versão: "como o Ctrl+F"): procura em todo o texto do item — número, ementa, autor, resumo, tópicos, nota,
 // relator —, sem acento e com todas as palavras; destaca em amarelo e abre o item quando o achado está no corpo
-const TERMOS = () => sem(BUSCA).split(/\s+/).filter((t) => t.length > 1 || /\d/.test(t));
+const TERMOS = () => sem(BUSCA).replace(/[^\p{L}\p{N}\/]+/gu, " ").trim().split(/\s+/).filter((t) => t.length > 1 || /\d/.test(t)); // pontuação não conta
 const texto = (c0) => { const a = ENC[chave(c0)] || {}, c = aplicaEd(c0, a.ed); return sem([numeros(c.n), c.ementa, c.tema, c.autor, (c.D || []).map((x) => x.join(" ")).join(" "), c.nota, c.org].join(" | ")); };
 const cabTexto = (c) => sem([numeros(c.n), c.ementa || c.tema, c.autor].join(" | "));
 function hl(s0) { const s = String(s0 ?? ""), T = TERMOS(); if (!T.length) return e(s); let n = ""; const map = [];
