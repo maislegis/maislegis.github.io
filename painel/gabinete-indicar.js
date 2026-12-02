@@ -17,7 +17,7 @@ function etiquetas(ano) {
   // "Planilha do gabinete" é só a vista do Controle de Recursos do ano. Desde 02/12/2026 aparece apenas quando há emenda que NÃO veio
   // de uma lista de indicação (planilha importada ou adicionada à mão): as que vieram das listas já aparecem na própria lista.
   if (MEU.some((r) => +r.ano === ano && !supr(r) && !r.indicacao_id)) T.push({ k: "plan", nome: "Planilha do gabinete" });
-  Object.entries(COTAS_LEGAIS[ano] || {}).forEach(([t, c]) => { const L = listaDaCota(ano, t); T.push({ k: "cota:" + t, nome: cotaNome[t] || COTA_T[t][0], cota: { t, ...c }, L }); });
+  Object.entries(COTAS_LEGAIS[ano] || {}).forEach(([t, c]) => { const L = listaDaCota(ano, t); T.push({ k: "cota:" + t, nome: t === "EX" ? `Excesso (${ano})` : cotaNome[t] || COTA_T[t][0], cota: { t, ...c }, L }); });
   AD.listas.filter((l) => anoLista(l) === ano && !(COTAS_LEGAIS[ano] || {})[tipoLista(l)]).forEach((l) => T.push({ k: "l:" + l.id, nome: l.apelido || l.origem, L: l }));
   if (ano === anoAtual() && AD.itens.some((x) => !x.lista_id)) T.push({ k: "avulsos", nome: "Avulsos" });
   return T;
