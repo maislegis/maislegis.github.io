@@ -187,6 +187,13 @@ span.pb{cursor:default}.pb.lkel{width:auto;height:auto;display:inline-flex;place
 .dgb{display:inline-block;font:800 8.5px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;background:#E3F4E6;color:#1B7A33;border:1px solid #9FD8AC;border-radius:4px;padding:2px 6px;margin:0 6px 3px 0;vertical-align:1px}
 .pj.it.dogab>.ith{box-shadow:inset 4px 0 0 #1FA83A}.pj.it.dogab .ith .eto>b{box-shadow:0 0 0 2px #1FA83A}
 @media print{.pj.it.dogab>.ith{box-shadow:inset 4px 0 0 #1FA83A;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.pnl .pb.edtb.on{background:#EEF4FA;border-color:#3E6E9E;color:#3E6E9E}
+.edf{display:grid;gap:9px;margin:4px 0 12px;padding:12px;border:1px solid #C9D6E3;border-radius:10px;background:#F7FAFC}.edh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;align-items:baseline}.edh b{font-size:12px;color:#1D2226}.edh span{font-size:10.5px;color:#6B7178}
+.edf label{display:grid;gap:4px;font-size:8.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#6B7178}.edf textarea,.edf input{font:400 12px Inter,system-ui,sans-serif;color:#111;border:1px solid #C9CDD1;border-radius:6px;padding:6px 8px;background:#fff;resize:vertical;text-transform:none;letter-spacing:0}
+.edd{display:grid;gap:6px}.edt1{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:6px;align-items:start}.edt1 button,.edmais{font:600 11px Inter,system-ui,sans-serif;background:none;border:1px solid #DCDFE2;border-radius:6px;padding:5px 8px;cursor:pointer;color:#6B7178}.edmais{justify-self:start;border-style:dashed}
+.edb{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}.edb button{font:600 11.5px Inter,system-ui,sans-serif;border:1px solid #C9CDD1;background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer}.edb .ok{background:#1D2226;color:#fff;border-color:#1D2226}
+@media screen and (max-width:900px){.edt1{grid-template-columns:1fr auto}.edt1 textarea{grid-column:1/-1}}
+@media print{.edtb,.edf{display:none!important}}
 .vazio{font:15px Inter,system-ui,sans-serif;color:#3F454B;text-align:center;padding:80px 20px}
 </style></head>
 <body>
@@ -218,7 +225,8 @@ const ENC_OP = [["aprovado", "Aprovado"], ["rejeitado", "Rejeitado"], ["diligenc
 const VETO_OP = [["veto_mantido", "Veto mantido"], ["veto_derrubado", "Veto derrubado"], ["veto_parcial", "Derrubada parcial"]], ST_ALL = ENC_OP.concat(VETO_OP);
 const ehVeto = (c) => /^MSV\b/.test(String(c.n || ""));
 const VABERTO = new Set();
-const Q = new URLSearchParams(location.search), LIMPA = Q.get("limpa") === "1", TODOS = Q.get("todos") === "1";
+const Q = new URLSearchParams(location.search), LIMPA = Q.get("limpa") === "1", TODOS = Q.get("todos") === "1", VT = Q.get("v") || ""; // v = versão pessoal de alguém (migração 136)
+let MINHA = null, COPIA = null; const EDT = new Set();
 let P = null, ENC = {}, PODE = false, SBC = null, EDITA = false;
 const ABERTOS = new Set(), GFECH = new Set();
 const chave = (c) => String(c.id || c.n);
@@ -237,33 +245,42 @@ function doGab(c) { const nm = sem(P && P.parlamentar).replace(/^dep(utad[oa])?\
   if (/^MSV\b/.test(String(c.n || "")) && new RegExp("autoria d[oa]s? (senhora? )?(deputad[oa] )?" + nm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).test(sem([c.ementa, c.nota].join(" ")))) return 2;
   if (/^MSV\b/.test(String(c.n || "")) && sem(c.nota).includes("projeto do deputado " + nm)) return 2;
   return 0; }
-function cartao(c, so, n, hit) { const k = chave(c), a = ENC[k] || {}, aberto = so || TODOS || ABERTOS.has(k), st = ST_ALL.find((o) => o[0] === a.s), dg = doGab(c);
+// texto editado do item (migração 136): resumo, ementa, tópicos e nota trocados pelo que a pessoa escreveu
+function aplicaEd(c, ed) { if (!ed) return c; return { ...c, tema: ed.tema ?? c.tema, ementa: ed.ementa ?? c.ementa, D: ed.D ?? c.D, nota: ed.nota ?? c.nota }; }
+function edForm(k, c0, c, a) { const ta = (f, v, r) => `<textarea data-ef="${f}" rows="${r}">${e(v || "")}</textarea>`;
+  return `<div class="edf" data-edf="${e(k)}"><div class="edh"><b>Editar o texto deste item</b><span>Só muda nesta versão. O original fica guardado.</span></div>
+    <label>Resumo (linha do item)${ta("tema", c.tema, 2)}</label><label>Ementa${ta("ementa", c.ementa, 3)}</label>
+    <div class="edd">${(c.D || []).map(([t, x]) => `<div class="edt1"><input data-eft value="${e(t)}" placeholder="Título do tópico"><textarea data-efx rows="3">${e(x)}</textarea><button data-eddel title="Tirar este tópico">✕</button></div>`).join("")}</div>
+    <button class="edmais" data-edadd>+ Tópico</button><label>Nota (rodapé do item)${ta("nota", c.nota, 2)}</label>
+    <div class="edb">${a.ed ? `<button data-edo>Voltar ao texto original</button>` : ""}<button data-edc>Cancelar</button><button class="ok" data-eds>Salvar texto</button></div></div>`; }
+function cartao(c, so, n, hit) { const k = chave(c), a = ENC[k] || {}, c0 = c; c = aplicaEd(c, a.ed); const aberto = so || TODOS || ABERTOS.has(k), st = ST_ALL.find((o) => o[0] === a.s), dg = doGab(c);
   return `<div class="pj it${dg ? " dogab" : ""}${aberto ? "" : " fx"}${a.s ? " st-" + a.s : ""}${a.fav ? " fav" : ""}${hit === 1 ? " hit" : hit === 0 ? " miss" : ""}"${c.extra ? ' data-x="1"' : ""} data-k="${e(k)}"><div class="pjh ith" role="button" tabindex="0">${etq(c.n)}<span class="te">${dg ? `<span class="dgb">${dg === 2 ? "Veto a projeto do gabinete" : "Do gabinete"}</span>` : ""}${devVista(c) ? `<span class="dvb">Devolução de vista</span>` : ""}${st ? `<span class="eb e-${a.s} on mini">${st[1]}</span>` : ""}<b class="ee">${e(c.ementa || c.tema)}</b>${c.autor ? `<span class="aut">Autor: ${e(String(c.autor).replace(/^Governador do Estado$/, "Governador"))}</span>` : ""}</span><span class="ac">${EDITA && !so && !c.extra && !BUSCA.trim() ? `<span class="alc" data-arr="pj" title="Arraste para mudar a posição">${IC_ALCA}</span>` : ""}<span class="pjv" aria-hidden="true">›</span></span></div>
-  <div class="pjc">${vistaHtml(c)}${c.com ? `<div class="cml"><b>Comissões em que tramita</b><span class="itc">${chips(c)}</span></div>` : ""}<div class="dvs">${c.ementa && c.tema ? `<div class="dv"><b>Resumo</b><span>${e(c.tema)}</span></div>` : ""}${(c.D || []).map(([t, x]) => `<div class="dv"><b>${e(t)}</b><span>${e(x)}</span></div>`).join("")}${emendas(c.emendas)}</div>
-  ${c.extra ? (EDITA ? `<div class="pjf"><span class="nt">Incluído na reunião (extrapauta)</span><button class="xdel" data-xdel>Excluir</button></div>` : "") : `<div class="pjf"><span class="nt">${e(c.nota)}</span>${c.org ? `<span class="org">${e(c.org)}</span>` : ""}</div>`}${anot(k, a, c)}</div></div>`; }
+  <div class="pjc">${EDITA && EDT.has(k) ? edForm(k, c0, c, a) + anot(k, a, c) : `${vistaHtml(c)}${c.com ? `<div class="cml"><b>Comissões em que tramita</b><span class="itc">${chips(c)}</span></div>` : ""}<div class="dvs">${c.ementa && c.tema ? `<div class="dv"><b>Resumo</b><span>${e(c.tema)}</span></div>` : ""}${(c.D || []).map(([t, x]) => `<div class="dv"><b>${e(t)}</b><span>${e(x)}</span></div>`).join("")}${emendas(c.emendas)}</div>
+  ${c.extra ? (EDITA ? `<div class="pjf"><span class="nt">Incluído na reunião (extrapauta)</span><button class="xdel" data-xdel>Excluir</button></div>` : "") : `<div class="pjf"><span class="nt">${e(c.nota)}</span>${c.org ? `<span class="org">${e(c.org)}</span>` : ""}</div>`}${anot(k, a, c)}`}</div></div>`; }
 // devolução de vista: destaque no título; no corpo, o relator original e a data da relatoria (dados do e-Legis, campo dv)
 function devVista(c) { return !!c.dv || (c.D || []).some(([t, x]) => /^Situa/.test(t) && /devolu[cç][aã]o de (pedido de )?vista/i.test(x)); }
 function vistaHtml(c) { const v = c.dv; if (!v) return "";
   return `<div class="dvl"><b>Relator original</b><span>Dep. ${e(v.rel)} · relatoria desde ${dt(v.em)}</span>${v.vista ? `<b>Vista</b><span>Dep. ${e(v.vista)} · desde ${dt(v.vem)}</span>` : ""}</div>`; }
 // mini painel do item: encaminhamento · link do e-Legis · favoritar (o favorito destaca a etiqueta)
+const IC_LAPIS = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
 const IC_ALCA = '<svg viewBox="0 0 12 18" width="10" height="16" fill="currentColor"><circle cx="3" cy="3" r="1.6"/><circle cx="9" cy="3" r="1.6"/><circle cx="3" cy="9" r="1.6"/><circle cx="9" cy="9" r="1.6"/><circle cx="3" cy="15" r="1.6"/><circle cx="9" cy="15" r="1.6"/></svg>';
 const IC_ESTRELA = '<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg>';
 function painel(c, a) { const lk = c.id ? `<a class="pb lkel" href="https://portalelegis.alesc.sc.gov.br/proposicoes/${encodeURIComponent(c.id)}" target="_blank" rel="noopener" title="Abrir o documento completo no e-Legis">${IC_LINK}</a>` : "";
   const vt = VETO_OP.some((o) => o[0] === a.s), vab = vt || VABERTO.has(chave(c));
-  if (EDITA) return `<div class="enc"><span class="eop">${ENC_OP.map(([s, t]) => `<button class="eb e-${s}${a.s === s ? " on" : ""}" data-enc="${s}">${t}</button>`).join("")}${ehVeto(c) ? `<button class="eb vtg${vab ? " ab" : ""}" data-vetos title="Situações do veto">Veto ${vab ? "▴" : "▾"}</button>` : ""}</span><span class="pnl">${lk}<button class="pb fv${a.fav ? " on" : ""}" data-fav title="${a.fav ? "Tirar dos favoritos" : "Favoritar: destaca a etiqueta"}">${IC_ESTRELA}</button></span>${ehVeto(c) && vab ? `<div class="vto"><small>Veto</small>${VETO_OP.map(([s, t]) => `<button class="eb e-${s}${a.s === s ? " on" : ""}" data-enc="${s}">${t}</button>`).join("")}</div>` : ""}</div>`;
+  if (EDITA) return `<div class="enc"><span class="eop">${ENC_OP.map(([s, t]) => `<button class="eb e-${s}${a.s === s ? " on" : ""}" data-enc="${s}">${t}</button>`).join("")}${ehVeto(c) ? `<button class="eb vtg${vab ? " ab" : ""}" data-vetos title="Situações do veto">Veto ${vab ? "▴" : "▾"}</button>` : ""}</span><span class="pnl"><button class="pb edtb${a.ed ? " on" : ""}" data-edt title="${a.ed ? "Texto editado nesta versão · editar de novo" : "Editar o texto deste item"}">${IC_LAPIS}</button>${lk}<button class="pb fv${a.fav ? " on" : ""}" data-fav title="${a.fav ? "Tirar dos favoritos" : "Favoritar: destaca a etiqueta"}">${IC_ESTRELA}</button></span>${ehVeto(c) && vab ? `<div class="vto"><small>Veto</small>${VETO_OP.map(([s, t]) => `<button class="eb e-${s}${a.s === s ? " on" : ""}" data-enc="${s}">${t}</button>`).join("")}</div>` : ""}</div>`;
   const st = ST_ALL.find((o) => o[0] === a.s);
   return `<div class="enc vw">${st ? `<span class="eb e-${a.s} on">${st[1]}</span>` : ""}<span class="pnl">${lk}${a.fav ? `<span class="pb fv on" title="Favorito">${IC_ESTRELA}</span>` : ""}</span></div>`; }
 function anot(k, a, c) {
   if (EDITA) return painel(c, a) + `<div class="obs ed"><b>Observação</b><textarea data-obs rows="2" maxlength="2000" placeholder="Anotação sobre este item (salva sozinha)">${e(a.obs || "")}</textarea></div>`;
   return painel(c, a) + (a.obs ? `<div class="obs"><b>Observação</b><span>${e(a.obs).replace(/\n/g, "<br>")}</span></div>` : ""); }
-function ordenados() { const C = (P.cartoes || []).slice(), O = !LIMPA && Array.isArray(P.ordem) ? P.ordem : null; if (!O) return C;
+function ordenados() { const C = (P.cartoes || []).slice(), O = Array.isArray(P.ordem) ? P.ordem : null; if (!O) return C;
   const pos = new Map(O.map((k, i) => [k, i])); return C.map((c, i) => [c, pos.has(chave(c)) ? pos.get(chave(c)) : 1e6 + i]).sort((x, y) => x[1] - y[1]).map((x) => x[0]); }
 // extrapauta (migração 131): itens incluídos na reunião, no fim da lista de cada relator
 let XFORM = null; const X_TIPOS = ["PL", "PLC", "PEC", "PRS", "PDL", "MSV", "OF", "REQ", "MOC"];
 const extraCartao = (x) => ({ id: x.k, n: `${x.tipo} ${String(x.num).padStart(4, "0")}/${x.ano}`, ementa: x.ementa, grupo: x.g || "", autor: "Extrapauta", extra: true });
-function todos() { const C = ordenados(), X = (LIMPA ? [] : P.extras || []).map(extraCartao);
+function todos() { const C = ordenados(), X = (P.extras || []).map(extraCartao);
   X.forEach((x) => { let i = -1; C.forEach((c, j) => { if ((c.grupo || "") === x.grupo) i = j; }); if (i < 0) C.push(x); else C.splice(i + 1, 0, x); }); return C; }
-function xaddHtml(g) { if (!EDITA || LIMPA) return "";
+function xaddHtml(g) { if (!EDITA) return "";
   if (XFORM !== g) return `<div class="xadd" data-xg="${e(g)}"><button data-xadd>+ Extrapauta</button></div>`;
   return `<div class="xadd" data-xg="${e(g)}"><div class="xf"><label>Tipo<select data-xt>${X_TIPOS.map((t) => `<option>${t}</option>`).join("")}</select></label><label>Número<input data-xn inputmode="numeric" maxlength="6"></label><label>Ano<input data-xa inputmode="numeric" maxlength="4" value="${new Date().getFullYear()}"></label><span></span><label class="xe">Ementa<textarea data-xm maxlength="1500" rows="2" placeholder="Ementa ou assunto da proposição"></textarea></label><div class="xb"><button data-xcan>Cancelar</button><button class="ok" data-xok>Incluir</button></div></div></div>`; }
 // barra de andamento: total de itens e a parte já encaminhada, proporcional a cada situação
@@ -280,7 +297,7 @@ let BUSCA = "";
 const sem = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 // busca: só o número da proposição (com ou sem zeros e tipo) e os termos da ementa e do resumo
 const numeros = (n) => { const m = String(n || "").match(/^(\S+)\s+0*(\d+)\/(\d{4})/); return m ? [n, `${m[1]} ${m[2]}/${m[3]}`, `${m[1]} ${m[2]}`, `${m[2]}/${m[3]}`].join(" | ") : String(n || ""); };
-const texto = (c) => sem([numeros(c.n), c.ementa, c.tema].join(" | "));
+const texto = (c0) => { const c = aplicaEd(c0, (ENC[chave(c0)] || {}).ed); return sem([numeros(c.n), c.ementa, c.tema].join(" | ")); };
 function notasHtml() { if (LIMPA) return ""; const L = (P.notas || []).slice();
   return L.length ? `<div class="nfin"><div class="sec1">Anotações</div><ul class="nv">${L.map((x) => `<li>${e(x)}</li>`).join("")}</ul></div>` : ""; }
 function desenhar() { const C0 = todos(), so = P.tipo === "resumo" && C0.length === 1;
@@ -302,7 +319,7 @@ function desenhar() { const C0 = todos(), so = P.tipo === "resumo" && C0.length 
   encResumo(); barra(); document.body.dataset.pronto = "1"; }
 // Quem abre o link mexe à vontade sem entrar (marca, anota, reordena, favorita): fica guardado só neste aparelho.
 // "Salvar" pede o login; se a pessoa for da equipe do gabinete, as anotações sobem para a pauta (e quem abre o link vê).
-const LK = "pauta-local:" + TOKEN, SUBIR = "pauta-subir:" + TOKEN;
+const LK = "pauta-local:" + TOKEN + (LIMPA ? ":limpa" : VT ? ":v:" + VT : ""), SUBIR = "pauta-subir:" + TOKEN;
 let LOC = null;
 function locLer() { try { return JSON.parse(localStorage.getItem(LK) || "null"); } catch (_) { return null; } }
 function locGravar() { LOC = { enc: ENC, ordem: P.ordem ?? null, notas: P.notas ?? null, extras: P.extras ?? null, em: Date.now() }; try { localStorage.setItem(LK, JSON.stringify(LOC)); } catch (_) {} barra(); }
@@ -310,6 +327,7 @@ function opLocal(f, a) { const x = JSON.parse(JSON.stringify(ENC)), it = x[a.p_i
   if (f === "pauta_encaminhar") { if (a.p_status) { it.s = a.p_status; it.em = new Date().toISOString(); } else { delete it.s; delete it.em; } }
   else if (f === "pauta_observar") { const o = String(a.p_obs || "").trim(); if (o) it.obs = o; else delete it.obs; }
   else if (f === "pauta_favoritar") { if (a.p_fav) it.fav = true; else delete it.fav; }
+  else if (f === "pauta_editar") { if (a.p_ed) it.ed = a.p_ed; else delete it.ed; }
   if (Object.keys(it).filter((k) => k !== "em").length) x[a.p_item] = it; else delete x[a.p_item]; return x; }
 // painel de botões (dentro do documento, abaixo da barra de andamento): imprimir · copiar o original · salvar (só quem tem
 // cadastro) · link com as anotações · borracha | abrir e fechar todos, num quadro à parte
@@ -325,11 +343,11 @@ const hora = (d) => { const x = new Date(d); return x.toLocaleDateString("pt-BR"
 function barra() { const x = document.getElementById("acoes"); if (!x) return; const so = P.tipo === "resumo" && (P.cartoes || []).length === 1;
   const b = (a, t, ic, cl = "") => `<button class="ab${cl ? " " + cl : ""}" data-acao="${a}" title="${t}" aria-label="${t}">${ic}</button>`;
   const ult = SALVO || Object.values(ENC).map((v) => v.em).filter(Boolean).sort().pop();
-  const st = LIMPA ? `<span class="sv lc">Versão original</span>` : PODE ? `<span class="sv">✓ Salvo na pauta${ult ? " · " + hora(ult) : ""}</span>` : "";
+  const st = PODE ? `<span class="sv">✓ Salvo na pauta${ult ? " · " + hora(ult) : ""}</span>` : MINHA && !LOC ? `<span class="sv">✓ Sua versão salva na conta${MINHA.em ? " · " + hora(MINHA.em) : ""}</span>` : LIMPA ? `<span class="sv lc">Versão original (limpa)</span>` : VT ? `<span class="sv lc">Versão compartilhada</span>` : "";
   const ab = BOPEN || !!BUSCA, bs = so ? "" : `${ab ? `<input id="busca" class="bsi" type="search" placeholder="Número ou termo da ementa" value="${e(BUSCA)}">` : ""}${b("buscar", ab ? "Fechar a busca" : "Buscar por número ou ementa", IC.bus, ab ? "bon" : "")}`;
   const g1 = bs + b("imp", "Imprimir ou salvar em PDF", IC.imp, "imp") + b("link0", "Copiar o link da versão original (sem anotações)", IC.cop) + (so ? "" : b("zoom", "Copiar o convite do Zoom da sala da reunião", ZOOM_IC)) +
-    (LIMPA ? "" : b("salvar", PODE ? "Salvar: o que você marca já fica salvo na pauta" : "Salvar na pauta (só para quem tem cadastro: pede o login)", IC.sal, PODE ? "on" : "lock") +
-      b("link1", "Copiar o link com as anotações", IC.lnk) + b("limpar", "Borracha: apagar todas as seleções", IC.bor) + b("reset", "Reset: voltar a pauta à versão original", IC.res, P.ordem ? "" : "lock"));
+    b("salvar", PODE ? "Salvar: o que você marca já fica salvo na pauta" : SBC ? "Salvar a sua versão na sua conta" : "Salvar a sua versão (pede o login; cadastro gratuito)", IC.sal, PODE || (MINHA && !LOC) ? "on" : SBC ? "" : "lock") +
+      b("link1", PODE ? "Copiar o link com as anotações da equipe" : MINHA ? "Copiar o link da sua versão (com as suas alterações)" : "Copiar o link com as suas alterações (precisa salvar)", IC.lnk) + b("limpar", "Borracha: apagar todas as seleções", IC.bor) + b("reset", "Reset: voltar a pauta à versão original", IC.res, P.ordem ? "" : "lock");
   x.innerHTML = `${st}<span class="ag">${g1}</span>${so ? "" : `<span class="ag2"><button class="ab" data-todos="1" title="Abrir todos" aria-label="Abrir todos">${IC.abr}</button><button class="ab" data-todos="0" title="Fechar todos" aria-label="Fechar todos">${IC.fec}</button></span>`}`; }
 // Salvar (depois do login): SÓ ACRESCENTA o que foi marcado no aparelho; nunca apaga o que já está na pauta
 // (01/12/2026: um aparelho sem marcações, ao salvar, zerava as 16 marcações da CCJ — corrigido)
@@ -337,12 +355,19 @@ async function subirLocal() { const L = LOC; if (!L) return; const srv = P.encam
   for (const [k, a] of Object.entries(L.enc || {})) { const b = srv[k] || {};
     if (a.s && a.s !== b.s) await rpc("pauta_encaminhar", { p_token: TOKEN, p_item: k, p_status: a.s });
     if (a.obs && a.obs !== b.obs) await rpc("pauta_observar", { p_token: TOKEN, p_item: k, p_obs: a.obs });
-    if (a.fav && !b.fav) await rpc("pauta_favoritar", { p_token: TOKEN, p_item: k, p_fav: true }); }
+    if (a.fav && !b.fav) await rpc("pauta_favoritar", { p_token: TOKEN, p_item: k, p_fav: true });
+    if (a.ed && JSON.stringify(a.ed) !== JSON.stringify(b.ed || null)) await rpc("pauta_editar", { p_token: TOKEN, p_item: k, p_ed: a.ed }); }
   if (Array.isArray(L.ordem) && L.ordem.length && JSON.stringify(L.ordem) !== JSON.stringify(P.ordem ?? null)) await rpc("pauta_ordenar", { p_token: TOKEN, p_ordem: L.ordem });
   const ks = new Set((P.extras || []).map((x) => x.k)), novos = (L.extras || []).filter((x) => !ks.has(x.k));
   if (novos.length) await rpc("pauta_extras", { p_token: TOKEN, p_extras: (P.extras || []).concat(novos) });
   try { localStorage.removeItem(LK); localStorage.removeItem(SUBIR); } catch (_) {} LOC = null;
   const { data } = await SBC.rpc("pauta_abrir", { p_token: TOKEN }); if (data) { P = data; ENC = P.encaminhamentos || {}; } }
+// cópia pessoal (migração 136): quem tem cadastro e não é da equipe salva a própria versão na conta, com link próprio
+const estado = () => ({ enc: ENC, ordem: P.ordem ?? null, notas: P.notas ?? null, extras: P.extras ?? null });
+async function salvarCopia() { const { data, error } = await SBC.rpc("pauta_copia_salvar", { p_pauta: TOKEN, p_dados: estado() });
+  if (error) { alert("Não foi possível salvar na sua conta: " + error.message); return false; }
+  MINHA = { token: data, em: new Date().toISOString() }; try { localStorage.removeItem(LK); localStorage.removeItem(SUBIR); } catch (_) {} LOC = null; SALVO = new Date(); barra(); return true; }
+const linkMinha = () => location.origin + location.pathname + "?c=" + encodeURIComponent(TOKEN) + "&v=" + encodeURIComponent(MINHA.token);
 function abrirFechar(el, v) { el.classList.toggle("fx", !v); ABERTOS[v ? "add" : "delete"](el.dataset.k); }
 async function rpc(f, a) {
   if (!PODE) { let r = null; if (f === "pauta_limpar") { ENC = {}; r = {}; } else if (f === "pauta_ordenar") P.ordem = a.p_ordem; else if (f === "pauta_notas") P.notas = a.p_notas; else if (f === "pauta_extras") P.extras = a.p_extras; else { r = opLocal(f, a); ENC = r; } locGravar(); return r; }
@@ -368,17 +393,30 @@ function ligar() { const doc = document.getElementById("doc"), bar = doc;
     if (a === "limpar") { if (!confirm("Apagar todas as seleções desta pauta?\n\nEncaminhamentos, observações e favoritos são apagados. A ordem e os itens extrapauta continuam.\nIsso não pode ser desfeito.")) return;
       const e0 = ENC; ENC = {}; desenhar(); try { await rpc("pauta_limpar", { p_token: TOKEN }); } catch (_) { ENC = e0; } desenhar(); return; }
     if (a === "salvar") { if (PODE) { alert("Tudo o que você marca já fica salvo na pauta" + (SALVO ? " (último às " + hora(SALVO) + ")" : "") + "."); return; }
-      if (SBC) { alert("Só a equipe do gabinete pode salvar nesta pauta. Suas anotações continuam guardadas neste aparelho; para enviar a alguém, imprima ou salve em PDF."); return; }
+      if (SBC) { if (await salvarCopia()) copiar(linkMinha(), b, zoomCopiaLink(P.reuniao, P.titulo, linkMinha())); return; }
       try { localStorage.setItem(SUBIR, "1"); localStorage.setItem("sl_volta", location.href); } catch (_) {} location.href = location.pathname.replace(/\/painel\/.*$/, "/") + "?entrar=1"; return; }
     if (a === "entrar") { try { localStorage.setItem("sl_volta", location.href); } catch (_) {} location.href = location.pathname.replace(/\/painel\/.*$/, "/") + "?entrar=1"; return; }
     if (a === "editar") { EDITA = !EDITA; try { localStorage.setItem("pauta-anotar", EDITA ? "1" : "0"); } catch (_) {} barra(); desenhar(); }
     else if (a === "ordem") { if (!confirm("Voltar todos os itens para a ordem original da pauta?")) return; const antes = P.ordem; P.ordem = null; desenhar(); try { await rpc("pauta_ordenar", { p_token: TOKEN, p_ordem: null }); } catch (_) { P.ordem = antes; desenhar(); } }
-    else if (a === "link0") copiar(base + "&limpa=1", b, zoomCopiaLink(P.reuniao, P.titulo, base + "&limpa=1")); else if (a === "link1") copiar(base, b, zoomCopiaLink(P.reuniao, P.titulo, base));
+    else if (a === "link0") copiar(base + "&limpa=1", b, zoomCopiaLink(P.reuniao, P.titulo, base + "&limpa=1")); else if (a === "link1") { if (PODE) copiar(base, b, zoomCopiaLink(P.reuniao, P.titulo, base));
+      else if (MINHA) { if (LOC && SBC) await salvarCopia(); copiar(linkMinha(), b, zoomCopiaLink(P.reuniao, P.titulo, linkMinha())); }
+      else if (confirm("Para compartilhar as suas alterações, salve a sua versão (é preciso entrar com uma conta; o cadastro é gratuito).\n\nEntrar agora?")) { try { localStorage.setItem(SUBIR, "1"); localStorage.setItem("sl_volta", location.href); } catch (_) {} location.href = location.pathname.replace(/\/painel\/.*$/, "/") + "?entrar=1"; } }
     else if (a === "zoom") zoomCopiar(b, zoomReuniao(P.reuniao, P.titulo, P.data_reuniao), () => { b.classList.add("ok"); setTimeout(() => b.classList.remove("ok"), 1600); }); });
   doc.addEventListener("click", async (ev) => {
     const q = ev.target.closest("[data-enc]"); if (q) { const pj = q.closest(".pj"), k = pj.dataset.k, novo = q.classList.contains("on") ? "" : q.dataset.enc;
       pj.querySelectorAll(".eb").forEach((x) => x.classList.toggle("on", x === q && !!novo)); ST_ALL.forEach(([s]) => pj.classList.toggle("st-" + s, s === novo));
       try { ENC = (await rpc("pauta_encaminhar", { p_token: TOKEN, p_item: k, p_status: novo })) || {}; } catch (_) {} desenhar(); return; }
+    const et = ev.target.closest("[data-edt]"); if (et) { const k = et.closest(".pj").dataset.k; EDT.has(k) ? EDT.delete(k) : EDT.add(k); desenhar(); document.querySelector(`.pj[data-k="${CSS.escape(k)}"] [data-ef="tema"]`)?.focus(); return; }
+    if (ev.target.closest("[data-edadd]")) { const d = ev.target.closest(".edf").querySelector(".edd"), r = document.createElement("div"); r.className = "edt1"; r.innerHTML = '<input data-eft placeholder="Título do tópico"><textarea data-efx rows="3"></textarea><button data-eddel title="Tirar este tópico">✕</button>'; d.appendChild(r); r.querySelector("input").focus(); return; }
+    const ed0 = ev.target.closest("[data-eddel]"); if (ed0) { ed0.closest(".edt1").remove(); return; }
+    if (ev.target.closest("[data-edc]")) { EDT.delete(ev.target.closest(".pj").dataset.k); desenhar(); return; }
+    const eo = ev.target.closest("[data-edo]"); if (eo) { const k = eo.closest(".pj").dataset.k; if (!confirm("Voltar ao texto original deste item? O que foi editado se perde.")) return;
+      try { ENC = (await rpc("pauta_editar", { p_token: TOKEN, p_item: k, p_ed: null })) || ENC; } catch (_) {} EDT.delete(k); desenhar(); return; }
+    const es = ev.target.closest("[data-eds]"); if (es) { const f = es.closest(".edf"), k = f.dataset.edf, c0 = todos().find((c) => chave(c) === k); if (!c0) return;
+      const v = (n) => f.querySelector(`[data-ef="${n}"]`).value.trim(), D = [...f.querySelectorAll(".edt1")].map((r) => [r.querySelector("[data-eft]").value.trim(), r.querySelector("[data-efx]").value.trim()]).filter(([t, x]) => t || x);
+      const ed = {}; if (v("tema") !== (c0.tema || "")) ed.tema = v("tema"); if (v("ementa") !== (c0.ementa || "")) ed.ementa = v("ementa"); if (v("nota") !== (c0.nota || "")) ed.nota = v("nota");
+      if (JSON.stringify(D) !== JSON.stringify(c0.D || [])) ed.D = D;
+      es.disabled = true; try { ENC = (await rpc("pauta_editar", { p_token: TOKEN, p_item: k, p_ed: Object.keys(ed).length ? ed : null })) || ENC; EDT.delete(k); } catch (_) { es.disabled = false; return; } desenhar(); return; }
     const fv = ev.target.closest("[data-fav]"); if (fv) { const pj = fv.closest(".pj"), k = pj.dataset.k, novo = !fv.classList.contains("on");
       fv.classList.toggle("on", novo); pj.classList.toggle("fav", novo); fv.title = novo ? "Tirar dos favoritos" : "Favoritar: destaca a etiqueta";
       try { ENC = (await rpc("pauta_favoritar", { p_token: TOKEN, p_item: k, p_fav: novo })) || {}; } catch (_) { desenhar(); } return; }
@@ -439,18 +477,22 @@ function ligar() { const doc = document.getElementById("doc"), bar = doc;
   if (!TOKEN) { document.getElementById("doc").innerHTML = '<div class="vazio">Link incompleto.</div>'; return; }
   let logado = false; try { for (let i = 0; i < localStorage.length; i++) if (/^sb-.*-auth-token$/.test(localStorage.key(i))) logado = true; } catch (_) {}
   try {
-    if (logado && !LIMPA) { await new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }).catch(() => {});
+    if (logado) { await new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }).catch(() => {});
       if (window.supabase) { SBC = window.supabase.createClient(SB, KEY); const { data, error } = await SBC.rpc("pauta_abrir", { p_token: TOKEN }); if (!error) P = data; } }
     if (!P) { const r = await fetch(`${SB}/rest/v1/rpc/pauta_abrir`, { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_token: TOKEN }) });
       P = await r.json(); if (!r.ok) P = null; }
     if (!P) throw new Error("não encontrada");
   } catch (err) { document.getElementById("doc").innerHTML = '<div class="vazio">Esta pauta não foi encontrada. Confira o link com quem enviou.</div>'; return; }
-  ENC = LIMPA ? {} : P.encaminhamentos || {}; PODE = !LIMPA && !!P.pode_editar && !!SBC;
-  EDITA = !LIMPA;
-  if (!LIMPA) { LOC = locLer();
-    if (PODE && LOC) { let pedir = false; try { pedir = localStorage.getItem(SUBIR) === "1"; } catch (_) {}
-      if (pedir || confirm("Há anotações feitas sem login neste aparelho. Salvar na pauta?")) { try { await subirLocal(); } catch (_) {} } else { try { localStorage.removeItem(LK); } catch (_) {} LOC = null; } }
-    else if (!PODE && LOC) { ENC = LOC.enc || {}; P.ordem = LOC.ordem; P.notas = LOC.notas; if ("extras" in LOC) P.extras = LOC.extras; } }
+  // ponto de partida: original limpa (?limpa=1), versão pessoal de alguém (?v=…), a sua cópia na conta, ou a cópia oficial da equipe
+  const base = (d) => { ENC = d.enc || {}; P.ordem = d.ordem ?? null; P.notas = d.notas ?? null; P.extras = d.extras ?? null; };
+  if (VT) { try { const r = await fetch(`${SB}/rest/v1/rpc/pauta_copia_abrir`, { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_token: VT }) }); COPIA = r.ok ? await r.json() : null; } catch (_) {} }
+  PODE = !LIMPA && !VT && !!P.pode_editar && !!SBC; EDITA = true;
+  if (SBC && !PODE) { try { const { data } = await SBC.rpc("pauta_copia_minha", { p_pauta: TOKEN }); if (data) MINHA = data; } catch (_) {} }
+  if (LIMPA) base({}); else if (VT) base((COPIA && COPIA.dados) || {}); else if (!PODE && MINHA) base(MINHA.dados || {}); else ENC = P.encaminhamentos || {};
+  LOC = locLer(); let pedir = false; try { pedir = localStorage.getItem(SUBIR) === "1"; } catch (_) {}
+  if (PODE && LOC && !LIMPA && !VT) { if (pedir || confirm("Há anotações feitas sem login neste aparelho. Salvar na pauta?")) { try { await subirLocal(); } catch (_) {} } else { try { localStorage.removeItem(LK); } catch (_) {} LOC = null; } }
+  else if (LOC) { base(LOC); if (SBC && !PODE && pedir) { await salvarCopia(); setTimeout(() => alert("Sua versão foi salva na sua conta. Use o botão de link para compartilhar."), 300); } }
+  else if (SBC && !PODE && pedir) { try { localStorage.removeItem(SUBIR); } catch (_) {} }
   barra(); desenhar(); ligar();
 })();
 </script>

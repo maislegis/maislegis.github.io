@@ -2855,5 +2855,36 @@ const MIGRACOES_INDEX = [
     "gab_pautas.reuniao"
    ]
   ]
+ },
+ {
+  "num": 136,
+  "arquivo": "migracao-136-pauta-editar-copias.sql",
+  "descricao": "Migração 136 (02/12/2026): Pautas › editar o resumo dos itens e cópia pessoal de quem tem cadastro.",
+  "objetos": [
+   [
+    "function",
+    "pauta_editar"
+   ],
+   [
+    "table",
+    "gab_pauta_copias"
+   ],
+   [
+    "policy",
+    "gab_pauta_copias_dono"
+   ],
+   [
+    "function",
+    "pauta_copia_salvar"
+   ],
+   [
+    "function",
+    "pauta_copia_minha"
+   ],
+   [
+    "function",
+    "pauta_copia_abrir"
+   ]
+  ]
  }
 ];
