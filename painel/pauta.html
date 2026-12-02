@@ -675,7 +675,13 @@ function ligar() { const doc = document.getElementById("doc"), bar = doc;
   const tm = new Map(); const salvarObs = async (t) => { const pj = t.closest(".pj"), k = pj.dataset.k, v = t.value; if (((ENC[k] || {}).obs || "") === v.trim()) return;
     pj.classList.add("salvando"); try { ENC = (await rpc("pauta_observar", { p_token: TOKEN, p_item: k, p_obs: v })) || {}; } catch (_) {} pj.classList.remove("salvando"); };
   // busca: quem tem a palavra vai para o topo da fila (redesenha mantendo o foco no campo)
-  let tb = null; doc.addEventListener("input", (ev) => { if (ev.target.id !== "busca") return; clearTimeout(tb); tb = setTimeout(() => { BUSCA = ev.target.value; desenhar(); const i = document.getElementById("busca"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 250); });
+  // digitação (02/12/2026): não redesenha no meio de um acento (composição do teclado) e devolve o próprio campo, com o cursor
+  // no mesmo lugar — antes o campo era recriado a cada letra e perdia acentos e pontuação
+  let tb = null; const buscar = (inp) => { clearTimeout(tb); tb = setTimeout(() => { if (BUSCA === inp.value) return; const a = inp.selectionStart, b = inp.selectionEnd; BUSCA = inp.value; desenhar();
+    const novo = document.getElementById("busca"); if (novo && novo !== inp) novo.replaceWith(inp); inp.focus(); try { inp.setSelectionRange(a, b); } catch (_) {} }, 350); };
+  doc.addEventListener("input", (ev) => { if (ev.target.id !== "busca" || ev.isComposing) return; buscar(ev.target); });
+  doc.addEventListener("compositionend", (ev) => { if (ev.target.id === "busca") buscar(ev.target); });
+  doc.addEventListener("keydown", (ev) => { if (ev.target.id === "busca" && ev.key === "Enter") { ev.preventDefault(); clearTimeout(tb); tb = null; buscar(ev.target); } });
   // anotações finais em linhas: ao usar a última, abre uma nova embaixo; salva sozinho
   let tn = null; const salvarNotas = async () => { const L = [...doc.querySelectorAll("[data-nota]")].map((x) => x.value.trim()).filter(Boolean);
     if (JSON.stringify(L) === JSON.stringify(P.notas || [])) return; try { await rpc("pauta_notas", { p_token: TOKEN, p_notas: L }); P.notas = L; } catch (_) {} };

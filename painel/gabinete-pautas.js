@@ -243,7 +243,7 @@ function ptrDesenhar() { const R = document.getElementById("ptrC"); if (!R) retu
       .concat(fal.map((S) => ({ d: S.d, h: S.h || "", html: `<div class="ptc ptc3 k-prev"><div class="pth"><span class="pst">Montando…</span><span class="ptk">Plenário</span></div><b class="ptt">${ptEsc(S.nome)}</b><small class="ptd">${S.d.split("-").reverse().join("/")}, ${ptrHora(S.h)}</small><small class="ptq">${S.itens.length} matérias</small></div>` })));
     corpo = `<p class="ptrdica">Sessões do Plenário. Depois de cada sessão, a versão é conferida com o resultado do e-Legis; nos dias com mais de uma sessão, a consolidada junta todas.</p>
       ${L.length ? ptrSemanas(L, "ptsl", { semBts: true, nome: ["documento", "documentos"] }) : `<p class="rh-nt">Nenhuma Ordem do Dia montada ainda.</p>`}
-      <div class="rhb odpr${PTR.odPr ? "" : " fech"}"><h3 data-odpr>Prontas para o Plenário<small>${ptrOdBase().length} proposições aguardando discussão e votação ou a entrada na Ordem do Dia</small></h3><div>${PTR.odPr ? ptrOdHtml() : ""}</div></div>`;
+      <div class="odpr"><h3 data-odpr><i>${PTR.odPr ? "▾" : "▸"}</i><span>Prontas para o Plenário</span><small>${ptrOdBase().length} proposições aguardando discussão e votação ou a entrada na Ordem do Dia</small></h3><div>${PTR.odPr ? ptrOdHtml() : ""}</div></div>`;
     ptrOdSync(); }
   R.innerHTML = `<div class="cmp ptr"><div class="ptrab">${ab("pau", "Pautas (comissões)", P.length + (PTR.PV || []).length)}${ab("od", "Ordem do Dia", POD.length)}${ab("lis", "Listas", Li.length)}</div>${corpo}</div>${PTR.M ? ptrMontadorHtml() : ""}`; }
 // --- Ordem do Dia do Plenário (02/12/2026): sessões lidas do e-Legis (dados/painel/ordem-do-dia.json, ferramentas/pautas/ordem-do-dia.mjs)
@@ -494,6 +494,8 @@ async function ptrAbrir() { const R = document.getElementById("ptrC"); if (!R ||
 .ptr .ptmn .off{ opacity:.4; cursor:not-allowed; } .ptr .ptmn hr{ border:0; border-top:1px solid var(--linha); margin:4px 2px; } .ptr .ptmn .ptdel{ color:#E07A70; }
 .ptr .ptc3.cons{ border-style:solid; border-color:var(--sec); background:var(--sup); }
 .ptr .ptrdia.hoje>b{ color:#E2AE45; }
+.ptr .odpr{ margin-top:18px; border-top:1px solid var(--linha); padding-top:12px; } .ptr .odpr h3{ display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 10px; margin:0 0 8px; cursor:pointer; font:700 15px Inter,system-ui,sans-serif; color:var(--texto); }
+.ptr .odpr h3 i{ font-style:normal; font-size:11px; color:var(--ter); width:12px; } .ptr .odpr h3 small{ font:400 12.5px Inter,system-ui,sans-serif; color:var(--ter); }
 .ptr .prvc{ border-style:dashed; background:transparent; } .ptr .ptcons{ border-color:var(--sec); } .ptr .prvc .pte{ color:var(--ter); }
 @media (max-width:700px){ .ptr .odr{ padding-left:14px; } .ptr .odrv{ grid-template-columns:1fr; gap:2px; } } .ptr .odi{ display:grid; grid-template-columns:18px 96px minmax(0,1fr) 190px; gap:10px; align-items:center; background:var(--sup2); border:1px solid var(--linha); border-radius:10px; padding:8px 11px; cursor:pointer; }
 .ptr .odi.on{ border-color:var(--ok); background:var(--okb); } .ptr .odi.dogab{ box-shadow:inset 4px 0 0 #1FA83A; } .ptr .odi b{ font-size:12px; color:var(--texto); }
