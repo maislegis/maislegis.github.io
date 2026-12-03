@@ -1,6 +1,6 @@
 // Gabinete › Controle de Recursos › Link (03/12/2026, migração 140; protótipo aprovado em prototipos/link-recursos). O gestor do
 // gabinete (Responsável) ou o administrador escolhe o recorte (anos, origem, função, instrumento, região, líder) e as etiquetas
-// (Ranking, Top 3, Comparação, R$ × voto, Coluna Líder, Selos do top 3, fotos de quem mais destinou, lente do mapa) e gera um endereço público SEM LOGIN (painel/recursos.html?c=),
+// (Ranking, Top 3, Comparação, Cidades, R$ × voto, Coluna Líder, Selos do top 3, fotos de quem mais destinou, lente do mapa) e gera um endereço público SEM LOGIN (painel/recursos.html?c=),
 // no esquema da pauta online. O link guarda um RETRATO do dia: as linhas do Controle sem campos internos (status vira a etapa
 // pública, sem processo, observações e contatos; do contato só o nome do líder) e o top 3 de cada ano. Lista os links do
 // gabinete com acessos, copiar, abrir e desativar. Usa os globais de gabinete.js (MEU, PARL, BASE, TODAS, S, ADM, PAPEL, lerTodas,
@@ -68,7 +68,7 @@ async function linkAbrir() {
     ["reg", "Região", regs, (v) => v], ["lid", "Líder", lids, (v) => v]];
   const ini = { ano: S.ano ? [String(S.ano)] : (anos[0] ? [String(anos[0])] : []), ori: ["EI-AN"] };
   const chips = (k, vals, rot) => vals.map((v) => `<label class="lkc"><input type="checkbox" data-lk="${k}" value="${esc(v)}"${(ini[k] || []).includes(v) ? " checked" : ""}><span>${esc(rot(v))}</span></label>`).join("");
-  const ET = [["ranking", "Ranking", 1], ["top3", "Top 3", 1], ["cmp", "Comparação", 1], ["rpv", "R$ × voto", 1], ["lider", "Coluna Líder", 0], ["selos", "Selos do top 3 no mapa", 1], ["fotos", "Quem mais destinou no mapa (≥ R$ 1 mi)", 1]];
+  const ET = [["ranking", "Ranking", 1], ["top3", "Top 3", 1], ["cmp", "Comparação", 1], ["cid", "Cidades", 0], ["rpv", "R$ × voto", 1], ["lider", "Coluna Líder", 0], ["selos", "Selos do top 3 no mapa", 1], ["fotos", "Quem mais destinou no mapa (≥ R$ 1 mi)", 1]];
   modal(`<div class="mh"><div><div class="olho">Controle de Recursos</div><h3>Link do Controle</h3></div><button class="x" data-fecha>×</button></div>
     <div class="lkbox"><p class="lkd">Quem recebe o link abre sem login, já no recorte e nas etiquetas marcados aqui, e pode explorar à vontade. O link guarda os números de hoje (não muda sozinho). Não vão: status interno, processo, observações e contatos; do líder, só o nome.</p>
       <label class="lkt"><span>Título</span><input id="lkTit" maxlength="120" value="${esc(ini.ano.length === 1 ? `Emendas de ${ini.ano[0]} · Dep. ${PARL.u}` : `Recursos do mandato · Dep. ${PARL.u}`)}"></label>
