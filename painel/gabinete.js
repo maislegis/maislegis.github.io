@@ -246,7 +246,10 @@ function blocoMapa() {
     <div class="mapa"><div>${mapa(L)}<div class="leg" id="legM"></div></div><div>${ranking(L)}</div></div></section>`;
 }
 function geral() {
-  const L = doAno(), tv = L.reduce((s, e) => s + (e.v || 0), 0), tp = L.reduce((s, e) => s + (e.vp || 0), 0), anos = [...new Set(E.map((e) => e.ano))].sort();
+  const L = doAno(), tv = L.reduce((s, e) => s + (e.v || 0), 0), tp = L.reduce((s, e) => s + (e.vp || 0), 0), anos = [...new Set(E.map((e) => e.ano).concat(typeof loaHtml === "function" ? [2027] : []))].sort();
+  // 2027 (03/12/2026): as emendas impositivas aprovadas no parecer da LOA 2027 (gabinete-loa.js), de todos os deputados, com filtros
+  if (S.ano === 2027 && typeof loaHtml === "function") return `<p class="lead" style="margin-top:14px">LOA 2027: todas as emendas impositivas aprovadas no parecer da Comissão de Finanças e Tributação, de todos os deputados. Filtre por deputado, região, município, área ou órgão e imprima o relatório do recorte.</p>
+    <div class="leqs">${leq("fAno", "Ano", [[0, "Todos"], ...anos.map((a) => [a, a])], S.ano)}</div>${loaHtml()}`;
   const cont = [0, 0, 0, 0, 0, 0]; L.forEach((e) => cont[e.et]++);
   
   if (!L.length && !S.outro) return `<div class="obra">Nenhuma emenda de ${esc(PARL.u)} nos dados oficiais de 2023 a 2026. O parlamentar não exerceu mandato na legislatura atual; as emendas dele começam a aparecer em 2027.</div>`;
@@ -262,6 +265,7 @@ function geral() {
 function ligarGeral() {
   const vo = $("#voltaO"); if (vo) vo.onclick = () => { S.outro = null; desenhar(); };
   $("#fAno").onchange = (e) => { S.ano = +e.target.value; S.aberto = null; desenhar(); };
+  if (S.ano === 2027 && typeof loaLigar === "function") { loaLigar(); return; }
   // etapa: com todas marcadas, o clique mostra SÓ aquela; com seleção, o clique soma ou tira; tirar a última volta a todas
   $("#corpoAba").querySelectorAll("[data-et]").forEach((b) => b.onclick = () => { const k = +b.dataset.et, todas = S.et.size === 5;
     if (todas) S.et = new Set([k]); else if (S.et.has(k)) { S.et.delete(k); if (!S.et.size) S.et = new Set([1, 2, 3, 4, 5]); } else S.et.add(k); desenhar(); });
