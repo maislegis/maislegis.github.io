@@ -29,9 +29,10 @@ body{background:var(--fundo);color:var(--tinta);font-family:var(--f);font-size:1
 .sub{font-size:12.5px;color:var(--sec);margin:3px 0 12px;max-width:70ch}
 .mapa{position:relative;background:var(--papel);border:1px solid var(--linha);border-radius:10px;padding:10px 12px 10px}
 .mapa svg{width:100%;height:auto;display:block}
-.mapa path{stroke:#FFFFFF;stroke-width:.7;cursor:pointer}
-.mapa path:hover{stroke:var(--tinta);stroke-width:1}
-.mapa path.sel{stroke:var(--tinta);stroke-width:1.8}
+.mapa path{stroke:#FFFFFF;stroke-width:.9px;vector-effect:non-scaling-stroke;cursor:pointer;transition:opacity .25s}
+.mapa path.fora{opacity:.28}
+.mapa path:hover{stroke:var(--tinta);stroke-width:1.3px}
+.mapa path.sel{stroke:var(--tinta);stroke-width:2.2px}
 .mapa text{font:700 8.5px var(--f);fill:var(--tinta);paint-order:stroke;stroke:#fff;stroke-width:2.5px;pointer-events:none}
 .mbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
 .mbar b{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--ter)}
@@ -53,10 +54,10 @@ input[type=search]{flex:1 1 200px}
 .bt{font:600 12px var(--f);border-radius:999px;padding:6px 13px;cursor:pointer;border:1px solid var(--linha);background:#fff;color:var(--tinta)}
 .visao{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:8px 12px;border-radius:6px;background:var(--verdec);border-left:3px solid var(--verde);font-size:12.5px}
 .visao .bt{margin-left:auto}
-.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin:0 0 16px}
+.res{display:grid;grid-template-columns:repeat(var(--nc,4),minmax(0,1fr));gap:6px;margin:0 0 16px}
 .res div{border:1px solid var(--linha);border-radius:6px;padding:6px 9px;background:var(--suave);min-width:0}
 .res b{display:block;font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.res span{font-size:8.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ter)}
+.res span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:8.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ter)}
 .sec{font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--ter);margin:18px 0 8px;padding-bottom:4px;border-bottom:1.5px solid var(--regua);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .sec .tg{margin-left:auto}.sec .tg + .tg{margin-left:0}
 .tw{overflow-x:auto}
@@ -87,7 +88,8 @@ tr.hit td{cursor:pointer}tr.hit:hover td{background:var(--suave)}tr.on td{backgr
 .rg > button small{margin-left:auto;font-weight:500;font-size:11.5px;color:var(--ter);font-variant-numeric:tabular-nums}
 .vazio{padding:24px;text-align:center;color:var(--ter)}
 .pagfoot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:10px;color:#8A9095;border-top:.5px solid var(--linha);margin-top:20px;padding-top:7px}
-@media (max-width:760px){.res{grid-template-columns:repeat(3,minmax(0,1fr))}.res b{font-size:14px}.fl > span{width:100%}.meta{text-align:left}}
+@media (max-width:560px){.res{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){.res b{font-size:14px}.fl > span{width:100%}.meta{text-align:left}}
 
 .mctl{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px}
 .mctl > b,.lctl h2 small,.grp > b{font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--ter)}
@@ -107,45 +109,67 @@ tr.hit td{cursor:pointer}tr.hit:hover td{background:var(--suave)}tr.on td{backgr
 @media (prefers-reduced-motion:reduce){.acc::after{transition:none}}
 #blocos{display:flex;flex-direction:column;margin-top:6px}
 .bk[hidden]{display:none}
-.grph{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 14px;background:#7A8086;color:#fff;border-radius:8px;padding:8px 10px 8px 14px;margin:22px 0 10px;cursor:pointer}
+.tbar{display:flex;justify-content:flex-end;align-items:center;gap:6px;margin:14px 0 -12px}
+.ag2{display:inline-flex;padding:4px;background:#E6E9EB;border-radius:999px}
+.nvb{height:34px;padding:0 12px;border-radius:999px;border:1px solid transparent;background:#fff;color:#1D2226;display:inline-flex;align-items:center;gap:7px;cursor:pointer;font:600 11.5px var(--f)}.nvb:hover{background:#F3F5F6}.nvb:focus-visible{outline:2px solid var(--verde)}
+.nvb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nvd{display:inline-flex;gap:3px}.nvd b{width:5px;height:5px;border-radius:50%;background:#D3D7DA}.nvd b.on{background:#1D2226}
+.grph{display:grid;grid-template-columns:minmax(0,1fr) auto 30px;align-items:center;gap:6px 10px;background:#7A8086;color:#fff;border-radius:8px;padding:0 0 0 14px;min-height:50px;margin:22px 0 10px;cursor:pointer}
+.grph .rl{padding:8px 0}
 .grph:focus-visible{outline:2px solid var(--verde);outline-offset:2px}
 .grph .rl{display:flex;flex-direction:column;gap:3px;min-width:0}
 .grph .rl em{font-style:normal;font-size:8.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#E3E6E8}
 .grph .rl b{font-size:13px;font-weight:800;line-height:1.25;letter-spacing:.02em;text-transform:uppercase}
 .grph small{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:600;color:#EEF0F1;flex-wrap:wrap;justify-content:flex-end}
-.grph small i{font-style:normal;font-size:15px;display:inline-block;transform:rotate(90deg);transition:transform .15s;margin:0 4px 0 2px}
-.bk.fx .grph small i{transform:none}.bk.fx .bkc{display:none}
+.bk.fx .bkc{display:none}.bk.fx .grph{opacity:.82}
 .grph .gmv{display:inline-flex;gap:4px;margin-right:6px;flex-wrap:wrap}
 .grph .gmv button{height:24px;border-radius:6px;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);color:#fff;font:700 11px var(--f);cursor:pointer;padding:0 8px}
 .grph .gmv button:hover{background:rgba(255,255,255,.28)}.grph .gmv button.on{background:#fff;color:#3F454B;border-color:#fff}
-.alc{display:inline-grid;place-items:center;width:24px;height:30px;color:rgba(255,255,255,.75);cursor:grab;touch-action:none;border-radius:6px;-webkit-user-select:none;user-select:none}
+.alc{display:grid;place-items:center;align-self:stretch;width:30px;margin:4px 0;color:rgba(255,255,255,.75);cursor:grab;touch-action:none;border-left:1px solid rgba(255,255,255,.22);border-radius:0 6px 6px 0;-webkit-user-select:none;user-select:none}
 .alc:hover{color:#fff;background:rgba(255,255,255,.14)}
 .bk{transition:box-shadow .2s,transform .2s;border-radius:8px}.bk.arrastando{position:relative;z-index:4;box-shadow:0 14px 34px rgba(0,0,0,.2);background:var(--papel);transform:scale(1.01)}
 body.arrastando,body.arrastando *{cursor:grabbing!important;-webkit-user-select:none;user-select:none}
-@media (max-width:760px){.grph{grid-template-columns:minmax(0,1fr)}.grph small{justify-content:flex-start}}
-@media (prefers-reduced-motion:reduce){.grph small i,.bk{transition:none}}
+@media (max-width:760px){.grph{grid-template-columns:minmax(0,1fr) 30px}.grph small{grid-column:1;grid-row:2;justify-content:flex-start;padding-bottom:8px}.grph .alc{grid-column:2;grid-row:1/3}}
+@media (prefers-reduced-motion:reduce){.bk{transition:none}}
 .vr{font-style:normal}
+.fto image{pointer-events:none}.fto circle.bd{fill:#fff;stroke:#fff;stroke-width:1.6}.fto g{cursor:pointer}.fto g.eu circle.bd{stroke:var(--verde);stroke-width:2.4}
+.fto text.ini{font:800 6px var(--f);fill:#fff;stroke:none;paint-order:normal}
+.av{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;overflow:hidden;background:#8A9095;color:#fff;font:800 10px var(--f);flex:none;vertical-align:middle}
+.av img{width:100%;height:100%;object-fit:cover;object-position:50% 12%}.av.eu{box-shadow:0 0 0 2px var(--verde)}
+.dpn{display:flex;align-items:center;gap:8px}.dpn b{display:block}
+tr.eu td{background:var(--verdec)}
+.lfo{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:6px;font-size:11px;color:var(--sec)}.lfo span{display:inline-flex;align-items:center;gap:5px}.lfo .av{width:22px;height:22px;font-size:8px}
+.cmpn{font-size:11.5px;color:var(--ter);margin:6px 2px 0}
+.abt{width:34px;height:34px;padding:0;border-radius:50%;border:1px solid #D3D7DA;background:#fff;color:#1D2226;display:grid;place-items:center;cursor:pointer}.abt:hover{background:#F3F5F6}.abt:focus-visible{outline:2px solid var(--verde);outline-offset:2px}
+.abt svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.prec{display:none}
+.aviso{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--tinta);color:#fff;font-size:12.5px;padding:10px 14px;border-radius:8px;max-width:min(92vw,440px);box-shadow:0 8px 24px rgba(0,0,0,.2);transition:opacity .2s,transform .2s;z-index:20}.aviso.on{opacity:1;transform:translate(-50%,0)}
+@media print{@page{size:A4;margin:12mm}body{background:#fff;padding:0}.folha{box-shadow:none;max-width:none;padding:0}
+  #todos,#aviso,.lctl,.mctl,.visao,.gmv,.alc,.tip,.busca,th.so i,#abreTudo{display:none!important}.bk.fx{display:none!important}
+  .prec{display:block;font-size:11px;color:var(--sec);margin:0 0 10px;padding:6px 9px;border-left:3px solid var(--verde);background:var(--verdec)}
+  .grph{break-after:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}.mapa,.res div,tr{break-inside:avoid}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .rel{min-width:0}.tw{overflow:visible}}
 th.so{user-select:none}th.so i{font-style:normal;margin-left:4px;color:#B4B9BD;font-size:10px}th.so:hover i{color:var(--sec)}th.so.on{color:var(--tinta)}th.so.on i{color:var(--verde);font-size:11px}
 </style>
 </head>
 <body>
 
 <article class="folha">
-  <header class="cab"><div><div class="wm" id="wm">+<span>LEGIS</span></div><div class="wms">Gabinete do Deputado Estadual</div></div><div class="meta" id="meta"></div></header>
+  <header class="cab"><div><div class="wm" id="wm">+<span>LEGIS</span></div><div class="wms">Gabinete do Deputado Estadual</div></div><div class="meta"><div id="meta"></div></div></header>
   <div class="regra"></div>
   <h1 class="tit" id="tit">Recursos do mandato</h1>
   <p class="sub" id="sub"></p>
-  <div class="visao" id="visao" hidden></div>
+  <div class="visao" id="visao" hidden></div><p class="prec" id="prec"></p>
 
   <section class="mapa" id="mapa" aria-label="Mapa de Santa Catarina">
     <div class="mctl" id="mctl"></div>
     <svg id="svg" role="img" aria-label="Mapa de Santa Catarina com os recursos por município"></svg>
-    <div class="leg" id="leg"></div><div class="tip" id="tip" hidden></div>
+    <div class="leg" id="leg"></div><div class="lfo" id="lfo" hidden></div><div class="tip" id="tip" hidden></div>
   </section>
 
   <section class="lctl" id="lctl" aria-label="Controles da lista"></section>
   <section class="res" id="res" aria-label="Números do recorte"></section>
-  <div id="blocos"><div class="bk" data-bk="rank" id="rank"></div><div class="bk" data-bk="top3" id="top3"></div><div class="bk" data-bk="rel" id="relbk"></div></div>
+  <div class="tbar" id="todos"></div><div id="blocos"><div class="bk" data-bk="rank" id="rank"></div><div class="bk" data-bk="top3" id="top3"></div><div class="bk" data-bk="cmp" id="cmpbk"></div><div class="bk" data-bk="rel" id="relbk"></div></div>
   <div class="pagfoot"><span id="rod"></span><span>+LEGIS · link gerado pelo gabinete</span></div>
 </article>
 
@@ -153,12 +177,13 @@ th.so{user-select:none}th.so i{font-style:normal;margin-left:4px;color:#B4B9BD;f
 // Link do Controle de Recursos (03/12/2026, protótipo aprovado em prototipos/link-recursos). No sistema, ao lado de "Imprimir", o botão "Link" leva o recorte da
 // tela (filtros) e as etiquetas marcadas (ano, região, líder, ranking, top 3, R$ × voto 2026 e 2022) para um endereço público;
 // quem recebe abre esta página sem login, já no recorte enviado, e pode explorar e voltar à visão enviada.
-// Página pública (painel/recursos.html?c=código, migração 140): lê o link por rec_link_abrir, sem login.
+// Página pública (painel/recursos.html?c=código, migração 140): lê o link por rec_link_abrir, sem login. Comparação e fotos:
+// dados.comp, montado pelo botão Link (gabinete-link.js) com as emendas de todos os deputados; fotos em dados/fotos.
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const na = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const brl = (v) => "R$ " + Math.round(v).toLocaleString("pt-BR");
-const mi = (v) => v >= 1e6 ? "R$ " + (v / 1e6).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " mi" : "R$ " + Math.round(v / 1e3).toLocaleString("pt-BR") + " mil";
+const mi = (v) => !v ? "R$ 0" : v >= 1e6 ? "R$ " + (v / 1e6).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " mi" : "R$ " + Math.round(v / 1e3).toLocaleString("pt-BR") + " mil";
 const ni = (n) => Math.round(n).toLocaleString("pt-BR");
 const FUN = [["Saúde", /sa[uú]de/i, '<path d="M6 2.5h4v3.5h3.5v4H10v3.5H6V10H2.5V6H6z"/>'], ["Educação", /educa/i, '<path d="M1.5 6L8 3l6.5 3L8 9z M4.5 7.5V11c1 1 2.2 1.5 3.5 1.5s2.5-.5 3.5-1.5V7.5 M14.5 6v3.5"/>'],
   ["FUNDAM", /fundam/i, '<path d="M2 6.2L8 2.8l6 3.4z M2.5 13.5h11 M3.2 12h9.6 M4 6.8V12 M6.7 6.8V12 M9.3 6.8V12 M12 6.8V12"/>'], ["Infraestrutura", /infra|mobil/i, '<path d="M5 14l1.5-11 M11 14L9.5 3 M8 4v1.5 M8 7.5V9 M8 11v1.5"/>'],
@@ -175,9 +200,29 @@ const VAR_C = [-.3, -.15, -.05, .05, .15, .3], VRAMP = ["--d1", "--d2", "--d3", 
 const varDe = (v22, v26) => v22 > 0 && v26 > 0 ? v22 / v26 - 1 : null;
 const varTxt = (x) => x == null ? "—" : `<em class="vr" style="color:var(${x <= -.05 ? "--d1" : x >= .05 ? "--d7" : "--ter"});font-weight:700">${x > 0 ? "+" : ""}${(x * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%</em>`;
 const RAMP = { v: ["--a1", "--a2", "--a3", "--a4", "--a5", "--a6", "--a7"], rpv: ["--r1", "--r2", "--r3", "--r4", "--r5", "--r6", "--r7"] };
+// comparação e fotos (comp.json): dp = [nome, partido, foto]; tot[ano] = [[dep, valor, emendas, municípios]];
+// md[ano][município] = [dep, valor, dep, valor, ...] (todos os deputados que destinaram ao município no ano, do maior ao menor).
+// Líder e "onde mais destinou" saem daqui, somando os anos marcados e respeitando o recorte de regiões e município.
+const FOTO_BASE = "../dados/fotos/", LID_MIN = 1e6;
+const anoUnico = () => F.ano.size === 1 ? [...F.ano][0] : 2027;
+const iniDe = (n) => n.replace(/^(Dr|Padre|Sargento|Delegado|Coronel)\.? /i, "").split(" ").filter((w) => w.length > 2 || /^[A-Z]/.test(w)).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+const _md = new Map();
+function somaMun(anos) { const k = anos.join(","); if (_md.has(k)) return _md.get(k); const M = new Map();
+  anos.forEach((a) => Object.entries(C.md[a] || {}).forEach(([i, l]) => { const m = M.get(+i) || new Map(); for (let j = 0; j < l.length; j += 2) m.set(l[j], (m.get(l[j]) || 0) + l[j + 1]); M.set(+i, m); }));
+  M.forEach((m, i) => M.set(i, [...m].sort((p, q) => q[1] - p[1]))); _md.set(k, M); return M; }
+const anosFoto = () => F.ano.size ? [...F.ano].sort() : Object.keys(C.md).map(Number).sort();
+const noRecorte = (i) => (F.mun == null || F.mun === i) && (!F.reg.size || F.reg.has(D.mun[i][1] || "—"));
+function lideres(anos, recorte) { const o = new Map(); somaMun(anos).forEach((A, i) => { if (A[0][1] >= LID_MIN && (!recorte || noRecorte(i))) o.set(i, A); }); return o; }
+const lidN = (anos, d) => { let n = 0; lideres(anos).forEach((A) => { if (A[0][0] === d) n++; }); return n; };
+const maiorMun = (a, d) => { let b = null; somaMun([a]).forEach((A, i) => { const k = A.findIndex((x) => x[0] === d); if (k >= 0 && (!b || A[k][1] > b[1])) b = [i, A[k][1], k + 1, A.length]; });
+  return b ? `${esc(D.mun[b[0]][0])}<small>${brl(b[1])} · ${b[2]}º de ${b[3]}</small>` : "—"; };
+const anosTxt = (A) => A.length === 1 ? String(A[0]) : A.length > 2 && A[A.length - 1] - A[0] === A.length - 1 ? `${A[0]} a ${A[A.length - 1]}` : A.join(", ");
+const cotaIgual = (a) => { const T = C.tot[a] || []; return T.length > 1 && (T[0][1] - T[T.length - 1][1]) / T[0][1] < .01; };
+const avatar = (d, cls) => { const x = C.dp[d]; return `<span class="av${d === C.eu ? " eu" : ""}${cls ? " " + cls : ""}" title="${esc(x[0])}">${x[2] ? `<img src="${FOTO_BASE + x[2]}" alt="" loading="lazy">` : esc(iniDe(x[0]))}</span>`; };
 // visões enviadas (no sistema virão do link gerado; aqui, a de exemplo)
-let D, L = [], F, E, acc = null, lente = "v", rkModo = "mun", ord = null, visao = null;
+let VB0 = null, VB = null, ZK = 1, _anim = 0, D, C = null, L = [], F, E, cmpModo = "dep", cmpAno = null, cmpOrd = ["v", -1], acc = null, lente = "v", rkModo = "mun", ord = null, visao = null;
 const novoF = () => ({ ano: new Set(), ori: new Set(), fun: new Set(), mod: new Set(), st: new Set(), reg: new Set(), lid: new Set(), mun: null, q: "" });
+
 // visão enviada = o que o gabinete marcou ao gerar o link (config: filtros, etiquetas e lente)
 const SB = "https://uxqxhvzeptuedyggwguh.supabase.co", KEY = "sb_publishable_51xruPXb33u2lkXFuw1jjQ_fK4N-wph";
 const TOKEN = new URLSearchParams(location.search).get("c") || "";
@@ -198,17 +243,38 @@ function projetar(B) { const C = B.contorno, P = []; C.forEach((a) => a.forEach(
     if (!lk || !lk.dados) return erroLink("Este link não existe ou foi desativado pelo gabinete.");
     LK = lk; const c = EST.c.find((x) => x.n === lk.parlamentar) || {}, pr = projetar(B);
     D = { ...lk.dados, ...pr, v26: c.v || [], v22: c.v22 || [], gerado: String(lk.gerado).slice(0, 10) };
+    C = lk.dados.comp || null; if (C && !(C.eu >= 0)) C.eu = C.dp.findIndex((x) => na(x[0]) === na(D.dep.u));
     document.title = lk.titulo + " · +LEGIS";
   } catch (e) { return erroLink("Não foi possível carregar este link agora."); }
   L = D.r.map((r) => ({ ano: r[0], n: r[1], mi: r[2], mun: r[2] >= 0 ? D.mun[r[2]][0] : "Estado", reg: r[2] >= 0 ? (D.mun[r[2]][1] || "—") : "Estado", obj: r[3], fun: funDe(r[4]), mod: r[5], v: r[6], ori: r[7], st: r[8], sg: ST_G(r[8]), ben: r[9],
     lid: (r[10] || "").split(",").map((s) => s.trim()).filter(Boolean) }));
   $("#meta").innerHTML = `<b>Deputado ${esc(D.dep.u)}</b> · ${esc(D.dep.p)}<br>Retrato de ${D.gerado.split("-").reverse().join("/")}`;
-  $("#svg").setAttribute("viewBox", `-8 -8 ${D.w + 16} ${D.h + 16}`);
+  VB0 = VB = [-8, -8, D.w + 16, D.h + 16]; $("#svg").setAttribute("viewBox", VB.join(" "));
   $("#svg").innerHTML = `<g id="gm">${D.mun.map((m, i) => `<path d="${m[2]}" data-i="${i}"></path>`).join("")}</g><g id="gl"></g>`;
-  ligar(); aplicarHash();
+  ligar(); aplicarHash(); addEventListener("hashchange", aplicarHash);
 })();
-function aplicarHash() { const cf = (LK && LK.config) || {}; visao = { nome: LK.titulo, data: D.gerado.split("-").reverse().join("/") }; F = novoF();
-  Object.entries(cf.f || {}).forEach(([k, v]) => { if (F[k] instanceof Set) F[k] = new Set(v); }); E = new Set(cf.e || ["ranking", "top3", "selos"]); lente = cf.lente || "v"; desenhar(); }
+
+// Enviar: o endereço leva tudo o que está marcado (#v=…): anos, filtros, município, busca, etiquetas, lente, comparação e
+// títulos fechados. Quem abre vê exatamente a mesma tela.
+const CAMPOS = ["ano", "ori", "fun", "mod", "st", "reg", "lid"];
+function estado() { const o = { e: [...E].sort(), le: lente }; CAMPOS.forEach((k) => { if (F[k].size) o[k] = [...F[k]].sort(); });
+  if (F.mun != null) o.mu = F.mun; if (F.q) o.q = F.q; if (cmpModo !== "dep") o.cm = cmpModo; if (cmpAno) o.ca = cmpAno; return o; }
+const b64 = (o) => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const de64 = (t) => JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g, "+").replace(/_/g, "/")))));
+function aplicarEstado(o) { F = novoF(); CAMPOS.forEach((k) => { if (o[k]) F[k] = new Set(o[k]); }); F.mun = o.mu ?? null; F.q = o.q || ""; E = new Set(o.e || ["ranking", "rpv"]); lente = o.le ?? "v"; cmpModo = o.cm || "dep"; cmpAno = o.ca || null;
+  if (o.fx) { PREF.fech = o.fx; document.querySelectorAll("#blocos > .bk").forEach((b) => b.classList.toggle("fx", o.fx.includes(b.dataset.bk))); } }
+let INI = null;   // a visão com que a página abriu (a do gabinete ou a que alguém enviou)
+function aplicarHash() { const h = location.hash.slice(1); visao = null;
+  if (h.startsWith("v=")) { try { const o = de64(h.slice(2)); aplicarEstado(o); visao = { nome: o.t || LK.titulo, data: o.d || null, env: true }; } catch (e) { aplicarEstado({}); } }
+  else { const cf = (LK && LK.config) || {}; visao = { nome: LK.titulo, data: D.gerado.split("-").reverse().join("/") }; aplicarEstado({ ...(cf.f || {}), e: cf.e || ["ranking", "top3", "selos", "rpv"], le: cf.lente || "v" }); }
+  INI = JSON.stringify(estado()); desenhar(); }
+async function enviar() { const o = { ...estado(), fx: [...document.querySelectorAll("#blocos > .bk.fx")].map((b) => b.dataset.bk), t: $("#tit").textContent, d: new Date().toLocaleDateString("pt-BR") };
+  const url = location.href.replace(/#.*$/, "") + "#v=" + b64(o), txt = `${$("#tit").textContent} · Deputado ${D.dep.u}`;
+  try { if (navigator.share && matchMedia("(pointer:coarse)").matches) { await navigator.share({ title: txt, text: txt, url }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(url); aviso("Link copiado, já com o mapa e os filtros desta tela. Cole no WhatsApp ou no e-mail."); }
+  catch (e) { prompt("Copie o link desta tela:", url); } }
+function aviso(t) { let a = $("#aviso"); if (!a) { a = document.createElement("div"); a.id = "aviso"; a.className = "aviso"; a.setAttribute("role", "status"); document.body.appendChild(a); }
+  a.textContent = t; a.classList.add("on"); clearTimeout(a._t); a._t = setTimeout(() => a.classList.remove("on"), 3600); }
 const tirandoSet = (campo, fn) => { const sv = F[campo]; F[campo] = campo === "st" ? new Set(["Indicada", "Em andamento", "Paga", "Verificar", "Suprimida"]) : new Set(); const r = fn(); F[campo] = sv; return r; };
 const topDe = (x) => x.mi >= 0 && D.top[x.ano] && D.top[x.ano][x.mi];
 function filtrar(semMun) { const q = na(F.q);
@@ -219,15 +285,16 @@ const conta = (campo, val) => tirandoSet(campo, () => filtrar().filter((x) => ca
 const vKey = () => "v26";
 
 function desenhar() { const R = filtrar();
-  const anos = [...F.ano].sort(); $("#tit").textContent = visao ? visao.nome : (anos.length === 1 ? `Recursos de ${anos[0]}` : "Recursos do mandato");
+  const anos = [...F.ano].sort(); $("#tit").textContent = visao && visao.nome ? visao.nome : (anos.length === 1 ? `Recursos de ${anos[0]}` : "Recursos do mandato");
   $("#sub").textContent = `Deputado ${D.dep.u}: emendas, convênios e demais recursos registrados pelo gabinete${anos.length ? " · " + anos.join(", ") : " · 2023 a 2027"}. O mapa e as tabelas acompanham o recorte escolhido.`;
-  const vz = $("#visao"); vz.hidden = !visao; if (visao) vz.innerHTML = `<span>Visão enviada pelo gabinete em ${visao.data}. Mude o que quiser; o botão volta ao que foi enviado.</span><button class="bt" id="volta">Voltar à visão enviada</button>`;
+  const mudou = INI && JSON.stringify(estado()) !== INI, vz = $("#visao"); vz.hidden = !mudou;
+  if (mudou) vz.innerHTML = `<span>Você mudou a tela que recebeu${visao && visao.data ? ` (enviada em ${visao.data})` : ""}.</span><button class="bt" id="volta">Voltar ao que foi enviado</button>`;
   if ($("#volta")) $("#volta").onclick = aplicarHash;
   // controles do mapa (dentro do mapa): ano, lente e selos do top 3
   const todosAnos = [...new Set(L.map((x) => x.ano))].sort((a, b) => b - a);
   $("#mctl").innerHTML = `<b>Ano</b>${todosAnos.map((a) => `<button class="tg v${F.ano.has(a) ? " on" : ""}" data-ano="${a}">${a} <i>${tirandoSet("ano", () => filtrar().filter((x) => x.ano === a).length)}</i></button>`).join("")}<span class="sep"></span>
     <b>Lente</b>${[["v", "Recursos"], ["v26", "R$ × voto 2026"], ["var", "R$ × voto 2022/26"]].map(([k, t]) => `<button class="tg${lente === k ? " on" : ""}" data-lente="${k}">${t}</button>`).join("")}<span class="sep"></span>
-    <button class="tg${E.has("selos") ? " on" : ""}" data-e="selos">Selos do top 3</button><span class="dica">toque num município para filtrar</span>`;
+    <button class="tg${E.has("selos") ? " on" : ""}" data-e="selos">Selos do top 3</button>${C ? `<button class="tg${E.has("fotos") ? " on" : ""}" data-e="fotos" title="Foto do deputado que mais destinou ao município no ano, quando a soma dele passa de R$ 1 milhão">Quem mais destinou (≥ R$ 1 mi)</button>` : ""}<span class="dica">toque num item para ligar ou desligar; num município, para filtrar</span>`;
   // controles da lista (painel separado): o que aparece embaixo e os filtros em sanfona
   const ch = (campo, vals, rot, ico) => vals.map((v) => `<button class="tg${F[campo].has(v) ? " on" : ""}" data-c="${campo}" data-v="${esc(v)}">${ico ? ico(v) : ""}${esc(rot ? rot(v) : v)} <i>${conta(campo, v)}</i></button>`).join("");
   const regs = [...new Set(L.map((x) => x.reg))].sort((a, b) => (a === "Estado") - (b === "Estado") || a.localeCompare(b));
@@ -236,7 +303,7 @@ function desenhar() { const R = filtrar();
     mod: ["Instrumento", () => ch("mod", ["TE", "CO", "CS", "ED"].filter((m) => L.some((x) => x.mod === m)), (m) => INSTR[m])], st: ["Situação", () => ch("st", ["Indicada", "Em andamento", "Paga", "Verificar", "Suprimida"])],
     reg: ["Regiões", () => ch("reg", regs)], lid: ["Líder", () => ch("lid", lids)] };
   $("#lctl").innerHTML = `<h2>Controles da lista <small>o que aparece embaixo; os filtros também recortam o mapa</small></h2>
-    <div class="grp"><b>Mostrar</b>${[["ranking", "Ranking"], ["top3", "Top 3"], ["lider", "Coluna Líder"]].map(([k, t]) => `<button class="tg${E.has(k) ? " on" : ""}" data-e="${k}">${t}</button>`).join("")}</div>
+    <div class="grp"><b>Mostrar</b>${[["ranking", "Ranking"], ["top3", "Top 3"], ["cmp", "Comparação"], ["rpv", "R$ × voto"], ["lider", "Coluna Líder"]].map(([k, t]) => `<button class="tg${E.has(k) ? " on" : ""}" data-e="${k}">${t}</button>`).join("")}</div>
     <div class="grp"><b>Filtrar</b>${Object.entries(GR).map(([k, [t]]) => `<button class="acc${acc === k ? " ab" : ""}" data-acc="${k}" aria-expanded="${acc === k}">${t}${F[k].size ? `<em>${F[k].size}</em>` : ""}</button>`).join("")}</div>
     ${acc ? `<div class="accp">${GR[acc][1]()}</div>` : ""}
     <div class="busca">${F.mun != null ? `<button class="tg on" id="fMun">${esc(D.mun[F.mun][0])} ✕</button>` : ""}<input type="search" id="fQ" placeholder="Buscar município, objeto, entidade, líder ou nº da emenda" value="${esc(F.q)}">${temFiltro() ? `<button class="bt" id="limpa">Limpar filtros</button>` : ""}</div>`;
@@ -247,38 +314,69 @@ function desenhar() { const R = filtrar();
   const tot = R.reduce((s, x) => s + x.v, 0), pago = R.filter((x) => x.sg === "Paga").reduce((s, x) => s + x.v, 0), mun = new Set(R.filter((x) => x.mi >= 0).map((x) => x.mi));
   const vv = (k) => [...mun].reduce((s, i) => s + (D[k][i] || 0), 0), v26 = vv("v26"), v22 = vv("v22");
   $("#res").innerHTML = `<div><b>${mi(tot)}</b><span>no recorte</span></div><div><b>${ni(R.length)}</b><span>${R.length === 1 ? "recurso" : "recursos"} · ${ni(mun.size)} municípios</span></div><div><b>${mi(pago)}</b><span>pago ou executado</span></div>
-    <div><b>${v26 ? brl(tot / v26) : "—"}</b><span>R$ × voto 2026</span></div><div><b>${varTxt(varDe(v22, v26))}</b><span>R$ × voto 2022/26${v22 && v26 ? ` · ${brl(tot / v22)} → ${brl(tot / v26)}` : ""}</span></div>`;
-  pintar(); ranking(); top3(); relacao(R);
-  $("#rod").textContent = `Valores indicados pelo gabinete; "pago ou executado" segue a situação registrada. Suprimidas ficam fora das somas. Votos: TSE 2026. Top 3: soma das emendas de cada deputado no município (LOA 2027: parecer da CFT; 2023-2026: Portal da Transparência SC).`;
+    ${E.has("rpv") ? `<div><b>${v26 ? brl(tot / v26) : "—"}</b><span>R$ × voto 2026</span></div>` : ""}`;
+  $("#res").style.setProperty("--nc", E.has("rpv") ? 4 : 3);
+  pintar(); ranking(); top3(); comparacao(); relacao(R); barraTodos();
+  $("#rod").textContent = `Valores indicados pelo gabinete; "pago ou executado" segue a situação registrada. Suprimidas ficam fora das somas. Votos: TSE 2026. Top 3, comparação e fotos: soma das emendas de cada deputado no município (LOA 2027: parecer da CFT; 2023-2026: Portal da Transparência SC, emendas ativas; bancadas ficam fora das fotos e da comparação).`;
 }
 const temFiltro = () => F.ori.size || F.fun.size || F.mod.size || F.st.size || F.reg.size || F.lid.size || F.mun != null || F.q;
 
 // mapa: soma por município do recorte (sem o filtro de município); lente Recursos ou R$ × voto (2026/2022); quantis em 7 níveis
 function pintar() { const R = filtrar(true), S = new Map(); R.forEach((x) => { if (x.mi >= 0) S.set(x.mi, (S.get(x.mi) || 0) + x.v); });
+  enquadrar();
   if (lente === "var") { const cor = (i) => { const x = varDe(D.v22[i], D.v26[i]); return x == null ? "var(--m0)" : `var(${VRAMP[VAR_C.filter((t) => x >= t).length]})`; };
     document.querySelectorAll("#gm path").forEach((p) => { const i = +p.dataset.i; p.style.fill = S.has(i) ? cor(i) : "var(--m0)"; p.classList.toggle("sel", i === F.mun); }); }
+  if (!lente) document.querySelectorAll("#gm path").forEach((p) => { p.style.fill = "var(--m0)"; p.classList.toggle("sel", +p.dataset.i === F.mun); });
   const rpv = lente !== "v", k = vKey(), val = (i) => rpv ? (D[k][i] ? S.get(i) / D[k][i] : null) : S.get(i);
   const V = [...S.keys()].map((i) => [i, val(i)]).filter((t) => t[1] != null), vs = V.map((t) => rpv ? -t[1] : t[1]).sort((a, b) => a - b);
   const q = [1, 2, 3, 4, 5, 6].map((j) => vs[Math.min(vs.length - 1, Math.floor(vs.length * j / 7))]), ramp = RAMP[rpv ? "rpv" : "v"];
   const cor = new Map(V.map(([i, v]) => [i, `var(${ramp[q.filter((t) => (rpv ? -v : v) >= t).length]})`]));
-  if (lente !== "var") document.querySelectorAll("#gm path").forEach((p) => { const i = +p.dataset.i; p.style.fill = cor.get(i) || "var(--m0)"; p.classList.toggle("sel", i === F.mun); });
+  if (lente && lente !== "var") document.querySelectorAll("#gm path").forEach((p) => { const i = +p.dataset.i; p.style.fill = cor.get(i) || "var(--m0)"; p.classList.toggle("sel", i === F.mun); });
   // top 3: marca de posição sobre o município
   const anos = F.ano.size ? [...F.ano] : Object.keys(D.top).map(Number), marc = new Map();
   if (E.has("selos")) anos.forEach((a) => Object.entries(D.top[a] || {}).forEach(([i, t]) => { if (S.has(+i)) { const o = marc.get(+i); if (!o || t[0] < o) marc.set(+i, t[0]); } }));
-  $("#gl").innerHTML = [...marc].map(([i, p]) => { const m = D.mun[i]; return `<circle cx="${m[3]}" cy="${m[4]}" r="5.5" fill="var(--${p === 1 ? "ouro" : p === 2 ? "prata" : "bronze"})" stroke="#fff" stroke-width="1.2"></circle><text x="${m[3]}" y="${m[4] + 3}" text-anchor="middle" style="font-size:7px">${p}</text>`; }).join("");
+  $("#gl").innerHTML = [...marc].map(([i, p]) => { const m = D.mun[i]; return `<circle cx="${m[3]}" cy="${m[4]}" r="${5.5 * ZK}" fill="var(--${p === 1 ? "ouro" : p === 2 ? "prata" : "bronze"})" stroke="#fff" stroke-width="${1.2 * ZK}"></circle><text x="${m[3]}" y="${m[4] + 2.6 * ZK}" text-anchor="middle" style="font-size:${7 * ZK}px;stroke-width:${2.5 * ZK}px">${p}</text>`; }).join("");
   document.querySelectorAll("[data-lente]").forEach((b) => b.classList.toggle("on", b.dataset.lente === lente));
-  if (lente === "var") $("#leg").innerHTML = `<span>R$ × voto caiu (mais votos por real)</span>${VRAMP.map((c) => `<i style="background:var(${c})"></i>`).join("")}<span>subiu</span><span class="pos">−30% · −15% · −5% · +5% · +15% · +30%</span>`; else $("#leg").innerHTML = `<span>${rpv ? "mais R$ por voto" : "menos"}</span>${ramp.map((c) => `<i style="background:var(${c})"></i>`).join("")}<span>${rpv ? "melhor retorno" : "mais recursos"}</span>${E.has("selos") ? `<span class="pos"><i style="background:var(--ouro);display:inline-block;width:9px;height:9px;border-radius:50%"></i> 1º · 2º · 3º que mais destinou no município</span>` : `<span class="pos">${S.size} municípios</span>`}`;
+  if (!lente) $("#leg").innerHTML = `<span>Lente desligada: toque em Recursos ou R$ × voto para colorir o mapa</span>${E.has("selos") ? `<span class="pos"><i style="background:var(--ouro);display:inline-block;width:9px;height:9px;border-radius:50%"></i> 1º · 2º · 3º que mais destinou no município</span>` : ""}`; else if (lente === "var") $("#leg").innerHTML = `<span>R$ × voto caiu (mais votos por real)</span>${VRAMP.map((c) => `<i style="background:var(${c})"></i>`).join("")}<span>subiu</span><span class="pos">−30% · −15% · −5% · +5% · +15% · +30%</span>`; else $("#leg").innerHTML = `<span>${rpv ? "mais R$ por voto" : "menos"}</span>${ramp.map((c) => `<i style="background:var(${c})"></i>`).join("")}<span>${rpv ? "melhor retorno" : "mais recursos"}</span>${E.has("selos") ? `<span class="pos"><i style="background:var(--ouro);display:inline-block;width:9px;height:9px;border-radius:50%"></i> 1º · 2º · 3º que mais destinou no município</span>` : `<span class="pos">${S.size} municípios</span>`}`;
+  const lfo = $("#lfo"); lfo.hidden = !(C && E.has("fotos"));
+  if (C && E.has("fotos")) { const AN = anosFoto(), LD = lideres(AN, true), r = 7.2 * ZK * (ZK < .7 ? 1.5 : 1), cnt = new Map(); window._LD = LD;
+    $("#gl").innerHTML += [...LD].map(([i, A]) => { const m = D.mun[i], d = A[0][0], x = C.dp[d]; cnt.set(d, (cnt.get(d) || 0) + 1);
+      return `<g class="fto${d === C.eu ? " eu" : ""}" data-fi="${i}"><clipPath id="cf${i}"><circle cx="${m[3]}" cy="${m[4]}" r="${r}"></circle></clipPath><circle class="bd" cx="${m[3]}" cy="${m[4]}" r="${r + .9}"></circle>${x[2] ? `<image href="${FOTO_BASE + x[2]}" x="${m[3] - r}" y="${m[4] - r}" width="${2 * r}" height="${2 * r * 1.4}" preserveAspectRatio="xMidYMin slice" clip-path="url(#cf${i})"></image>` : `<circle cx="${m[3]}" cy="${m[4]}" r="${r}" fill="#8A9095"></circle><text class="ini" x="${m[3]}" y="${m[4] + 2 * ZK}" text-anchor="middle" style="font-size:${6 * ZK}px">${esc(iniDe(x[0]))}</text>`}</g>`; }).join("");
+    const A = [...cnt].sort((p, q) => q[1] - p[1] || C.dp[p[0]][0].localeCompare(C.dp[q[0]][0])), eu = cnt.get(C.eu) || 0;
+    lfo.innerHTML = `<span style="font-weight:700">Quem mais destinou${AN.length > 1 ? " (soma)" : ""} em ${anosTxt(AN)} (≥ R$ 1 mi)${F.reg.size || F.mun != null ? " no recorte" : ""}, ${LD.size} municípios:</span>${A.map(([d, n]) => `<span>${avatar(d)}${esc(C.dp[d][0])} <b>${n}</b></span>`).join("")}${eu ? "" : `<span style="color:var(--ter)">Deputado ${esc(D.dep.u)}: nenhum município acima de R$ 1 mi${F.reg.size || F.mun != null ? " no recorte" : ""} em ${anosTxt(AN)}.</span>`}`; }
   window._S = S; }
 
+// regiões marcadas: o mapa enquadra a área (com folga) e clareia o resto; sem região, volta ao estado inteiro
+function enquadrar() { const ps = [...document.querySelectorAll("#gm path")], dentro = (p) => F.reg.has(D.mun[+p.dataset.i][1] || "—");
+  ps.forEach((p) => p.classList.toggle("fora", F.reg.size > 0 && !dentro(p)));
+  let alvo = VB0; if (F.reg.size) { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; ps.filter(dentro).forEach((p) => { const b = p.getBBox(); x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y); x1 = Math.max(x1, b.x + b.width); y1 = Math.max(y1, b.y + b.height); });
+    if (x1 > x0) { const asp = VB0[2] / VB0[3]; let w = (x1 - x0) * 1.16, h = (y1 - y0) * 1.16; if (w / h > asp) h = w / asp; else w = h * asp; w = Math.max(w, VB0[2] * .22); h = w / asp;
+      alvo = [(x0 + x1) / 2 - w / 2, (y0 + y1) / 2 - h / 2, w, h]; } }
+  ZK = alvo[2] / VB0[2]; const de = VB.slice(), t0 = performance.now(), id = ++_anim, dur = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 380;
+  const passo = (t) => { if (id !== _anim) return; const k = dur ? Math.max(0, Math.min(1, (t - t0) / dur)) : 1, e = 1 - Math.pow(1 - k, 3); VB = de.map((v, j) => v + (alvo[j] - v) * e); $("#svg").setAttribute("viewBox", VB.join(" ")); if (k < 1) requestAnimationFrame(passo); };
+  requestAnimationFrame(passo); setTimeout(() => { if (id === _anim) { VB = alvo.slice(); $("#svg").setAttribute("viewBox", VB.join(" ")); } }, dur + 60); }
+
+// Imprimir: o que está na tela (recorte, lente, etiquetas e blocos abertos); uma linha diz qual é o recorte
+function imprimir() { const anos = [...F.ano].sort(), par = [anos.length ? "Ano " + anos.join(", ") : "2023 a 2027"];
+  [["ori", "Origem"], ["fun", "Função"], ["mod", "Instrumento"], ["st", "Situação"], ["reg", "Regiões"], ["lid", "Líder"]].forEach(([k, t]) => { if (F[k].size) par.push(t + ": " + [...F[k]].map((v) => k === "ori" && ORI[v] ? ORI[v][2] : k === "mod" ? INSTR[v] || v : v).join(", ")); });
+  if (F.mun != null) par.push("Município: " + D.mun[F.mun][0]); if (F.q) par.push(`Busca: "${F.q}"`);
+  par.push("Mapa: " + ({ v: "Recursos", v26: "R$ × voto 2026", var: "R$ × voto 2022/26", "": "sem lente" }[lente]) + (E.has("selos") ? " · selos do top 3" : "") + (E.has("fotos") ? " · quem mais destinou (≥ R$ 1 mi)" : ""));
+  $("#prec").textContent = "Recorte impresso: " + par.join(" · ") + ". Impresso em " + new Date().toLocaleDateString("pt-BR") + ".";
+  setTimeout(() => print(), 30); }
+
 function ligar() { const tip = $("#tip"), box = $("#mapa");
-  $("#svg").addEventListener("mousemove", (e) => { const p = e.target.closest("path"); if (!p) { tip.hidden = true; return; } const i = +p.dataset.i, m = D.mun[i], v = (window._S || new Map()).get(i) || 0, r = box.getBoundingClientRect();
+  $("#svg").addEventListener("mousemove", (e) => { const g = e.target.closest(".fto");
+    if (g) { const i = +g.dataset.fi, A = window._LD.get(i), r = box.getBoundingClientRect(), x = C.dp[A[0][0]];
+      tip.innerHTML = `<b>${esc(D.mun[i][0])} · ${anosTxt(anosFoto())}</b>Quem mais destinou: ${esc(x[0])}${x[1] ? " (" + esc(x[1]) + ")" : ""}<br>${brl(A[0][1])}${A[1] ? `<br>2º: ${esc(C.dp[A[1][0]][0])}, ${brl(A[1][1])}` : ""}${A.length > 2 ? `<br>${A.length} deputados destinaram` : ""}`; tip.hidden = false;
+      tip.style.left = Math.min(e.clientX - r.left + 12, r.width - 210) + "px"; tip.style.top = (e.clientY - r.top + 14) + "px"; return; }
+    const p = e.target.closest("path"); if (!p) { tip.hidden = true; return; } const i = +p.dataset.i, m = D.mun[i], v = (window._S || new Map()).get(i) || 0, r = box.getBoundingClientRect();
     const t = (F.ano.size === 1 ? [...F.ano] : [2027]).map((a) => D.top[a] && D.top[a][i] ? `${D.top[a][i][0]}º que mais destinou em ${a}` : "").filter(Boolean)[0];
-    tip.innerHTML = `<b>${esc(m[0])}</b>${esc(m[1] || "")}<br>${v ? brl(v) : "sem recursos no recorte"}${v && D.v26[i] ? `<br>${brl(v / D.v26[i])} por voto (2026)` : ""}${v && varDe(D.v22[i], D.v26[i]) != null ? ` · ${(varDe(D.v22[i], D.v26[i]) * 100 > 0 ? "+" : "") + (varDe(D.v22[i], D.v26[i]) * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}% desde 2022` : ""}${t ? `<br>${t}` : ""}`; tip.hidden = false;
+    tip.innerHTML = `<b>${esc(m[0])}</b>${esc(m[1] || "")}<br>${v ? brl(v) : "sem recursos no recorte"}${E.has("rpv") && v && D.v26[i] ? `<br>${brl(v / D.v26[i])} por voto (2026)` : ""}${E.has("rpv") && v && varDe(D.v22[i], D.v26[i]) != null ? ` · ${(varDe(D.v22[i], D.v26[i]) * 100 > 0 ? "+" : "") + (varDe(D.v22[i], D.v26[i]) * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}% desde 2022` : ""}${t ? `<br>${t}` : ""}`; tip.hidden = false;
     tip.style.left = Math.min(e.clientX - r.left + 12, r.width - 210) + "px"; tip.style.top = (e.clientY - r.top + 14) + "px"; });
   $("#svg").addEventListener("mouseleave", () => { tip.hidden = true; });
-  $("#svg").addEventListener("click", (e) => { const p = e.target.closest("path"); if (!p) return; const i = +p.dataset.i; F.mun = F.mun === i ? null : i; desenhar(); });
+  $("#svg").addEventListener("click", (e) => { const p = e.target.closest("path,.fto"); if (!p) return; const i = +(p.dataset.i ?? p.dataset.fi); F.mun = F.mun === i ? null : i; desenhar(); });
   document.addEventListener("click", (e) => { const a = e.target.closest("[data-ano]"), et = e.target.closest("[data-e]"), c = e.target.closest("[data-c]"), ln = e.target.closest("[data-lente]"), ac = e.target.closest("[data-acc]");
-    if (ln) { lente = ln.dataset.lente; pintar(); return; }
+    if (ln) { lente = lente === ln.dataset.lente ? "" : ln.dataset.lente; desenhar(); return; }
     if (ac) { acc = acc === ac.dataset.acc ? null : ac.dataset.acc; desenhar(); return; }
     if (a) { const v = +a.dataset.ano; F.ano.has(v) ? F.ano.delete(v) : F.ano.add(v); desenhar(); }
     else if (et) { const k = et.dataset.e; E.has(k) ? E.delete(k) : E.add(k); desenhar(); }
@@ -287,16 +385,24 @@ function ligar() { const tip = $("#tip"), box = $("#mapa");
 
 // títulos no padrão do relator da pauta (rótulo + título, faixa cinza), que abrem e fecham e mudam de lugar pela alça.
 // Padrão: tudo aberto; o que a pessoa fecha, a ordem e as regiões fechadas da relação ficam guardados neste navegador.
-const PREF_K = "lk_pref_v1"; let PREF = { ordem: ["rank", "top3", "rel"], fech: [], regF: [] };
+const PREF_K = "lk_pref_v1"; let PREF = { ordem: ["rank", "top3", "cmp", "rel"], fech: [], regF: [] };
 try { PREF = { ...PREF, ...JSON.parse(localStorage.getItem(PREF_K) || "{}") }; } catch (e) {}
 const prefSalva = () => { try { localStorage.setItem(PREF_K, JSON.stringify(PREF)); } catch (e) {} };
 const IC_ALCA = '<svg viewBox="0 0 10 16" width="10" height="16" fill="currentColor"><circle cx="2.5" cy="3" r="1.4"/><circle cx="7.5" cy="3" r="1.4"/><circle cx="2.5" cy="8" r="1.4"/><circle cx="7.5" cy="8" r="1.4"/><circle cx="2.5" cy="13" r="1.4"/><circle cx="7.5" cy="13" r="1.4"/></svg>';
 function bkHead(k, em, tit, info, ctl) { const f = PREF.fech.includes(k), bk = document.querySelector(`.bk[data-bk="${k}"]`); if (bk) bk.classList.toggle("fx", f);
-  return `<div class="grph" data-tg="${k}" role="button" tabindex="0" aria-expanded="${!f}"><span class="rl"><em>${esc(em)}</em><b>${esc(tit)}</b></span><small>${ctl || ""}<span class="gin">${esc(info)}</span><i>›</i><span class="alc" title="Arraste para mudar a posição">${IC_ALCA}</span></small></div>`; }
+  return `<div class="grph" data-tg="${k}" role="button" tabindex="0" aria-expanded="${!f}"><span class="rl"><em>${esc(em)}</em><b>${esc(tit)}</b></span><small>${ctl || ""}<span class="gin">${esc(info)}</span></small><span class="alc" title="Arraste para mudar a posição">${IC_ALCA}</span></div>`; }
+// abrir e fechar todos, como na pauta: pílula cinza acima dos títulos, à direita (seta dupla + pontos de quantos estão abertos)
+function barraTodos() { const vis = [...document.querySelectorAll("#blocos > .bk")].filter((b) => !b.hidden), ab = vis.filter((b) => !b.classList.contains("fx")).length, abrir = ab < vis.length;
+  const env = `<button class="abt" id="env" title="Enviar: copia um link desta tela, com o mapa e os filtros como estão" aria-label="Enviar"><svg viewBox="0 0 24 24"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></button>`;
+  const imp = `<button class="abt" id="imp" title="Imprimir o que está marcado na tela: recorte, lente, etiquetas e títulos abertos" aria-label="Imprimir"><svg viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></button>`;
+  $("#todos").innerHTML = env + imp + (vis.length ? `<span class="ag2"><button class="nvb" id="nvb" title="${abrir ? "Abrir todos os títulos" : "Fechar todos os títulos"}" aria-label="${abrir ? "Abrir todos" : "Fechar todos"}"><svg viewBox="0 0 24 24">${abrir ? '<path d="M7 13l5 5 5-5M7 6l5 5 5-5"/>' : '<path d="M17 11l-5-5-5 5M17 18l-5-5-5 5"/>'}</svg><i class="nvd">${vis.map((b) => `<b${b.classList.contains("fx") ? "" : ' class="on"'}></b>`).join("")}</i></button></span>` : ""); $("#imp").onclick = imprimir; $("#env").onclick = enviar;
+  $("#nvb") && ($("#nvb").onclick = () => { vis.forEach((b) => { b.classList.toggle("fx", !abrir); const h = b.querySelector(".grph"); if (h) h.setAttribute("aria-expanded", String(abrir)); });
+    PREF.fech = abrir ? [] : vis.map((b) => b.dataset.bk); prefSalva(); barraTodos(); }); }
 function ligarBlocos() { const box = $("#blocos");
+  if (!PREF.ordem.includes("cmp")) PREF.ordem.splice(Math.max(0, PREF.ordem.indexOf("rel")), 0, "cmp");
   PREF.ordem.forEach((k) => { const el = box.querySelector(`.bk[data-bk="${k}"]`); if (el) box.appendChild(el); });
   box.addEventListener("click", (e) => { if (e.target.closest(".alc,button")) return; const h = e.target.closest(".grph"); if (!h) return; const k = h.dataset.tg;
-    PREF.fech = PREF.fech.includes(k) ? PREF.fech.filter((x) => x !== k) : PREF.fech.concat(k); prefSalva(); const bk = h.parentElement; bk.classList.toggle("fx"); h.setAttribute("aria-expanded", String(!bk.classList.contains("fx"))); });
+    PREF.fech = PREF.fech.includes(k) ? PREF.fech.filter((x) => x !== k) : PREF.fech.concat(k); prefSalva(); const bk = h.parentElement; bk.classList.toggle("fx"); h.setAttribute("aria-expanded", String(!bk.classList.contains("fx"))); barraTodos(); });
   box.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.classList.contains("grph")) { e.preventDefault(); e.target.click(); } });
   let DR = null;
   box.addEventListener("pointerdown", (ev) => { const h = ev.target.closest(".alc"); if (!h) return; ev.preventDefault(); const el = h.closest(".bk"); DR = { el, mov: false };
@@ -317,11 +423,11 @@ function ranking() { const box = $("#rank"); box.hidden = !E.has("ranking"); if 
   const R = filtrar(rkModo === "mun"), G = new Map(); R.forEach((x) => { const ks = rkModo === "mun" ? (x.mi >= 0 ? [x.mi] : []) : rkModo === "reg" ? [x.reg] : rkModo === "lid" ? (x.lid.length ? x.lid : ["Sem líder"]) : [x.fun];
     ks.forEach((k) => { const o = G.get(k) || { v: 0, n: 0, m: new Set() }; o.v += x.v; o.n++; if (x.mi >= 0) o.m.add(x.mi); G.set(k, o); }); });
   const votos = (k, o) => rkModo === "mun" ? D[k][o.key] || 0 : [...o.m].reduce((s, i) => s + (D[k][i] || 0), 0);
-  const A = [...G].map(([key, o]) => ({ key, ...o })).sort((a, b) => b.v - a.v), mx = A.length ? A[0].v : 1, c26 = true, c22 = false;
+  const A = [...G].map(([key, o]) => ({ key, ...o })).sort((a, b) => b.v - a.v), mx = A.length ? A[0].v : 1, c26 = E.has("rpv");
   const nome = (o) => rkModo === "mun" ? D.mun[o.key][0] : o.key, on = (o) => rkModo === "mun" ? F.mun === o.key : rkModo === "reg" ? F.reg.has(o.key) : rkModo === "lid" ? F.lid.has(o.key) : F.fun.has(o.key);
   box.innerHTML = bkHead("rank", "Ranking · por " + { mun: "município", reg: "região", lid: "líder", fun: "função" }[rkModo], "Quem recebeu mais no recorte", `${A.length} no ranking`, `<span class="gmv">${["mun", "reg", "lid", "fun"].map((m) => `<button class="${rkModo === m ? "on" : ""}" data-rk="${m}">${{ mun: "Município", reg: "Região", lid: "Líder", fun: "Função" }[m]}</button>`).join("")}</span>`) + `<div class="bkc">
-    <div class="tw"><table><thead><tr><th>#</th><th>${{ mun: "Município", reg: "Região", lid: "Líder", fun: "Função" }[rkModo]}</th><th class="c">Recursos</th><th></th><th class="r">Valor</th>${c26 ? `<th class="r">R$ × voto 2026</th>` : ""}<th class="r">2022 → 2026</th></tr></thead><tbody>
-    ${A.slice(0, 25).map((o, i) => { const w26 = votos("v26", o), w22 = votos("v22", o); return `<tr class="hit${on(o) ? " on" : ""}" data-rkk="${esc(o.key)}"><td class="n" style="color:var(--ter)">${i + 1}</td><td><b>${esc(nome(o))}</b>${rkModo === "mun" ? `<small>${esc(D.mun[o.key][1])}</small>` : `<small>${o.m.size} municípios</small>`}</td><td class="c">${o.n}</td><td><span class="bar"><i style="width:${(o.v / mx * 100).toFixed(1)}%"></i></span></td><td class="r">${brl(o.v)}</td>${c26 ? `<td class="r">${w26 ? brl(o.v / w26) : "—"}</td>` : ""}<td class="r">${varTxt(varDe(w22, w26))}</td></tr>`; }).join("")}</tbody></table></div>${A.length > 25 ? `<p class="sub" style="margin-top:6px">Mostrando os 25 primeiros de ${A.length}.</p>` : ""}</div>`;
+    <div class="tw"><table><thead><tr><th>#</th><th>${{ mun: "Município", reg: "Região", lid: "Líder", fun: "Função" }[rkModo]}</th><th class="c">Recursos</th><th></th><th class="r">Valor</th>${c26 ? `<th class="r">R$ × voto 2026</th><th class="r">2022 → 2026</th>` : ""}</tr></thead><tbody>
+    ${A.slice(0, 25).map((o, i) => { const w26 = votos("v26", o), w22 = votos("v22", o); return `<tr class="hit${on(o) ? " on" : ""}" data-rkk="${esc(o.key)}"><td class="n" style="color:var(--ter)">${i + 1}</td><td><b>${esc(nome(o))}</b>${rkModo === "mun" ? `<small>${esc(D.mun[o.key][1])}</small>` : `<small>${o.m.size} municípios</small>`}</td><td class="c">${o.n}</td><td><span class="bar"><i style="width:${(o.v / mx * 100).toFixed(1)}%"></i></span></td><td class="r">${brl(o.v)}</td>${c26 ? `<td class="r">${w26 ? brl(o.v / w26) : "—"}</td><td class="r">${varTxt(varDe(w22, w26))}</td>` : ""}</tr>`; }).join("")}</tbody></table></div>${A.length > 25 ? `<p class="sub" style="margin-top:6px">Mostrando os 25 primeiros de ${A.length}.</p>` : ""}</div>`;
   box.querySelectorAll("[data-rk]").forEach((b) => b.onclick = (ev) => { ev.stopPropagation(); rkModo = b.dataset.rk; ranking(); });
   box.querySelectorAll("[data-rkk]").forEach((t) => t.onclick = () => { const k = t.dataset.rkk;
     if (rkModo === "mun") F.mun = F.mun === +k ? null : +k; else { const c = { reg: "reg", lid: "lid", fun: "fun" }[rkModo]; if (rkModo === "lid" && k === "Sem líder") return; F[c].has(k) ? F[c].delete(k) : F[c].add(k); } desenhar(); }); }
@@ -335,6 +441,33 @@ function top3() { const box = $("#top3"); box.hidden = !E.has("top3"); if (box.h
     ${linhas.length ? `<div class="tw"><table><thead><tr><th>Pos.</th><th>Município</th><th>Ano</th><th class="r">Total no município</th><th>Os três que mais destinaram</th></tr></thead><tbody>
     ${linhas.map((x) => `<tr class="hit${F.mun === x.i ? " on" : ""}" data-tmi="${x.i}"><td><span class="pz p${x.pos}">${x.pos}º</span></td><td><b>${esc(D.mun[x.i][0])}</b><small>${esc(D.mun[x.i][1])} · ${x.nd} deputados</small></td><td>${x.a}</td><td class="r">${brl(x.tot)}</td><td style="font-size:11.5px">${x.A.map((d, k) => `${k + 1}º ${/napole/i.test(na(d[0])) ? `<b>${esc(d[0])}</b>` : esc(d[0])} <span style="color:var(--ter)">${brl(d[1])}</span>`).join("<br>")}</td></tr>`).join("")}</tbody></table></div>` : `<div class="vazio">Sem municípios no top 3 para ${anos.join(", ")}.</div>`}</div>`;
   box.querySelectorAll("[data-tmi]").forEach((t) => t.onclick = () => { const i = +t.dataset.tmi; F.mun = F.mun === i ? null : i; desenhar(); }); }
+
+// comparação (etiqueta): o próprio deputado entre os anos, ou todos os parlamentares num ano. Valores: tudo o que cada um
+// destinou (portal da SEF 2023-2026, emendas ativas; LOA 2027 pelo parecer). Em 2027 a cota é igual para todos: a diferença
+// está em quantos municípios, quantas emendas e onde cada um concentrou.
+function comparacao() { const box = $("#cmpbk"); box.hidden = !(C && E.has("cmp")); if (box.hidden) return;
+  const anos = Object.keys(C.tot).map(Number).sort((a, b) => b - a), na0 = cmpAno || anoUnico();
+  const thS = (k, t, cl) => `<th data-co="${k}" class="so${cl ? " " + cl : ""}${cmpOrd[0] === k ? " on" : ""}" title="Ordenar por ${t.toLowerCase()}">${t}<i>${cmpOrd[0] === k ? (cmpOrd[1] > 0 ? "↑" : "↓") : "↕"}</i></th>`;
+  let corpo, info;
+  if (cmpModo === "dep") { const L5 = anos.slice().reverse().map((a) => { const T = C.tot[a], k = T.findIndex((t) => t[0] === C.eu), t = T[k]; return { a, t, pos: k + 1, de: T.length, med: T.reduce((s, x) => s + x[1], 0) / T.length, lid: lidN([a], C.eu) }; });
+    const mx = Math.max(...L5.map((x) => Math.max(x.t ? x.t[1] : 0, x.med)));
+    info = "2023 a 2027";
+    corpo = `<div class="tw"><table><thead><tr><th>Ano</th><th class="r">Destinado</th><th></th><th class="r">Média dos deputados</th><th class="c">Emendas</th><th class="c">Municípios</th><th class="r">Por emenda</th><th class="c">Posição</th><th>Onde mais destinou</th><th class="c">Lidera (≥ R$ 1 mi)</th></tr></thead><tbody>
+      ${L5.map((x) => x.t ? `<tr class="hit" data-ca="${x.a}"><td><b>${x.a}</b></td><td class="r"><b>${brl(x.t[1])}</b></td><td><span class="bar" style="width:110px;position:relative"><i style="width:${(x.t[1] / mx * 100).toFixed(1)}%"></i><b style="position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--tinta);left:${(x.med / mx * 100).toFixed(1)}%" title="média"></b></span></td><td class="r" style="color:var(--ter)">${brl(x.med)}</td><td class="c">${ni(x.t[2])}</td><td class="c">${ni(x.t[3])}</td><td class="r">${brl(x.t[1] / x.t[2])}</td><td class="c">${cotaIgual(x.a) ? `<small style="display:inline;color:var(--ter)">cota igual</small>` : `<span class="pz${x.pos <= 3 ? " p" + x.pos : ""}">${x.pos}º</span> <small style="display:inline;color:var(--ter)">de ${x.de}</small>`}</td><td>${maiorMun(x.a, C.eu)}</td><td class="c">${x.lid || "—"}</td></tr>` : `<tr><td><b>${x.a}</b></td><td colspan="9" style="color:var(--ter)">Sem emendas registradas neste ano.</td></tr>`).join("")}</tbody></table></div>
+      <p class="cmpn">A barra mostra o destinado pelo deputado; o traço preto, a média dos deputados no ano. Toque num ano para ver todos os parlamentares. Em 2023 o orçamento foi votado pela legislatura anterior; em 2027 a cota é igual para todos.</p>`; }
+  else { const T = (C.tot[na0] || []).map((t) => ({ d: t[0], nm: C.dp[t[0]][0], v: t[1], n: t[2], m: t[3], pm: t[1] / t[2], lid: lidN([na0], t[0]) }));
+    const [k, s] = cmpOrd; T.sort((a, b) => (typeof a[k] === "string" ? a[k].localeCompare(b[k]) : a[k] - b[k]) * s || b.v - a.v || b.m - a.m);
+    const mx = Math.max(...T.map((x) => x.v)), igual = cotaIgual(na0), pos = new Map(T.slice().sort((a, b) => b.v - a.v).map((x, i) => [x.d, i + 1]));
+    info = `${T.length} parlamentares em ${na0}`;
+    corpo = `<div class="grp" style="margin:0 0 8px"><b>Ano</b>${anos.map((a) => `<button class="tg v${a === na0 ? " on" : ""}" data-cano="${a}">${a}</button>`).join("")}</div>
+      <div class="tw"><table><thead><tr><th>#</th>${thS("nm", "Parlamentar")}${thS("v", "Destinado", "r")}<th></th>${thS("n", "Emendas", "c")}${thS("m", "Municípios", "c")}${thS("pm", "Por emenda", "r")}<th>Onde mais destinou</th>${thS("lid", "Lidera (≥ R$ 1 mi)", "c")}</tr></thead><tbody>
+      ${T.map((x) => `<tr class="${x.d === C.eu ? "eu" : ""}"><td class="n" style="color:var(--ter)">${igual ? "" : pos.get(x.d)}</td><td><span class="dpn">${avatar(x.d)}<span><b>${esc(x.nm)}</b><small>${esc(C.dp[x.d][1] || "")}</small></span></span></td><td class="r">${brl(x.v)}</td><td><span class="bar"><i style="width:${(x.v / mx * 100).toFixed(1)}%;${x.d === C.eu ? "" : "background:#9AA0A6"}"></i></span></td><td class="c">${ni(x.n)}</td><td class="c">${ni(x.m)}</td><td class="r">${brl(x.pm)}</td><td>${maiorMun(na0, x.d)}</td><td class="c">${x.lid || "—"}</td></tr>`).join("")}</tbody></table></div>
+      <p class="cmpn">${na0 === 2027 ? "Em 2027 a cota de emendas é igual para todos os deputados; compare municípios, emendas e onde cada um lidera. " : ""}"Lidera" conta os municípios em que o parlamentar foi quem mais destinou no ano, com soma acima de R$ 1 milhão. Partido: o da candidatura de 2026 (ou 2022, para quem não concorreu).</p>`; }
+  box.innerHTML = bkHead("cmp", "Comparação · " + (cmpModo === "dep" ? "entre anos" : "entre parlamentares"), cmpModo === "dep" ? `Deputado ${D.dep.u} ano a ano` : "Todos os parlamentares", info, `<span class="gmv">${[["dep", "Entre anos"], ["par", "Entre parlamentares"]].map(([m, t]) => `<button class="${cmpModo === m ? "on" : ""}" data-cm="${m}">${t}</button>`).join("")}</span>`) + `<div class="bkc">${corpo}</div>`;
+  box.querySelectorAll("[data-cm]").forEach((b) => b.onclick = (ev) => { ev.stopPropagation(); cmpModo = b.dataset.cm; desenhar(); });
+  box.querySelectorAll("[data-cano]").forEach((b) => b.onclick = () => { cmpAno = +b.dataset.cano; desenhar(); });
+  box.querySelectorAll("[data-ca]").forEach((t) => t.onclick = () => { cmpModo = "par"; cmpAno = +t.dataset.ca; desenhar(); });
+  box.querySelectorAll("[data-co]").forEach((t) => t.onclick = () => { const k = t.dataset.co; cmpOrd = cmpOrd[0] === k ? [k, -cmpOrd[1]] : [k, k === "nm" ? 1 : -1]; comparacao(); }); }
 
 // relação por região (fechadas; abrem no toque), em ordem alfabética de município; o cabeçalho ordena
 function relacao(R) { const G = new Map(); R.forEach((x) => { const a = G.get(x.reg) || []; a.push(x); G.set(x.reg, a); });
@@ -350,6 +483,5 @@ function relacao(R) { const G = new Map(); R.forEach((x) => { const a = G.get(x.
   $("#rel").onclick = (e) => { const t = e.target.closest("[data-o]"); if (t) { const k = t.dataset.o; ord = ord && ord[0] === k ? (ord[1] > 0 ? [k, -1] : null) : [k, 1]; relacao(filtrar()); return; }
     const b = e.target.closest("[data-reg]"); if (!b) return; const r = b.dataset.reg; PREF.regF = PREF.regF.includes(r) ? PREF.regF.filter((x) => x !== r) : PREF.regF.concat(r); prefSalva(); relacao(filtrar()); }; }
 </script>
-
 </body>
 </html>

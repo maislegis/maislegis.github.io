@@ -1,6 +1,6 @@
 // Gabinete › Controle de Recursos › Link (03/12/2026, migração 140; protótipo aprovado em prototipos/link-recursos). O gestor do
 // gabinete (Responsável) ou o administrador escolhe o recorte (anos, origem, função, instrumento, região, líder) e as etiquetas
-// (Ranking, Top 3, Coluna Líder, Selos do top 3, lente do mapa) e gera um endereço público SEM LOGIN (painel/recursos.html?c=),
+// (Ranking, Top 3, Comparação, R$ × voto, Coluna Líder, Selos do top 3, fotos de quem mais destinou, lente do mapa) e gera um endereço público SEM LOGIN (painel/recursos.html?c=),
 // no esquema da pauta online. O link guarda um RETRATO do dia: as linhas do Controle sem campos internos (status vira a etapa
 // pública, sem processo, observações e contatos; do contato só o nome do líder) e o top 3 de cada ano. Lista os links do
 // gabinete com acessos, copiar, abrir e desativar. Usa os globais de gabinete.js (MEU, PARL, BASE, TODAS, S, ADM, PAPEL, lerTodas,
@@ -29,7 +29,28 @@ async function lkRetrato() {
   const meus = casaDep(PARL);
   [2023, 2024, 2025, 2026].forEach((a) => { top[a] = rank((TODAS || []).filter((e) => e.ano === a).map((e) => [e.dep, e.mi, e.v || 0]), (d) => meus.has(d)); });
   if (PAR && nomeDep) top[2027] = rank(PAR.filter((p) => p.assoc).map((p) => [p.dep, ix[norm(p.mun)], p.v]), (d) => d === nomeDep);
-  return { dep: { u: PARL.u, p: PARL.p, n: PARL.n }, r, top };
+  return { dep: { u: PARL.u, p: PARL.p, n: PARL.n }, r, top, comp: await lkComp(ix, PAR) };
+}
+
+// comparação e fotos (Comparação; "Quem mais destinou ≥ R$ 1 mi" no mapa): o que CADA deputado destinou em cada ano e município.
+// 2023-2026: Portal da Transparência SC (emendas ativas); 2027: parecer da LOA. Bancadas ficam de fora. Os nomes do Portal (civis)
+// e da LOA (de urna) viram um deputado só pela tabela dados/painel/deputados-emendas.json (nome, partido e foto em dados/fotos),
+// gerada por prototipos/link-recursos/ferr/comp.py; nome que não estiver lá entra com o próprio nome e sem foto.
+// Saída: dp = [nome, partido, foto]; eu = o deputado do gabinete; tot[ano] = [[dep, valor, emendas, municípios]];
+// md[ano][município] = [dep, valor, dep, valor, ...] do maior ao menor (≈ 120 KB; o link inteiro fica perto de 200 KB).
+async function lkComp(ix, PAR) {
+  let M; try { M = await (await fetch("../dados/painel/deputados-emendas.json?cb=1")).json(); } catch (e) { return null; }
+  const dp = M.dp.map((x) => x.slice()), nomes = { ...M.nomes };
+  const idx = (n) => { if (n in nomes) return nomes[n]; if (/^BANCADA/.test(norm(n))) return (nomes[n] = -1); let k = dp.findIndex((x) => norm(x[0]) === norm(n)); if (k < 0) { dp.push([n, "", null]); k = dp.length - 1; } return (nomes[n] = k); };
+  const lin = {}; (TODAS || []).forEach((e) => { if (e.sit && e.sit !== "Ativo") return; (lin[e.ano] = lin[e.ano] || []).push([e.dep, e.mi, +e.v || 0]); });
+  (PAR || []).forEach((p) => { (lin[2027] = lin[2027] || []).push([p.dep, p.assoc ? ix[norm(p.mun)] : null, +p.v || 0]); });
+  const tot = {}, md = {};
+  Object.entries(lin).forEach(([a, L]) => { const T = new Map(), Mm = new Map();
+    L.forEach(([dep, mi, v]) => { const d = idx(dep); if (d < 0) return; const t = T.get(d) || [0, 0, new Set()]; t[0] += v; t[1]++; if (mi != null && mi >= 0) { t[2].add(mi); const m = Mm.get(mi) || new Map(); m.set(d, (m.get(d) || 0) + v); Mm.set(mi, m); } T.set(d, t); });
+    tot[a] = [...T].map(([d, t]) => [d, Math.round(t[0]), t[1], t[2].size]).sort((x, y) => y[1] - x[1]);
+    md[a] = {}; Mm.forEach((m, mi) => { md[a][mi] = [...m].sort((x, y) => y[1] - x[1]).flatMap(([d, v]) => [d, Math.round(v)]); }); });
+  const foto = `sc-2026/estadual/${PARL.n}.jpg`; let eu = dp.findIndex((x) => x[2] === foto); if (eu < 0) eu = dp.findIndex((x) => norm(x[0]) === norm(PARL.u));
+  return { dp, eu, tot, md };
 }
 
 async function lkLista() { const { data, error } = await supabaseClient.from("gab_rec_links").select("id,token,titulo,ativo,acessos,ult_acesso,criado_em").eq("parlamentar", PARL.n).order("criado_em", { ascending: false }).limit(60);
@@ -47,7 +68,7 @@ async function linkAbrir() {
     ["reg", "Região", regs, (v) => v], ["lid", "Líder", lids, (v) => v]];
   const ini = { ano: S.ano ? [String(S.ano)] : (anos[0] ? [String(anos[0])] : []), ori: ["EI-AN"] };
   const chips = (k, vals, rot) => vals.map((v) => `<label class="lkc"><input type="checkbox" data-lk="${k}" value="${esc(v)}"${(ini[k] || []).includes(v) ? " checked" : ""}><span>${esc(rot(v))}</span></label>`).join("");
-  const ET = [["ranking", "Ranking", 1], ["top3", "Top 3", 1], ["lider", "Coluna Líder", 0], ["selos", "Selos do top 3 no mapa", 1]];
+  const ET = [["ranking", "Ranking", 1], ["top3", "Top 3", 1], ["cmp", "Comparação", 1], ["rpv", "R$ × voto", 1], ["lider", "Coluna Líder", 0], ["selos", "Selos do top 3 no mapa", 1], ["fotos", "Quem mais destinou no mapa (≥ R$ 1 mi)", 1]];
   modal(`<div class="mh"><div><div class="olho">Controle de Recursos</div><h3>Link do Controle</h3></div><button class="x" data-fecha>×</button></div>
     <div class="lkbox"><p class="lkd">Quem recebe o link abre sem login, já no recorte e nas etiquetas marcados aqui, e pode explorar à vontade. O link guarda os números de hoje (não muda sozinho). Não vão: status interno, processo, observações e contatos; do líder, só o nome.</p>
       <label class="lkt"><span>Título</span><input id="lkTit" maxlength="120" value="${esc(ini.ano.length === 1 ? `Emendas de ${ini.ano[0]} · Dep. ${PARL.u}` : `Recursos do mandato · Dep. ${PARL.u}`)}"></label>
