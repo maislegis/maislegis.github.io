@@ -314,7 +314,7 @@ function etapasStatus(s) {
   s = String(s || ""); if (/^Suprimida/.test(s)) return { t: "Suprimida", d: null };
   const ok = (re) => new RegExp("✅\\s*" + re, "i").test(s), and = (re) => new RegExp("🔄\\s*" + re, "i").test(s), ver = /🛑/.test(s);
   const fim = ok("(Pago|Executado)"), inst = ok("(Portaria|Termo)") || fim, d = [true, inst, fim];
-  const t = ver ? "Verificar" : fim ? (ok("Pago") ? "Pago" : "Executado") : and("A ?Pagar") ? "A pagar" : and("Execu") ? "Em execução" : and("(Portaria|Aguardando)") ? "Aguardando" : inst ? "Portaria" : /🔄/.test(s) ? "Em andamento" : s.trim() ? "Indicada" : "—";
+  const t = ver ? "Verificar" : fim ? (ok("Pago") ? "Pago" : "Executado") : and("A ?Pagar") ? "A pagar" : and("Execu") ? "Em execução" : and("(Portaria|Aguardando)") ? "Aguardando" : inst ? "Portaria" : and("Indicad") ? "Indicada" : /🔄/.test(s) ? "Em andamento" : s.trim() ? "Indicada" : "—";
   const k = fim || and("(A ?Pagar|Execu)") ? 2 : inst || and("(Portaria|Aguardando)") ? 1 : 0;
   return { t, d, ver, k };
 }
