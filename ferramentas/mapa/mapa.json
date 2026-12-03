@@ -775,7 +775,7 @@
                   "arquivo": "painel/gabinete-link.js",
                   "ancora": "linkAbrir",
                   "dados": "banco: gab_rec_links (migração 140)",
-                  "nota": "Só o gestor (Responsável) ou o administrador gera. Janela com recorte (ano, origem, função, instrumento, região, líder), etiquetas (Ranking, Top 3, Coluna Líder, Selos do top 3), lente (Recursos, R$ × voto 2026, R$ × voto 2022/26), escolha 'o link leva todos / só o recorte', lista de links com acessos, copiar, abrir, desativar e reativar. Abre a página 'Recursos compartilhado'. ATUALIZAÇÃO 03/12/2026: o modal do botão Link ganhou as etiquetas Comparação, R$ × voto e 'Quem mais destinou no mapa (≥ R$ 1 mi)'."
+                  "nota": "Só o gestor (Responsável) ou o administrador gera. Janela com recorte (ano, origem, função, instrumento, região, líder), etiquetas (Ranking, Top 3, Coluna Líder, Selos do top 3), lente (Recursos, R$ × voto 2026, R$ × voto 2022/26), escolha 'o link leva todos / só o recorte', lista de links com acessos, copiar, abrir, desativar e reativar. Abre a página 'Recursos compartilhado'. ATUALIZAÇÃO 03/12/2026: o modal do botão Link ganhou as etiquetas Comparação, R$ × voto e 'Quem mais destinou no mapa (≥ R$ 1 mi)'. Também a etiqueta 'Cidades' (desmarcada por padrão)."
                 },
                 {
                   "nome": "Analítico (antes 'Cotas'; renomeado em 02/12/2026 — as cotas são um dos itens: valores, distribuição regional e outras análises)",
@@ -1020,7 +1020,7 @@
       "arquivo": "painel/recursos.html",
       "ancora": "rec_link_abrir",
       "dados": "banco: gab_rec_links; função rec_link_abrir (migração 140); retrato do dia, sem atualização ao vivo; o retrato leva também dados.comp (todas as emendas de todos os deputados por município e ano, cerca de 120 KB; link perto de 200 KB, ~30 KB comprimido); fotos em dados/fotos e tabela dados/painel/deputados-emendas.json (gerada por prototipos/link-recursos/ferr/comp.py)",
-      "nota": "Fora do menu, como a Pauta compartilhada. Abre SEM LOGIN com o link gerado em Gabinete › Administrativo › Controle de Recursos › Link. Não mostra status interno, processo, observações nem contatos. Títulos no padrão do relator da pauta: abrem e fecham, alça à direita para reordenar, estado salvo no navegador; a Relação abre por padrão. ATUALIZAÇÃO 03/12/2026 (tarde): acima dos títulos, à direita (como na pauta), ficam Enviar (link da tela como está, #v=...), Imprimir (imprime o que está marcado, com uma linha do recorte) e a pílula abrir/fechar todos; a alça dos títulos fica na ponta direita, sem a setinha. O aviso verde 'Visão enviada' só aparece quando quem recebeu muda a tela ('Você mudou a tela que recebeu · Voltar ao que foi enviado'). Todos os itens ligam e desligam, inclusive a lente.",
+      "nota": "Fora do menu, como a Pauta compartilhada. Abre SEM LOGIN com o link gerado em Gabinete › Administrativo › Controle de Recursos › Link. Não mostra status interno, processo, observações nem contatos. Títulos no padrão do relator da pauta: abrem e fecham, alça à direita para reordenar, estado salvo no navegador; a Relação abre por padrão. ATUALIZAÇÃO 03/12/2026 (tarde): acima dos títulos, à direita (como na pauta), ficam Enviar (link da tela como está, #v=...), Imprimir (imprime o que está marcado, com uma linha do recorte) e a pílula abrir/fechar todos; a alça dos títulos fica na ponta direita, sem a setinha. O aviso verde 'Visão enviada' só aparece quando quem recebeu muda a tela ('Você mudou a tela que recebeu · Voltar ao que foi enviado'). Todos os itens ligam e desligam, inclusive a lente. ATUALIZAÇÃO 03/12/2026 (noite): novo bloco Cidades; a página pública é montada a partir do protótipo por prototipos/link-recursos/ferr/montar_publica.py.",
       "filhos": [
         {
           "nome": "Mapa de SC dinâmico",
@@ -1036,7 +1036,7 @@
           "quem": "visitante",
           "arquivo": "painel/recursos.html",
           "ancora": "Mostrar",
-          "nota": "Mostrar; filtros em sanfona (Origem, Função, Instrumento, Situação, Regiões, Líder); busca. Etiquetas de Mostrar: Ranking, Top 3, Comparação, R$ × voto (caixa R$ × voto 2026 e colunas do ranking) e Coluna Líder, todas ligam e desligam."
+          "nota": "Mostrar; filtros em sanfona (Origem, Função, Instrumento, Situação, Regiões, Líder); busca. Etiquetas de Mostrar: Ranking, Top 3, Comparação, R$ × voto (caixa R$ × voto 2026 e colunas do ranking) e Coluna Líder, todas ligam e desligam. Filtrar fica fechado ('Abrir filtros') quando nada está marcado; abre sozinho e mostra a contagem quando há filtro. A etiqueta Cidades de Mostrar liga o bloco Cidades."
         },
         {
           "nome": "Caixas de total",
@@ -1077,6 +1077,15 @@
           "arquivo": "painel/recursos.html",
           "ancora": "Relação",
           "nota": "Aberta por padrão."
+        },
+        {
+          "nome": "Cidades (todas as emendas da cidade)",
+          "status": "pronto",
+          "quem": "visitante",
+          "arquivo": "painel/recursos.html",
+          "ancora": "Cidades",
+          "dados": "Arquivos públicos: Portal da Transparência SC 2023-2026 (ramo dados-emendas do GitHub) e parecer da LOA 2027 (dados/painel); lidos só quando o bloco abre, sem Supabase.",
+          "nota": "Título reordenável (Mostrar › Cidades). Escolhe a cidade pela lista ou tocando no mapa e vê todas as emendas indicadas para ela, de todos os autores (bancadas inclusive), nos anos marcados (sem ano: 2023 a 2027). Cada autor é um subtítulo em ordem de quem mais indicou (posição, foto, partido, nº de emendas, soma e % do total; o deputado do gabinete em verde), abre e fecha; abaixo, a lista no padrão da Relação (Nº, Ano, Origem, Objeto, Função, Instr., Valor, Situação, colunas ordenáveis)."
         }
       ]
     }
