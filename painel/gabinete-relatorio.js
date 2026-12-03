@@ -19,7 +19,7 @@ function relPago(r) { const v = +r.valor || 0, n = String(r.numero || ""), K = /
 function relLinhas() { return mfiltradas().map((r) => { const v = +r.valor || 0, es = etapasStatus(r.status_manual);
   return { r, ano: +r.ano || "", mun: r.municipio || "—", reg: regDe(r) || "", obj: relObj(r).atual, objAnt: relObj(r).ant, fun: (typeof funDe === "function" ? funDe(r) : r.funcao) || "Não informada", ins: instrNome(r.modalidade) || "Não informado", ori: sigla(r.origem) || "", oriT: r.origem || "", st: es.t, sup: es.t === "Suprimida", v, p: es.t === "Suprimida" ? 0 : relPago(r), proc: r.processo || "", ben: r.beneficiario || "" }; })
   .sort((a, b) => { const o = S.mord && typeof MCOL !== "undefined" && MCOL.find((c) => c[0] === S.mord[0]); if (o) { const x = o[2](a.r), y = o[2](b.r), c = (x > y ? 1 : x < y ? -1 : 0) * S.mord[1]; if (c) return c; }
-    return (a.ano || 0) - (b.ano || 0) || a.mun.localeCompare(b.mun, "pt-BR") || b.v - a.v; }); }
+    return 0; }); } // sem coluna de ordem escolhida: a mesma ordem da tabela na tela (03/12/2026, "imprimir setado")
 // seta de ordem no cabeçalho: ↑ crescente, ↓ decrescente, na coluna que define a ordem
 const REL_COL = { ano: "ano", mun: "cand", obj: "obj", pr: "obj", fun: "fn", mod: "in", st: "et", v: "votos" };
 const relSeta = (col) => { const k = S.mord ? S.mord[0] : "ano", d = S.mord ? S.mord[1] : 1; return REL_COL[k] === col ? `<i class="di-seta">${d > 0 ? "↑" : "↓"}</i>` : ""; };
