@@ -1081,10 +1081,22 @@ function decorarAdm() { const c = window._cAtual; if (!c || !$("#s3") || UF !== 
     h.insertAdjacentHTML("beforeend", `${k === "Transparência" ? `<span class="adt adt0"></span>` : `<span class="adt">${fm(v)}<small>/mês</small></span>`}<button class="ib" title="Base dos dados">i</button>`); // Casa: sem o total no título (04/11/2026)
     h.insertAdjacentHTML("afterend", `<div class="ibx" hidden>${tx}</div>`);
     h.querySelector(".ib:not(.imp)").onclick = (e) => { e.stopPropagation(); const b = h.parentElement, x = b.querySelector(".ibx"); b.classList.remove("fech"); x.hidden = !x.hidden; }; }); }
+// 03/12/2026: blocos fechados a cada novo acesso; durante o uso (mesma aba) o navegador lembra os que a pessoa abriu (sessionStorage).
+// Só na página inteira: nos blocos embutidos no Gabinete (?so=) quem manda é o Gabinete.
+const NOV_AB = "nov_abertos", novChave = (b) => { const h = b.querySelector(":scope > h3"); return h ? [...h.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join("").trim() : ""; };
+const novLer = () => { try { return new Set(JSON.parse(sessionStorage.getItem(NOV_AB) || "[]")); } catch (e) { return new Set(); } };
+function novAberto(b, ab) { if (/[?&]so=/.test(location.search)) return; const k = novChave(b); if (!k) return; const S2 = novLer(); ab ? S2.add(k) : S2.delete(k); try { sessionStorage.setItem(NOV_AB, JSON.stringify([...S2])); } catch (e) {} }
+function novReabrir() { if (/[?&]so=/.test(location.search)) return; const S2 = novLer(); if (!S2.size) return; document.querySelectorAll(".bloco").forEach((b) => { if (S2.has(novChave(b))) b.classList.remove("fech"); }); }
+// alças de ordem (painel/organiza.js): os blocos de cada seção mudam de posição; ordem salva na conta
+function novOrganizar() { if (typeof slOrg === "undefined" || /[?&]so=/.test(location.search)) return;
+  new Set([...document.querySelectorAll(".bloco")].filter((b) => b.querySelector(":scope > h3")).map((b) => b.parentElement)).forEach((p) =>
+    slOrg.ligar(p, "nov:" + ((p.closest("[id]") || {}).id || "x"), ".bloco", novChave, (el) => el.querySelector(":scope > h3"))); }
 function revelar() { setTimeout(setaFlutuante, 2500); document.querySelectorAll(".bloco").forEach((b) => b.classList.add("fech"));
   document.querySelectorAll("[data-tg]").forEach((b) => b.onclick = () => { const cs = $("#cs-" + b.dataset.tg), f = !cs.hidden; cs.hidden = f; b.textContent = f ? "+" : "−"; b.classList.toggle("ab", !f); });
   decorarAdm();
-  document.querySelectorAll(".bloco > h3").forEach((h) => { if (!(h.nextElementSibling && h.nextElementSibling.classList.contains("blc"))) { const w = document.createElement("div"); w.className = "blc"; while (h.nextSibling) w.appendChild(h.nextSibling); h.after(w); } h.dataset.bl = 1; h.onclick = () => h.parentElement.classList.toggle("fech"); });
+  document.querySelectorAll(".bloco > h3").forEach((h) => { if (!(h.nextElementSibling && h.nextElementSibling.classList.contains("blc"))) { const w = document.createElement("div"); w.className = "blc"; while (h.nextSibling) w.appendChild(h.nextSibling); h.after(w); } h.dataset.bl = 1;
+    h.onclick = () => { const b = h.parentElement, f = b.classList.toggle("fech"); novAberto(b, !f); }; });
+  novReabrir(); novOrganizar();
   const nav = $(".topo .secs"); if (nav && $("#s1")) { const io3 = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) nav.querySelectorAll("a[data-s]").forEach((a) => a.classList.toggle("on", a.dataset.s === e.target.id)); }), { rootMargin: "-40% 0px -55% 0px" }); ["hero", "s1", "s2", "s3"].forEach((id) => $("#" + id) && io3.observe($("#" + id))); }
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -12% 0px" });
   document.querySelectorAll(".rv").forEach((x) => io.observe(x));
@@ -1202,4 +1214,16 @@ function heroMapa(c, ordM) {
   const d = new URLSearchParams(location.search).get("d");
   d ? perfil(d) : telaSelecao();
   addEventListener("popstate", () => { const x = new URLSearchParams(location.search).get("d"); x ? perfil(x) : telaSelecao(); });
+})();
+// 03/12/2026 (migração 139): quem pediu para entrar na equipe de um gabinete e ainda aguarda o gestor usa Eleições 2026;
+// uma faixa logo abaixo do topo lembra o pedido. Só na página inteira (não nos blocos embutidos no Gabinete).
+(async function avisoPedidoGab() {
+  if (/[?&]so=/.test(location.search) || window.self !== window.top) return;
+  const s = await sessaoSL(); if (!s) return;
+  let ini = null; try { ini = (await supabaseClient.rpc("gab_inicio")).data; } catch (e) { return; }
+  if (!ini || ini.adm || ini.ativo || !ini.pedido) return;
+  const t = document.getElementById("topoSL"), d = document.createElement("div"); d.className = "gpedAviso";
+  d.innerHTML = `<b>Pedido enviado</b> · seu acesso à equipe do gabinete${ini.pedido.nome ? " de " + esc(ini.pedido.nome) : ""} aguarda a autorização do gestor. Quando ele autorizar, você recebe um aviso no sino e o sistema abre direto no Gabinete.`;
+  d.style.cssText = "max-width:1180px;margin:10px auto 0;padding:10px 16px;border-radius:10px;background:rgba(232,130,42,.12);border:1px solid rgba(232,130,42,.45);font-size:13px;line-height:1.45";
+  (t ? t.after(d) : document.body.prepend(d));
 })();

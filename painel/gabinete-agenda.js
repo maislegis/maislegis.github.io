@@ -101,7 +101,7 @@ function agDesenhar() { const el = document.getElementById("agC"); if (!el) retu
 
 // chamado ao desenhar o Administrativo
 function corpoAgenda() { setTimeout(() => { if (!AG.carregado) agCarregar(); else agDesenhar(); }, 0);
-  return `<div class="rhb" id="agB"><h3 onclick="this.parentElement.classList.toggle('fech')">Agenda<small></small></h3><div id="agC"><p class="rh-nt">Carregando a agenda…</p></div></div>`; }
+  return `<div class="rhb${S.fech.agB === false ? "" : " fech"}" id="agB"><h3 data-bk="agB">Agenda<small></small></h3><div id="agC"><p class="rh-nt">Carregando a agenda…</p></div></div>`; }
 
 document.addEventListener("click", async (e) => { const box = e.target.closest("#agB"); if (!box) return; const t = e.target.closest("button,[data-gcota]"); if (!t) return;
   if (t.dataset.gcota) { e.preventDefault(); const [ano, tp] = t.dataset.gcota.split("|"); if (typeof abrirInd === "function") { IND.ano = +ano; IND.tag = "cota:" + tp; IND.det = null; abrirInd(); } return; }

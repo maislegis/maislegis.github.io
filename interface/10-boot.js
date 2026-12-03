@@ -35,7 +35,16 @@ async function initColaborativo() {
     // Página inicial: toda conta abre no Gabinete (11/11/2026; antes só quem tinha gab_pode, e os demais em
     // Parlamentares, hoje "Eleições 2026"). No 1º acesso o Gabinete pede o parlamentar ("Seu Gabinete"). O simulador
     // abre pelo menu do admin (?capa=1) ou por qualquer link com parâmetro.
-    if (!location.search && !location.hash) { location.replace("painel/gabinete.html"); return; }
+    // 03/12/2026 (migração 139): página inicial por papel. Administrador e quem tem papel ativo numa equipe de gabinete
+    // abrem no Gabinete; quem ainda não respondeu a pergunta do 1º acesso ("atua com algum deputado estadual de SC?")
+    // vai respondê-la no Gabinete; os demais (sem deputado ou com pedido aguardando o gestor) abrem em Eleições 2026.
+    if (!location.search && !location.hash) {
+      let ini = null; try { ini = (await supabaseClient.rpc("gab_inicio")).data; } catch (e) {}
+      if (!ini || ini.adm || ini.ativo) location.replace("painel/gabinete.html");
+      else if (!ini.pergunta) location.replace("painel/gabinete.html?primeiro=1");
+      else location.replace("painel/novos.html");
+      return;
+    }
     // Saldo REAL da carteira (creditos_conta) — pcState.perfil vem da
     // tabela "perfis", que não tem essa coluna: sem esta carga, todo
     // "saldo: X" da interface (slot trancado, gates) mostrava 0 pra

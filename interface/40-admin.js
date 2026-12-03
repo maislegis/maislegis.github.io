@@ -168,6 +168,67 @@ async function montarAdminAcessos() {
     </div>`).join("")}</div>`;
 }
 
+// Gabinetes (03/12/2026, migração 139): todas as equipes de gabinete de uma vez. O administrador aprova/recusa pedidos,
+// muda o papel (Responsável = gestor do gabinete, que aprova os próximos pedidos), remove e inclui pessoa por e-mail.
+let GAB_ELEITOS = null;
+async function gabEleitos() {
+  if (GAB_ELEITOS) return GAB_ELEITOS;
+  try { const d = await (await fetch("dados/painel/sc-estadual.json")).json(); GAB_ELEITOS = (d.c || []).filter((c) => /^eleito/i.test(c.s || "")).map((c) => ({ n: c.n, u: c.u, p: c.p })).sort((a, b) => a.u.localeCompare(b.u, "pt-BR")); }
+  catch (e) { GAB_ELEITOS = []; }
+  return GAB_ELEITOS;
+}
+async function montarAdminGabinetes() {
+  const [L, EL] = await Promise.all([adminListarEquipesGab(), gabEleitos()]);
+  if (!L) return estadoVazio({ icone: "alerta", titulo: "Não foi possível ler as equipes", texto: "Confira se a migração 139 está aplicada." });
+  const esc = (x) => escaparAtributoHtml(x || "").replace(/>/g, "&gt;"), pend = L.filter((x) => x.status === "pedido").length;
+  const PAP = { responsavel: "Gestor (Responsável)", editor: "Editor", leitor: "Leitor" };
+  const selPapel = (id, atual, attr) => `<select ${attr}="${id}" style="font-size:11.5px; padding:4px 6px;">${Object.entries(PAP).map(([k, t]) => `<option value="${k}"${k === atual ? " selected" : ""}>${t}</option>`).join("")}</select>`;
+  const titulo = `<div style="font-size:14px; font-weight:700; margin:0 0 4px 2px;">Gabinetes · equipes · ${pend} pedido${pend === 1 ? "" : "s"} aguardando</div><div style="font-size:11.5px; color:var(--pc-ink-dim); margin:0 0 10px 2px;">Quem responde "sim" no primeiro acesso escolhe o parlamentar e o pedido chega ao gestor (Responsável) daquele gabinete; sem gestor, chega aqui. O gestor aprova os próximos pedidos e quem é da equipe abre o sistema direto no Gabinete.</div>`;
+  const form = `<div class="pc-lobby-card" style="margin-bottom:12px;"><div style="font-size:12.5px; font-weight:700; margin-bottom:6px;">Incluir pessoa numa equipe</div>
+    <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+      <input id="pcGabEmail" type="email" placeholder="E-mail da conta" style="flex:1 1 200px; font-size:12px;">
+      <select id="pcGabParl" style="flex:1 1 200px; font-size:12px;"><option value="">Parlamentar…</option>${EL.map((c) => `<option value="${esc(c.n)}">${esc(c.u)} · ${esc(c.p)}</option>`).join("")}</select>
+      ${selPapel("novo", "leitor", "id=\"pcGabPapel\" data-x")}
+      <button id="pcGabIncluir" style="font-size:11.5px; padding:6px 14px;">Incluir</button></div>
+    <div id="pcGabStatus" style="font-size:11.5px; color:var(--pc-ink-dim); margin-top:6px;">${esc(pcState.gabStatus || "A pessoa precisa ter conta. Entra direto na equipe e recebe o aviso no sino.")}</div></div>`;
+  if (!L.length) return titulo + form + estadoVazio({ icone: "alerta", titulo: "Nenhuma equipe ainda", texto: "Inclua a primeira pessoa acima ou aguarde os pedidos do primeiro acesso." });
+  const G = new Map(); L.forEach((x) => { const k = x.parlamentar; if (!G.has(k)) G.set(k, { nome: x.parlamentar_nome || k, L: [] }); G.get(k).L.push(x); });
+  const linha = (x) => `<div class="pc-lobby-linha" style="flex-wrap:wrap; gap:8px; align-items:center;">
+      <span style="min-width:0; flex:1 1 220px;"><div style="font-size:12.5px; font-weight:700;">${esc(x.nome)}</div><div style="font-size:11px; color:var(--pc-ink-dim);">${esc(x.email || "")}${x.status === "pedido" ? " · pediu em " + new Date(x.criado_em).toLocaleString("pt-BR") + (x.ok_origem === false ? " · aguardando o gabinete atual da pessoa" : "") : ""}</div>
+        <div style="font-size:10.5px; font-weight:700; color:${x.status === "pedido" ? "#F5A623" : "var(--pc-accent)"}; text-transform:uppercase; letter-spacing:.06em;">${x.status === "pedido" ? "pedido" : PAP[x.papel]}</div></span>
+      <span style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">${x.status === "pedido"
+        ? `${selPapel(x.id, x.papel, "data-pc-gab-papel-pedido")}<button data-pc-gab-aprovar="${x.id}" style="font-size:11px; padding:5px 12px;">Aprovar</button><button class="ghost" data-pc-gab-recusar="${x.id}" style="font-size:11px; padding:5px 12px;">Recusar</button>`
+        : `${selPapel(x.id, x.papel, "data-pc-gab-papel")}<button class="ghost" data-pc-gab-remover="${x.id}" style="font-size:11px; padding:5px 12px;">Remover</button>`}</span></div>`;
+  return titulo + form + [...G.entries()].map(([k, g]) => `<div style="font-size:12px; font-weight:800; letter-spacing:.04em; margin:14px 2px 6px;">${esc(g.nome)} <span style="font-weight:500; color:var(--pc-ink-dim);">· ${g.L.filter((x) => x.status === "ativo").length} na equipe${g.L.some((x) => x.status === "ativo" && x.papel === "responsavel") ? "" : " · sem gestor"}</span></div><div class="pc-lobby-card">${g.L.map(linha).join("")}</div>`).join("");
+}
+function ligarAdminGabinetes() {
+  const fim = (msg) => { pcState.gabStatus = msg || ""; renderAdminPainel(); };
+  const err = (btn, e) => { btn.disabled = false; alert("Não deu: " + ((e && e.message) || e)); };
+  const inc = document.getElementById("pcGabIncluir");
+  if (inc) inc.addEventListener("click", async () => {
+    const email = document.getElementById("pcGabEmail").value.trim(), sel = document.getElementById("pcGabParl"), n = sel.value, papel = document.getElementById("pcGabPapel").value;
+    if (!email || !n) { document.getElementById("pcGabStatus").textContent = "Preencha o e-mail e escolha o parlamentar."; return; }
+    const nome = sel.options[sel.selectedIndex].text.split(" · ")[0];
+    inc.disabled = true; const { error } = await adminIncluirNaEquipe(email, n, nome, papel);
+    if (error) { inc.disabled = false; document.getElementById("pcGabStatus").textContent = "Não deu: " + (error.message || error); return; }
+    fim(`${email} incluído na equipe de ${nome}.`);
+  });
+  document.querySelectorAll("[data-pc-gab-aprovar]").forEach((btn) => btn.addEventListener("click", async () => {
+    const id = btn.getAttribute("data-pc-gab-aprovar"), sel = document.querySelector(`[data-pc-gab-papel-pedido="${id}"]`);
+    btn.disabled = true; const { error } = await adminDecidirPedidoGab(id, true, sel ? sel.value : null); if (error) return err(btn, error); fim("Pedido aprovado.");
+  }));
+  document.querySelectorAll("[data-pc-gab-recusar]").forEach((btn) => btn.addEventListener("click", async () => {
+    if (!window.confirm("Recusar este pedido? A pessoa recebe o aviso no sino.")) return;
+    btn.disabled = true; const { error } = await adminDecidirPedidoGab(btn.getAttribute("data-pc-gab-recusar"), false); if (error) return err(btn, error); fim("Pedido recusado.");
+  }));
+  document.querySelectorAll("[data-pc-gab-papel]").forEach((sel) => sel.addEventListener("change", async () => {
+    sel.disabled = true; const { error } = await adminMudarPapelGab(sel.getAttribute("data-pc-gab-papel"), sel.value); if (error) return err(sel, error); fim("Papel alterado.");
+  }));
+  document.querySelectorAll("[data-pc-gab-remover]").forEach((btn) => btn.addEventListener("click", async () => {
+    if (!window.confirm("Remover esta pessoa da equipe? Ela deixa de ver o gabinete (fica no histórico).")) return;
+    btn.disabled = true; const { error } = await adminRemoverDaEquipe(btn.getAttribute("data-pc-gab-remover")); if (error) return err(btn, error); fim("Pessoa removida da equipe.");
+  }));
+}
 async function montarAdminVisitas() {
   const v = await adminVisitas(7);
   if (!v) return estadoVazio({ icone: "alerta", titulo: "Não foi possível ler as visitas", texto: "Confira se a migração 63 está aplicada." });
@@ -804,6 +865,7 @@ async function renderAdminPainel() {
     { id: "erros", label: "Erros" },
     { id: "visitas", label: "Visitas" },
     { id: "acessos", label: "Acessos" },
+    { id: "gabinetes", label: "Gabinetes" },
     { id: "pesquisa", label: "Pesquisa" },
     { id: "financeiro", label: "Financeiro" },
     { id: "servidores", label: "Servidores" },
@@ -819,6 +881,7 @@ async function renderAdminPainel() {
   else if (pcState.adminSecao === "erros") conteudoSecao = await montarAdminErros();
   else if (pcState.adminSecao === "visitas") conteudoSecao = await montarAdminVisitas();
   else if (pcState.adminSecao === "acessos") conteudoSecao = await montarAdminAcessos();
+  else if (pcState.adminSecao === "gabinetes") conteudoSecao = await montarAdminGabinetes();
   else if (pcState.adminSecao === "pesquisa") conteudoSecao = await montarAdminPesquisa();
   else if (pcState.adminSecao === "financeiro") conteudoSecao = await montarAdminFinanceiro();
   else if (pcState.adminSecao === "bots") conteudoSecao = await montarAdminBots();
@@ -838,6 +901,7 @@ async function renderAdminPainel() {
     renderAppColaborativo();
   });
   if (pcState.adminSecao === "servidores") ligarAdminServidores();
+  if (pcState.adminSecao === "gabinetes") ligarAdminGabinetes();
   document.querySelectorAll("[data-pc-admin-secao]").forEach((btn) => {
     btn.addEventListener("click", () => {
       pcState.adminSecao = btn.getAttribute("data-pc-admin-secao");

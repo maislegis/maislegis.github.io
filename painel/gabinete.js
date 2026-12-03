@@ -41,6 +41,8 @@ async function iniciar() {
   const PED = new URLSearchParams(location.search).get("pedido");
   if (PED && SESS) { try { const q = await supabaseClient.from("gab_equipe").select("parlamentar").eq("id", PED).maybeSingle(); if (q.data) DSEL = q.data.parlamentar; } catch (e) {} }
   if (LOCAL && !VINC) { try { VINC = localStorage.getItem("gab_vinc_local"); } catch (e) {} }
+  // 03/12/2026 (migração 139): 1º acesso pergunta se a conta atua com algum deputado estadual de SC
+  if (new URLSearchParams(location.search).get("primeiro") === "1" && !ADM) return pergunta();
   if (!VINC) return escolha(); // sem vínculo, a conta escolhe primeiro o próprio gabinete
   DSEL = DSEL || VINC;
   PARL = est.c.find((c) => c.n === DSEL) || est.c.find((c) => c.n === DEP.n);
@@ -60,6 +62,20 @@ async function iniciar() {
   if (PED && typeof abrirEquipe === "function") abrirEquipe();
 }
 function restrito() { if (typeof c3Fora === "function") c3Fora(); $("#app").innerHTML = `<div style="max-width:560px;margin:12vh auto"><div class="olho">Gabinete</div><h1 style="font-size:44px">Seu Gabinete.</h1><p class="lead">Entre com a sua conta para abrir o painel do seu gabinete.</p>${SESS ? "" : `<p><a class="btn" href="../?entrar=1" onclick="try{localStorage.setItem('sl_volta',location.href)}catch(e){}" style="display:inline-block;text-decoration:none;margin-top:12px">Entrar</a></p>`}</div>`;  }
+// 1º acesso (03/12/2026, migração 139): "Você atua com algum deputado estadual de Santa Catarina?". Sim: escolhe o parlamentar
+// e isso vira pedido de entrada na equipe, que o gestor (Responsável) do gabinete aprova. Não: segue para Eleições 2026.
+function pergunta() { if (typeof c3Fora === "function") c3Fora();
+  $("#app").innerHTML = `<div class="gesc gperg"><div class="olho">Seu primeiro acesso</div><h1 style="font-size:44px">Você atua com algum deputado estadual de Santa Catarina?</h1>
+    <p class="lead">Se sim, escolha o parlamentar: o gestor do gabinete recebe o seu pedido e, quando autorizar, você passa a ver o perfil do gabinete com as listas de recursos, os projetos acompanhados e o que a equipe anotou.</p>
+    <div class="gpergb"><button class="btn" id="pgSim">Sim, escolher o parlamentar</button><button class="btn sec" id="pgNao">Não</button></div></div>`;
+  const resp = async (r) => { try { if (SESS) await supabaseClient.rpc("gab_responder", { p: r }); } catch (e) {} };
+  $("#pgSim").onclick = async () => { await resp("sim"); history.replaceState(null, "", "gabinete.html"); escolha(); };
+  $("#pgNao").onclick = async () => { await resp("nao"); location.href = "novos.html"; };
+}
+// depois de escolher o parlamentar sem fazer parte da equipe: o pedido vai para o gestor; até a resposta a conta usa Eleições 2026
+function pedidoEnviado(c) { $("#app").innerHTML = `<div class="gesc gperg"><div class="olho">Pedido enviado</div><h1 style="font-size:44px">Aguardando o gestor do gabinete.</h1>
+  <p class="lead">Seu pedido para a equipe do gabinete de <b>${esc(c.u)}</b> foi enviado ao gestor. Assim que ele autorizar, você recebe um aviso no sino e o sistema passa a abrir direto no Gabinete. Enquanto isso, use o painel Eleições 2026.</p>
+  <div class="gpergb"><a class="btn" href="novos.html">Ir para Eleições 2026 ›</a></div></div>`; }
 // primeira vez: a conta escolhe o parlamentar do gabinete; depois o painel abre sempre nele.
 // Escolha em roda de nomes (20/11/2026), o mesmo modelo da capa de Eleições 2026 (novos.js · telaSelecao): só os nomes,
 // em ordem alfabética, o do centro em destaque e os demais menores e desfocados; tocar no destacado (ou Enter) escolhe.
@@ -74,10 +90,14 @@ function escolha(trocar) { if (typeof c3Fora === "function") c3Fora();
   const pintar = () => { const m = rd.getBoundingClientRect().top + rd.clientHeight / 2, h = L[0].offsetHeight || 50; let melhor = null, dm = 1e9;
     L.forEach((li) => { const r = li.getBoundingClientRect(), d = (r.top + r.height / 2 - m) / h, a = Math.abs(d); if (a < dm) { dm = a; melhor = li; }
       li.style.transform = `scale(${Math.max(.5, 1 - a * .125) + .2 * Math.max(0, 1 - a)})`; li.style.filter = a < .5 ? "none" : `blur(${Math.min(6, (a - .4) * 1.4).toFixed(2)}px)`; li.style.opacity = a > 4.5 ? 0 : Math.max(.12, 1 - a * .2); });
-    if (melhor && melhor !== atual) { atual = melhor; L.forEach((x) => x.classList.toggle("on", x === atual)); const c = EL.find((x) => x.n === atual.dataset.n); $("#escOk").textContent = `Abrir o gabinete de ${c.u} ›`; } };
+    if (melhor && melhor !== atual) { atual = melhor; L.forEach((x) => x.classList.toggle("on", x === atual)); const c = EL.find((x) => x.n === atual.dataset.n); $("#escOk").textContent = (ADM || !SESS ? `Abrir o gabinete de ${c.u} ›` : `Escolher ${c.u} ›`); } };
   const vai = (li, suave) => li && li.scrollIntoView({ behavior: suave ? "smooth" : "auto", block: "center" });
   const salvar = async (n) => { const b = $("#escOk"); b.disabled = true;
     try { if (SESS) { const { error } = await supabaseClient.from("gab_vinculo").upsert({ dono: SESS.user.id, parlamentar: n, atualizado_em: new Date().toISOString() }); if (error) throw error; } else localStorage.setItem("gab_vinc_local", n); } catch (er) { b.disabled = false; alert("Não foi possível salvar o vínculo: " + (er.message || er)); return; }
+    // sem papel nesse gabinete: vira pedido de entrada para o gestor (migração 100); quem já é da equipe (ou o admin) abre direto
+    if (SESS && !ADM) { try { const pa = await supabaseClient.rpc("gab_papel", { p: n }); if (!pa.data) { const c = EST.c.find((x) => x.n === n);
+      const r = await supabaseClient.rpc("gab_pedir_entrada", { p_parlamentar: n, p_papel: "leitor", p_nome: c ? c.u : null }); if (r.error) throw r.error;
+      supabaseClient.rpc("gab_responder", { p: "sim" }).then(() => {}, () => {}); return pedidoEnviado(c || { u: n }); } } catch (er) { b.disabled = false; alert("Não foi possível enviar o pedido: " + (er.message || er)); return; } }
     location.href = "gabinete.html"; };
   rd.addEventListener("scroll", () => requestAnimationFrame(pintar), { passive: true });
   rd.onclick = (e) => { const li = e.target.closest("li"); if (!li) return; if (li === atual) return salvar(li.dataset.n); vai(li, true); };
@@ -214,12 +234,20 @@ function pintaRank() { const k = $("#grank"); if (!k) return; k.innerHTML = rank
 // página ou trabalhando nela, fica como o usuário deixou. Guardado neste navegador com a "marca" do login (último acesso da conta):
 // um login novo muda a marca e o estado volta ao padrão (fechado).
 const ABAS_K = "gab_abas", abasMarca = () => SESS ? `${SESS.user.id}|${SESS.user.last_sign_in_at || ""}` : "local";
-function abasLer() { try { const st = LOCAL && !SESS ? sessionStorage : localStorage, o = JSON.parse(st.getItem(ABAS_K) || "null");
+// 03/12/2026: o guardado vai para sessionStorage. Com localStorage + marca do login, uma sessão longa (a conta não precisa entrar
+// de novo por semanas) reabria tudo como tinha ficado; agora todo novo acesso (nova aba ou navegador reaberto) começa fechado.
+function abasLer() { try { const st = sessionStorage, o = JSON.parse(st.getItem(ABAS_K) || "null"); try { localStorage.removeItem(ABAS_K); } catch (e) {}
   if (o && o.m === abasMarca()) { S.fech = o.fech || {}; S.bxf = o.bxf || {}; } else st.removeItem(ABAS_K); } catch (e) {} }
-function abasSalvar() { try { (LOCAL && !SESS ? sessionStorage : localStorage).setItem(ABAS_K, JSON.stringify({ m: abasMarca(), fech: S.fech, bxf: S.bxf || {} })); } catch (e) {} }
+function abasSalvar() { try { sessionStorage.setItem(ABAS_K, JSON.stringify({ m: abasMarca(), fech: S.fech, bxf: S.bxf || {} })); } catch (e) {} }
 // todo bloco com título (Mapa, Carteira...) abre e fecha pelo próprio título; fechado por padrão (bxf[k] === false = aberto)
+// alças de ordem (03/12/2026, painel/organiza.js): títulos, subtítulos de cada título (.rhb) e blocos (.bx); ordem salva na conta
+function gabOrganizar() { if (typeof slOrg === "undefined") return;
+  slOrg.ligar($("#app"), "gab:titulos", "section.secao", (el) => el.id, (el) => el.querySelector(":scope > .tag"));
+  document.querySelectorAll("#app .corpoT").forEach((c) => slOrg.ligar(c, "gab:sub:" + c.id, ".rhb", (el) => el.id, (el) => el.querySelector(":scope > h3")));
+  new Set([...document.querySelectorAll("#app .bx")].map((b) => b.parentElement)).forEach((p) => slOrg.ligar(p, "gab:bx:" + ((p.closest("[id]") || {}).id || "x"), ".bx",
+    (el) => ((el.querySelector(".bxh h2") || {}).textContent || "").trim(), (el) => el.querySelector(".bxh"))); }
 function blocos() {
-  S.bxf = S.bxf || {};
+  S.bxf = S.bxf || {}; setTimeout(gabOrganizar, 0);
   document.querySelectorAll(".bx").forEach((bx) => { const hd = bx.querySelector(".bxh"); if (!hd || hd.dataset.tg) return; hd.dataset.tg = 1;
     const k = (hd.querySelector("h2") || {}).textContent || ""; hd.insertAdjacentHTML("afterbegin", `<button class="tgs${S.bxf[k] !== false ? "" : " ab"}" title="Recolher ou abrir"></button>`);
     bx.classList.toggle("fech", S.bxf[k] !== false); hd.style.cursor = "pointer";

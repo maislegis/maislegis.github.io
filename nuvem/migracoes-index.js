@@ -2912,5 +2912,44 @@ const MIGRACOES_INDEX = [
     "pauta_detalhe"
    ]
   ]
+ },
+ {
+  "num": 139,
+  "arquivo": "migracao-139-gabinete-acesso-ordem.sql",
+  "descricao": "Migração 139 (03/12/2026): primeiro acesso por gabinete, página inicial por papel, administração das equipes e",
+  "objetos": [
+   [
+    "table",
+    "gab_preferencias"
+   ],
+   [
+    "policy",
+    "gab_preferencias_dono"
+   ],
+   [
+    "function",
+    "gab_inicio"
+   ],
+   [
+    "function",
+    "gab_responder"
+   ],
+   [
+    "function",
+    "gab_ordem_ler"
+   ],
+   [
+    "function",
+    "gab_ordem_salvar"
+   ],
+   [
+    "function",
+    "gab_admin_equipes"
+   ],
+   [
+    "function",
+    "gab_admin_incluir"
+   ]
+  ]
  }
 ];

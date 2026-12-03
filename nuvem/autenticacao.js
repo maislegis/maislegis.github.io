@@ -362,6 +362,30 @@ async function adminDecidirAcessoParlamentares(perfilId, liberar) {
   return { error };
 }
 
+// Equipes dos gabinetes (migração 139): o administrador vê todas, inclui pessoa por e-mail e indica o gestor
+// (Responsável). Aprovar/recusar, mudar papel e remover usam as funções da equipe (migração 100), onde o admin vale como Responsável.
+async function adminListarEquipesGab() {
+  const { data, error } = await supabaseClient.rpc("gab_admin_equipes");
+  if (error) { console.error("Erro ao listar equipes:", error); return null; }
+  return data || [];
+}
+async function adminIncluirNaEquipe(email, parlamentar, nome, papel) {
+  const { error } = await supabaseClient.rpc("gab_admin_incluir", { p_email: email, p_parlamentar: parlamentar, p_nome: nome, p_papel: papel });
+  return { error };
+}
+async function adminDecidirPedidoGab(id, aprovar, papel) {
+  const { error } = await supabaseClient.rpc("gab_decidir_pedido", { p_id: id, p_aprovar: !!aprovar, p_papel: papel || null });
+  return { error };
+}
+async function adminMudarPapelGab(id, papel) {
+  const { error } = await supabaseClient.rpc("gab_mudar_papel", { p_id: id, p_papel: papel });
+  return { error };
+}
+async function adminRemoverDaEquipe(id) {
+  const { error } = await supabaseClient.rpc("gab_remover", { p_id: id });
+  return { error };
+}
+
 // Liberação por área (migração 68): Legislativo, Administrativo, Valores, Mesa.
 async function adminDefinirAreasParlamentares(perfilId, a) {
   const { error } = await supabaseClient.rpc("admin_definir_areas_parlamentares", { p_perfil: perfilId, p_leg: !!a.legislativo, p_adm: !!a.administrativo, p_val: !!a.valores, p_mesa: !!a.mesa });

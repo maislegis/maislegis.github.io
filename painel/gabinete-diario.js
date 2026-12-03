@@ -74,7 +74,7 @@ function dioDesenhar() { const el = document.getElementById("dioC"); if (!el) re
 
 // chamado ao desenhar o título ALESC: só monta o bloco para o administrador; carrega uma vez
 function corpoDiario() { if (!ADM || !SESS) return ""; setTimeout(() => { if (!DIO.atos.length && !DIO.erro) dioCarregar(); else dioDesenhar(); }, 0);
-  return `<div class="rhb" id="dioB"><h3 onclick="this.parentElement.classList.toggle('fech')">Diário ALESC<small></small></h3><div id="dioC"><p class="rh-nt">Carregando o Diário…</p></div></div>`; }
+  return `<div class="rhb${S.fech.dioB === false ? "" : " fech"}" id="dioB"><h3 data-bk="dioB">Diário ALESC<small></small></h3><div id="dioC"><p class="rh-nt">Carregando o Diário…</p></div></div>`; }
 
 document.addEventListener("click", (e) => { const t = e.target.closest("[data-diolido],[data-diotodos],[data-diomais],[data-diof]"); if (!t || !t.closest("#dioB")) return; e.preventDefault();
   if (t.dataset.diof) { const k = t.dataset.diof; if (k === "limpar") DIO.f.clear(); else DIO.f.has(k) ? DIO.f.delete(k) : DIO.f.add(k); dioDesenhar(); return; }

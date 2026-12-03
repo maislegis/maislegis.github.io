@@ -1,6 +1,6 @@
 {
   "_leia": "Mapa do site +LEGIS: a lista oficial do que existe, onde está e para onde vai. Fonte de verdade da organização. Quem mantém: o agente organizador-do-site (.claude/agents/organizador-do-site.md). Depois de editar, rodar: python3 ferramentas/mapa/gerar_mapa.py (confere com o código e gera ferramentas/mapa/mapa.html). Campos: status = pronto | construcao | prototipo | planejado | pausado; quem = visitante | cadastrado | gabinete (liberado pelo admin) | admin; arquivo + ancora = onde o item está no código (o gerador confere se o texto da âncora existe no arquivo); vai_para = mudança combinada com o usuário.",
-  "atualizado": "2026-12-01",
+  "atualizado": "03/12/2026",
   "decisoes": [
     [
       "04/11/2026",
@@ -173,6 +173,26 @@
     [
       "03/12/2026",
       "Transparência SC (Controle de Recursos) ganha o bloco 'Emendas da LOA 2027', que aparece com Ano = 2027 e traz as 3.237 emendas do parecer da CFT de todos os deputados, com filtros, barras por região/área e relatório impresso; dados estáticos em dados/painel (sem banco)."
+    ],
+    [
+      "03/12/2026",
+      "Página inicial por papel (substitui a de 11/11/2026): administrador e quem tem papel ativo numa equipe de gabinete abrem no Gabinete; sem deputado ou aguardando o gestor, em Eleições 2026."
+    ],
+    [
+      "03/12/2026",
+      "Primeiro acesso com a pergunta 'Você atua com algum deputado estadual de SC?'; Sim escolhe o parlamentar e vira pedido de entrada, aprovado pelo gestor (Responsável) do gabinete."
+    ],
+    [
+      "03/12/2026",
+      "O administrador indica os gestores (Responsáveis) e inclui pessoas nas equipes pela aba Gabinetes do painel do administrador."
+    ],
+    [
+      "03/12/2026",
+      "Mesa reafirmada como só do administrador (também some do menu do Simulador para os demais)."
+    ],
+    [
+      "03/12/2026",
+      "Títulos, subtítulos e blocos fechados a cada novo acesso (a aba lembra o que foi aberto durante o uso) e reordenáveis por alças laterais, com a ordem salva na conta de cada usuário; a ordem das decisões anteriores vale como padrão."
     ]
   ],
   "paginas": [
@@ -192,7 +212,7 @@
           "quem": "visitante",
           "arquivo": "interface/10-boot.js",
           "ancora": "renderLanding",
-          "nota": "Sem conta, toda entrada abre a tela de entrar ou se cadastrar (inclusive links compartilhados, que voltam depois do login). Logado vai para o Gabinete; com gabinete liberado, direto para o Gabinete (05/11/2026)."
+          "nota": "Sem conta, toda entrada abre a tela de entrar ou se cadastrar (inclusive links compartilhados, que voltam depois do login). Logado vai para o Gabinete; com gabinete liberado, direto para o Gabinete (05/11/2026). Desde 03/12/2026 a página inicial depende do papel (gab_inicio, migração 139): administrador e quem tem papel ativo numa equipe abrem no Gabinete; quem não respondeu a pergunta do 1º acesso vai respondê-la; os demais abrem em Eleições 2026."
         },
         {
           "nome": "Entrar, cadastro e perfil",
@@ -286,6 +306,15 @@
               "quem": "admin",
               "arquivo": "interface/40-admin.js",
               "ancora": "Acessos"
+            },
+            {
+              "nome": "Gabinetes (equipes, gestores e inclusão por e-mail)",
+              "quem": "admin",
+              "status": "pronto",
+              "arquivo": "interface/40-admin.js",
+              "ancora": "function montarAdminGabinetes",
+              "dados": "gab_admin_equipes / gab_admin_incluir (migração 139) + funções da equipe (migração 100)",
+              "nota": "Todas as equipes de gabinete de uma vez: aprovar ou recusar pedidos, mudar papel (Responsável = gestor do gabinete), remover e incluir pessoa por e-mail."
             }
           ]
         }
@@ -301,6 +330,14 @@
       "ancora": "secAdministrativo",
       "nota": "Consulta pública por parlamentar. Única página aberta antes do login (11/11/2026): o visitante que abre o endereço do site cai aqui. Legislativo e Administrativo pedem conta; valores em R$ pedem liberação.",
       "filhos": [
+        {
+          "nome": "Blocos fechados e ordem por usuário (alças laterais)",
+          "quem": "visitante",
+          "status": "pronto",
+          "arquivo": "painel/novos.js",
+          "ancora": "function novOrganizar",
+          "nota": "Os blocos começam fechados a cada novo acesso e a aba do navegador lembra os abertos; alça (⋮⋮) para mudar a posição dos blocos de cada seção, ordem salva na conta. Não vale nos blocos embutidos no Gabinete (?so=)."
+        },
         {
           "nome": "Outros estados: Legislativo e Administrativo Em preparação",
           "status": "construcao",
@@ -554,9 +591,18 @@
           "quem": "cadastrado",
           "status": "pronto",
           "arquivo": "painel/gabinete.js",
-          "ancora": "primeiro acesso",
-          "dados": "gab_vinculo (migração 99 liberou a gravação a qualquer conta)",
-          "nota": "No primeiro acesso a pessoa escolhe o parlamentar do seu gabinete numa roda de nomes (o mesmo modelo da capa de Eleições 2026: só os nomes, o do centro em destaque, com busca); dá para trocar depois."
+          "ancora": "function pergunta",
+          "dados": "gab_preferencias.pergunta, gab_vinculo e gab_equipe (migrações 99, 100 e 139)",
+          "nota": "Desde 03/12/2026: no primeiro acesso a conta responde se atua com algum deputado estadual de SC. Sim: escolhe o parlamentar na roda de nomes e isso vira pedido de entrada na equipe, que o gestor (Responsável) do gabinete aprova; até lá a conta usa Eleições 2026 (com faixa \"Pedido enviado\"). Não: segue para Eleições 2026. O administrador abre direto."
+        },
+        {
+          "nome": "Abas fechadas e ordem por usuário (alças laterais)",
+          "quem": "cadastrado",
+          "status": "pronto",
+          "arquivo": "painel/organiza.js",
+          "ancora": "function ligar",
+          "dados": "gab_preferencias.ordem (migração 139) + cópia no navegador",
+          "nota": "Títulos, subtítulos e blocos começam fechados a cada novo acesso; durante o uso a aba do navegador lembra o que foi aberto (sessionStorage). Uma alça (⋮⋮) à esquerda de cada título e subtítulo muda a posição arrastando (mouse e toque); a ordem fica salva na conta. A ordem das decisões (ALESC por último; Controle de Recursos 1º bloco) vale como ordem padrão."
         },
         {
           "nome": "Equipe do gabinete",
