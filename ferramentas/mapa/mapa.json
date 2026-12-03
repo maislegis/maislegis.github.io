@@ -193,6 +193,18 @@
     [
       "03/12/2026",
       "Títulos, subtítulos e blocos fechados a cada novo acesso (a aba lembra o que foi aberto durante o uso) e reordenáveis por alças laterais, com a ordem salva na conta de cada usuário; a ordem das decisões anteriores vale como padrão."
+    ],
+    [
+      "03/12/2026",
+      "6ª exceção à regra \"nada abre sem login\": link público de Recursos (retrato fixo do dia, só o gestor gera, sem status interno, processo, observações nem contatos)."
+    ],
+    [
+      "03/12/2026",
+      "R$ × voto 2022 saiu (deputado sem mandato antes de 2023); entra R$ × voto 2022/26 = variação de 2022 para 2026."
+    ],
+    [
+      "03/12/2026",
+      "O botão Caderno do Controle de Recursos virou impressora (menu Imprimir)."
     ]
   ],
   "paginas": [
@@ -729,12 +741,21 @@
                   "quem": "cadastrado"
                 },
                 {
-                  "nome": "Imprimir ou exportar (PDF e Excel)",
+                  "nome": "Imprimir (substituiu o botão Caderno em 03/12/2026)",
                   "status": "pronto",
                   "arquivo": "painel/gabinete-relatorio.js",
                   "ancora": "function relAbrir",
-                  "nota": "Relatório do Controle (PDF/Excel) no novo padrão de documento impresso, com as cores de fundo. Só para a equipe do gabinete; Leitor só consulta e não vê Indicar.",
+                  "nota": "Relatório do Controle (PDF/Excel) no novo padrão de documento impresso, com as cores de fundo. Só para a equipe do gabinete; Leitor só consulta e não vê Indicar. Menu do botão Imprimir (impMenu, painel/gabinete-cadano.js): Imprimir setado, Imprimir caderno do ano (itens 1 a 4), Caderno de análise e Apostila (só administrador).",
                   "quem": "cadastrado"
+                },
+                {
+                  "nome": "Link (gerar endereço público de Recursos)",
+                  "status": "pronto",
+                  "quem": "gabinete",
+                  "arquivo": "painel/gabinete-link.js",
+                  "ancora": "linkAbrir",
+                  "dados": "banco: gab_rec_links (migração 140)",
+                  "nota": "Só o gestor (Responsável) ou o administrador gera. Janela com recorte (ano, origem, função, instrumento, região, líder), etiquetas (Ranking, Top 3, Coluna Líder, Selos do top 3), lente (Recursos, R$ × voto 2026, R$ × voto 2022/26), escolha 'o link leva todos / só o recorte', lista de links com acessos, copiar, abrir, desativar e reativar. Abre a página 'Recursos compartilhado'."
                 },
                 {
                   "nome": "Analítico (antes 'Cotas'; renomeado em 02/12/2026 — as cotas são um dos itens: valores, distribuição regional e outras análises)",
@@ -969,7 +990,67 @@
       "ancora": "pauta_abrir",
       "dados": "banco: gab_pautas (migrações 126 a 136); funções pauta_abrir (leitura, sem login), pauta_encaminhar, pauta_observar e pauta_ordenar (só equipe do gabinete); tabela gab_pauta_copias (cópia pessoal, migração 136)",
       "nota": "Abre SEM LOGIN para qualquer pessoa com o link. Vai direto aos itens (sem tabela-índice); na CCJ os grupos por relator abrem e fecham ao clicar na faixa do relator. Botão de imprimir é só o ícone; subtítulo curto (primeira frase). Resumos com ementa, tópicos, emendas, 'o que deixa de valer'; comissões em verde quando já deram parecer. ANOTAR (só equipe do gabinete logada, permissão gab_edita): em cada item, encaminhamento na reunião (Aprovado, Rejeitado, Diligência, Vista, Retirado; aprovado pinta o item de verde claro, rejeitado de vermelho claro), campo Observação que salva sozinho, setas para reordenar dentro do mesmo relator e botão 'Ordem original'; resumo dos encaminhamentos no topo. Duas versões do link: 'Copiar link original' (?limpa=1, sem anotações, ordem original) e 'Copiar link com anotações' (padrão); quem recebe só vê. Criada em Gabinete › Processo legislativo › Comissões › Pautas. ATUALIZAÇÃO 01/12/2026 (tarde): cada item voltou a ser uma linha (nº, etiqueta, autor, ementa, comissões, link do e-Legis, seta) que abre o corpo no padrão do relatório da Conjunta; linha do tempo 'Tramitação' em cada item (leitura no Expediente, chegada às comissões, relator designado, pareceres, vistas, diligências; gerada por ptLinha em painel/gabinete-pautas.js); botão com ícone de link abre a proposição no e-Legis; busca no topo que põe primeiro as proposições com a palavra; 'Anotações' no final em linhas (cada linha usada abre outra), só a equipe escreve (migração 129, gab_pautas.notas, pauta_notas); 'Fechar todos' também fecha os grupos de relator. ATUALIZAÇÃO 01/12/2026: a página também abre documentos do tipo 'lista' (migrações 131 a 134: extrapauta e vetos, borracha, borracha sem ordem, colunas fonte/estrutura e tipo 'lista'). Criada agora em Gabinete › Processo legislativo › Pautas e Relatórios. ATUALIZADO (02/12/2026): qualquer pessoa pode editar o texto de cada item (lápis). Três pontos de partida: ?limpa=1 (original, editável no navegador), padrão (cópia oficial da equipe) e ?ver=TOKEN (versão pessoal). Quem tem cadastro salva a própria versão na conta, com link próprio. Selo 'Acompanhando' nos itens favoritados. MESMO DIA: faixa de relator de todos os membros, com ícone de presença à esquerda (presente, ausente, substituído; lista de substituição por blocos); botão Modos (Normal | Votação) com faixa de votação por item, em que os seletores viram etiquetas (aprovado com os tipos de emenda, vista com os membros, Dil., Ret., Apensado com campo da proposição, Veto, comentários com balão); botão de camadas (3 níveis); botão único 'Links' (Zoom, YouTube, link original, link comentado); imprimir com 4 opções; aviso legal sobre IA no fim do documento."
+    },
+    {
+      "id": "recursos-link",
+      "nome": "Recursos compartilhado (link público)",
+      "url": "painel/recursos.html?c=CÓDIGO",
+      "quem": "visitante",
+      "status": "pronto",
+      "arquivo": "painel/recursos.html",
+      "ancora": "rec_link_abrir",
+      "dados": "banco: gab_rec_links; função rec_link_abrir (migração 140); retrato do dia, sem atualização ao vivo",
+      "nota": "Fora do menu, como a Pauta compartilhada. Abre SEM LOGIN com o link gerado em Gabinete › Administrativo › Controle de Recursos › Link. Não mostra status interno, processo, observações nem contatos. Títulos no padrão do relator da pauta: abrem e fecham, alça à direita para reordenar, estado salvo no navegador; a Relação abre por padrão.",
+      "filhos": [
+        {
+          "nome": "Mapa de SC dinâmico",
+          "status": "pronto",
+          "quem": "visitante",
+          "arquivo": "painel/recursos.html",
+          "ancora": "Mapa",
+          "nota": "Controles do mapa dentro do bloco: Ano, Lente, Selos do top 3."
+        },
+        {
+          "nome": "Controles da lista",
+          "status": "pronto",
+          "quem": "visitante",
+          "arquivo": "painel/recursos.html",
+          "ancora": "Mostrar",
+          "nota": "Mostrar; filtros em sanfona (Origem, Função, Instrumento, Situação, Regiões, Líder); busca."
+        },
+        {
+          "nome": "Caixas de total",
+          "status": "pronto",
+          "quem": "visitante",
+          "arquivo": "painel/recursos.html",
+          "ancora": "Total",
+          "nota": "No recorte, recursos e municípios, pago ou executado, R$ × voto 2026 e R$ × voto 2022/26 (variação de 2022 para 2026)."
+        },
+        {
+          "nome": "Ranking",
+          "status": "pronto",
+          "quem": "visitante",
+          "arquivo": "painel/recursos.html",
+          "ancora": "Ranking",
+          "nota": "Por município, região, líder ou função."
+        },
+        {
+          "nome": "Top 3",
+          "status": "pronto",
+          "quem": "visitante",
+          "arquivo": "painel/recursos.html",
+          "ancora": "Top 3"
+        },
+        {
+          "nome": "Relação das emendas por região",
+          "status": "pronto",
+          "quem": "visitante",
+          "arquivo": "painel/recursos.html",
+          "ancora": "Relação",
+          "nota": "Aberta por padrão."
+        }
+      ]
     }
   ],
-  "prototipos": "Protótipos e versões de teste ficam em prototipos/ (fora do caminho, não vão para o ar como página do menu). Decidido: prototipos/cota-visual/ (formas de exibir as cotas) teve a opção J aplicada em 24/11/2026 e, em 25/11/2026, decidido P7 · paleta Nórdica no lugar dela."
+  "prototipos": "Protótipos e versões de teste ficam em prototipos/ (fora do caminho, não vão para o ar como página do menu). Decidido: prototipos/cota-visual/ (formas de exibir as cotas) teve a opção J aplicada em 24/11/2026 e, em 25/11/2026, decidido P7 · paleta Nórdica no lugar dela. Em 03/12/2026: prototipos/link-recursos/ (protótipo do link público de Recursos) aprovado e aplicado."
 }
