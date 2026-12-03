@@ -225,6 +225,14 @@
     [
       "03/12/2026",
       "Cidades: a função de 2023-2026 é deduzida do objeto (o portal não traz); em 2027 o instrumento fica '—' (o parecer não traz)."
+    ],
+    [
+      "03/12/2026",
+      "Relação das emendas: botão 'Região' no título (ligado separa por região em subtítulos que abrem e fecham; desligado, lista só por cidade); a escolha fica guardada no navegador."
+    ],
+    [
+      "03/12/2026",
+      "Relação e Cidades: saem as colunas Nº e Instrumento (não precisam); a região aparece discreta embaixo do município na Relação."
     ]
   ],
   "paginas": [
@@ -1020,7 +1028,7 @@
       "arquivo": "painel/recursos.html",
       "ancora": "rec_link_abrir",
       "dados": "banco: gab_rec_links; função rec_link_abrir (migração 140); retrato do dia, sem atualização ao vivo; o retrato leva também dados.comp (todas as emendas de todos os deputados por município e ano, cerca de 120 KB; link perto de 200 KB, ~30 KB comprimido); fotos em dados/fotos e tabela dados/painel/deputados-emendas.json (gerada por prototipos/link-recursos/ferr/comp.py)",
-      "nota": "Fora do menu, como a Pauta compartilhada. Abre SEM LOGIN com o link gerado em Gabinete › Administrativo › Controle de Recursos › Link. Não mostra status interno, processo, observações nem contatos. Títulos no padrão do relator da pauta: abrem e fecham, alça à direita para reordenar, estado salvo no navegador; a Relação abre por padrão. ATUALIZAÇÃO 03/12/2026 (tarde): acima dos títulos, à direita (como na pauta), ficam Enviar (link da tela como está, #v=...), Imprimir (imprime o que está marcado, com uma linha do recorte) e a pílula abrir/fechar todos; a alça dos títulos fica na ponta direita, sem a setinha. O aviso verde 'Visão enviada' só aparece quando quem recebeu muda a tela ('Você mudou a tela que recebeu · Voltar ao que foi enviado'). Todos os itens ligam e desligam, inclusive a lente. ATUALIZAÇÃO 03/12/2026 (noite): novo bloco Cidades; a página pública é montada a partir do protótipo por prototipos/link-recursos/ferr/montar_publica.py.",
+      "nota": "Fora do menu, como a Pauta compartilhada. Abre SEM LOGIN com o link gerado em Gabinete › Administrativo › Controle de Recursos › Link. Não mostra status interno, processo, observações nem contatos. Títulos no padrão do relator da pauta: abrem e fecham, alça à direita para reordenar, estado salvo no navegador; a Relação abre por padrão. ATUALIZAÇÃO 03/12/2026 (tarde): acima dos títulos, à direita (como na pauta), ficam Enviar (link da tela como está, #v=...), Imprimir (imprime o que está marcado, com uma linha do recorte) e a pílula abrir/fechar todos; a alça dos títulos fica na ponta direita, sem a setinha. O aviso verde 'Visão enviada' só aparece quando quem recebeu muda a tela ('Você mudou a tela que recebeu · Voltar ao que foi enviado'). Todos os itens ligam e desligam, inclusive a lente. ATUALIZAÇÃO 03/12/2026 (noite): novo bloco Cidades; a página pública é montada a partir do protótipo por prototipos/link-recursos/ferr/montar_publica.py. No protótipo as fotos vão embutidas (fotos.json), porque a página do Claude não carrega imagem de arquivo; no site seguem vindo de dados/fotos.",
       "filhos": [
         {
           "nome": "Mapa de SC dinâmico",
@@ -1076,7 +1084,7 @@
           "quem": "visitante",
           "arquivo": "painel/recursos.html",
           "ancora": "Relação",
-          "nota": "Aberta por padrão."
+          "nota": "Aberta por padrão. Botão 'Região' no título: ligado (padrão), a relação vem separada por região em subtítulos que abrem e fecham (com Abrir/Fechar todas); desligado, vira uma lista só, por cidade ('N em X cidades'). A escolha fica guardada no navegador. Colunas: Ano, Origem, Município (com a região discreta embaixo), Objeto, Função, Valor, Situação (+ Líder quando ligado); sem Nº e sem Instrumento."
         },
         {
           "nome": "Cidades (todas as emendas da cidade)",
@@ -1085,7 +1093,7 @@
           "arquivo": "painel/recursos.html",
           "ancora": "Cidades",
           "dados": "Arquivos públicos: Portal da Transparência SC 2023-2026 (ramo dados-emendas do GitHub) e parecer da LOA 2027 (dados/painel); lidos só quando o bloco abre, sem Supabase.",
-          "nota": "Título reordenável (Mostrar › Cidades). Escolhe a cidade pela lista ou tocando no mapa e vê todas as emendas indicadas para ela, de todos os autores (bancadas inclusive), nos anos marcados (sem ano: 2023 a 2027). Cada autor é um subtítulo em ordem de quem mais indicou (posição, foto, partido, nº de emendas, soma e % do total; o deputado do gabinete em verde), abre e fecha; abaixo, a lista no padrão da Relação (Nº, Ano, Origem, Objeto, Função, Instr., Valor, Situação, colunas ordenáveis)."
+          "nota": "Título reordenável (Mostrar › Cidades). Escolhe a cidade pela lista ou tocando no mapa e vê todas as emendas indicadas para ela, de todos os autores (bancadas inclusive), nos anos marcados (sem ano: 2023 a 2027). Cada autor é um subtítulo em ordem de quem mais indicou (posição, foto, partido, nº de emendas, soma e % do total; o deputado do gabinete em verde), abre e fecha; abaixo, a lista no padrão da Relação (Ano, Origem, Objeto, Função, Valor, Situação, colunas ordenáveis; sem Nº e sem Instrumento)."
         }
       ]
     }
