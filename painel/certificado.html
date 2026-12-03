@@ -3,18 +3,33 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* CERTIFICADO DE EMENDA — padrão aprovado em 01/12/2026 (DESIGN-CERTIFICADO.md, direção C com selo de cera).
+/* PADRÃO EM USO desde 03/12/2026 (aprovado pelo usuário; protótipo em prototipos/certificado/transparente/). Duas versões:
+   Impressão = fundo transparente; Digital = fundo champanhe bem claro. Ambas: sem a textura de papel; mantém moldura dourada (extraída do fundo),
+   brasão de SC como marca d'água (SVG oficial, 20% maior e mais claro), ondas finas no terço de baixo, textos e assinatura.
+   Sem o selo de cera (03/12/2026: não fica bom na impressão). ?versao=impressao|digital; ?png=1 tira barra e sombra (para gerar PNG).
+   Base: padrão de 01/12/2026 (DESIGN-CERTIFICADO.md, direção C).
    Os dados chegam do Gabinete (menu da emenda › Gerar certificado) por localStorage "certLote" ou pelo endereço #{...}. */
 *{box-sizing:border-box;margin:0;padding:0}
 html{background:#E9ECEE}
+html.png,html.png body{background:transparent}html.png .barra{display:none}html.png .folha{margin:0;box-shadow:none}
+.xadrez .folha{background-color:#fff;background-image:linear-gradient(45deg,#e6e6e6 25%,transparent 25%,transparent 75%,#e6e6e6 75%),linear-gradient(45deg,#e6e6e6 25%,transparent 25%,transparent 75%,#e6e6e6 75%);background-size:16px 16px;background-position:0 0,8px 8px}
 body{-webkit-print-color-adjust:exact;print-color-adjust:exact;font-family:'Cormorant Garamond',serif;color:#3E4652}
 .barra{position:sticky;top:0;z-index:9;display:flex;justify-content:center;align-items:center;gap:10px;padding:12px;background:#E9ECEE;font-family:Montserrat,sans-serif}
 .barra button{font:600 13px Montserrat,sans-serif;background:#0B2D5B;color:#fff;border:0;border-radius:999px;padding:9px 18px;cursor:pointer}
+.vers{display:flex;background:#fff;border-radius:999px;padding:3px;box-shadow:0 0 0 1px #D5D9DD}.vers button{background:transparent;color:#3F454B;padding:7px 14px}.vers button.on{background:#0B2D5B;color:#fff}
+@media print{.xadrez .folha{background:none!important}}
 .barra span{font-size:12px;color:#6B7178}
 .folha{position:relative;overflow:hidden;background-size:100% 100%;margin:0 auto 24px;box-shadow:0 10px 40px rgba(0,0,0,.14);break-after:page}
 .folha:last-child{break-after:auto}
-.h .folha{width:297mm;height:210mm;background-image:url(certificado/fundo-horizontal.webp)}
-.v .folha{width:210mm;height:297mm;background-image:url(certificado/fundo-vertical.webp)}
+.h .folha{width:297mm;height:210mm}
+.v .folha{width:210mm;height:297mm}
+.mold{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.bras{position:absolute;z-index:0;opacity:.056;filter:grayscale(1) sepia(.35);pointer-events:none}
+.h .bras{right:-29.5mm;top:4.2mm;height:213.6mm}
+.v .bras{right:-44mm;top:58mm;height:240mm}
+.col,.cera{z-index:1}
+.digital .folha{background:#F9F2E7 radial-gradient(ellipse at 50% 45%,#FCF8F1 0%,#F9F2E7 60%,#F3E8D6 100%)}
+.part{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 @media print{html{background:#fff}.barra{display:none}.folha{margin:0;box-shadow:none}}
 
 .col{position:absolute;display:flex;flex-direction:column;align-items:center;text-align:center}
@@ -49,7 +64,7 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact;font-family:'Corm
 
 .rod{display:flex;justify-content:center;width:100%}
 .ass{display:flex;flex-direction:column;align-items:center}
-.ass img{height:40.5mm;display:block;margin:0 auto -15.4mm;mix-blend-mode:multiply;position:relative;z-index:0}
+.ass img{height:40.5mm;display:block;margin:0 auto -15.4mm;position:relative;z-index:0}
 .ass .t{position:relative;z-index:1;width:82mm;height:.35mm;background:#0B2D5B}
 .ass b{display:block;font-family:Cinzel,serif;font-size:15pt;font-weight:700;color:#0B2D5B;margin-top:1.4mm;letter-spacing:.05em;position:relative;z-index:1}
 .ass span{display:block;font-family:Montserrat,sans-serif;font-size:9pt;font-weight:600;letter-spacing:.28em;color:#8C6A1F;margin-top:.4mm;position:relative;z-index:1}
@@ -58,13 +73,21 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact;font-family:'Corm
 .v .cera{right:12mm;bottom:12mm}
 </style></head>
 <body>
-<div class="barra"><button onclick="print()">Imprimir ou salvar PDF</button><span id="info"></span></div>
+<div class="barra"><div class="vers"><button data-v="impressao">Impressão</button><button data-v="digital">Digital</button></div><button onclick="print()">Imprimir ou salvar PDF</button><span id="info"></span></div>
 <div id="folhas"></div>
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
 <script src="../marca/logo.js?cb=1"></script>
 <script src="certificado-selo.js?cb=1"></script>
 <script>
 /* Cada certificado: { o:'h'|'v', cera:'vermelho'|'azul', destino, municipio, ent:bool, valor, objeto, lei, emenda, area } */
+/* duas versões (03/12/2026): ?versao=impressao (padrão, fundo transparente) | ?versao=digital (fundo champanhe bem claro, sem textura) */
+let VERSAO = /versao=digital/.test(location.search) ? 'digital' : (/versao=impressao/.test(location.search) ? 'impressao' : (localStorage.getItem('certVersao') || 'impressao'));
+if (/[?&]png=1/.test(location.search)) document.documentElement.classList.add('png'); else if (VERSAO === 'impressao') document.documentElement.classList.add('xadrez');
+if (VERSAO === 'digital') document.documentElement.classList.add('digital');
+function versao(v) { VERSAO = v; try { localStorage.setItem('certVersao', v); } catch (e) {}
+  const H = document.documentElement; H.classList.toggle('digital', v === 'digital'); if (!H.classList.contains('png')) H.classList.toggle('xadrez', v === 'impressao');
+  document.querySelectorAll('.vers button').forEach((b) => b.classList.toggle('on', b.dataset.v === v)); }
+document.querySelectorAll('.vers button').forEach((b) => b.onclick = () => versao(b.dataset.v)); versao(VERSAO);
 let LOTE = [];
 try { if (location.hash.length > 1) LOTE = [].concat(JSON.parse(decodeURIComponent(location.hash.slice(1)))); } catch (e) {}
 if (!LOTE.length) try { LOTE = JSON.parse(localStorage.getItem('certLote') || '[]'); } catch (e) {}
@@ -80,7 +103,7 @@ function folha(D) {
   const [i, c] = (+D.valor || 0).toFixed(2).split('.'), vi = Number(i).toLocaleString('pt-BR');
   const mun = D.ent && D.municipio && !String(D.destino || '').toLowerCase().endsWith(D.municipio.toLowerCase()) ? D.municipio : '';
   const dados = [D.lei, D.emenda ? 'Emenda nº ' + D.emenda : '', D.area].filter(Boolean).map(esc).join('<em>◆</em>');
-  return `<div class="folha"><div class="cera">${seloCera(O === 'v' ? '36.8mm' : '38.4mm', D.cera === 'azul' ? { cor: CERA_AZUL } : {})}</div>
+  return `<div class="folha"><img class="mold" src="certificado/moldura-${O === 'v' ? 'vertical' : 'horizontal'}.png" alt=""><canvas class="part"></canvas><img class="bras" src="certificado/brasao-sc.svg" alt="">
   <div class="col"><div class="titulo">CERTIFICADO</div><div class="orn"><i></i><b></b><i></i></div><div class="parl">NAPOLEÃO BERNARDES</div>
     <div class="centro"><div class="bloco${D.ent ? ' ent' : ''}"><div class="nome">${esc(up(D.destino))}</div>${mun ? `<div class="mun">${esc(up(mun))}</div>` : ''}</div>
       <div class="valor"><small>R$</small>${vi}<sup>,${c}</sup></div>
@@ -103,6 +126,30 @@ function ajusta(f) {
   const estoura = () => { const r = cen.getBoundingClientRect(), K = [...cen.children], a = K[0].getBoundingClientRect(), b = K[K.length - 1].getBoundingClientRect(); return a.top < r.top - 1 || b.bottom > r.bottom + 1 || K.some((c) => c.scrollWidth > cen.clientWidth + 1); };
   let k = 1; while (estoura() && k > .4) { k -= .03; els.forEach((e, i) => e.style.fontSize = base[i] * k + 'px'); }
 }
-document.fonts.ready.then(() => setTimeout(() => { document.querySelectorAll('.folha').forEach(ajusta); document.body.dataset.pronto = '1'; }, 80));
+/* efeito discreto de fundo (03/12/2026, em teste): ?efeito=guilloche | halo | ondas (padrão: ondas — escolhido pelo usuário em 03/12/2026). Partículas foram recusadas. */
+const EFEITO = (location.search.match(/efeito=(\w+)/) || [])[1] || 'ondas';
+function efeito(cv) {
+  const r = cv.getBoundingClientRect(), dpr = Math.max(2, devicePixelRatio || 1), W = r.width * dpr, H = r.height * dpr;
+  cv.width = W; cv.height = H; const g = cv.getContext('2d'), mm = W / (O === 'v' ? 210 : 297);
+  const OURO = (a) => `rgba(168,131,47,${a})`, AZUL = (a) => `rgba(11,45,91,${a})`;
+  if (EFEITO === 'guilloche') {  // faixas de linhas de segurança entrelaçadas, só junto à moldura (topo e base)
+    g.lineWidth = .09 * mm;
+    for (const [y0, cor] of [[16 * mm, OURO(.22)], [H - 16 * mm, OURO(.22)]]) {
+      for (let k = 0; k < 9; k++) { g.strokeStyle = k % 3 ? cor : AZUL(.12); g.beginPath();
+        for (let x = 14 * mm; x <= W - 14 * mm; x += mm * .25) { const t = x / mm;
+          const y = y0 + Math.sin(t * .42 + k * .7) * 2.2 * mm * Math.cos(t * .05 + k) + Math.sin(t * .11 + k * 1.3) * 1.1 * mm;
+          x === 14 * mm ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke(); } }
+  } else if (EFEITO === 'halo') {  // luz dourada suave saindo dos cantos
+    for (const [x, y, rr, c] of [[0, 0, .55, OURO(.13)], [W, H, .6, OURO(.13)], [W, 0, .35, AZUL(.05)], [0, H, .35, AZUL(.05)]]) {
+      const gr = g.createRadialGradient(x, y, 0, x, y, Math.max(W, H) * rr); gr.addColorStop(0, c); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
+  } else if (EFEITO === 'ondas') {  // feixe de linhas finas onduladas no terço inferior, como em papel-moeda
+    g.lineWidth = .08 * mm;
+    for (let k = 0; k < 26; k++) { g.strokeStyle = k % 5 ? OURO(.16) : AZUL(.10); g.beginPath();
+      for (let x = 0; x <= W; x += mm * .4) { const t = x / W;
+        const y = H * (.70 + .012 * k) + Math.sin(t * 6.3 + k * .18) * H * .045 + Math.sin(t * 2.1 - k * .05) * H * .03;
+        x ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
+  }
+}
+document.fonts.ready.then(() => setTimeout(() => { document.querySelectorAll('.part').forEach(efeito); document.querySelectorAll('.folha').forEach(ajusta); document.body.dataset.pronto = '1'; }, 80));
 </script>
 </body></html>

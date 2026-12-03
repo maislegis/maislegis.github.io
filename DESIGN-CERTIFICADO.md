@@ -98,3 +98,19 @@ A direção C, com o selo de cera, substitui as seções 2 a 4 acima. Modelo: `p
 - **Ajuste do nome da entidade:** prefere 1 linha; se a letra ficar pequena demais, usa até 2 linhas (3 na vertical).
 - **Assinatura:** 40,5 mm.
 - **Selo de cera:** "Napo" e o arco do logo em relevo, com "DEPUTADO ESTADUAL • NAPOLEÃO BERNARDES" em volta. Fica no canto inferior direito, com cerca de 38 mm.
+
+## 8. Atualização 03/12/2026 (padrão atual: Impressão e Digital)
+
+Substitui o fundo de papel e o selo de cera. Modelo em uso: `painel/certificado.html` (protótipo e exemplos em
+`prototipos/certificado/transparente/`).
+
+- **Duas versões** do mesmo certificado, escolhidas na barra do topo (ou `?versao=impressao|digital`):
+  - **Impressão:** fundo transparente (PNG), para imprimir em papel próprio ou aplicar sobre outra arte;
+  - **Digital:** fundo champanhe bem claro (#F9F2E7, centro um pouco mais claro), sem textura, para envio digital (PDF).
+- **Sem textura de papel e sem selo de cera** (o selo vermelho não fica bom na impressão — decisão do usuário).
+- **Moldura dourada:** extraída do fundo antigo, sem o papel (`painel/certificado/moldura-horizontal.png` e `-vertical.png`).
+- **Brasão de SC:** SVG oficial (`painel/certificado/brasao-sc.svg`) como marca d'água à direita, em tom sépia, opacidade 5,6%
+  (20% maior e 20% mais claro que o primeiro teste).
+- **Efeito de fundo:** feixe de linhas finas onduladas no terço de baixo (dourado e azul-noite, bem discretas), como em
+  papel-moeda. Partículas, halo e guilhoché foram testados e recusados.
+- **Geração em lote (LOA 2027):** PNG de impressão em A4 a 300 dpi e PDF digital, um par por emenda, no Drive.
