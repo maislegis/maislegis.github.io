@@ -67,30 +67,32 @@ async function linkAbrir() {
     ["fun", "Função", LK_FUN.map((f) => f[0]).filter(tem((x) => lkFun(x.funcao))), (v) => v], ["mod", "Instrumento", Object.keys(LK_INSTR).filter(tem((x) => instrSig(x.modalidade))), (v) => LK_INSTR[v]],
     ["reg", "Região", regs, (v) => v], ["lid", "Líder", lids, (v) => v]];
   const ini = { ano: S.ano ? [String(S.ano)] : (anos[0] ? [String(anos[0])] : []), ori: ["EI-AN"] };
-  const chips = (k, vals, rot) => vals.map((v) => `<label class="lkc"><input type="checkbox" data-lk="${k}" value="${esc(v)}"${(ini[k] || []).includes(v) ? " checked" : ""}><span>${esc(rot(v))}</span></label>`).join("");
+  const chips = (k, vals, rot) => vals.map((v) => `<label class="rkc"><input type="checkbox" data-lk="${k}" value="${esc(v)}"${(ini[k] || []).includes(v) ? " checked" : ""}><span>${esc(rot(v))}</span></label>`).join("");
   const ET = [["ranking", "Ranking", 1], ["top3", "Top 3", 1], ["cmp", "Comparação", 1], ["cid", "Cidades", 0], ["rpv", "R$ × voto", 1], ["lider", "Coluna Líder", 0], ["selos", "Selos do top 3 no mapa", 1], ["fotos", "Quem mais destinou no mapa (≥ R$ 1 mi)", 1]];
   modal(`<div class="mh"><div><div class="olho">Controle de Recursos</div><h3>Link do Controle</h3></div><button class="x" data-fecha>×</button></div>
-    <div class="lkbox"><p class="lkd">Quem recebe o link abre sem login, já no recorte e nas etiquetas marcados aqui, e pode explorar à vontade. O link guarda os números de hoje (não muda sozinho). Não vão: status interno, processo, observações e contatos; do líder, só o nome.</p>
-      <label class="lkt"><span>Título</span><input id="lkTit" maxlength="120" value="${esc(ini.ano.length === 1 ? `Emendas de ${ini.ano[0]} · Dep. ${PARL.u}` : `Recursos do mandato · Dep. ${PARL.u}`)}"></label>
-      <div class="lkg"><b>Recorte</b>${G.map(([k, t, vals, rot]) => vals.length ? `<div class="lkl"><em>${t}</em><div>${chips(k, vals, rot)}</div></div>` : "").join("")}</div>
-      <div class="lkg"><b>Etiquetas</b><div class="lkl"><em>Mostrar</em><div>${ET.map(([k, t, on]) => `<label class="lkc"><input type="checkbox" data-et="${k}"${on ? " checked" : ""}><span>${t}</span></label>`).join("")}</div></div>
-        <div class="lkl"><em>Lente do mapa</em><div>${[["v", "Recursos"], ["v26", "R$ × voto 2026"], ["var", "R$ × voto 2022/26"]].map(([k, t], i) => `<label class="lkc"><input type="radio" name="lkLen" value="${k}"${i ? "" : " checked"}><span>${t}</span></label>`).join("")}</div></div>
-        <div class="lkl"><em>O link leva</em><div><label class="lkc"><input type="radio" name="lkAlc" value="todos" checked><span>Todos os recursos do gabinete, abrindo no recorte</span></label><label class="lkc"><input type="radio" name="lkAlc" value="recorte"><span>Só o recorte</span></label></div></div></div>
-      <div class="lkg"><b>Links já gerados</b><div id="lkLs"><p class="lkd">Carregando…</p></div></div></div>
+    <div class="rkbox"><p class="rkd">Quem recebe o link abre sem login, já no recorte e nas etiquetas marcados aqui, e pode explorar à vontade. O link guarda os números de hoje (não muda sozinho). Não vão: status interno, processo, observações e contatos; do líder, só o nome.</p>
+      <div class="rkfast"><p><b>Montar direto no link:</b> gera um link com todos os recursos do gabinete e abre numa aba nova. Lá você marca anos, filtros, mapa e etiquetas e usa o botão Enviar para mandar exatamente aquela tela.</p><button class="btn" id="lkAbre">Gerar e abrir</button></div>
+      <label class="rkt"><span>Título</span><input id="lkTit" maxlength="120" value="${esc(ini.ano.length === 1 ? `Emendas de ${ini.ano[0]} · Dep. ${PARL.u}` : `Recursos do mandato · Dep. ${PARL.u}`)}"></label>
+      <div class="rkg"><b>Recorte</b>${G.map(([k, t, vals, rot]) => vals.length ? `<div class="rkl"><em>${t}</em><div>${chips(k, vals, rot)}</div></div>` : "").join("")}</div>
+      <div class="rkg"><b>Etiquetas</b><div class="rkl"><em>Mostrar</em><div>${ET.map(([k, t, on]) => `<label class="rkc"><input type="checkbox" data-et="${k}"${on ? " checked" : ""}><span>${t}</span></label>`).join("")}</div></div>
+        <div class="rkl"><em>Lente do mapa</em><div>${[["v", "Recursos"], ["v26", "R$ × voto 2026"], ["var", "R$ × voto 2022/26"]].map(([k, t], i) => `<label class="rkc"><input type="radio" name="lkLen" value="${k}"${i ? "" : " checked"}><span>${t}</span></label>`).join("")}</div></div>
+        <div class="rkl"><em>O link leva</em><div><label class="rkc"><input type="radio" name="lkAlc" value="todos" checked><span>Todos os recursos do gabinete, abrindo no recorte</span></label><label class="rkc"><input type="radio" name="lkAlc" value="recorte"><span>Só o recorte</span></label></div></div></div>
+      <div class="rkg"><b>Links já gerados</b><div id="lkLs"><p class="rkd">Carregando…</p></div></div></div>
     <div class="mrod"><span class="av" id="lkMsg"></span><button class="btn sec" data-fecha>Fechar</button><button class="btn" id="lkGo">Gerar link</button></div>`, (m) => {
     const msg = (t) => { m.querySelector("#lkMsg").innerHTML = t; };
     const pinta = async () => { const box = m.querySelector("#lkLs"); try { const L = await lkLista();
-        box.innerHTML = L.length ? L.map((x) => `<div class="lki${x.ativo ? "" : " off"}"><div><b>${esc(x.titulo)}</b><small>${lkData(x.criado_em)} · ${x.acessos} acesso${x.acessos === 1 ? "" : "s"}${x.ult_acesso ? " · último " + lkData(x.ult_acesso) : ""}${x.ativo ? "" : " · desativado"}</small></div>
-          ${x.ativo ? `<button class="btn sec" data-cp="${esc(x.token)}">Copiar</button><a class="btn sec" href="${esc(lkUrl(x.token))}" target="_blank" rel="noopener">Abrir</a>${lkGere() ? `<button class="btn sec" data-off="${x.id}">Desativar</button>` : ""}` : (lkGere() ? `<button class="btn sec" data-on="${x.id}">Reativar</button>` : "")}</div>`).join("") : `<p class="lkd">Nenhum link gerado ainda.</p>`; }
-      catch (e) { box.innerHTML = `<p class="lkd">Não foi possível ler os links: ${esc(e.message || e)}</p>`; } };
+        box.innerHTML = L.length ? L.map((x) => `<div class="rki${x.ativo ? "" : " off"}"><div><b>${esc(x.titulo)}</b><small>${lkData(x.criado_em)} · ${x.acessos} acesso${x.acessos === 1 ? "" : "s"}${x.ult_acesso ? " · último " + lkData(x.ult_acesso) : ""}${x.ativo ? "" : " · desativado"}</small></div>
+          ${x.ativo ? `<button class="btn sec" data-cp="${esc(x.token)}">Copiar</button><a class="btn sec" href="${esc(lkUrl(x.token))}" target="_blank" rel="noopener">Abrir</a>${lkGere() ? `<button class="btn sec" data-off="${x.id}">Desativar</button>` : ""}` : (lkGere() ? `<button class="btn sec" data-on="${x.id}">Reativar</button>` : "")}</div>`).join("") : `<p class="rkd">Nenhum link gerado ainda.</p>`; }
+      catch (e) { box.innerHTML = `<p class="rkd">Não foi possível ler os links: ${esc(e.message || e)}</p>`; } };
     pinta();
     m.querySelector("#lkLs").onclick = async (e) => { const cp = e.target.closest("[data-cp]"), of = e.target.closest("[data-off]"), on = e.target.closest("[data-on]");
       if (cp) { const u = lkUrl(cp.dataset.cp); try { await navigator.clipboard.writeText(u); msg("Link copiado."); } catch (_) { msg(`Copie: <input value="${esc(u)}" style="width:260px" onclick="this.select()">`); } return; }
       if (of || on) { const { error } = await supabaseClient.from("gab_rec_links").update({ ativo: !!on }).eq("id", (of || on).dataset[of ? "off" : "on"]); if (error) { msg("Não foi possível: " + esc(error.message)); return; } msg(on ? "Link reativado." : "Link desativado: quem abrir verá que ele não existe mais."); pinta(); } };
-    m.querySelector("#lkGo").onclick = async (e) => { if (!lkGere()) { msg("Só o gestor do gabinete (Responsável) gera links."); return; }
-      const b = e.target; b.disabled = true; msg("Montando o retrato…");
+    // Gerar link (com o recorte da janela) ou Gerar e abrir (todos os recursos; abre numa aba para montar a tela lá)
+    const gerar = async (b, abrir) => { if (!lkGere()) { msg("Só o gestor do gabinete (Responsável) gera links."); return; }
+      const aba = abrir ? window.open("", "_blank") : null; b.disabled = true; msg("Montando o retrato…");
       try { const f = {}; m.querySelectorAll("[data-lk]:checked").forEach((i) => { const k = i.dataset.lk; (f[k] = f[k] || []).push(k === "ano" ? +i.value : i.value); });
-        const e2 = [...m.querySelectorAll("[data-et]:checked")].map((i) => i.dataset.et), lente = m.querySelector("[name=lkLen]:checked").value, alc = m.querySelector("[name=lkAlc]:checked").value;
+        const e2 = [...m.querySelectorAll("[data-et]:checked")].map((i) => i.dataset.et), lente = m.querySelector("[name=lkLen]:checked").value, alc = abrir ? "todos" : m.querySelector("[name=lkAlc]:checked").value;
         const dados = await lkRetrato();
         if (alc === "recorte") { const ok = (x) => (!f.ano || f.ano.includes(x[0])) && (!f.ori || f.ori.includes(x[7])) && (!f.fun || f.fun.includes(lkFun(x[4]))) && (!f.mod || f.mod.includes(x[5]))
             && (!f.reg || f.reg.includes(x[2] >= 0 ? BASE.mun[x[2]].assoc || "" : "Estado")) && (!f.lid || x[10].split(",").map((s) => s.trim()).some((l) => f.lid.includes(l)));
@@ -99,9 +101,12 @@ async function linkAbrir() {
         const titulo = m.querySelector("#lkTit").value.trim() || "Recursos do mandato";
         const { data, error } = await supabaseClient.from("gab_rec_links").insert({ parlamentar: PARL.n, gabinete: PARL.u, titulo, config: { f, e: e2, lente }, dados }).select("token").single();
         if (error) throw error; const u = lkUrl(data.token);
-        try { await navigator.clipboard.writeText(u); } catch (_) {}
-        msg(`Link gerado e copiado: <a href="${esc(u)}" target="_blank" rel="noopener">abrir</a>`); pinta(); }
-      catch (er) { msg("Não foi possível gerar: " + esc(er.message || er)); }
+        if (aba) { aba.location.href = u; msg(`Link aberto numa aba nova: <a href="${esc(u)}" target="_blank" rel="noopener">abrir de novo</a>`); }
+        else { try { await navigator.clipboard.writeText(u); } catch (_) {} msg(`Link gerado e copiado: <a href="${esc(u)}" target="_blank" rel="noopener">abrir</a>`); }
+        pinta(); }
+      catch (er) { if (aba) aba.close(); msg("Não foi possível gerar: " + esc(er.message || er)); }
       b.disabled = false; };
+    m.querySelector("#lkGo").onclick = (e) => gerar(e.target, false);
+    m.querySelector("#lkAbre").onclick = (e) => gerar(e.target, true);
   });
 }

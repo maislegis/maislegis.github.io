@@ -270,10 +270,19 @@ const de64 = (t) => JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g, "+
 function aplicarEstado(o) { F = novoF(); CAMPOS.forEach((k) => { if (o[k]) F[k] = new Set(o[k]); }); F.mun = o.mu ?? null; F.q = o.q || ""; E = new Set(o.e || ["ranking", "rpv"]); lente = o.le ?? "v"; cmpModo = o.cm || "dep"; cmpAno = o.ca || null;
   if (o.fx) { PREF.fech = o.fx; document.querySelectorAll("#blocos > .bk").forEach((b) => b.classList.toggle("fx", o.fx.includes(b.dataset.bk))); } }
 let INI = null;   // a visão com que a página abriu (a do gabinete ou a que alguém enviou)
-function aplicarHash() { const h = location.hash.slice(1); visao = null;
+// Cada pessoa guarda a própria tela: o que ela marca fica salvo NO NAVEGADOR DELA (por link e por visão enviada) e volta
+// quando ela reabre o link. Duas pessoas que recebem o mesmo link mexem cada uma na sua cópia, sem afetar a outra; quem
+// envia também não muda a tela de ninguém. "Voltar ao que foi enviado" descarta o que a pessoa salvou.
+const EST_K = () => { const id = typeof TOKEN !== "undefined" ? TOKEN : "prototipo", h = location.hash.slice(1); let x = 0; for (let i = 0; i < h.length; i++) x = (x * 31 + h.charCodeAt(i)) | 0; return `lk_tela_${id}_${(x >>> 0).toString(36)}`; };
+const telaSalva = () => { try { return JSON.parse(localStorage.getItem(EST_K()) || "null"); } catch (e) { return null; } };
+const telaGuarda = () => { try { const t = JSON.stringify(estado()); if (t === INI) localStorage.removeItem(EST_K()); else localStorage.setItem(EST_K(), t); } catch (e) {} };
+function aplicarHash(ev, limpa) { const h = location.hash.slice(1); visao = null;
   if (h.startsWith("v=")) { try { const o = de64(h.slice(2)); aplicarEstado(o); visao = { nome: o.t || LK.titulo, data: o.d || null, env: true }; } catch (e) { aplicarEstado({}); } }
   else { const cf = (LK && LK.config) || {}; visao = { nome: LK.titulo, data: D.gerado.split("-").reverse().join("/") }; aplicarEstado({ ...(cf.f || {}), e: cf.e || ["ranking", "top3", "selos", "rpv"], le: cf.lente || "v" }); }
-  INI = JSON.stringify(estado()); desenhar(); }
+  INI = JSON.stringify(estado());
+  if (limpa) { try { localStorage.removeItem(EST_K()); } catch (e) {} }
+  else { const sv = telaSalva(); if (sv) aplicarEstado(sv); }
+  desenhar(); }
 async function enviar() { const o = { ...estado(), fx: [...document.querySelectorAll("#blocos > .bk.fx")].map((b) => b.dataset.bk), t: $("#tit").textContent, d: new Date().toLocaleDateString("pt-BR") };
   const url = location.href.replace(/#.*$/, "") + "#v=" + b64(o), txt = `${$("#tit").textContent} · Deputado ${D.dep.u}`;
   try { if (navigator.share && matchMedia("(pointer:coarse)").matches) { await navigator.share({ title: txt, text: txt, url }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
@@ -295,7 +304,7 @@ function desenhar() { const R = filtrar();
   $("#sub").textContent = `Deputado ${D.dep.u}: emendas, convênios e demais recursos registrados pelo gabinete${anos.length ? " · " + anos.join(", ") : " · 2023 a 2027"}. O mapa e as tabelas acompanham o recorte escolhido.`;
   const mudou = INI && JSON.stringify(estado()) !== INI, vz = $("#visao"); vz.hidden = !mudou;
   if (mudou) vz.innerHTML = `<span>Você mudou a tela que recebeu${visao && visao.data ? ` (enviada em ${visao.data})` : ""}.</span><button class="bt" id="volta">Voltar ao que foi enviado</button>`;
-  if ($("#volta")) $("#volta").onclick = aplicarHash;
+  if ($("#volta")) $("#volta").onclick = () => aplicarHash(null, true);
   // controles do mapa (dentro do mapa): ano, lente e selos do top 3
   const todosAnos = [...new Set(L.map((x) => x.ano))].sort((a, b) => b - a);
   $("#mctl").innerHTML = `<b>Ano</b>${todosAnos.map((a) => `<button class="tg v${F.ano.has(a) ? " on" : ""}" data-ano="${a}">${a} <i>${tirandoSet("ano", () => filtrar().filter((x) => x.ano === a).length)}</i></button>`).join("")}<span class="sep"></span>
@@ -320,6 +329,7 @@ function desenhar() { const R = filtrar();
     ${E.has("rpv") ? `<div><b>${v26 ? brl(tot / v26) : "—"}</b><span>R$ × voto 2026</span></div>` : ""}`;
   $("#res").style.setProperty("--nc", E.has("rpv") ? 4 : 3);
   pintar(); ranking(); top3(); comparacao(); cidades(); relacao(R); barraTodos();
+  telaGuarda();
   $("#rod").textContent = `Valores indicados pelo gabinete; "pago ou executado" segue a situação registrada. Suprimidas ficam fora das somas. Votos: TSE 2026. Top 3, comparação e fotos: soma das emendas de cada deputado no município (LOA 2027: parecer da CFT; 2023-2026: Portal da Transparência SC, emendas ativas; bancadas ficam fora das fotos e da comparação).`;
 }
 const temFiltro = () => F.ori.size || F.fun.size || F.mod.size || F.st.size || F.reg.size || F.lid.size || F.mun != null || F.q;
