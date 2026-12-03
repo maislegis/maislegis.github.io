@@ -169,6 +169,10 @@
     [
       "02/12/2026",
       "O sistema passa a se chamar +LEGIS (logo marca/maislegis.svg). Processo legislativo ganha o bloco Pushing (reservado); selo 'Autoria' substitui 'Do gabinete'."
+    ],
+    [
+      "03/12/2026",
+      "Transparência SC (Controle de Recursos) ganha o bloco 'Emendas da LOA 2027', que aparece com Ano = 2027 e traz as 3.237 emendas do parecer da CFT de todos os deputados, com filtros, barras por região/área e relatório impresso; dados estáticos em dados/painel (sem banco)."
     ]
   ],
   "paginas": [
@@ -708,7 +712,18 @@
                   "status": "pronto",
                   "arquivo": "painel/gabinete.js",
                   "ancora": "Transparência SC",
-                  "quem": "cadastrado"
+                  "quem": "cadastrado",
+                  "blocos": [
+                    {
+                      "nome": "Emendas da LOA 2027 (parecer da CFT)",
+                      "status": "pronto",
+                      "arquivo": "painel/gabinete-loa.js",
+                      "ancora": "Emendas da LOA 2027",
+                      "quem": "cadastrado",
+                      "dados": "dados/painel/loa-2027-emendas.json (gerado por ferramentas/loa/parecer-emendas.py a partir do PDF do parecer)",
+                      "nota": "Aparece só quando o Ano escolhido é 2027. As 3.237 emendas impositivas aprovadas no parecer da CFT à LOA 2027 (PL 0633/2026, Anexo I), de todos os deputados. Filtros: deputado autor, região, município, área, órgão e busca; barras por região e por área; relatório impresso do recorte. Só consulta: valores aprovados, sem andamento de execução."
+                    }
+                  ]
                 },
                 {
                   "nome": "Outros deputados",
