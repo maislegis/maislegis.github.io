@@ -237,6 +237,10 @@
     [
       "03/12/2026",
       "Recursos compartilhado, Controles da lista: Filtrar volta a mostrar os itens direto (sem Abrir/Fechar filtros), com o município como etiqueta 'Cidade ✕' no fim; a busca vira uma lupa na barra acima dos títulos, à esquerda do Enviar; nova borracha ao lado do Enviar apaga filtros, município e busca (o ano fica) e substitui o 'Limpar filtros'."
+    ],
+    [
+      "03/12/2026",
+      "Recursos compartilhado: cada destinatário mantém os seus próprios filtros e a sua tela, guardados no navegador dele (por link e por visão enviada), independente dos outros; 'Voltar ao que foi enviado' descarta o que ele salvou."
     ]
   ],
   "paginas": [
@@ -787,7 +791,7 @@
                   "arquivo": "painel/gabinete-link.js",
                   "ancora": "linkAbrir",
                   "dados": "banco: gab_rec_links (migração 140)",
-                  "nota": "Só o gestor (Responsável) ou o administrador gera. Janela com recorte (ano, origem, função, instrumento, região, líder), etiquetas (Ranking, Top 3, Coluna Líder, Selos do top 3), lente (Recursos, R$ × voto 2026, R$ × voto 2022/26), escolha 'o link leva todos / só o recorte', lista de links com acessos, copiar, abrir, desativar e reativar. Abre a página 'Recursos compartilhado'. ATUALIZAÇÃO 03/12/2026: o modal do botão Link ganhou as etiquetas Comparação, R$ × voto e 'Quem mais destinou no mapa (≥ R$ 1 mi)'. Também a etiqueta 'Cidades' (desmarcada por padrão)."
+                  "nota": "Só o gestor (Responsável) ou o administrador gera. Janela com recorte (ano, origem, função, instrumento, região, líder), etiquetas (Ranking, Top 3, Coluna Líder, Selos do top 3), lente (Recursos, R$ × voto 2026, R$ × voto 2022/26), escolha 'o link leva todos / só o recorte', lista de links com acessos, copiar, abrir, desativar e reativar. Abre a página 'Recursos compartilhado'. ATUALIZAÇÃO 03/12/2026: o modal do botão Link ganhou as etiquetas Comparação, R$ × voto e 'Quem mais destinou no mapa (≥ R$ 1 mi)'. Também a etiqueta 'Cidades' (desmarcada por padrão). ATUALIZAÇÃO 03/12/2026 (noite): no topo da janela, quadro 'Montar direto no link' com o botão 'Gerar e abrir' (gera um link com todos os recursos do gabinete e abre numa aba nova, onde o gestor monta a tela e usa Enviar). A janela estava ilegível no tema escuro (estilo colidia com outro do Gabinete); agora tem estilos próprios."
                 },
                 {
                   "nome": "Analítico (antes 'Cotas'; renomeado em 02/12/2026 — as cotas são um dos itens: valores, distribuição regional e outras análises)",
@@ -1032,7 +1036,7 @@
       "arquivo": "painel/recursos.html",
       "ancora": "rec_link_abrir",
       "dados": "banco: gab_rec_links; função rec_link_abrir (migração 140); retrato do dia, sem atualização ao vivo; o retrato leva também dados.comp (todas as emendas de todos os deputados por município e ano, cerca de 120 KB; link perto de 200 KB, ~30 KB comprimido); fotos em dados/fotos e tabela dados/painel/deputados-emendas.json (gerada por prototipos/link-recursos/ferr/comp.py)",
-      "nota": "Fora do menu, como a Pauta compartilhada. Abre SEM LOGIN com o link gerado em Gabinete › Administrativo › Controle de Recursos › Link. Não mostra status interno, processo, observações nem contatos. Títulos no padrão do relator da pauta: abrem e fecham, alça à direita para reordenar, estado salvo no navegador; a Relação abre por padrão. ATUALIZAÇÃO 03/12/2026 (tarde): acima dos títulos, à direita (como na pauta), ficam Enviar (link da tela como está, #v=...), Imprimir (imprime o que está marcado, com uma linha do recorte) e a pílula abrir/fechar todos; a alça dos títulos fica na ponta direita, sem a setinha. O aviso verde 'Visão enviada' só aparece quando quem recebeu muda a tela ('Você mudou a tela que recebeu · Voltar ao que foi enviado'). Todos os itens ligam e desligam, inclusive a lente. ATUALIZAÇÃO 03/12/2026 (noite): novo bloco Cidades; a página pública é montada a partir do protótipo por prototipos/link-recursos/ferr/montar_publica.py. No protótipo as fotos vão embutidas (fotos.json), porque a página do Claude não carrega imagem de arquivo; no site seguem vindo de dados/fotos.",
+      "nota": "Fora do menu, como a Pauta compartilhada. Abre SEM LOGIN com o link gerado em Gabinete › Administrativo › Controle de Recursos › Link. Não mostra status interno, processo, observações nem contatos. Títulos no padrão do relator da pauta: abrem e fecham, alça à direita para reordenar, estado salvo no navegador; a Relação abre por padrão. ATUALIZAÇÃO 03/12/2026 (tarde): acima dos títulos, à direita (como na pauta), ficam Enviar (link da tela como está, #v=...), Imprimir (imprime o que está marcado, com uma linha do recorte) e a pílula abrir/fechar todos; a alça dos títulos fica na ponta direita, sem a setinha. O aviso verde 'Visão enviada' só aparece quando quem recebeu muda a tela ('Você mudou a tela que recebeu · Voltar ao que foi enviado'). Todos os itens ligam e desligam, inclusive a lente. ATUALIZAÇÃO 03/12/2026 (noite): novo bloco Cidades; a página pública é montada a partir do protótipo por prototipos/link-recursos/ferr/montar_publica.py. No protótipo as fotos vão embutidas (fotos.json), porque a página do Claude não carrega imagem de arquivo; no site seguem vindo de dados/fotos. ATUALIZAÇÃO 03/12/2026 (noite): cada pessoa guarda a própria tela NO NAVEGADOR DELA (por link e por visão enviada) e ela volta ao reabrir; duas pessoas com o mesmo link mexem cada uma na sua cópia, sem afetar a outra; 'Voltar ao que foi enviado' descarta o que a pessoa salvou.",
       "filhos": [
         {
           "nome": "Mapa de SC dinâmico",
