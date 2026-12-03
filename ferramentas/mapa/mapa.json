@@ -217,6 +217,14 @@
     [
       "03/12/2026",
       "Em 2027 a cota é igual para todos; na Comparação a posição vira 'cota igual'."
+    ],
+    [
+      "03/12/2026",
+      "Link de Recursos: o bloco Cidades inclui bancadas como autoras."
+    ],
+    [
+      "03/12/2026",
+      "Cidades: a função de 2023-2026 é deduzida do objeto (o portal não traz); em 2027 o instrumento fica '—' (o parecer não traz)."
     ]
   ],
   "paginas": [
@@ -1073,5 +1081,5 @@
       ]
     }
   ],
-  "prototipos": "Protótipos e versões de teste ficam em prototipos/ (fora do caminho, não vão para o ar como página do menu). Decidido: prototipos/cota-visual/ (formas de exibir as cotas) teve a opção J aplicada em 24/11/2026 e, em 25/11/2026, decidido P7 · paleta Nórdica no lugar dela. Em 03/12/2026: prototipos/link-recursos/ (protótipo do link público de Recursos) aprovado e aplicado."
+  "prototipos": "Protótipos e versões de teste ficam em prototipos/ (fora do caminho, não vão para o ar como página do menu). Decidido: prototipos/cota-visual/ (formas de exibir as cotas) teve a opção J aplicada em 24/11/2026 e, em 25/11/2026, decidido P7 · paleta Nórdica no lugar dela. Em 03/12/2026: prototipos/link-recursos/ (protótipo do link público de Recursos) aprovado e aplicado. A página pública é montada a partir do protótipo por prototipos/link-recursos/ferr/montar_publica.py."
 }
