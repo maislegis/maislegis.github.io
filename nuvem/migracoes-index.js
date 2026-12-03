@@ -2951,5 +2951,40 @@ const MIGRACOES_INDEX = [
     "gab_admin_incluir"
    ]
   ]
+ },
+ {
+  "num": 140,
+  "arquivo": "migracao-140-gabinete-link-recursos.sql",
+  "descricao": "Migração 140 (03/12/2026): Controle de Recursos › Link. Pedido e protótipo aprovados pelo usuário em 03/12/202",
+  "objetos": [
+   [
+    "table",
+    "gab_rec_links"
+   ],
+   [
+    "index",
+    "gab_rec_links_parl"
+   ],
+   [
+    "policy",
+    "gab_rec_links_ver"
+   ],
+   [
+    "policy",
+    "gab_rec_links_criar"
+   ],
+   [
+    "policy",
+    "gab_rec_links_mudar"
+   ],
+   [
+    "policy",
+    "gab_rec_links_apagar"
+   ],
+   [
+    "function",
+    "rec_link_abrir"
+   ]
+  ]
  }
 ];

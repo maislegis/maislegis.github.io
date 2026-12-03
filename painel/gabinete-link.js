@@ -1,0 +1,86 @@
+// Gabinete › Controle de Recursos › Link (03/12/2026, migração 140; protótipo aprovado em prototipos/link-recursos). O gestor do
+// gabinete (Responsável) ou o administrador escolhe o recorte (anos, origem, função, instrumento, região, líder) e as etiquetas
+// (Ranking, Top 3, Coluna Líder, Selos do top 3, lente do mapa) e gera um endereço público SEM LOGIN (painel/recursos.html?c=),
+// no esquema da pauta online. O link guarda um RETRATO do dia: as linhas do Controle sem campos internos (status vira a etapa
+// pública, sem processo, observações e contatos; do contato só o nome do líder) e o top 3 de cada ano. Lista os links do
+// gabinete com acessos, copiar, abrir e desativar. Usa os globais de gabinete.js (MEU, PARL, BASE, TODAS, S, ADM, PAPEL, lerTodas,
+// casaDep, sigla, etapasStatus, instrSig, objAtual, contato, norm, esc, modal) e de gabinete-loa.js (LOA, loaCarregar, loaN).
+const LK_FUN = [["Saúde", /sa[uú]de/i], ["Educação", /educa/i], ["FUNDAM", /fundam/i], ["Infraestrutura", /infra|mobil/i], ["Agricultura", /agric/i], ["Segurança", /segur/i], ["Social", /social|assist/i]];
+const LK_ORI = { "EI-AN": "Emenda impositiva (LOA)", "EI-EX": "Excesso de receita", "EI-0,55": "Adicional 0,55%", "EI-BC": "Bancada regional", CS: "Convênio simplificado", CONV: "Convênio", OUT: "Outros" };
+const LK_INSTR = { TE: "Transferência especial", CO: "Convênio", CS: "Convênio simplificado", ED: "Execução direta" };
+const lkOri = (o) => { const s = sigla(o) || ""; return s.startsWith("EI") ? s.replace(" - ", "-") : s === "CS" || s === "CONV" ? s : "OUT"; };
+const lkFun = (f) => (LK_FUN.find((x) => x[1].test(f || "")) || [f || "Outra"])[0];
+const lkGere = () => typeof PAPEL !== "undefined" && PAPEL === "responsavel";
+
+// retrato: linhas do Controle do gabinete aberto + top 3 de cada ano (LOA 2027 pelo parecer; 2023-2026 pelo Portal)
+async function lkRetrato() {
+  await lerTodas(); const ix = {}; BASE.mun.forEach((m, i) => { ix[norm(m.n)] = i; });
+  let PAR = null, nomeDep = null;
+  if (typeof loaCarregar === "function") { await loaCarregar(); if (LOA.L) { PAR = LOA.L; const m = PAR.find((x) => loaN(x.dep) === loaN(PARL.u)); nomeDep = m ? m.dep : null; } }
+  const usados = new Set(), sim = (a, b) => { const A = new Set(norm(a).split(/\W+/)); return norm(b).split(/\W+/).filter((t) => t.length > 3 && A.has(t)).length; };
+  const r = MEU.map((x) => { const mi = ix[norm(x.municipio || "")] ?? -1; let n = /^\d+$/.test(String(x.numero || "")) ? +x.numero : null;
+    if (n == null && +x.ano === 2027 && PAR && nomeDep) { const c = PAR.filter((p) => p.dep === nomeDep && !usados.has(p.n) && Math.abs(p.v - (+x.valor || 0)) < 1 && (mi < 0 ? !p.assoc : norm(p.mun) === norm(x.municipio)));
+      const b = c.sort((a, z) => sim(z.obj, x.objeto) - sim(a.obj, x.objeto))[0]; if (b) { n = b.n; usados.add(b.n); } }
+    const st = etapasStatus(x.status_manual).t, md = instrSig(x.modalidade);
+    const lid = [...new Set([...contato(x, "lider").map((c) => c.nome), ...(x.lideranca ? [x.lideranca] : [])].filter(Boolean).map((s) => String(s).trim()))].join(", ");
+    return [+x.ano || 0, n, mi, objAtual(x).replace(/\s+/g, " ").trim(), x.funcao || "", LK_INSTR[md] ? md : "", Math.round((+x.valor || 0) * 100) / 100, lkOri(x.origem), st === "—" ? "Indicada" : st, String(x.beneficiario || "").slice(0, 80), lid]; });
+  const top = {}, rank = (lin, eu) => { const M = new Map(); lin.forEach(([dep, mi, v]) => { if (mi == null || mi < 0) return; const m = M.get(mi) || new Map(); m.set(dep, (m.get(dep) || 0) + v); M.set(mi, m); });
+    const o = {}; M.forEach((m, mi) => { const A = [...m].sort((a, b) => b[1] - a[1]), p = A.findIndex((a) => eu(a[0])); if (p >= 0 && p < 3) o[mi] = [p + 1, Math.round(A.reduce((s, a) => s + a[1], 0)), A.length, A.slice(0, 3).map((a) => [a[0], Math.round(a[1])])]; }); return o; };
+  const meus = casaDep(PARL);
+  [2023, 2024, 2025, 2026].forEach((a) => { top[a] = rank((TODAS || []).filter((e) => e.ano === a).map((e) => [e.dep, e.mi, e.v || 0]), (d) => meus.has(d)); });
+  if (PAR && nomeDep) top[2027] = rank(PAR.filter((p) => p.assoc).map((p) => [p.dep, ix[norm(p.mun)], p.v]), (d) => d === nomeDep);
+  return { dep: { u: PARL.u, p: PARL.p, n: PARL.n }, r, top };
+}
+
+async function lkLista() { const { data, error } = await supabaseClient.from("gab_rec_links").select("id,token,titulo,ativo,acessos,ult_acesso,criado_em").eq("parlamentar", PARL.n).order("criado_em", { ascending: false }).limit(60);
+  if (error) throw error; return data || []; }
+const lkUrl = (t) => location.origin + location.pathname.replace(/[^/]*$/, "") + "recursos.html?c=" + t;
+const lkData = (s) => s ? new Date(s).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }).replace(",", " às") : "";
+
+async function linkAbrir() {
+  const anos = [...new Set(MEU.map((x) => +x.ano).filter(Boolean))].sort((a, b) => b - a);
+  const tem = (f) => (v) => MEU.some((x) => f(x) === v);
+  const regs = [...new Set(MEU.map((x) => { const m = BASE.mun.find((b) => norm(b.n) === norm(x.municipio || "")); return m ? m.assoc || "" : "Estado"; }).filter(Boolean))].sort((a, b) => (a === "Estado") - (b === "Estado") || a.localeCompare(b));
+  const lids = [...new Set(MEU.flatMap((x) => contato(x, "lider").map((c) => String(c.nome || "").trim())).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const G = [["ano", "Ano", anos.map(String), (v) => v], ["ori", "Origem", Object.keys(LK_ORI).filter(tem((x) => lkOri(x.origem))), (v) => LK_ORI[v]],
+    ["fun", "Função", LK_FUN.map((f) => f[0]).filter(tem((x) => lkFun(x.funcao))), (v) => v], ["mod", "Instrumento", Object.keys(LK_INSTR).filter(tem((x) => instrSig(x.modalidade))), (v) => LK_INSTR[v]],
+    ["reg", "Região", regs, (v) => v], ["lid", "Líder", lids, (v) => v]];
+  const ini = { ano: S.ano ? [String(S.ano)] : (anos[0] ? [String(anos[0])] : []), ori: ["EI-AN"] };
+  const chips = (k, vals, rot) => vals.map((v) => `<label class="lkc"><input type="checkbox" data-lk="${k}" value="${esc(v)}"${(ini[k] || []).includes(v) ? " checked" : ""}><span>${esc(rot(v))}</span></label>`).join("");
+  const ET = [["ranking", "Ranking", 1], ["top3", "Top 3", 1], ["lider", "Coluna Líder", 0], ["selos", "Selos do top 3 no mapa", 1]];
+  modal(`<div class="mh"><div><div class="olho">Controle de Recursos</div><h3>Link do Controle</h3></div><button class="x" data-fecha>×</button></div>
+    <div class="lkbox"><p class="lkd">Quem recebe o link abre sem login, já no recorte e nas etiquetas marcados aqui, e pode explorar à vontade. O link guarda os números de hoje (não muda sozinho). Não vão: status interno, processo, observações e contatos; do líder, só o nome.</p>
+      <label class="lkt"><span>Título</span><input id="lkTit" maxlength="120" value="${esc(ini.ano.length === 1 ? `Emendas de ${ini.ano[0]} · Dep. ${PARL.u}` : `Recursos do mandato · Dep. ${PARL.u}`)}"></label>
+      <div class="lkg"><b>Recorte</b>${G.map(([k, t, vals, rot]) => vals.length ? `<div class="lkl"><em>${t}</em><div>${chips(k, vals, rot)}</div></div>` : "").join("")}</div>
+      <div class="lkg"><b>Etiquetas</b><div class="lkl"><em>Mostrar</em><div>${ET.map(([k, t, on]) => `<label class="lkc"><input type="checkbox" data-et="${k}"${on ? " checked" : ""}><span>${t}</span></label>`).join("")}</div></div>
+        <div class="lkl"><em>Lente do mapa</em><div>${[["v", "Recursos"], ["v26", "R$ × voto 2026"], ["var", "R$ × voto 2022/26"]].map(([k, t], i) => `<label class="lkc"><input type="radio" name="lkLen" value="${k}"${i ? "" : " checked"}><span>${t}</span></label>`).join("")}</div></div>
+        <div class="lkl"><em>O link leva</em><div><label class="lkc"><input type="radio" name="lkAlc" value="todos" checked><span>Todos os recursos do gabinete, abrindo no recorte</span></label><label class="lkc"><input type="radio" name="lkAlc" value="recorte"><span>Só o recorte</span></label></div></div></div>
+      <div class="lkg"><b>Links já gerados</b><div id="lkLs"><p class="lkd">Carregando…</p></div></div></div>
+    <div class="mrod"><span class="av" id="lkMsg"></span><button class="btn sec" data-fecha>Fechar</button><button class="btn" id="lkGo">Gerar link</button></div>`, (m) => {
+    const msg = (t) => { m.querySelector("#lkMsg").innerHTML = t; };
+    const pinta = async () => { const box = m.querySelector("#lkLs"); try { const L = await lkLista();
+        box.innerHTML = L.length ? L.map((x) => `<div class="lki${x.ativo ? "" : " off"}"><div><b>${esc(x.titulo)}</b><small>${lkData(x.criado_em)} · ${x.acessos} acesso${x.acessos === 1 ? "" : "s"}${x.ult_acesso ? " · último " + lkData(x.ult_acesso) : ""}${x.ativo ? "" : " · desativado"}</small></div>
+          ${x.ativo ? `<button class="btn sec" data-cp="${esc(x.token)}">Copiar</button><a class="btn sec" href="${esc(lkUrl(x.token))}" target="_blank" rel="noopener">Abrir</a>${lkGere() ? `<button class="btn sec" data-off="${x.id}">Desativar</button>` : ""}` : (lkGere() ? `<button class="btn sec" data-on="${x.id}">Reativar</button>` : "")}</div>`).join("") : `<p class="lkd">Nenhum link gerado ainda.</p>`; }
+      catch (e) { box.innerHTML = `<p class="lkd">Não foi possível ler os links: ${esc(e.message || e)}</p>`; } };
+    pinta();
+    m.querySelector("#lkLs").onclick = async (e) => { const cp = e.target.closest("[data-cp]"), of = e.target.closest("[data-off]"), on = e.target.closest("[data-on]");
+      if (cp) { const u = lkUrl(cp.dataset.cp); try { await navigator.clipboard.writeText(u); msg("Link copiado."); } catch (_) { msg(`Copie: <input value="${esc(u)}" style="width:260px" onclick="this.select()">`); } return; }
+      if (of || on) { const { error } = await supabaseClient.from("gab_rec_links").update({ ativo: !!on }).eq("id", (of || on).dataset[of ? "off" : "on"]); if (error) { msg("Não foi possível: " + esc(error.message)); return; } msg(on ? "Link reativado." : "Link desativado: quem abrir verá que ele não existe mais."); pinta(); } };
+    m.querySelector("#lkGo").onclick = async (e) => { if (!lkGere()) { msg("Só o gestor do gabinete (Responsável) gera links."); return; }
+      const b = e.target; b.disabled = true; msg("Montando o retrato…");
+      try { const f = {}; m.querySelectorAll("[data-lk]:checked").forEach((i) => { const k = i.dataset.lk; (f[k] = f[k] || []).push(k === "ano" ? +i.value : i.value); });
+        const e2 = [...m.querySelectorAll("[data-et]:checked")].map((i) => i.dataset.et), lente = m.querySelector("[name=lkLen]:checked").value, alc = m.querySelector("[name=lkAlc]:checked").value;
+        const dados = await lkRetrato();
+        if (alc === "recorte") { const ok = (x) => (!f.ano || f.ano.includes(x[0])) && (!f.ori || f.ori.includes(x[7])) && (!f.fun || f.fun.includes(lkFun(x[4]))) && (!f.mod || f.mod.includes(x[5]))
+            && (!f.reg || f.reg.includes(x[2] >= 0 ? BASE.mun[x[2]].assoc || "" : "Estado")) && (!f.lid || x[10].split(",").map((s) => s.trim()).some((l) => f.lid.includes(l)));
+          dados.r = dados.r.filter(ok); }
+        if (!dados.r.length) throw new Error("o recorte não tem nenhum recurso");
+        const titulo = m.querySelector("#lkTit").value.trim() || "Recursos do mandato";
+        const { data, error } = await supabaseClient.from("gab_rec_links").insert({ parlamentar: PARL.n, gabinete: PARL.u, titulo, config: { f, e: e2, lente }, dados }).select("token").single();
+        if (error) throw error; const u = lkUrl(data.token);
+        try { await navigator.clipboard.writeText(u); } catch (_) {}
+        msg(`Link gerado e copiado: <a href="${esc(u)}" target="_blank" rel="noopener">abrir</a>`); pinta(); }
+      catch (er) { msg("Não foi possível gerar: " + esc(er.message || er)); }
+      b.disabled = false; };
+  });
+}

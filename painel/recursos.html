@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Recursos do mandato · +LEGIS</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+<style>
+/* Layout: o mesmo papel da pauta online (folha clara centralizada, régua dupla, etiquetas cinza e verde +LEGIS), com o
+   mapa de SC no alto, as etiquetas que o gabinete deixou marcadas ao gerar o link e, abaixo, números, ranking e a relação.
+   Um visual só (claro), como a pauta: documento para ser lido fora do sistema. */
+:root{
+  --fundo:#E9ECEE; --papel:#FFFFFF; --tinta:#111417; --sec:#3F454B; --ter:#6B7178; --linha:#DCDFE2; --suave:#F3F5F6; --regua:#A9AEB3;
+  --verde:#1FA83A; --verdec:#E6F5EA; --chip:#E4E7E9; --escuro:#3F454B; --ouro:#E2B43F; --prata:#C9CED2; --bronze:#D7A273;
+  --m0:#D5DADE; --a1:#CFEFFA; --a2:#A6DDF5; --a3:#7CC4EE; --a4:#559FE3; --a5:#3A7AD6; --a6:#2A57C0; --a7:#1E3A9C;
+  --r1:#EEE6FB; --r2:#DACCF6; --r3:#C0ABEE; --r4:#A288E2; --r5:#8467D2; --r6:#6849BB; --r7:#4D3399;
+  --d1:#1E7A3C; --d2:#3FA35D; --d3:#A8D8B5; --d4:#E4E7E9; --d5:#F2C2B3; --d6:#E07A5F; --d7:#B23A2A;
+  --f:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--fundo);color:var(--tinta);font-family:var(--f);font-size:14px;line-height:1.45;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 40px}
+.folha{max-width:1000px;margin:0 auto;background:var(--papel);border-radius:6px;box-shadow:0 8px 30px rgba(0,0,0,.08);padding:26px clamp(16px,4vw,36px) 30px}
+.cab{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.wm{font-size:22px;font-weight:800;line-height:1;letter-spacing:-.01em}.wm span{color:var(--verde)}
+.wms{font-size:9px;font-weight:800;letter-spacing:.2em;color:var(--ter);text-transform:uppercase;margin-top:5px}
+.meta{text-align:right;font-size:11.5px;color:var(--sec);line-height:1.5}
+.regra{margin:12px 0 16px;height:2px;background:var(--regua);position:relative}.regra::after{content:"";position:absolute;left:0;right:0;top:4px;height:1px;background:#D3D6D8}
+.tit{font-size:clamp(20px,3vw,26px);font-weight:800;letter-spacing:-.01em;margin:0;text-wrap:balance}
+.sub{font-size:12.5px;color:var(--sec);margin:3px 0 12px;max-width:70ch}
+.mapa{position:relative;background:var(--papel);border:1px solid var(--linha);border-radius:10px;padding:10px 12px 10px}
+.mapa svg{width:100%;height:auto;display:block}
+.mapa path{stroke:#FFFFFF;stroke-width:.7;cursor:pointer}
+.mapa path:hover{stroke:var(--tinta);stroke-width:1}
+.mapa path.sel{stroke:var(--tinta);stroke-width:1.8}
+.mapa text{font:700 8.5px var(--f);fill:var(--tinta);paint-order:stroke;stroke:#fff;stroke-width:2.5px;pointer-events:none}
+.mbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.mbar b{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--ter)}
+.leg{display:flex;align-items:center;gap:3px;font-size:10.5px;color:var(--ter);margin-top:4px;flex-wrap:wrap}.leg i{width:18px;height:8px;border-radius:2px}.leg span{margin:0 4px}
+.leg .pos{margin-left:auto}
+.tip{position:absolute;pointer-events:none;background:var(--tinta);color:#fff;font-size:12px;padding:7px 9px;border-radius:7px;max-width:250px;line-height:1.4;z-index:5}.tip b{display:block}
+.etq{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:14px 0 4px}
+.etq > em{font-style:normal;font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--ter);margin-right:4px}
+.tg{font:700 11.5px var(--f);border:0;border-radius:4px;padding:5px 9px;cursor:pointer;background:var(--chip);color:var(--sec);letter-spacing:.02em;display:inline-flex;align-items:center;gap:5px}
+.tg.on{background:var(--escuro);color:#fff}.tg.v.on{background:var(--verde)}
+.tg i{font-style:normal;font-weight:500;opacity:.7;font-variant-numeric:tabular-nums}
+.tg svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.tg:focus-visible,.bt:focus-visible{outline:2px solid var(--verde);outline-offset:2px}
+.fil{display:grid;gap:7px;margin:10px 0 14px;padding:10px 12px;border:1px solid var(--linha);border-radius:8px}
+.fl{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.fl > span{font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--ter);width:84px;flex:none}
+select,input[type=search]{font:500 12.5px var(--f);background:#fff;color:var(--tinta);border:1px solid var(--linha);border-radius:6px;padding:5px 8px;min-width:0}
+input[type=search]{flex:1 1 200px}
+.bt{font:600 12px var(--f);border-radius:999px;padding:6px 13px;cursor:pointer;border:1px solid var(--linha);background:#fff;color:var(--tinta)}
+.visao{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:8px 12px;border-radius:6px;background:var(--verdec);border-left:3px solid var(--verde);font-size:12.5px}
+.visao .bt{margin-left:auto}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin:0 0 16px}
+.res div{border:1px solid var(--linha);border-radius:6px;padding:6px 9px;background:var(--suave);min-width:0}
+.res b{display:block;font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.res span{font-size:8.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ter)}
+.sec{font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--ter);margin:18px 0 8px;padding-bottom:4px;border-bottom:1.5px solid var(--regua);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sec .tg{margin-left:auto}.sec .tg + .tg{margin-left:0}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{font-size:8.5px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:var(--ter);text-align:left;padding:6px;border-bottom:1.5px solid var(--regua);white-space:nowrap;cursor:pointer}
+td{padding:7px 6px;border-bottom:.5px solid var(--linha);vertical-align:middle}
+td small{display:block;font-size:10px;color:var(--ter);margin-top:1px}
+.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.c{text-align:center}
+.bar{display:inline-block;width:80px;height:6px;background:#EEF0F1;border-radius:3px;overflow:hidden;vertical-align:middle}.bar i{display:block;height:100%;background:#3FB25D}
+.pz{display:inline-grid;place-items:center;min-width:26px;height:19px;border-radius:999px;font-weight:800;font-size:10px;background:var(--chip);padding:0 6px}
+.pz.p1{background:var(--ouro)}.pz.p2{background:var(--prata)}.pz.p3{background:var(--bronze)}
+tr.hit td{cursor:pointer}tr.hit:hover td{background:var(--suave)}tr.on td{background:var(--verdec)}
+.rel{min-width:780px}
+.rel .n{color:var(--ter);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rel .mu{font-weight:700;white-space:nowrap}.rel .ob{color:var(--sec);min-width:230px}
+.eia{display:inline-grid;grid-template-columns:auto auto;border-radius:4px;overflow:hidden;font-size:10px;font-weight:700;line-height:1}
+.eia b{background:var(--escuro);color:#fff;padding:4px 6px}.eia span{background:var(--chip);color:var(--sec);padding:4px 6px}.eia.cv b{background:#C6A12A;color:#111}
+.fi{display:inline-flex;flex-direction:column;align-items:center;gap:1px}.fi svg{width:15px;height:15px;fill:none;stroke:var(--tinta);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+.fi em{font-style:normal;font-size:7.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ter)}
+.vp{display:inline-block;background:var(--suave);border-radius:5px;padding:3px 7px;font-weight:600}
+.st{font-size:10px;font-weight:800;letter-spacing:.04em;border-radius:3px;padding:2px 6px;white-space:nowrap;background:var(--chip);color:var(--sec)}
+.st.pg{background:#DDF3E1;color:#157A2B}.st.an{background:#E3EEFB;color:#2457A6}.st.vf{background:#FBE4DF;color:#B2361E}.st.su{text-decoration:line-through}
+.rg{margin-top:2px}
+.rg > button{all:unset;cursor:pointer;display:flex;align-items:baseline;gap:9px;width:100%;padding:9px 2px;border-bottom:1px solid var(--linha);font-weight:800;font-size:13px}
+.rg > button:focus-visible{outline:2px solid var(--verde)}
+.rg > button::before{content:"+";display:inline-grid;place-items:center;width:17px;height:17px;border-radius:4px;background:var(--chip);font-size:12px;color:var(--sec)}
+.rg.ab > button::before{content:"−"}
+.rg > button small{margin-left:auto;font-weight:500;font-size:11.5px;color:var(--ter);font-variant-numeric:tabular-nums}
+.vazio{padding:24px;text-align:center;color:var(--ter)}
+.pagfoot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:10px;color:#8A9095;border-top:.5px solid var(--linha);margin-top:20px;padding-top:7px}
+@media (max-width:760px){.res{grid-template-columns:repeat(3,minmax(0,1fr))}.res b{font-size:14px}.fl > span{width:100%}.meta{text-align:left}}
+
+.mctl{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.mctl > b,.lctl h2 small,.grp > b{font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--ter)}
+.mctl .sep{width:1px;height:18px;background:var(--linha);margin:0 4px}
+.mctl .dica{margin-left:auto;font-size:11px;color:var(--ter)}
+.lctl{margin:14px 0;padding:12px 14px;border:1px solid var(--linha);border-radius:10px;background:var(--suave)}
+.lctl h2{font-size:13px;font-weight:800;margin:0 0 8px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.lctl h2 small{letter-spacing:.06em;text-transform:none;font-weight:500;font-size:11.5px}
+.grp{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+.grp > b{width:66px;flex:none}
+.acc{font:700 12px var(--f);border:1px solid var(--linha);border-radius:6px;padding:6px 10px;cursor:pointer;background:var(--papel);color:var(--tinta);display:inline-flex;align-items:center;gap:6px}
+.acc::after{content:"▾";font-size:10px;color:var(--ter);transition:transform .15s}.acc.ab::after{transform:rotate(180deg)}
+.acc em{font-style:normal;background:var(--verde);color:#fff;border-radius:999px;font-size:10px;padding:1px 6px}
+.accp{display:flex;flex-wrap:wrap;gap:6px;padding:10px;margin:0 0 8px;border:1px solid var(--linha);border-radius:8px;background:var(--papel)}
+.busca{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+@media (max-width:760px){.grp > b{width:100%}.mctl .dica{margin-left:0}}
+@media (prefers-reduced-motion:reduce){.acc::after{transition:none}}
+#blocos{display:flex;flex-direction:column;margin-top:6px}
+.bk[hidden]{display:none}
+.grph{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 14px;background:#7A8086;color:#fff;border-radius:8px;padding:8px 10px 8px 14px;margin:22px 0 10px;cursor:pointer}
+.grph:focus-visible{outline:2px solid var(--verde);outline-offset:2px}
+.grph .rl{display:flex;flex-direction:column;gap:3px;min-width:0}
+.grph .rl em{font-style:normal;font-size:8.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#E3E6E8}
+.grph .rl b{font-size:13px;font-weight:800;line-height:1.25;letter-spacing:.02em;text-transform:uppercase}
+.grph small{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:600;color:#EEF0F1;flex-wrap:wrap;justify-content:flex-end}
+.grph small i{font-style:normal;font-size:15px;display:inline-block;transform:rotate(90deg);transition:transform .15s;margin:0 4px 0 2px}
+.bk.fx .grph small i{transform:none}.bk.fx .bkc{display:none}
+.grph .gmv{display:inline-flex;gap:4px;margin-right:6px;flex-wrap:wrap}
+.grph .gmv button{height:24px;border-radius:6px;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);color:#fff;font:700 11px var(--f);cursor:pointer;padding:0 8px}
+.grph .gmv button:hover{background:rgba(255,255,255,.28)}.grph .gmv button.on{background:#fff;color:#3F454B;border-color:#fff}
+.alc{display:inline-grid;place-items:center;width:24px;height:30px;color:rgba(255,255,255,.75);cursor:grab;touch-action:none;border-radius:6px;-webkit-user-select:none;user-select:none}
+.alc:hover{color:#fff;background:rgba(255,255,255,.14)}
+.bk{transition:box-shadow .2s,transform .2s;border-radius:8px}.bk.arrastando{position:relative;z-index:4;box-shadow:0 14px 34px rgba(0,0,0,.2);background:var(--papel);transform:scale(1.01)}
+body.arrastando,body.arrastando *{cursor:grabbing!important;-webkit-user-select:none;user-select:none}
+@media (max-width:760px){.grph{grid-template-columns:minmax(0,1fr)}.grph small{justify-content:flex-start}}
+@media (prefers-reduced-motion:reduce){.grph small i,.bk{transition:none}}
+.vr{font-style:normal}
+</style>
+</head>
+<body>
+
+<article class="folha">
+  <header class="cab"><div><div class="wm" id="wm">+<span>LEGIS</span></div><div class="wms">Gabinete do Deputado Estadual</div></div><div class="meta" id="meta"></div></header>
+  <div class="regra"></div>
+  <h1 class="tit" id="tit">Recursos do mandato</h1>
+  <p class="sub" id="sub"></p>
+  <div class="visao" id="visao" hidden></div>
+
+  <section class="mapa" id="mapa" aria-label="Mapa de Santa Catarina">
+    <div class="mctl" id="mctl"></div>
+    <svg id="svg" role="img" aria-label="Mapa de Santa Catarina com os recursos por município"></svg>
+    <div class="leg" id="leg"></div><div class="tip" id="tip" hidden></div>
+  </section>
+
+  <section class="lctl" id="lctl" aria-label="Controles da lista"></section>
+  <section class="res" id="res" aria-label="Números do recorte"></section>
+  <div id="blocos"><div class="bk" data-bk="rank" id="rank"></div><div class="bk" data-bk="top3" id="top3"></div><div class="bk" data-bk="rel" id="relbk"></div></div>
+  <div class="pagfoot"><span id="rod"></span><span>+LEGIS · link gerado pelo gabinete</span></div>
+</article>
+
+<script>
+// Link do Controle de Recursos (03/12/2026, protótipo aprovado em prototipos/link-recursos). No sistema, ao lado de "Imprimir", o botão "Link" leva o recorte da
+// tela (filtros) e as etiquetas marcadas (ano, região, líder, ranking, top 3, R$ × voto 2026 e 2022) para um endereço público;
+// quem recebe abre esta página sem login, já no recorte enviado, e pode explorar e voltar à visão enviada.
+// Página pública (painel/recursos.html?c=código, migração 140): lê o link por rec_link_abrir, sem login.
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const na = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const brl = (v) => "R$ " + Math.round(v).toLocaleString("pt-BR");
+const mi = (v) => v >= 1e6 ? "R$ " + (v / 1e6).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " mi" : "R$ " + Math.round(v / 1e3).toLocaleString("pt-BR") + " mil";
+const ni = (n) => Math.round(n).toLocaleString("pt-BR");
+const FUN = [["Saúde", /sa[uú]de/i, '<path d="M6 2.5h4v3.5h3.5v4H10v3.5H6V10H2.5V6H6z"/>'], ["Educação", /educa/i, '<path d="M1.5 6L8 3l6.5 3L8 9z M4.5 7.5V11c1 1 2.2 1.5 3.5 1.5s2.5-.5 3.5-1.5V7.5 M14.5 6v3.5"/>'],
+  ["FUNDAM", /fundam/i, '<path d="M2 6.2L8 2.8l6 3.4z M2.5 13.5h11 M3.2 12h9.6 M4 6.8V12 M6.7 6.8V12 M9.3 6.8V12 M12 6.8V12"/>'], ["Infraestrutura", /infra|mobil/i, '<path d="M5 14l1.5-11 M11 14L9.5 3 M8 4v1.5 M8 7.5V9 M8 11v1.5"/>'],
+  ["Agricultura", /agric/i, '<path d="M8 14V7 M8 7c0-2.5 2-4 4.5-4 0 2.5-2 4-4.5 4z M8 9.5C8 7.5 6.5 6 4 6c0 2 1.5 3.5 4 3.5z"/>'], ["Segurança", /segur/i, '<path d="M8 2l5 2v4c0 3-2.2 5-5 6-2.8-1-5-3-5-6V4z"/>'],
+  ["Social", /social|assist/i, '<path d="M8 13.5S2.5 10 2.5 6.3A2.8 2.8 0 0 1 8 5a2.8 2.8 0 0 1 5.5 1.3C13.5 10 8 13.5 8 13.5z"/>']];
+const funDe = (f) => (FUN.find((x) => x[1].test(f || "")) || [f || "Outra"])[0];
+const funIco = (f) => { const x = FUN.find((z) => z[0] === f); return x ? `<svg viewBox="0 0 16 16">${x[2]}</svg>` : ""; };
+const ORI = { "EI-AN": ["EI", "AN", "Emenda impositiva (LOA)"], "EI-EX": ["EI", "EX", "Excesso de receita"], "EI-0,55": ["EI", "0,55", "Adicional 0,55%"], "EI-BC": ["EI", "BC", "Bancada regional"], CS: ["CONV", "CS", "Convênio simplificado"], CONV: ["CONV", "", "Convênio"], OUT: ["OUT", "", "Outros"] };
+const ST_G = (s) => /Pago|Executado/.test(s) ? "Paga" : s === "Suprimida" ? "Suprimida" : s === "Verificar" ? "Verificar" : s === "Indicada" ? "Indicada" : "Em andamento";
+const INSTR = { TE: "Transferência especial", CO: "Convênio", CS: "Convênio simplificado", ED: "Execução direta" };
+const VAR_C = [-.3, -.15, -.05, .05, .15, .3], VRAMP = ["--d1", "--d2", "--d3", "--d4", "--d5", "--d6", "--d7"];
+// variação do R$ × voto de 2022 para 2026 = (recursos ÷ votos 2026) ÷ (recursos ÷ votos 2022) − 1 = votos 2022 ÷ votos 2026 − 1.
+// Negativo (verde) = o mesmo real rendeu mais votos em 2026; positivo (vermelho) = rendeu menos.
+const varDe = (v22, v26) => v22 > 0 && v26 > 0 ? v22 / v26 - 1 : null;
+const varTxt = (x) => x == null ? "—" : `<em class="vr" style="color:var(${x <= -.05 ? "--d1" : x >= .05 ? "--d7" : "--ter"});font-weight:700">${x > 0 ? "+" : ""}${(x * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%</em>`;
+const RAMP = { v: ["--a1", "--a2", "--a3", "--a4", "--a5", "--a6", "--a7"], rpv: ["--r1", "--r2", "--r3", "--r4", "--r5", "--r6", "--r7"] };
+// visões enviadas (no sistema virão do link gerado; aqui, a de exemplo)
+let D, L = [], F, E, acc = null, lente = "v", rkModo = "mun", ord = null, visao = null;
+const novoF = () => ({ ano: new Set(), ori: new Set(), fun: new Set(), mod: new Set(), st: new Set(), reg: new Set(), lid: new Set(), mun: null, q: "" });
+// visão enviada = o que o gabinete marcou ao gerar o link (config: filtros, etiquetas e lente)
+const SB = "https://uxqxhvzeptuedyggwguh.supabase.co", KEY = "sb_publishable_51xruPXb33u2lkXFuw1jjQ_fK4N-wph";
+const TOKEN = new URLSearchParams(location.search).get("c") || "";
+let LK = null;
+function erroLink(t) { document.querySelector(".folha").innerHTML = `<div class="cab"><div><div class="wm">+<span>LEGIS</span></div><div class="wms">Recursos do mandato</div></div></div><div class="regra"></div><div class="vazio" style="padding:60px 10px"><b style="display:block;font-size:16px;color:var(--tinta);margin-bottom:6px">${t}</b>Peça ao gabinete um link novo.</div>`; }
+// mapa: contorno de cada município (sc-base) projetado no plano, igual ao caderno e ao Controle
+function projetar(B) { const C = B.contorno, P = []; C.forEach((a) => a.forEach((r) => r.forEach((p) => P.push(p))));
+  let lo0 = 1e9, lo1 = -1e9, la0 = -1e9, la1 = 1e9; P.forEach(([lo, la]) => { if (lo < lo0) lo0 = lo; if (lo > lo1) lo1 = lo; if (la > la0) la0 = la; if (la < la1) la1 = la; });
+  const K = Math.cos(27.5 * Math.PI / 180), W = 600, Sx = W / ((lo1 - lo0) * K), pj = (lo, la) => [(lo - lo0) * K * Sx, (la0 - la) * Sx];
+  const mun = B.mun.map((m, i) => { const c = pj(m.lon, m.lat); return [m.n, m.assoc || "", C[i].map((r) => "M" + r.map((p) => pj(p[0], p[1]).map((z) => z.toFixed(1)).join(",")).join("L") + "Z").join(""), +c[0].toFixed(1), +c[1].toFixed(1)]; });
+  return { w: W, h: +((la0 - la1) * Sx).toFixed(1), mun }; }
+(async () => {
+  if (!/^[\w-]{10,40}$/.test(TOKEN)) return erroLink("Endereço incompleto.");
+  try {
+    const [lk, B, EST] = await Promise.all([
+      fetch(`${SB}/rest/v1/rpc/rec_link_abrir`, { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_token: TOKEN }) }).then((r) => r.json()),
+      fetch("../dados/painel/sc-base.json").then((r) => r.json()), fetch("../dados/painel/sc-estadual.json").then((r) => r.json())]);
+    if (!lk || !lk.dados) return erroLink("Este link não existe ou foi desativado pelo gabinete.");
+    LK = lk; const c = EST.c.find((x) => x.n === lk.parlamentar) || {}, pr = projetar(B);
+    D = { ...lk.dados, ...pr, v26: c.v || [], v22: c.v22 || [], gerado: String(lk.gerado).slice(0, 10) };
+    document.title = lk.titulo + " · +LEGIS";
+  } catch (e) { return erroLink("Não foi possível carregar este link agora."); }
+  L = D.r.map((r) => ({ ano: r[0], n: r[1], mi: r[2], mun: r[2] >= 0 ? D.mun[r[2]][0] : "Estado", reg: r[2] >= 0 ? (D.mun[r[2]][1] || "—") : "Estado", obj: r[3], fun: funDe(r[4]), mod: r[5], v: r[6], ori: r[7], st: r[8], sg: ST_G(r[8]), ben: r[9],
+    lid: (r[10] || "").split(",").map((s) => s.trim()).filter(Boolean) }));
+  $("#meta").innerHTML = `<b>Deputado ${esc(D.dep.u)}</b> · ${esc(D.dep.p)}<br>Retrato de ${D.gerado.split("-").reverse().join("/")}`;
+  $("#svg").setAttribute("viewBox", `-8 -8 ${D.w + 16} ${D.h + 16}`);
+  $("#svg").innerHTML = `<g id="gm">${D.mun.map((m, i) => `<path d="${m[2]}" data-i="${i}"></path>`).join("")}</g><g id="gl"></g>`;
+  ligar(); aplicarHash();
+})();
+function aplicarHash() { const cf = (LK && LK.config) || {}; visao = { nome: LK.titulo, data: D.gerado.split("-").reverse().join("/") }; F = novoF();
+  Object.entries(cf.f || {}).forEach(([k, v]) => { if (F[k] instanceof Set) F[k] = new Set(v); }); E = new Set(cf.e || ["ranking", "top3", "selos"]); lente = cf.lente || "v"; desenhar(); }
+const tirandoSet = (campo, fn) => { const sv = F[campo]; F[campo] = campo === "st" ? new Set(["Indicada", "Em andamento", "Paga", "Verificar", "Suprimida"]) : new Set(); const r = fn(); F[campo] = sv; return r; };
+const topDe = (x) => x.mi >= 0 && D.top[x.ano] && D.top[x.ano][x.mi];
+function filtrar(semMun) { const q = na(F.q);
+  return L.filter((x) => (!F.ano.size || F.ano.has(x.ano)) && (!F.ori.size || F.ori.has(x.ori)) && (!F.fun.size || F.fun.has(x.fun)) && (!F.mod.size || F.mod.has(x.mod || "—"))
+    && (F.st.size ? F.st.has(x.sg) : x.sg !== "Suprimida") && (!F.reg.size || F.reg.has(x.reg)) && (!F.lid.size || x.lid.some((l) => F.lid.has(l)))
+    && (semMun || F.mun == null || x.mi === F.mun) && (!q || na([x.mun, x.obj, x.n, x.ben, x.reg, x.lid.join(" ")].join(" ")).includes(q))); }
+const conta = (campo, val) => tirandoSet(campo, () => filtrar().filter((x) => campo === "lid" ? x.lid.includes(val) : (campo === "mod" ? (x.mod || "—") : x[campo]) === val).length);
+const vKey = () => "v26";
+
+function desenhar() { const R = filtrar();
+  const anos = [...F.ano].sort(); $("#tit").textContent = visao ? visao.nome : (anos.length === 1 ? `Recursos de ${anos[0]}` : "Recursos do mandato");
+  $("#sub").textContent = `Deputado ${D.dep.u}: emendas, convênios e demais recursos registrados pelo gabinete${anos.length ? " · " + anos.join(", ") : " · 2023 a 2027"}. O mapa e as tabelas acompanham o recorte escolhido.`;
+  const vz = $("#visao"); vz.hidden = !visao; if (visao) vz.innerHTML = `<span>Visão enviada pelo gabinete em ${visao.data}. Mude o que quiser; o botão volta ao que foi enviado.</span><button class="bt" id="volta">Voltar à visão enviada</button>`;
+  if ($("#volta")) $("#volta").onclick = aplicarHash;
+  // controles do mapa (dentro do mapa): ano, lente e selos do top 3
+  const todosAnos = [...new Set(L.map((x) => x.ano))].sort((a, b) => b - a);
+  $("#mctl").innerHTML = `<b>Ano</b>${todosAnos.map((a) => `<button class="tg v${F.ano.has(a) ? " on" : ""}" data-ano="${a}">${a} <i>${tirandoSet("ano", () => filtrar().filter((x) => x.ano === a).length)}</i></button>`).join("")}<span class="sep"></span>
+    <b>Lente</b>${[["v", "Recursos"], ["v26", "R$ × voto 2026"], ["var", "R$ × voto 2022/26"]].map(([k, t]) => `<button class="tg${lente === k ? " on" : ""}" data-lente="${k}">${t}</button>`).join("")}<span class="sep"></span>
+    <button class="tg${E.has("selos") ? " on" : ""}" data-e="selos">Selos do top 3</button><span class="dica">toque num município para filtrar</span>`;
+  // controles da lista (painel separado): o que aparece embaixo e os filtros em sanfona
+  const ch = (campo, vals, rot, ico) => vals.map((v) => `<button class="tg${F[campo].has(v) ? " on" : ""}" data-c="${campo}" data-v="${esc(v)}">${ico ? ico(v) : ""}${esc(rot ? rot(v) : v)} <i>${conta(campo, v)}</i></button>`).join("");
+  const regs = [...new Set(L.map((x) => x.reg))].sort((a, b) => (a === "Estado") - (b === "Estado") || a.localeCompare(b));
+  const lids = [...new Set(L.flatMap((x) => x.lid))].sort((a, b) => a.localeCompare(b));
+  const GR = { ori: ["Origem", () => ch("ori", Object.keys(ORI).filter((k) => L.some((x) => x.ori === k)), (k) => ORI[k][2])], fun: ["Função", () => ch("fun", FUN.map((f) => f[0]).filter((f) => L.some((x) => x.fun === f)), null, funIco)],
+    mod: ["Instrumento", () => ch("mod", ["TE", "CO", "CS", "ED"].filter((m) => L.some((x) => x.mod === m)), (m) => INSTR[m])], st: ["Situação", () => ch("st", ["Indicada", "Em andamento", "Paga", "Verificar", "Suprimida"])],
+    reg: ["Regiões", () => ch("reg", regs)], lid: ["Líder", () => ch("lid", lids)] };
+  $("#lctl").innerHTML = `<h2>Controles da lista <small>o que aparece embaixo; os filtros também recortam o mapa</small></h2>
+    <div class="grp"><b>Mostrar</b>${[["ranking", "Ranking"], ["top3", "Top 3"], ["lider", "Coluna Líder"]].map(([k, t]) => `<button class="tg${E.has(k) ? " on" : ""}" data-e="${k}">${t}</button>`).join("")}</div>
+    <div class="grp"><b>Filtrar</b>${Object.entries(GR).map(([k, [t]]) => `<button class="acc${acc === k ? " ab" : ""}" data-acc="${k}" aria-expanded="${acc === k}">${t}${F[k].size ? `<em>${F[k].size}</em>` : ""}</button>`).join("")}</div>
+    ${acc ? `<div class="accp">${GR[acc][1]()}</div>` : ""}
+    <div class="busca">${F.mun != null ? `<button class="tg on" id="fMun">${esc(D.mun[F.mun][0])} ✕</button>` : ""}<input type="search" id="fQ" placeholder="Buscar município, objeto, entidade, líder ou nº da emenda" value="${esc(F.q)}">${temFiltro() ? `<button class="bt" id="limpa">Limpar filtros</button>` : ""}</div>`;
+  $("#fQ").oninput = (e) => { F.q = e.target.value; clearTimeout(window._q); window._q = setTimeout(() => { desenhar(); const i = $("#fQ"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 250); };
+  if ($("#fMun")) $("#fMun").onclick = () => { F.mun = null; desenhar(); };
+  if ($("#limpa")) $("#limpa").onclick = () => { F = novoF(); desenhar(); };
+  // números
+  const tot = R.reduce((s, x) => s + x.v, 0), pago = R.filter((x) => x.sg === "Paga").reduce((s, x) => s + x.v, 0), mun = new Set(R.filter((x) => x.mi >= 0).map((x) => x.mi));
+  const vv = (k) => [...mun].reduce((s, i) => s + (D[k][i] || 0), 0), v26 = vv("v26"), v22 = vv("v22");
+  $("#res").innerHTML = `<div><b>${mi(tot)}</b><span>no recorte</span></div><div><b>${ni(R.length)}</b><span>${R.length === 1 ? "recurso" : "recursos"} · ${ni(mun.size)} municípios</span></div><div><b>${mi(pago)}</b><span>pago ou executado</span></div>
+    <div><b>${v26 ? brl(tot / v26) : "—"}</b><span>R$ × voto 2026</span></div><div><b>${varTxt(varDe(v22, v26))}</b><span>R$ × voto 2022/26${v22 && v26 ? ` · ${brl(tot / v22)} → ${brl(tot / v26)}` : ""}</span></div>`;
+  pintar(); ranking(); top3(); relacao(R);
+  $("#rod").textContent = `Valores indicados pelo gabinete; "pago ou executado" segue a situação registrada. Suprimidas ficam fora das somas. Votos: TSE 2026. Top 3: soma das emendas de cada deputado no município (LOA 2027: parecer da CFT; 2023-2026: Portal da Transparência SC).`;
+}
+const temFiltro = () => F.ori.size || F.fun.size || F.mod.size || F.st.size || F.reg.size || F.lid.size || F.mun != null || F.q;
+
+// mapa: soma por município do recorte (sem o filtro de município); lente Recursos ou R$ × voto (2026/2022); quantis em 7 níveis
+function pintar() { const R = filtrar(true), S = new Map(); R.forEach((x) => { if (x.mi >= 0) S.set(x.mi, (S.get(x.mi) || 0) + x.v); });
+  if (lente === "var") { const cor = (i) => { const x = varDe(D.v22[i], D.v26[i]); return x == null ? "var(--m0)" : `var(${VRAMP[VAR_C.filter((t) => x >= t).length]})`; };
+    document.querySelectorAll("#gm path").forEach((p) => { const i = +p.dataset.i; p.style.fill = S.has(i) ? cor(i) : "var(--m0)"; p.classList.toggle("sel", i === F.mun); }); }
+  const rpv = lente !== "v", k = vKey(), val = (i) => rpv ? (D[k][i] ? S.get(i) / D[k][i] : null) : S.get(i);
+  const V = [...S.keys()].map((i) => [i, val(i)]).filter((t) => t[1] != null), vs = V.map((t) => rpv ? -t[1] : t[1]).sort((a, b) => a - b);
+  const q = [1, 2, 3, 4, 5, 6].map((j) => vs[Math.min(vs.length - 1, Math.floor(vs.length * j / 7))]), ramp = RAMP[rpv ? "rpv" : "v"];
+  const cor = new Map(V.map(([i, v]) => [i, `var(${ramp[q.filter((t) => (rpv ? -v : v) >= t).length]})`]));
+  if (lente !== "var") document.querySelectorAll("#gm path").forEach((p) => { const i = +p.dataset.i; p.style.fill = cor.get(i) || "var(--m0)"; p.classList.toggle("sel", i === F.mun); });
+  // top 3: marca de posição sobre o município
+  const anos = F.ano.size ? [...F.ano] : Object.keys(D.top).map(Number), marc = new Map();
+  if (E.has("selos")) anos.forEach((a) => Object.entries(D.top[a] || {}).forEach(([i, t]) => { if (S.has(+i)) { const o = marc.get(+i); if (!o || t[0] < o) marc.set(+i, t[0]); } }));
+  $("#gl").innerHTML = [...marc].map(([i, p]) => { const m = D.mun[i]; return `<circle cx="${m[3]}" cy="${m[4]}" r="5.5" fill="var(--${p === 1 ? "ouro" : p === 2 ? "prata" : "bronze"})" stroke="#fff" stroke-width="1.2"></circle><text x="${m[3]}" y="${m[4] + 3}" text-anchor="middle" style="font-size:7px">${p}</text>`; }).join("");
+  document.querySelectorAll("[data-lente]").forEach((b) => b.classList.toggle("on", b.dataset.lente === lente));
+  if (lente === "var") $("#leg").innerHTML = `<span>R$ × voto caiu (mais votos por real)</span>${VRAMP.map((c) => `<i style="background:var(${c})"></i>`).join("")}<span>subiu</span><span class="pos">−30% · −15% · −5% · +5% · +15% · +30%</span>`; else $("#leg").innerHTML = `<span>${rpv ? "mais R$ por voto" : "menos"}</span>${ramp.map((c) => `<i style="background:var(${c})"></i>`).join("")}<span>${rpv ? "melhor retorno" : "mais recursos"}</span>${E.has("selos") ? `<span class="pos"><i style="background:var(--ouro);display:inline-block;width:9px;height:9px;border-radius:50%"></i> 1º · 2º · 3º que mais destinou no município</span>` : `<span class="pos">${S.size} municípios</span>`}`;
+  window._S = S; }
+
+function ligar() { const tip = $("#tip"), box = $("#mapa");
+  $("#svg").addEventListener("mousemove", (e) => { const p = e.target.closest("path"); if (!p) { tip.hidden = true; return; } const i = +p.dataset.i, m = D.mun[i], v = (window._S || new Map()).get(i) || 0, r = box.getBoundingClientRect();
+    const t = (F.ano.size === 1 ? [...F.ano] : [2027]).map((a) => D.top[a] && D.top[a][i] ? `${D.top[a][i][0]}º que mais destinou em ${a}` : "").filter(Boolean)[0];
+    tip.innerHTML = `<b>${esc(m[0])}</b>${esc(m[1] || "")}<br>${v ? brl(v) : "sem recursos no recorte"}${v && D.v26[i] ? `<br>${brl(v / D.v26[i])} por voto (2026)` : ""}${v && varDe(D.v22[i], D.v26[i]) != null ? ` · ${(varDe(D.v22[i], D.v26[i]) * 100 > 0 ? "+" : "") + (varDe(D.v22[i], D.v26[i]) * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}% desde 2022` : ""}${t ? `<br>${t}` : ""}`; tip.hidden = false;
+    tip.style.left = Math.min(e.clientX - r.left + 12, r.width - 210) + "px"; tip.style.top = (e.clientY - r.top + 14) + "px"; });
+  $("#svg").addEventListener("mouseleave", () => { tip.hidden = true; });
+  $("#svg").addEventListener("click", (e) => { const p = e.target.closest("path"); if (!p) return; const i = +p.dataset.i; F.mun = F.mun === i ? null : i; desenhar(); });
+  document.addEventListener("click", (e) => { const a = e.target.closest("[data-ano]"), et = e.target.closest("[data-e]"), c = e.target.closest("[data-c]"), ln = e.target.closest("[data-lente]"), ac = e.target.closest("[data-acc]");
+    if (ln) { lente = ln.dataset.lente; pintar(); return; }
+    if (ac) { acc = acc === ac.dataset.acc ? null : ac.dataset.acc; desenhar(); return; }
+    if (a) { const v = +a.dataset.ano; F.ano.has(v) ? F.ano.delete(v) : F.ano.add(v); desenhar(); }
+    else if (et) { const k = et.dataset.e; E.has(k) ? E.delete(k) : E.add(k); desenhar(); }
+    else if (c) { const k = c.dataset.c, v = c.dataset.v; F[k].has(v) ? F[k].delete(v) : F[k].add(v); desenhar(); } });
+  ligarBlocos(); }
+
+// títulos no padrão do relator da pauta (rótulo + título, faixa cinza), que abrem e fecham e mudam de lugar pela alça.
+// Padrão: tudo aberto; o que a pessoa fecha, a ordem e as regiões fechadas da relação ficam guardados neste navegador.
+const PREF_K = "lk_pref_v1"; let PREF = { ordem: ["rank", "top3", "rel"], fech: [], regF: [] };
+try { PREF = { ...PREF, ...JSON.parse(localStorage.getItem(PREF_K) || "{}") }; } catch (e) {}
+const prefSalva = () => { try { localStorage.setItem(PREF_K, JSON.stringify(PREF)); } catch (e) {} };
+const IC_ALCA = '<svg viewBox="0 0 10 16" width="10" height="16" fill="currentColor"><circle cx="2.5" cy="3" r="1.4"/><circle cx="7.5" cy="3" r="1.4"/><circle cx="2.5" cy="8" r="1.4"/><circle cx="7.5" cy="8" r="1.4"/><circle cx="2.5" cy="13" r="1.4"/><circle cx="7.5" cy="13" r="1.4"/></svg>';
+function bkHead(k, em, tit, info, ctl) { const f = PREF.fech.includes(k), bk = document.querySelector(`.bk[data-bk="${k}"]`); if (bk) bk.classList.toggle("fx", f);
+  return `<div class="grph" data-tg="${k}" role="button" tabindex="0" aria-expanded="${!f}"><span class="rl"><em>${esc(em)}</em><b>${esc(tit)}</b></span><small>${ctl || ""}<span class="gin">${esc(info)}</span><i>›</i><span class="alc" title="Arraste para mudar a posição">${IC_ALCA}</span></small></div>`; }
+function ligarBlocos() { const box = $("#blocos");
+  PREF.ordem.forEach((k) => { const el = box.querySelector(`.bk[data-bk="${k}"]`); if (el) box.appendChild(el); });
+  box.addEventListener("click", (e) => { if (e.target.closest(".alc,button")) return; const h = e.target.closest(".grph"); if (!h) return; const k = h.dataset.tg;
+    PREF.fech = PREF.fech.includes(k) ? PREF.fech.filter((x) => x !== k) : PREF.fech.concat(k); prefSalva(); const bk = h.parentElement; bk.classList.toggle("fx"); h.setAttribute("aria-expanded", String(!bk.classList.contains("fx"))); });
+  box.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.classList.contains("grph")) { e.preventDefault(); e.target.click(); } });
+  let DR = null;
+  box.addEventListener("pointerdown", (ev) => { const h = ev.target.closest(".alc"); if (!h) return; ev.preventDefault(); const el = h.closest(".bk"); DR = { el, mov: false };
+    try { h.setPointerCapture(ev.pointerId); } catch (_) {} el.classList.add("arrastando"); document.body.classList.add("arrastando"); });
+  box.addEventListener("pointermove", (ev) => { if (!DR) return; ev.preventDefault();
+    const sibs = [...box.children].filter((x) => x !== DR.el && !x.hidden);
+    for (const s of sibs) { const r = s.getBoundingClientRect(); if (ev.clientY >= r.top && ev.clientY <= r.bottom) { const depois = ev.clientY > r.top + r.height / 2;
+      if (depois ? s.nextElementSibling !== DR.el : s.previousElementSibling !== DR.el) { const V = sibs.concat(DR.el), A = new Map(V.map((x) => [x, x.getBoundingClientRect().top]));
+        depois ? s.after(DR.el) : s.before(DR.el); DR.mov = true;
+        V.forEach((x) => { const dy = A.get(x) - x.getBoundingClientRect().top; if (dy && x.animate) x.animate([{ transform: `translateY(${dy}px)` }, { transform: "none" }], { duration: 220, easing: "cubic-bezier(.2,.8,.2,1)" }); }); } break; } }
+    if (ev.clientY < 70) scrollBy(0, -14); else if (ev.clientY > innerHeight - 70) scrollBy(0, 14); });
+  const fim = () => { if (!DR) return; const d = DR; DR = null; d.el.classList.remove("arrastando"); document.body.classList.remove("arrastando");
+    if (d.mov) { PREF.ordem = [...box.children].map((x) => x.dataset.bk); prefSalva(); } };
+  box.addEventListener("pointerup", fim); box.addEventListener("pointercancel", fim); }
+
+// ranking (etiqueta Ranking): por município, região, líder ou função; R$ × voto 2026/2022 entram como colunas quando marcados
+function ranking() { const box = $("#rank"); box.hidden = !E.has("ranking"); if (box.hidden) return;
+  const R = filtrar(rkModo === "mun"), G = new Map(); R.forEach((x) => { const ks = rkModo === "mun" ? (x.mi >= 0 ? [x.mi] : []) : rkModo === "reg" ? [x.reg] : rkModo === "lid" ? (x.lid.length ? x.lid : ["Sem líder"]) : [x.fun];
+    ks.forEach((k) => { const o = G.get(k) || { v: 0, n: 0, m: new Set() }; o.v += x.v; o.n++; if (x.mi >= 0) o.m.add(x.mi); G.set(k, o); }); });
+  const votos = (k, o) => rkModo === "mun" ? D[k][o.key] || 0 : [...o.m].reduce((s, i) => s + (D[k][i] || 0), 0);
+  const A = [...G].map(([key, o]) => ({ key, ...o })).sort((a, b) => b.v - a.v), mx = A.length ? A[0].v : 1, c26 = true, c22 = false;
+  const nome = (o) => rkModo === "mun" ? D.mun[o.key][0] : o.key, on = (o) => rkModo === "mun" ? F.mun === o.key : rkModo === "reg" ? F.reg.has(o.key) : rkModo === "lid" ? F.lid.has(o.key) : F.fun.has(o.key);
+  box.innerHTML = bkHead("rank", "Ranking · por " + { mun: "município", reg: "região", lid: "líder", fun: "função" }[rkModo], "Quem recebeu mais no recorte", `${A.length} no ranking`, `<span class="gmv">${["mun", "reg", "lid", "fun"].map((m) => `<button class="${rkModo === m ? "on" : ""}" data-rk="${m}">${{ mun: "Município", reg: "Região", lid: "Líder", fun: "Função" }[m]}</button>`).join("")}</span>`) + `<div class="bkc">
+    <div class="tw"><table><thead><tr><th>#</th><th>${{ mun: "Município", reg: "Região", lid: "Líder", fun: "Função" }[rkModo]}</th><th class="c">Recursos</th><th></th><th class="r">Valor</th>${c26 ? `<th class="r">R$ × voto 2026</th>` : ""}<th class="r">2022 → 2026</th></tr></thead><tbody>
+    ${A.slice(0, 25).map((o, i) => { const w26 = votos("v26", o), w22 = votos("v22", o); return `<tr class="hit${on(o) ? " on" : ""}" data-rkk="${esc(o.key)}"><td class="n" style="color:var(--ter)">${i + 1}</td><td><b>${esc(nome(o))}</b>${rkModo === "mun" ? `<small>${esc(D.mun[o.key][1])}</small>` : `<small>${o.m.size} municípios</small>`}</td><td class="c">${o.n}</td><td><span class="bar"><i style="width:${(o.v / mx * 100).toFixed(1)}%"></i></span></td><td class="r">${brl(o.v)}</td>${c26 ? `<td class="r">${w26 ? brl(o.v / w26) : "—"}</td>` : ""}<td class="r">${varTxt(varDe(w22, w26))}</td></tr>`; }).join("")}</tbody></table></div>${A.length > 25 ? `<p class="sub" style="margin-top:6px">Mostrando os 25 primeiros de ${A.length}.</p>` : ""}</div>`;
+  box.querySelectorAll("[data-rk]").forEach((b) => b.onclick = (ev) => { ev.stopPropagation(); rkModo = b.dataset.rk; ranking(); });
+  box.querySelectorAll("[data-rkk]").forEach((t) => t.onclick = () => { const k = t.dataset.rkk;
+    if (rkModo === "mun") F.mun = F.mun === +k ? null : +k; else { const c = { reg: "reg", lid: "lid", fun: "fun" }[rkModo]; if (rkModo === "lid" && k === "Sem líder") return; F[c].has(k) ? F[c].delete(k) : F[c].add(k); } desenhar(); }); }
+
+// top 3 (etiqueta): municípios em que o deputado é o 1º, 2º ou 3º que mais destinou emendas no ano, com quem vem junto
+function top3() { const box = $("#top3"); box.hidden = !E.has("top3"); if (box.hidden) return;
+  const anos = F.ano.size ? [...F.ano].sort((a, b) => b - a) : [2027], linhas = [];
+  anos.forEach((a) => Object.entries(D.top[a] || {}).forEach(([i, t]) => linhas.push({ a, i: +i, pos: t[0], tot: t[1], nd: t[2], A: t[3] })));
+  linhas.sort((x, y) => x.pos - y.pos || y.tot - x.tot);
+  box.innerHTML = bkHead("top3", "Top 3 · " + anos.join(", "), "Onde o deputado mais destinou emendas", `${linhas.filter((x) => x.pos === 1).length} em 1º lugar · ${linhas.length} no top 3`) + `<div class="bkc">
+    ${linhas.length ? `<div class="tw"><table><thead><tr><th>Pos.</th><th>Município</th><th>Ano</th><th class="r">Total no município</th><th>Os três que mais destinaram</th></tr></thead><tbody>
+    ${linhas.map((x) => `<tr class="hit${F.mun === x.i ? " on" : ""}" data-tmi="${x.i}"><td><span class="pz p${x.pos}">${x.pos}º</span></td><td><b>${esc(D.mun[x.i][0])}</b><small>${esc(D.mun[x.i][1])} · ${x.nd} deputados</small></td><td>${x.a}</td><td class="r">${brl(x.tot)}</td><td style="font-size:11.5px">${x.A.map((d, k) => `${k + 1}º ${/napole/i.test(na(d[0])) ? `<b>${esc(d[0])}</b>` : esc(d[0])} <span style="color:var(--ter)">${brl(d[1])}</span>`).join("<br>")}</td></tr>`).join("")}</tbody></table></div>` : `<div class="vazio">Sem municípios no top 3 para ${anos.join(", ")}.</div>`}</div>`;
+  box.querySelectorAll("[data-tmi]").forEach((t) => t.onclick = () => { const i = +t.dataset.tmi; F.mun = F.mun === i ? null : i; desenhar(); }); }
+
+// relação por região (fechadas; abrem no toque), em ordem alfabética de município; o cabeçalho ordena
+function relacao(R) { const G = new Map(); R.forEach((x) => { const a = G.get(x.reg) || []; a.push(x); G.set(x.reg, a); });
+  const regs = [...G.keys()].sort((a, b) => (a === "Estado") - (b === "Estado") || a.localeCompare(b));
+  $("#relbk").innerHTML = bkHead("rel", "Relação · por região", "Relação das emendas", `${ni(R.length)} em ${regs.length} ${regs.length === 1 ? "região" : "regiões"}`, `<span class="gmv"><button id="abreTudo">${regs.some((g) => PREF.regF.includes(g)) ? "Abrir todas" : "Fechar todas"}</button></span>`) + `<div class="bkc" id="rel"></div>`;
+  $("#abreTudo").onclick = (ev) => { ev.stopPropagation(); PREF.regF = regs.some((g) => PREF.regF.includes(g)) ? [] : regs.slice(); prefSalva(); relacao(filtrar()); };
+  const srt = (a, b) => ord ? ((a[ord[0]] > b[ord[0]] ? 1 : a[ord[0]] < b[ord[0]] ? -1 : 0) * ord[1]) : (na(a.mun).localeCompare(na(b.mun)) || b.ano - a.ano || (a.n || 0) - (b.n || 0));
+  const th = [["n", "Nº"], ["ano", "Ano"], ["ori", "Origem"], ["mun", "Município"], ["obj", "Objeto"], ["fun", "Função"], ["mod", "Instr."], ["v", "Valor"], ["sg", "Situação"]].concat(E.has("lider") ? [["lid", "Líder"]] : []);
+  const sc = { Paga: "pg", "Em andamento": "an", Verificar: "vf", Suprimida: "su" };
+  $("#rel").innerHTML = regs.length ? regs.map((r) => { const A = G.get(r).sort(srt), ab = !PREF.regF.includes(r) || regs.length === 1;
+    return `<div class="rg${ab ? " ab" : ""}"><button data-reg="${esc(r)}" aria-expanded="${ab}">${esc(r)}<small>${A.length} · ${brl(A.reduce((s, x) => s + x.v, 0))}</small></button>${ab ? `<div class="tw"><table class="rel"><thead><tr>${th.map(([k, t]) => `<th data-o="${k}">${t}${ord && ord[0] === k ? (ord[1] > 0 ? " ↑" : " ↓") : ""}</th>`).join("")}</tr></thead><tbody>
+      ${A.map((x) => { const o = ORI[x.ori] || [x.ori, ""], tp = E.has("top3") && topDe(x); return `<tr><td class="n">${x.n || "—"}</td><td class="n">${x.ano}</td><td><span class="eia${o[0] === "CONV" ? " cv" : ""}" title="${esc(o[2] || "")}"><b>${o[0]}</b>${o[1] ? `<span>${o[1]}</span>` : ""}</span></td><td class="mu">${esc(x.mun)}${tp ? ` <span class="pz p${tp[0]}" title="${tp[0]}º que mais destinou em ${x.ano}">${tp[0]}º</span>` : ""}</td><td class="ob">${esc(x.obj)}${x.ben && x.mi < 0 ? `<small>${esc(x.ben)}</small>` : ""}</td><td class="c"><span class="fi">${funIco(x.fun)}<em>${esc(x.fun)}</em></span></td><td class="c" title="${esc(INSTR[x.mod] || "")}">${x.mod || "—"}</td><td class="r"><span class="vp">${brl(x.v)}</span></td><td><span class="st ${sc[x.sg] || ""}">${esc(x.sg)}</span></td>${E.has("lider") ? `<td>${esc(x.lid.join(", ") || "—")}</td>` : ""}</tr>`; }).join("")}</tbody></table></div>` : ""}</div>`; }).join("") : `<div class="vazio">Nada neste recorte. Tire algum filtro ou etiqueta.</div>`;
+  $("#rel").onclick = (e) => { const t = e.target.closest("[data-o]"); if (t) { const k = t.dataset.o; ord = ord && ord[0] === k ? (ord[1] > 0 ? [k, -1] : null) : [k, 1]; relacao(filtrar()); return; }
+    const b = e.target.closest("[data-reg]"); if (!b) return; const r = b.dataset.reg; PREF.regF = PREF.regF.includes(r) ? PREF.regF.filter((x) => x !== r) : PREF.regF.concat(r); prefSalva(); relacao(filtrar()); }; }
+</script>
+
+</body>
+</html>
