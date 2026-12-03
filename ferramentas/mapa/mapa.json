@@ -205,6 +205,18 @@
     [
       "03/12/2026",
       "O botão Caderno do Controle de Recursos virou impressora (menu Imprimir)."
+    ],
+    [
+      "03/12/2026",
+      "Link de Recursos: foto do deputado que mais destinou só a partir de R$ 1 milhão por município."
+    ],
+    [
+      "03/12/2026",
+      "Link de Recursos: bancadas ficam fora das fotos e da Comparação."
+    ],
+    [
+      "03/12/2026",
+      "Em 2027 a cota é igual para todos; na Comparação a posição vira 'cota igual'."
     ]
   ],
   "paginas": [
@@ -755,7 +767,7 @@
                   "arquivo": "painel/gabinete-link.js",
                   "ancora": "linkAbrir",
                   "dados": "banco: gab_rec_links (migração 140)",
-                  "nota": "Só o gestor (Responsável) ou o administrador gera. Janela com recorte (ano, origem, função, instrumento, região, líder), etiquetas (Ranking, Top 3, Coluna Líder, Selos do top 3), lente (Recursos, R$ × voto 2026, R$ × voto 2022/26), escolha 'o link leva todos / só o recorte', lista de links com acessos, copiar, abrir, desativar e reativar. Abre a página 'Recursos compartilhado'."
+                  "nota": "Só o gestor (Responsável) ou o administrador gera. Janela com recorte (ano, origem, função, instrumento, região, líder), etiquetas (Ranking, Top 3, Coluna Líder, Selos do top 3), lente (Recursos, R$ × voto 2026, R$ × voto 2022/26), escolha 'o link leva todos / só o recorte', lista de links com acessos, copiar, abrir, desativar e reativar. Abre a página 'Recursos compartilhado'. ATUALIZAÇÃO 03/12/2026: o modal do botão Link ganhou as etiquetas Comparação, R$ × voto e 'Quem mais destinou no mapa (≥ R$ 1 mi)'."
                 },
                 {
                   "nome": "Analítico (antes 'Cotas'; renomeado em 02/12/2026 — as cotas são um dos itens: valores, distribuição regional e outras análises)",
@@ -999,8 +1011,8 @@
       "status": "pronto",
       "arquivo": "painel/recursos.html",
       "ancora": "rec_link_abrir",
-      "dados": "banco: gab_rec_links; função rec_link_abrir (migração 140); retrato do dia, sem atualização ao vivo",
-      "nota": "Fora do menu, como a Pauta compartilhada. Abre SEM LOGIN com o link gerado em Gabinete › Administrativo › Controle de Recursos › Link. Não mostra status interno, processo, observações nem contatos. Títulos no padrão do relator da pauta: abrem e fecham, alça à direita para reordenar, estado salvo no navegador; a Relação abre por padrão.",
+      "dados": "banco: gab_rec_links; função rec_link_abrir (migração 140); retrato do dia, sem atualização ao vivo; o retrato leva também dados.comp (todas as emendas de todos os deputados por município e ano, cerca de 120 KB; link perto de 200 KB, ~30 KB comprimido); fotos em dados/fotos e tabela dados/painel/deputados-emendas.json (gerada por prototipos/link-recursos/ferr/comp.py)",
+      "nota": "Fora do menu, como a Pauta compartilhada. Abre SEM LOGIN com o link gerado em Gabinete › Administrativo › Controle de Recursos › Link. Não mostra status interno, processo, observações nem contatos. Títulos no padrão do relator da pauta: abrem e fecham, alça à direita para reordenar, estado salvo no navegador; a Relação abre por padrão. ATUALIZAÇÃO 03/12/2026 (tarde): acima dos títulos, à direita (como na pauta), ficam Enviar (link da tela como está, #v=...), Imprimir (imprime o que está marcado, com uma linha do recorte) e a pílula abrir/fechar todos; a alça dos títulos fica na ponta direita, sem a setinha. O aviso verde 'Visão enviada' só aparece quando quem recebeu muda a tela ('Você mudou a tela que recebeu · Voltar ao que foi enviado'). Todos os itens ligam e desligam, inclusive a lente.",
       "filhos": [
         {
           "nome": "Mapa de SC dinâmico",
@@ -1008,7 +1020,7 @@
           "quem": "visitante",
           "arquivo": "painel/recursos.html",
           "ancora": "Mapa",
-          "nota": "Controles do mapa dentro do bloco: Ano, Lente, Selos do top 3."
+          "nota": "Controles do mapa dentro do bloco: Ano, Lente, Selos do top 3. Botão 'Quem mais destinou (≥ R$ 1 mi)': foto redonda do deputado que mais destinou a cada município (soma de R$ 1 milhão ou mais), segue os anos marcados (um ou vários somados) e o recorte de regiões/município; lista dos deputados com quantos municípios lidera abaixo da legenda. Ao filtrar regiões, o mapa dá zoom na área e clareia o resto. A lente (Recursos, R$ × voto 2026, R$ × voto 2022/26) também liga e desliga."
         },
         {
           "nome": "Controles da lista",
@@ -1016,7 +1028,7 @@
           "quem": "visitante",
           "arquivo": "painel/recursos.html",
           "ancora": "Mostrar",
-          "nota": "Mostrar; filtros em sanfona (Origem, Função, Instrumento, Situação, Regiões, Líder); busca."
+          "nota": "Mostrar; filtros em sanfona (Origem, Função, Instrumento, Situação, Regiões, Líder); busca. Etiquetas de Mostrar: Ranking, Top 3, Comparação, R$ × voto (caixa R$ × voto 2026 e colunas do ranking) e Coluna Líder, todas ligam e desligam."
         },
         {
           "nome": "Caixas de total",
@@ -1024,7 +1036,7 @@
           "quem": "visitante",
           "arquivo": "painel/recursos.html",
           "ancora": "Total",
-          "nota": "No recorte, recursos e municípios, pago ou executado, R$ × voto 2026 e R$ × voto 2022/26 (variação de 2022 para 2026)."
+          "nota": "No recorte, recursos e municípios, pago ou executado e R$ × voto 2026. Saiu a caixa R$ × voto 2022/26; as caixas ficam numa linha só."
         },
         {
           "nome": "Ranking",
@@ -1040,6 +1052,15 @@
           "quem": "visitante",
           "arquivo": "painel/recursos.html",
           "ancora": "Top 3"
+        },
+        {
+          "nome": "Comparação (Entre anos e Entre parlamentares)",
+          "status": "pronto",
+          "quem": "visitante",
+          "arquivo": "painel/recursos.html",
+          "ancora": "Comparação",
+          "dados": "dados.comp do retrato do link",
+          "nota": "Título reordenável. 'Entre anos': o deputado de 2023 a 2027 (destinado, média dos deputados, emendas, municípios, por emenda, posição, onde mais destinou, lidera ≥ R$ 1 mi); em 2027 a cota é igual e a posição vira 'cota igual'. 'Entre parlamentares': todos os deputados num ano, com foto, partido e colunas ordenáveis. Bancadas ficam fora."
         },
         {
           "nome": "Relação das emendas por região",
