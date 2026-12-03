@@ -125,6 +125,7 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;-webkit-user-select:
 @media (max-width:760px){.grph{grid-template-columns:minmax(0,1fr)}.grph small{justify-content:flex-start}}
 @media (prefers-reduced-motion:reduce){.grph small i,.bk{transition:none}}
 .vr{font-style:normal}
+th.so{user-select:none}th.so i{font-style:normal;margin-left:4px;color:#B4B9BD;font-size:10px}th.so:hover i{color:var(--sec)}th.so.on{color:var(--tinta)}th.so.on i{color:var(--verde);font-size:11px}
 </style>
 </head>
 <body>
@@ -344,7 +345,7 @@ function relacao(R) { const G = new Map(); R.forEach((x) => { const a = G.get(x.
   const th = [["n", "Nº"], ["ano", "Ano"], ["ori", "Origem"], ["mun", "Município"], ["obj", "Objeto"], ["fun", "Função"], ["mod", "Instr."], ["v", "Valor"], ["sg", "Situação"]].concat(E.has("lider") ? [["lid", "Líder"]] : []);
   const sc = { Paga: "pg", "Em andamento": "an", Verificar: "vf", Suprimida: "su" };
   $("#rel").innerHTML = regs.length ? regs.map((r) => { const A = G.get(r).sort(srt), ab = !PREF.regF.includes(r) || regs.length === 1;
-    return `<div class="rg${ab ? " ab" : ""}"><button data-reg="${esc(r)}" aria-expanded="${ab}">${esc(r)}<small>${A.length} · ${brl(A.reduce((s, x) => s + x.v, 0))}</small></button>${ab ? `<div class="tw"><table class="rel"><thead><tr>${th.map(([k, t]) => `<th data-o="${k}">${t}${ord && ord[0] === k ? (ord[1] > 0 ? " ↑" : " ↓") : ""}</th>`).join("")}</tr></thead><tbody>
+    return `<div class="rg${ab ? " ab" : ""}"><button data-reg="${esc(r)}" aria-expanded="${ab}">${esc(r)}<small>${A.length} · ${brl(A.reduce((s, x) => s + x.v, 0))}</small></button>${ab ? `<div class="tw"><table class="rel"><thead><tr>${th.map(([k, t]) => `<th data-o="${k}" class="so${ord && ord[0] === k ? " on" : ""}" title="Ordenar por ${t.toLowerCase()}">${t}<i>${ord && ord[0] === k ? (ord[1] > 0 ? "↑" : "↓") : "↕"}</i></th>`).join("")}</tr></thead><tbody>
       ${A.map((x) => { const o = ORI[x.ori] || [x.ori, ""], tp = E.has("top3") && topDe(x); return `<tr><td class="n">${x.n || "—"}</td><td class="n">${x.ano}</td><td><span class="eia${o[0] === "CONV" ? " cv" : ""}" title="${esc(o[2] || "")}"><b>${o[0]}</b>${o[1] ? `<span>${o[1]}</span>` : ""}</span></td><td class="mu">${esc(x.mun)}${tp ? ` <span class="pz p${tp[0]}" title="${tp[0]}º que mais destinou em ${x.ano}">${tp[0]}º</span>` : ""}</td><td class="ob">${esc(x.obj)}${x.ben && x.mi < 0 ? `<small>${esc(x.ben)}</small>` : ""}</td><td class="c"><span class="fi">${funIco(x.fun)}<em>${esc(x.fun)}</em></span></td><td class="c" title="${esc(INSTR[x.mod] || "")}">${x.mod || "—"}</td><td class="r"><span class="vp">${brl(x.v)}</span></td><td><span class="st ${sc[x.sg] || ""}">${esc(x.sg)}</span></td>${E.has("lider") ? `<td>${esc(x.lid.join(", ") || "—")}</td>` : ""}</tr>`; }).join("")}</tbody></table></div>` : ""}</div>`; }).join("") : `<div class="vazio">Nada neste recorte. Tire algum filtro ou etiqueta.</div>`;
   $("#rel").onclick = (e) => { const t = e.target.closest("[data-o]"); if (t) { const k = t.dataset.o; ord = ord && ord[0] === k ? (ord[1] > 0 ? [k, -1] : null) : [k, 1]; relacao(filtrar()); return; }
     const b = e.target.closest("[data-reg]"); if (!b) return; const r = b.dataset.reg; PREF.regF = PREF.regF.includes(r) ? PREF.regF.filter((x) => x !== r) : PREF.regF.concat(r); prefSalva(); relacao(filtrar()); }; }
