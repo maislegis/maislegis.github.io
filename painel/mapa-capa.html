@@ -560,6 +560,10 @@ body.capa{background:transparent!important}body.capa.mostraCtl>.ctl{display:flex
     reserva: (px) => { RES = px || 0; refazRotulos(); }, destaca: (lista) => { DEST.clear(); (lista || []).forEach(([n, t]) => { const k = MU.findIndex((m) => m.nome === n); if (k >= 0) DEST.set(k, t); }); refazRotulos(); }, tema: async (c) => { if (c && !window.__social) { const j = await (await fetch("../dados/painel/sc-social.json")).json(); window.__social = Object.fromEntries(Object.entries(j.mun).map(([n, v]) => [norm2(n), v])); } TEMA = c || null; if (marcUlt) marcadores(...marcUlt); }, onde: () => S.niv === "uf" ? "" : S.nome, base: async (b) => { S.base = b; BASE_ANTES = null; await montar(); }, vista: (v) => { S.vista = v; enquadrar(); }, camada: async (c, on) => { S.cam[c] = on; await montar(); }, recentra: () => { TRAVA = false; enquadrar(); }, vao: (px) => { VAO = px || 0; if (!TRAVA && ATUAL) enquadrar(); }, trava: (on) => { TRAVA = !!on; return TRAVA; }, travada: () => TRAVA, forma: (f) => { FORMA = f; if (marcUlt) marcadores(...marcUlt); }, marcas: (o) => { Object.assign(MARC_ON, o); if (marcUlt) marcadores(...marcUlt); }, paleta: (c) => { window.__pal = c; AREA_CH = null; if (marcUlt) marcadores(...marcUlt); } });
   if (FUNDO) { if (QPF.get("cid")) S.cam.cid = true; S.dado = QPF.get("dado") || "voto"; if (QPF.get("base") === "neutro") S.base = "gesso"; await montar(); try { parent.postMessage({ mapa3d: "pronto" }, "*"); } catch (e) {}
     // 03/12/2026 (Caderno de Emendas): #rec={"Município":[indicado,pago],...} pinta os municípios pelos recursos, sem a página do Gabinete
-    try { const RH = new URLSearchParams(location.hash.slice(1)).get("rec"); if (RH) { window.__v4.marcadores("rec", JSON.parse(RH)); window.__recPronto = true; } } catch (e) {} }
+    //            #cores={"Município":"#hex",...}&rot=[["Município","rótulo"],...] pinta com as cores dadas (como as análises) e põe rótulos
+    try { const HP = new URLSearchParams(location.hash.slice(1)), RH = HP.get("rec"), CH = HP.get("cores");
+      if (RH) window.__v4.marcadores("rec", JSON.parse(RH));
+      if (CH) { window.__v4.marcadores("voto", {}); window.__v4.analise({ id: "caderno", cores: JSON.parse(CH), rotulos: JSON.parse(HP.get("rot") || "[]") }); }
+      if (RH || CH) window.__recPronto = true; } catch (e) {} }
 })();
 </script></body></html>
