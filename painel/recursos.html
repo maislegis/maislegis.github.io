@@ -109,7 +109,7 @@ tr.hit td{cursor:pointer}tr.hit:hover td{background:var(--suave)}tr.on td{backgr
 @media (prefers-reduced-motion:reduce){.acc::after{transition:none}}
 #blocos{display:flex;flex-direction:column;margin-top:6px}
 .bk[hidden]{display:none}
-.tbar{display:flex;justify-content:flex-end;align-items:center;gap:6px;margin:14px 0 -12px}
+.tbar{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px;margin:14px 0 -12px}
 .ag2{display:inline-flex;padding:4px;background:#E6E9EB;border-radius:999px}
 .nvb{height:34px;padding:0 12px;border-radius:999px;border:1px solid transparent;background:#fff;color:#1D2226;display:inline-flex;align-items:center;gap:7px;cursor:pointer;font:600 11.5px var(--f)}.nvb:hover{background:#F3F5F6}.nvb:focus-visible{outline:2px solid var(--verde)}
 .nvb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -143,7 +143,8 @@ tr.eu td{background:var(--verdec)}
 .cidp{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px}.cidp select{min-width:220px}.cidp small{color:var(--ter);font-size:11.5px}
 .rg.au > button{align-items:center}.rg.au > button .pz{flex:none}.rg.au > button .dpn b{font-size:13px}.rg.au > button .dpn small{display:block;font-weight:500;font-size:10.5px;color:var(--ter)}
 .rg.au.eu > button{background:var(--verdec)}
-.abt{width:34px;height:34px;padding:0;border-radius:50%;border:1px solid #D3D7DA;background:#fff;color:#1D2226;display:grid;place-items:center;cursor:pointer}.abt:hover{background:#F3F5F6}.abt:focus-visible{outline:2px solid var(--verde);outline-offset:2px}
+.abt{width:34px;height:34px;padding:0;border-radius:50%;border:1px solid #D3D7DA;background:#fff;color:#1D2226;display:grid;place-items:center;cursor:pointer}.abt:hover{background:#F3F5F6}.abt.on{background:#1D2226;color:#fff;border-color:#1D2226}.abt:disabled{opacity:.4;cursor:default}
+.bsi{font:400 12.5px var(--f);flex:0 1 300px;width:min(300px,52vw);height:34px;border:1px solid #C9CDD1;border-radius:999px;padding:0 14px;outline:none;color:var(--tinta);background:#fff}.bsi:focus{border-color:#1D2226}.abt:focus-visible{outline:2px solid var(--verde);outline-offset:2px}
 .abt svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .prec{display:none}
 .aviso{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--tinta);color:#fff;font-size:12.5px;padding:10px 14px;border-radius:8px;max-width:min(92vw,440px);box-shadow:0 8px 24px rgba(0,0,0,.2);transition:opacity .2s,transform .2s;z-index:20}.aviso.on{opacity:1;transform:translate(-50%,0)}
@@ -225,7 +226,7 @@ const anosTxt = (A) => A.length === 1 ? String(A[0]) : A.length > 2 && A[A.lengt
 const cotaIgual = (a) => { const T = C.tot[a] || []; return T.length > 1 && (T[0][1] - T[T.length - 1][1]) / T[0][1] < .01; };
 const avatar = (d, cls) => { const x = C.dp[d]; return `<span class="av${d === C.eu ? " eu" : ""}${cls ? " " + cls : ""}" title="${esc(x[0])}">${x[2] ? `<img src="${fotoUrl(x[2])}" alt="" loading="lazy">` : esc(iniDe(x[0]))}</span>`; };
 // visões enviadas (no sistema virão do link gerado; aqui, a de exemplo)
-let filAb = null, cidF = new Set(), CID = null, VB0 = null, VB = null, ZK = 1, _anim = 0, D, C = null, L = [], F, E, cmpModo = "dep", cmpAno = null, cmpOrd = ["v", -1], acc = null, lente = "v", rkModo = "mun", ord = null, visao = null;
+let busOn = false, cidF = new Set(), CID = null, VB0 = null, VB = null, ZK = 1, _anim = 0, D, C = null, L = [], F, E, cmpModo = "dep", cmpAno = null, cmpOrd = ["v", -1], acc = null, lente = "v", rkModo = "mun", ord = null, visao = null;
 const novoF = () => ({ ano: new Set(), ori: new Set(), fun: new Set(), mod: new Set(), st: new Set(), reg: new Set(), lid: new Set(), mun: null, q: "" });
 
 // visão enviada = o que o gabinete marcou ao gerar o link (config: filtros, etiquetas e lente)
@@ -309,14 +310,9 @@ function desenhar() { const R = filtrar();
     reg: ["Regiões", () => ch("reg", regs)], lid: ["Líder", () => ch("lid", lids)] };
   $("#lctl").innerHTML = `<h2>Controles da lista <small>o que aparece embaixo; os filtros também recortam o mapa</small></h2>
     <div class="grp"><b>Mostrar</b>${[["ranking", "Ranking"], ["top3", "Top 3"], ["cmp", "Comparação"], ["cid", "Cidades"], ["rpv", "R$ × voto"], ["lider", "Coluna Líder"]].map(([k, t]) => `<button class="tg${E.has(k) ? " on" : ""}" data-e="${k}">${t}</button>`).join("")}</div>
-    <div class="grp"><b>Filtrar</b>${(() => { const nf = Object.keys(GR).reduce((n, k) => n + F[k].size, 0), ab = filAb ?? nf > 0; if (!ab) acc = null;
-      return `<button class="acc${ab ? " ab" : ""}" id="filT" aria-expanded="${ab}">${ab ? "Fechar filtros" : "Abrir filtros"}${nf ? `<em>${nf}</em>` : ""}</button>` + (ab ? Object.entries(GR).map(([k, [t]]) => `<button class="acc${acc === k ? " ab" : ""}" data-acc="${k}" aria-expanded="${acc === k}">${t}${F[k].size ? `<em>${F[k].size}</em>` : ""}</button>`).join("") : ""); })()}</div>
-    ${acc ? `<div class="accp">${GR[acc][1]()}</div>` : ""}
-    <div class="busca">${F.mun != null ? `<button class="tg on" id="fMun">${esc(D.mun[F.mun][0])} ✕</button>` : ""}<input type="search" id="fQ" placeholder="Buscar município, objeto, entidade, líder ou nº da emenda" value="${esc(F.q)}">${temFiltro() ? `<button class="bt" id="limpa">Limpar filtros</button>` : ""}</div>`;
-  $("#filT").onclick = () => { const nf = Object.keys(GR).reduce((n, k) => n + F[k].size, 0); filAb = !(filAb ?? nf > 0); desenhar(); };
-  $("#fQ").oninput = (e) => { F.q = e.target.value; clearTimeout(window._q); window._q = setTimeout(() => { desenhar(); const i = $("#fQ"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 250); };
+    <div class="grp"><b>Filtrar</b>${Object.entries(GR).map(([k, [t]]) => `<button class="acc${acc === k ? " ab" : ""}" data-acc="${k}" aria-expanded="${acc === k}">${t}${F[k].size ? `<em>${F[k].size}</em>` : ""}</button>`).join("")}${F.mun != null ? `<button class="tg on" id="fMun" title="Tirar o filtro do município">${esc(D.mun[F.mun][0])} ✕</button>` : ""}</div>
+    ${acc ? `<div class="accp">${GR[acc][1]()}</div>` : ""}`;
   if ($("#fMun")) $("#fMun").onclick = () => { F.mun = null; desenhar(); };
-  if ($("#limpa")) $("#limpa").onclick = () => { F = novoF(); desenhar(); };
   // números
   const tot = R.reduce((s, x) => s + x.v, 0), pago = R.filter((x) => x.sg === "Paga").reduce((s, x) => s + x.v, 0), mun = new Set(R.filter((x) => x.mi >= 0).map((x) => x.mi));
   const vv = (k) => [...mun].reduce((s, i) => s + (D[k][i] || 0), 0), v26 = vv("v26"), v22 = vv("v22");
@@ -402,7 +398,12 @@ function bkHead(k, em, tit, info, ctl) { const f = PREF.fech.includes(k), bk = d
 function barraTodos() { const vis = [...document.querySelectorAll("#blocos > .bk")].filter((b) => !b.hidden), ab = vis.filter((b) => !b.classList.contains("fx")).length, abrir = ab < vis.length;
   const env = `<button class="abt" id="env" title="Enviar: copia um link desta tela, com o mapa e os filtros como estão" aria-label="Enviar"><svg viewBox="0 0 24 24"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></button>`;
   const imp = `<button class="abt" id="imp" title="Imprimir o que está marcado na tela: recorte, lente, etiquetas e títulos abertos" aria-label="Imprimir"><svg viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></button>`;
-  $("#todos").innerHTML = env + imp + (vis.length ? `<span class="ag2"><button class="nvb" id="nvb" title="${abrir ? "Abrir todos os títulos" : "Fechar todos os títulos"}" aria-label="${abrir ? "Abrir todos" : "Fechar todos"}"><svg viewBox="0 0 24 24">${abrir ? '<path d="M7 13l5 5 5-5M7 6l5 5 5-5"/>' : '<path d="M17 11l-5-5-5 5M17 18l-5-5-5 5"/>'}</svg><i class="nvd">${vis.map((b) => `<b${b.classList.contains("fx") ? "" : ' class="on"'}></b>`).join("")}</i></button></span>` : ""); $("#imp").onclick = imprimir; $("#env").onclick = enviar;
+  const bus = busOn || F.q, lupa = `${bus ? `<input type="search" class="bsi" id="fQ" placeholder="Buscar município, objeto, entidade, líder ou nº da emenda" value="${esc(F.q)}" aria-label="Buscar">` : ""}<button class="abt${bus ? " on" : ""}" id="bus" title="${bus ? "Fechar a busca" : "Buscar: município, objeto, entidade, líder ou nº da emenda"}" aria-label="Buscar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></button>`;
+  const bor = `<button class="abt" id="bor" title="Borracha: apagar os filtros, o município e a busca (o ano fica)" aria-label="Apagar filtros"${temFiltro() ? "" : " disabled"}><svg viewBox="0 0 24 24"><path d="M20 20H8.5L3.6 15.1a2 2 0 0 1 0-2.8L13.2 2.7a2 2 0 0 1 2.8 0l4.9 4.9a2 2 0 0 1 0 2.8L11 20"/><path d="M6.5 10.5l7 7"/></svg></button>`;
+  $("#todos").innerHTML = lupa + env + bor + imp + (vis.length ? `<span class="ag2"><button class="nvb" id="nvb" title="${abrir ? "Abrir todos os títulos" : "Fechar todos os títulos"}" aria-label="${abrir ? "Abrir todos" : "Fechar todos"}"><svg viewBox="0 0 24 24">${abrir ? '<path d="M7 13l5 5 5-5M7 6l5 5 5-5"/>' : '<path d="M17 11l-5-5-5 5M17 18l-5-5-5 5"/>'}</svg><i class="nvd">${vis.map((b) => `<b${b.classList.contains("fx") ? "" : ' class="on"'}></b>`).join("")}</i></button></span>` : ""); $("#imp").onclick = imprimir; $("#env").onclick = enviar;
+  $("#bor").onclick = () => { const an = F.ano; F = novoF(); F.ano = an; acc = null; busOn = false; desenhar(); };
+  $("#bus").onclick = () => { if (busOn || F.q) { busOn = false; if (F.q) { F.q = ""; desenhar(); return; } } else busOn = true; barraTodos(); if (busOn) $("#fQ").focus(); };
+  if ($("#fQ")) $("#fQ").oninput = (e) => { F.q = e.target.value; clearTimeout(window._q); window._q = setTimeout(() => { busOn = true; desenhar(); const i = $("#fQ"); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 250); };
   $("#nvb") && ($("#nvb").onclick = () => { vis.forEach((b) => { b.classList.toggle("fx", !abrir); const h = b.querySelector(".grph"); if (h) h.setAttribute("aria-expanded", String(abrir)); });
     PREF.fech = abrir ? [] : vis.map((b) => b.dataset.bk); prefSalva(); barraTodos(); }); }
 function ligarBlocos() { const box = $("#blocos");
