@@ -241,6 +241,10 @@
     [
       "03/12/2026",
       "Recursos compartilhado: cada destinatário mantém os seus próprios filtros e a sua tela, guardados no navegador dele (por link e por visão enviada), independente dos outros; 'Voltar ao que foi enviado' descarta o que ele salvou."
+    ],
+    [
+      "03/12/2026",
+      "Recursos compartilhado: o mapa do link segue o estilo da capa do Gabinete (satélite + inclinado por padrão), com os botões Satélite e Inclinado para desligar cada um."
     ]
   ],
   "paginas": [
@@ -791,7 +795,7 @@
                   "arquivo": "painel/gabinete-link.js",
                   "ancora": "linkAbrir",
                   "dados": "banco: gab_rec_links (migração 140)",
-                  "nota": "Só o gestor (Responsável) ou o administrador gera. Janela com recorte (ano, origem, função, instrumento, região, líder), etiquetas (Ranking, Top 3, Coluna Líder, Selos do top 3), lente (Recursos, R$ × voto 2026, R$ × voto 2022/26), escolha 'o link leva todos / só o recorte', lista de links com acessos, copiar, abrir, desativar e reativar. Abre a página 'Recursos compartilhado'. ATUALIZAÇÃO 03/12/2026: o modal do botão Link ganhou as etiquetas Comparação, R$ × voto e 'Quem mais destinou no mapa (≥ R$ 1 mi)'. Também a etiqueta 'Cidades' (desmarcada por padrão). ATUALIZAÇÃO 03/12/2026 (noite): no topo da janela, quadro 'Montar direto no link' com o botão 'Gerar e abrir' (gera um link com todos os recursos do gabinete e abre numa aba nova, onde o gestor monta a tela e usa Enviar). A janela estava ilegível no tema escuro (estilo colidia com outro do Gabinete); agora tem estilos próprios."
+                  "nota": "Só o gestor (Responsável) ou o administrador gera. Janela com recorte (ano, origem, função, instrumento, região, líder), etiquetas (Ranking, Top 3, Coluna Líder, Selos do top 3), lente (Recursos, R$ × voto 2026, R$ × voto 2022/26), escolha 'o link leva todos / só o recorte', lista de links com acessos, copiar, abrir, desativar e reativar. Abre a página 'Recursos compartilhado'. ATUALIZAÇÃO 03/12/2026: o modal do botão Link ganhou as etiquetas Comparação, R$ × voto e 'Quem mais destinou no mapa (≥ R$ 1 mi)'. Também a etiqueta 'Cidades' (desmarcada por padrão). ATUALIZAÇÃO 03/12/2026 (noite): no topo da janela, quadro 'Montar direto no link' com o botão 'Gerar e abrir' (gera um link com todos os recursos do gabinete e abre numa aba nova, onde o gestor monta a tela e usa Enviar). A janela estava ilegível no tema escuro (estilo colidia com outro do Gabinete); agora tem estilos próprios. ATUALIZAÇÃO 03/12/2026 (noite): botões 'Limpar' ao lado de 'Recorte' e de 'Etiquetas', que desmarcam tudo daquele grupo."
                 },
                 {
                   "nome": "Analítico (antes 'Cotas'; renomeado em 02/12/2026 — as cotas são um dos itens: valores, distribuição regional e outras análises)",
@@ -1044,7 +1048,7 @@
           "quem": "visitante",
           "arquivo": "painel/recursos.html",
           "ancora": "Mapa",
-          "nota": "Controles do mapa dentro do bloco: Ano, Lente, Selos do top 3. Botão 'Quem mais destinou (≥ R$ 1 mi)': foto redonda do deputado que mais destinou a cada município (soma de R$ 1 milhão ou mais), segue os anos marcados (um ou vários somados) e o recorte de regiões/município; lista dos deputados com quantos municípios lidera abaixo da legenda. Ao filtrar regiões, o mapa dá zoom na área e clareia o resto. A lente (Recursos, R$ × voto 2026, R$ × voto 2022/26) também liga e desliga."
+          "nota": "Controles do mapa dentro do bloco: Ano, Lente, Selos do top 3. Botão 'Quem mais destinou (≥ R$ 1 mi)': foto redonda do deputado que mais destinou a cada município (soma de R$ 1 milhão ou mais), segue os anos marcados (um ou vários somados) e o recorte de regiões/município; lista dos deputados com quantos municípios lidera abaixo da legenda. Ao filtrar regiões, o mapa dá zoom na área e clareia o resto. A lente (Recursos, R$ × voto 2026, R$ × voto 2022/26) também liga e desliga. ATUALIZAÇÃO 03/12/2026 (noite): mapa no estilo da capa do Gabinete: fundo de satélite com o entorno e o mar borrados, SC nítido em satélite, parede de terra na borda; municípios com recurso coloridos por cima (os sem recurso mostram o satélite) e mapa inclinado em perspectiva (sem relevo). Dois botões novos, 'Satélite' e 'Inclinado', ligados por padrão; desligar volta ao mapa claro e plano. Ao filtrar regiões, o resto do estado escurece. Imagens em dados/painel/mapa-fundo/ (fundo-bg.jpg 18 KB e fundo-sc.jpg 144 KB; EOxCloudless 2016, CC BY 4.0); não passam pelo Supabase. Na impressão o mapa sai plano."
         },
         {
           "nome": "Controles da lista",
