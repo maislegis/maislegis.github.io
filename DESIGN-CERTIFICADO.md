@@ -114,3 +114,12 @@ Substitui o fundo de papel e o selo de cera. Modelo em uso: `painel/certificado.
 - **Efeito de fundo:** feixe de linhas finas onduladas no terço de baixo (dourado e azul-noite, bem discretas), como em
   papel-moeda. Partículas, halo e guilhoché foram testados e recusados.
 - **Geração em lote (LOA 2027):** PNG de impressão em A4 a 300 dpi e PDF digital, um par por emenda, no Drive.
+
+## 9. Atualização 04/12/2026
+
+- **Subtítulo do destino (campo opcional `sub`):** quando a entidade é conhecida por um nome e registrada com outro, o
+  nome conhecido fica grande e o nome jurídico entre parênteses logo abaixo, menor (Montserrat 600, 17 pt; 13 pt na
+  vertical), antes do município. Primeiro caso: emenda 2955, **HOSPITAL SANTO ANTÔNIO** com *(Fundação Hospitalar de
+  Blumenau)*. Se o subtítulo já termina com a cidade, a cidade não se repete embaixo.
+- **Arquivos no Drive:** a pasta central dos certificados LOA 2027 tem duas subpastas, **PDF (digital)** e
+  **PNG (impressão)**, uma para cada formato.

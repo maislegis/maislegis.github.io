@@ -52,6 +52,9 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact;font-family:'Corm
 .mun{font-family:Montserrat,sans-serif;font-weight:600;font-size:19pt;letter-spacing:.42em;color:#8C6A1F;margin-top:5mm;padding-left:.42em;display:flex;align-items:center;gap:4mm;white-space:nowrap}
 .mun::before,.mun::after{content:'';width:28mm;height:.3mm;background:#A8832F;opacity:.7}
 .v .mun{font-size:14pt;letter-spacing:.34em}
+/* subtítulo do destino (opcional, campo sub): nome jurídico ou mantenedora abaixo do nome conhecido. Ex.: Hospital Santo Antônio (Fundação Hospitalar de Blumenau) */
+.sub{font-family:Montserrat,sans-serif;font-weight:600;font-size:17pt;letter-spacing:.06em;color:#0B2D5B;opacity:.85;margin-top:3mm;text-align:center}
+.v .sub{font-size:13pt}
 .v .mun::before,.v .mun::after{width:14mm}
 .valor{padding:1.6mm 12mm 2.4mm;border-top:.4mm solid #A8832F;border-bottom:.4mm solid #A8832F;font-family:Montserrat,sans-serif;font-weight:800;color:#0065B2;line-height:1;font-size:64pt;font-variant-numeric:lining-nums}
 .v .valor{font-size:58pt}
@@ -101,11 +104,11 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 const up = (s) => String(s || '').toLocaleUpperCase('pt-BR');
 function folha(D) {
   const [i, c] = (+D.valor || 0).toFixed(2).split('.'), vi = Number(i).toLocaleString('pt-BR');
-  const mun = D.ent && D.municipio && !String(D.destino || '').toLowerCase().endsWith(D.municipio.toLowerCase()) ? D.municipio : '';
+  const mun = D.ent && D.municipio && ![D.destino, D.sub].some((t) => String(t || '').toLowerCase().endsWith(D.municipio.toLowerCase())) ? D.municipio : '';
   const dados = [D.lei, D.emenda ? 'Emenda nº ' + D.emenda : '', D.area].filter(Boolean).map(esc).join('<em>◆</em>');
   return `<div class="folha"><img class="mold" src="certificado/moldura-${O === 'v' ? 'vertical' : 'horizontal'}.png" alt=""><canvas class="part"></canvas><img class="bras" src="certificado/brasao-sc.svg" alt="">
   <div class="col"><div class="titulo">CERTIFICADO</div><div class="orn"><i></i><b></b><i></i></div><div class="parl">NAPOLEÃO BERNARDES</div>
-    <div class="centro"><div class="bloco${D.ent ? ' ent' : ''}"><div class="nome">${esc(up(D.destino))}</div>${mun ? `<div class="mun">${esc(up(mun))}</div>` : ''}</div>
+    <div class="centro"><div class="bloco${D.ent ? ' ent' : ''}"><div class="nome">${esc(up(D.destino))}</div>${D.sub ? `<div class="sub">(${esc(D.sub)})</div>` : ''}${mun ? `<div class="mun">${esc(up(mun))}</div>` : ''}</div>
       <div class="valor"><small>R$</small>${vi}<sup>,${c}</sup></div>
       <div class="bloco"><div class="obj">${esc(D.objeto)}</div>${dados ? `<div class="dados">${dados}</div>` : ''}</div></div>
     <div class="rod"><div class="ass"><img src="certificado/assinatura.png" alt=""><div class="t"></div><b>NAPOLEÃO BERNARDES</b><span>DEPUTADO ESTADUAL</span></div></div></div></div>`;
@@ -121,7 +124,7 @@ function ajusta(f) {
     let s = ini; while (s > 18 && !cabe(s, 1)) s -= 1;
     if (s < ini * (O === 'v' ? .55 : .7)) { s = ini; while (s > 18 && !cabe(s, O === 'v' ? 3 : 2)) s -= 1; } }
   else { const c = f.querySelector('.nome'), w = c.parentElement.clientWidth; let s = parseFloat(getComputedStyle(c).fontSize); while (c.scrollWidth > w && s > 16) { s -= 1; c.style.fontSize = s + 'px'; } }
-  const cen = f.querySelector('.centro'), els = [...f.querySelectorAll('.nome,.mun,.valor,.obj,.dados')], base = els.map((e) => parseFloat(getComputedStyle(e).fontSize));
+  const cen = f.querySelector('.centro'), els = [...f.querySelectorAll('.nome,.sub,.mun,.valor,.obj,.dados')], base = els.map((e) => parseFloat(getComputedStyle(e).fontSize));
   // nada passa das bordas: o miolo encolhe até caber entre o título e a assinatura (01/12/2026: nome longo empurrava a assinatura para fora)
   const estoura = () => { const r = cen.getBoundingClientRect(), K = [...cen.children], a = K[0].getBoundingClientRect(), b = K[K.length - 1].getBoundingClientRect(); return a.top < r.top - 1 || b.bottom > r.bottom + 1 || K.some((c) => c.scrollWidth > cen.clientWidth + 1); };
   let k = 1; while (estoura() && k > .4) { k -= .03; els.forEach((e, i) => e.style.fontSize = base[i] * k + 'px'); }
