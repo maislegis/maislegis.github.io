@@ -396,7 +396,7 @@ function pintar() { const R = filtrar(true), S = new Map(); R.forEach((x) => { i
   // top 3: marca de posição sobre o município
   const anos = F.ano.size ? [...F.ano] : Object.keys(D.top).map(Number), marc = new Map();
   if (E.has("selos")) anos.forEach((a) => Object.entries(D.top[a] || {}).forEach(([i, t]) => { if (S.has(+i)) { const o = marc.get(+i); if (!o || t[0] < o) marc.set(+i, t[0]); } }));
-  $("#gl").innerHTML = [...marc].map(([i, p]) => { const m = D.mun[i]; return `<circle cx="${m[3]}" cy="${m[4]}" r="${11 * ZK}" fill="var(--${p === 1 ? "ouro" : p === 2 ? "prata" : "bronze"})" stroke="#fff" stroke-width="${1.8 * ZK}"></circle><text x="${m[3]}" y="${m[4] + 5 * ZK}" text-anchor="middle" style="font-size:${14 * ZK}px;stroke-width:${3 * ZK}px">${p}</text>`; }).join("");
+  $("#gl").innerHTML = [...marc].map(([i, p]) => { const m = D.mun[i]; return `<circle cx="${m[3]}" cy="${m[4]}" r="${8.8 * ZK}" fill="var(--${p === 1 ? "ouro" : p === 2 ? "prata" : "bronze"})" stroke="#fff" stroke-width="${1.5 * ZK}"></circle><text x="${m[3]}" y="${m[4] + 4 * ZK}" text-anchor="middle" style="font-size:${11.2 * ZK}px;stroke-width:${2.5 * ZK}px">${p}</text>`; }).join("");
   document.querySelectorAll("[data-lente]").forEach((b) => b.classList.toggle("on", b.dataset.lente === lente));
   const tres = (R) => [R[0], R[3], R[6]].map((c) => `<i style="background:var(${c})"></i>`).join(""), nMun = `<span>· ${S.size} ${S.size === 1 ? "município" : "municípios"}</span>`;
   const selo = E.has("selos") ? `<span class="pos"><i style="background:var(--ouro);display:inline-block;width:9px;height:9px;border-radius:50%"></i> 1º · 2º · 3º que mais destinou</span>` : "";
