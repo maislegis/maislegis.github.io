@@ -325,7 +325,6 @@
     [
       "03/12/2026",
       "Recursos compartilhado, Mapa de SC: a lente 'R$ × voto 2022/26 = variação 2022→2026' foi substituída por 'Votos 22→26': mostra quanto o deputado ganhou (verde) ou perdeu (vermelho) de votos em cada município com recurso no recorte; legenda 'perdeu votos ■■■ ganhou votos'; a coluna do ranking virou 'Votos 22→26' (+% verde, −% vermelho). Motivo: a lente antiga não era entendida (com o mesmo dinheiro, só refletia a mudança de votos, com cores invertidas)."
-
     ],
     [
       "03/12/2026",
@@ -334,6 +333,18 @@
     [
       "03/12/2026",
       "Recursos compartilhado: os botões dos títulos (Ranking: Município/Região/Líder/Função; Comparação: Entre anos/Entre parlamentares; Relação: Região/Fechar todas; Cidades: seletor da cidade) seguem o padrão dos títulos da pauta: grupo em pílula claro e translúcido sobre a faixa cinza, o escolhido em branco."
+    ],
+    [
+      "03/12/2026",
+      "Recursos compartilhado, Mapa de SC: a etiqueta (balão) do município mostra o recurso e o R$ por voto no exercício (anos marcados), o recurso e o R$ por voto no período 2023 a 2027, os votos 2022 → 2026 (com %) e a lista do Top 3 do ano, com valores e o deputado do gabinete em negrito."
+    ],
+    [
+      "03/12/2026",
+      "Recursos compartilhado, Mapa de SC: os selos do Top 3 ficaram com o dobro do tamanho."
+    ],
+    [
+      "03/12/2026",
+      "REGRA: ação que só afeta um bloco fica no título desse bloco. Por isso a 'Coluna Líder' saiu de Mostrar e virou o botão 'Líder' no título da Relação das emendas."
     ]
   ],
   "paginas": [
@@ -1137,7 +1148,7 @@
           "quem": "visitante",
           "arquivo": "painel/recursos.html",
           "ancora": "Mapa",
-          "nota": "Controles do mapa dentro do bloco: Ano, Lente, Selos do top 3 - Ano, Lente e as marcas (Selos do top 3, Quem mais destinou) usam o seletor em pílula do sistema (grupo arredondado; o escolhido fica branco com contorno azul), como Votos | Recursos na capa do Gabinete; anos sem recurso ficam apagados e a contagem aparece ao passar o mouse. Fundo borrado atrás do mapa testado e descartado de novo (só no protótipo); o mapa segue claro, sem fundo. Botão 'Quem mais destinou (≥ R$ 1 mi)': foto redonda do deputado que mais destinou a cada município (soma de R$ 1 milhão ou mais), segue os anos marcados (um ou vários somados) e o recorte de regiões/município; lista dos deputados com quantos municípios lidera abaixo da legenda. Ao filtrar regiões, o mapa dá zoom na área e clareia o resto. A lente (Recursos, R$/26, Votos 22→26) também liga e desliga. O mapa é claro e plano (o estilo satélite/inclinado da capa foi testado e revertido em 03/12/2026). Ao filtrar regiões, o resto do estado clareia. Na impressão o mapa sai plano. 03/12/2026: a frase 'Deputado X: nenhum município acima de R$ 1 mi' saiu; a notação virou '> R$ 1 mi' (botão do mapa); sem a dica 'toque num item…' nos controles do mapa. Abaixo do mapa, a lista de fotos mostra só os 5 primeiros e 'ver todos (N)'. ATUALIZAÇÃO 03/12/2026: lentes com rótulos curtos (Recursos | R$/26 | Votos 22→26); 'Votos 22→26' mostra ganho (verde) ou perda (vermelho) de votos 2022→2026 nos municípios com recurso, e a coluna do ranking tem o mesmo nome. Arraste dos títulos pela alça usa o mesmo código e efeito da pauta."
+          "nota": "Controles do mapa dentro do bloco: Ano, Lente, Selos do top 3 - Ano, Lente e as marcas (Selos do top 3, Quem mais destinou) usam o seletor em pílula do sistema (grupo arredondado; o escolhido fica branco com contorno azul), como Votos | Recursos na capa do Gabinete; anos sem recurso ficam apagados e a contagem aparece ao passar o mouse. Fundo borrado atrás do mapa testado e descartado de novo (só no protótipo); o mapa segue claro, sem fundo. Botão 'Quem mais destinou (≥ R$ 1 mi)': foto redonda do deputado que mais destinou a cada município (soma de R$ 1 milhão ou mais), segue os anos marcados (um ou vários somados) e o recorte de regiões/município; lista dos deputados com quantos municípios lidera abaixo da legenda. Ao filtrar regiões, o mapa dá zoom na área e clareia o resto. A lente (Recursos, R$/26, Votos 22→26) também liga e desliga. O mapa é claro e plano (o estilo satélite/inclinado da capa foi testado e revertido em 03/12/2026). Ao filtrar regiões, o resto do estado clareia. Na impressão o mapa sai plano. 03/12/2026: a frase 'Deputado X: nenhum município acima de R$ 1 mi' saiu; a notação virou '> R$ 1 mi' (botão do mapa); sem a dica 'toque num item…' nos controles do mapa. Abaixo do mapa, a lista de fotos mostra só os 5 primeiros e 'ver todos (N)'. ATUALIZAÇÃO 03/12/2026: lentes com rótulos curtos (Recursos | R$/26 | Votos 22→26); 'Votos 22→26' mostra ganho (verde) ou perda (vermelho) de votos 2022→2026 nos municípios com recurso, e a coluna do ranking tem o mesmo nome. Arraste dos títulos pela alça usa o mesmo código e efeito da pauta. 03/12/2026: a etiqueta do município mostra recurso e R$ por voto no exercício e no período 2023-2027, votos 2022 → 2026 (com %) e o Top 3 do ano (deputado do gabinete em negrito); selos do Top 3 com o dobro do tamanho."
         },
         {
           "nome": "Controles da lista",
@@ -1145,7 +1156,7 @@
           "quem": "visitante",
           "arquivo": "painel/recursos.html",
           "ancora": "Controles da lista",
-          "nota": "Filtrar com os itens direto na tela (Origem, Função, Instrumento, Situação, Regiões, Líder), sem botão Abrir/Fechar filtros; o município escolhido aparece como etiqueta 'Cidade ✕' no fim da linha. A busca saiu daqui: é uma lupa na barra acima dos títulos (à esquerda do Enviar) que abre a caixa ao tocar. Botão borracha ao lado do Enviar apaga filtros, município e busca (o ano fica); substitui o 'Limpar filtros'. Ordem da barra, à direita: lupa, Enviar, borracha, Imprimir e a pílula abrir/fechar todos (03/12/2026). Etiquetas de Mostrar: Ranking, Top 3, Comparação, R$ × voto (caixa R$ × voto 2026 e colunas do ranking) e Coluna Líder, todas ligam e desligam. A etiqueta Cidades de Mostrar liga o bloco Cidades."
+          "nota": "Filtrar com os itens direto na tela (Origem, Função, Instrumento, Situação, Regiões, Líder), sem botão Abrir/Fechar filtros; o município escolhido aparece como etiqueta 'Cidade ✕' no fim da linha. A busca saiu daqui: é uma lupa na barra acima dos títulos (à esquerda do Enviar) que abre a caixa ao tocar. Botão borracha ao lado do Enviar apaga filtros, município e busca (o ano fica); substitui o 'Limpar filtros'. Ordem da barra, à direita: lupa, Enviar, borracha, Imprimir e a pílula abrir/fechar todos (03/12/2026). Etiquetas de Mostrar: Ranking, Top 3, Comparação, R$ × voto (caixa R$ × voto 2026 e colunas do ranking) e Coluna Líder, todas ligam e desligam. A etiqueta Cidades de Mostrar liga o bloco Cidades. 03/12/2026: a etiqueta 'Coluna Líder' saiu de Mostrar (virou botão no título da Relação)."
         },
         {
           "nome": "Caixas de total",
@@ -1185,7 +1196,7 @@
           "quem": "visitante",
           "arquivo": "painel/recursos.html",
           "ancora": "Relação",
-          "nota": "Aberta por padrão. Botão 'Região' no título: ligado (padrão), a relação vem separada por região em subtítulos que abrem e fecham (com Abrir/Fechar todas); desligado, vira uma lista só, por cidade ('N em X cidades'). A escolha fica guardada no navegador. Colunas: Ano, Origem, Município (com a região discreta embaixo), Objeto, Função, Valor, Situação (+ Líder quando ligado); sem Nº e sem Instrumento. 03/12/2026: coluna Ano ou Origem com um valor só no recorte sai da tabela e vai ao rótulo do título (ex.: 'Relação · por região · 2027 · Emenda impositiva (LOA)')."
+          "nota": "Aberta por padrão. Botão 'Região' no título: ligado (padrão), a relação vem separada por região em subtítulos que abrem e fecham (com Abrir/Fechar todas); desligado, vira uma lista só, por cidade ('N em X cidades'). A escolha fica guardada no navegador. Colunas: Ano, Origem, Município (com a região discreta embaixo), Objeto, Função, Valor, Situação (+ Líder quando ligado); sem Nº e sem Instrumento. 03/12/2026: coluna Ano ou Origem com um valor só no recorte sai da tabela e vai ao rótulo do título (ex.: 'Relação · por região · 2027 · Emenda impositiva (LOA)'). 03/12/2026: botão 'Líder' no título (liga/desliga a coluna Líder da relação); saiu da etiqueta 'Coluna Líder' de Mostrar."
         },
         {
           "nome": "Cidades (todas as emendas da cidade)",
