@@ -410,7 +410,14 @@
       "04/12/2026",
       "Controle de Recursos, item aberto: novo campo 'Justificativa' logo abaixo do Objeto, lido da indicação de origem; só leitura."
     ],
-    ["04/12/2026", "Nova página 'Relatório das comissões' (ALESC, 20ª legislatura, por ano e legislatura), ligada ao bloco Comissões por um botão no topo e aberta em nova aba. Exige login (diferente da Calculadora das comissões, que é pública por link). Reaproveita a lógica do relatório antigo de 16/11, que fica como substituído. A coleta dos dados é manual, não está na rotina diária."]
+    [
+      "04/12/2026",
+      "Nova página 'Relatório das comissões' (ALESC, 20ª legislatura, por ano e legislatura), ligada ao bloco Comissões por um botão no topo e aberta em nova aba. Exige login (diferente da Calculadora das comissões, que é pública por link). Reaproveita a lógica do relatório antigo de 16/11, que fica como substituído. A coleta dos dados é manual, não está na rotina diária."
+    ],
+    [
+      "04/12/2026",
+      "Painel das comissões: só destaques positivos (sem 'mais demorado' e 'maior fila') e a palavra 'Aguardando' no lugar de 'paradas'. A página ganhou as abas Eventos e Frentes e fóruns parlamentares."
+    ]
   ],
   "paginas": [
     {
@@ -778,9 +785,9 @@
       "quem": "cadastrado",
       "status": "pronto",
       "arquivo": "painel/comissoes-relatorio.html",
-      "ancora": "Relatório das comissões",
-      "dados": "dados/painel/alesc-comissoes-anual.json, gerado por ferramentas/comissoes/consolidar.mjs (grava também esse arquivo, sem reuniões futuras); a coleta é ferramentas/comissoes/coletar.mjs, manual, FORA da rotina diária",
-      "nota": "Aberta pelo botão 'Relatório das comissões' no topo de Gabinete › Processo legislativo › Comissões (nova aba). Exige login. Seletor 'Ano 2026' (2023 a 2026 e Legislatura); números no topo (reuniões, matérias relatadas, pareceres votados, tempo até o parecer, fila hoje, paradas há mais de 90 dias); destaques automáticos; tabela 'Panorama por comissão' ordenável com detalhe ao clicar (relatores, composição, partidos); gráfico de reuniões por mês/ano; relatoria por deputado; comparação entre anos; botão Imprimir. Leitura, nada é gravado. Substitui o relatório antigo relatorios/comissoes-alesc.html (16/11, fora do git)."
+      "ancora": "aba Eventos",
+      "dados": "dados/painel/alesc-comissoes-anual.json, gerado por ferramentas/comissoes/consolidar.mjs (grava também esse arquivo, sem reuniões futuras); a coleta é ferramentas/comissoes/coletar.mjs, manual, FORA da rotina diária; abas Eventos: dados/painel/alesc-eventos.json (gerado por ferramentas/comissoes/eventos.py, da planilha de eventos da ALESC 2025-2026); Frentes e fóruns: dados/painel/frentes-foruns.json",
+      "nota": "Aberta pelo botão 'Relatório das comissões' no topo de Gabinete › Processo legislativo › Comissões (nova aba). Exige login. Seletor 'Ano 2026' (2023 a 2026 e Legislatura); números no topo (reuniões, matérias relatadas, pareceres votados, tempo até o parecer, fila hoje, paradas há mais de 90 dias); destaques automáticos; tabela 'Panorama por comissão' ordenável com detalhe ao clicar (relatores, composição, partidos); gráfico de reuniões por mês/ano; relatoria por deputado; comparação entre anos; botão Imprimir. Leitura, nada é gravado. Substitui o relatório antigo relatorios/comissoes-alesc.html (16/11, fora do git). ABAS (04/12/2026): três abas no topo, em pílula: 'Comissões' (o que está descrito acima), 'Eventos' (eventos de 2025 e 2026: audiências públicas, seminários, fóruns, encontros de frentes) e 'Frentes e fóruns parlamentares' (criados por ano, quem coordena/participa, encontros). Abre direto numa aba com ?aba=eve ou ?aba=fre. No painel só aparecem destaques positivos (saíram 'mais demorado' e 'maior fila') e a palavra é 'Aguardando' no lugar de 'paradas'."
     },
     {
       "id": "indicar-lider",
