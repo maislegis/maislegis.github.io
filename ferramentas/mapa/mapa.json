@@ -325,6 +325,15 @@
     [
       "03/12/2026",
       "Recursos compartilhado, Mapa de SC: a lente 'R$ × voto 2022/26 = variação 2022→2026' foi substituída por 'Votos 22→26': mostra quanto o deputado ganhou (verde) ou perdeu (vermelho) de votos em cada município com recurso no recorte; legenda 'perdeu votos ■■■ ganhou votos'; a coluna do ranking virou 'Votos 22→26' (+% verde, −% vermelho). Motivo: a lente antiga não era entendida (com o mesmo dinheiro, só refletia a mudança de votos, com cores invertidas)."
+
+    ],
+    [
+      "03/12/2026",
+      "Recursos compartilhado, bloco Cidades: a escolha da cidade saiu do corpo e foi para o título do bloco (seletor na faixa cinza); sem cidade, o corpo pede para escolher no título ou tocar no mapa."
+    ],
+    [
+      "03/12/2026",
+      "Recursos compartilhado: os botões dos títulos (Ranking: Município/Região/Líder/Função; Comparação: Entre anos/Entre parlamentares; Relação: Região/Fechar todas; Cidades: seletor da cidade) seguem o padrão dos títulos da pauta: grupo em pílula claro e translúcido sobre a faixa cinza, o escolhido em branco."
     ]
   ],
   "paginas": [
