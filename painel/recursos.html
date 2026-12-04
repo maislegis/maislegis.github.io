@@ -141,9 +141,10 @@ tr.hit td{cursor:pointer}tr.hit:hover td{background:var(--suave)}tr.on td{backgr
 .grph .rl b{font-size:13px;font-weight:800;line-height:1.25;letter-spacing:.02em;text-transform:uppercase}
 .grph small{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:600;color:#EEF0F1;flex-wrap:wrap;justify-content:flex-end}
 .bk.fx .bkc{display:none}.bk.fx .grph{opacity:.82}
-.grph .gmv{display:inline-flex;gap:4px;margin-right:6px;flex-wrap:wrap}
-.grph .gmv button{height:24px;border-radius:6px;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);color:#fff;font:700 11px var(--f);cursor:pointer;padding:0 8px}
-.grph .gmv button:hover{background:rgba(255,255,255,.28)}.grph .gmv button.on{background:#fff;color:#3F454B;border-color:#fff}
+.grph .gmv{display:inline-flex;gap:2px;margin-right:6px;padding:2px;border:1px solid rgba(255,255,255,.45);border-radius:999px;background:rgba(255,255,255,.12);flex-wrap:wrap}
+.grph .gmv button{height:24px;border-radius:999px;border:0;background:none;color:#fff;font:700 11px var(--f);cursor:pointer;padding:0 10px}
+.grph .gsel{height:24px;border:0;border-radius:999px;background:none;color:#fff;font:700 11.5px var(--f);padding:0 8px;max-width:220px;cursor:pointer}.grph .gsel option{color:#111}
+.grph .gmv button:hover{background:rgba(255,255,255,.2)}.grph .gmv button.on{background:#fff;color:#3F454B}
 .alc{display:grid;place-items:center;align-self:stretch;width:30px;margin:4px 0;color:rgba(255,255,255,.75);cursor:grab;touch-action:none;border-left:1px solid rgba(255,255,255,.22);border-radius:0 6px 6px 0;-webkit-user-select:none;user-select:none}
 .alc:hover{color:#fff;background:rgba(255,255,255,.14)}
 .bk{transition:box-shadow .2s,transform .2s;border-radius:8px}.bk.arrastando{position:relative;z-index:4;box-shadow:0 14px 34px rgba(0,0,0,.2);background:var(--papel);transform:scale(1.01)}
@@ -444,7 +445,7 @@ function barraTodos() { const vis = [...document.querySelectorAll("#blocos > .bk
 function ligarBlocos() { const box = $("#blocos");
   ["cmp", "cid"].forEach((k) => { if (!PREF.ordem.includes(k)) PREF.ordem.splice(Math.max(0, PREF.ordem.indexOf("rel")), 0, k); });
   PREF.ordem.forEach((k) => { const el = box.querySelector(`.bk[data-bk="${k}"]`); if (el) box.appendChild(el); });
-  box.addEventListener("click", (e) => { if (e.target.closest(".alc,button")) return; const h = e.target.closest(".grph"); if (!h) return; const k = h.dataset.tg;
+  box.addEventListener("click", (e) => { if (e.target.closest(".alc,button,select")) return; const h = e.target.closest(".grph"); if (!h) return; const k = h.dataset.tg;
     PREF.fech = PREF.fech.includes(k) ? PREF.fech.filter((x) => x !== k) : PREF.fech.concat(k); prefSalva(); const bk = h.parentElement; bk.classList.toggle("fx"); h.setAttribute("aria-expanded", String(!bk.classList.contains("fx"))); barraTodos(); });
   box.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.classList.contains("grph")) { e.preventDefault(); e.target.click(); } });
   let DR = null;
@@ -536,21 +537,21 @@ const cidAutor = (dep) => { const k = CID.nomes && CID.nomes[dep]; if (C && k !=
 function cidades() { const box = $("#cidbk"); box.hidden = !E.has("cid"); if (box.hidden) return;
   const anos = F.ano.size ? [...F.ano].sort() : [2023, 2024, 2025, 2026, 2027], mi = F.mun, falta = anos.filter((a) => !CID.anos[a]);
   const nomeMun = mi != null ? D.mun[mi][0] : null, opts = D.mun.map((m, i) => [m[0], i]).sort((a, b) => a[0].localeCompare(b[0]));
-  const seletor = `<div class="cidp"><select id="cidSel" aria-label="Cidade"><option value="">Escolha a cidade…</option>${opts.map(([n, i]) => `<option value="${i}"${i === mi ? " selected" : ""}>${esc(n)}</option>`).join("")}</select><small>ou toque no mapa · anos: ${anosTxt(anos)}</small></div>`;
+  const seletor = `<span class="gmv"><select id="cidSel" class="gsel" aria-label="Cidade"><option value="">Escolher a cidade</option>${opts.map(([n, i]) => `<option value="${i}"${i === mi ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></span>`;
   let corpo, info = "";
-  if (mi == null) corpo = seletor + `<div class="vazio">Escolha uma cidade para ver todas as emendas indicadas para ela, de todos os autores, em ordem de quem mais indicou.</div>`;
-  else if (falta.length) { corpo = seletor + `<div class="vazio">Carregando as emendas de ${anosTxt(falta)}…</div>`; cidCarregar(falta).then(() => cidades()).catch(() => { $("#cidbk .bkc").innerHTML = seletor + `<div class="vazio">Não foi possível carregar as emendas agora.</div>`; }); }
+  if (mi == null) corpo = `<div class="vazio">Escolha a cidade no título acima (ou toque no mapa) para ver todas as emendas indicadas para ela, de todos os autores, em ordem de quem mais indicou.</div>`;
+  else if (falta.length) { corpo = `<div class="vazio">Carregando as emendas de ${anosTxt(falta)}…</div>`; cidCarregar(falta).then(() => cidades()).catch(() => { $("#cidbk .bkc").innerHTML = `<div class="vazio">Não foi possível carregar as emendas agora.</div>`; }); }
   else { const G = new Map(); anos.forEach((a) => CID.anos[a].forEach((x) => { if (x.mi !== mi) return; const k = cidAutor(x.dep), g = G.get(k) || { k, v: 0, L: [] }; g.v += x.v; g.L.push(x); G.set(k, g); }));
     const A = [...G.values()].sort((a, b) => b.v - a.v), tot = A.reduce((s, g) => s + g.v, 0), n = A.reduce((s, g) => s + g.L.length, 0);
     info = `${ni(n)} emendas · ${A.length} autores · ${brl(tot)}`;
     const sc = { Paga: "pg", "Em andamento": "an", Verificar: "vf" }, th = [["ano", "Ano"], ["ori", "Origem"], ["obj", "Objeto"], ["fun", "Função"], ["v", "Valor"], ["sg", "Situação"]];
     const srt = (a, b) => ord && ord[0] !== "mun" ? ((a[ord[0]] > b[ord[0]] ? 1 : a[ord[0]] < b[ord[0]] ? -1 : 0) * ord[1]) : (b.ano - a.ano || b.v - a.v || (a.n || 0) - (b.n || 0));
-    corpo = seletor + (A.length ? A.map((g, i) => { const d = typeof g.k === "number" ? g.k : null, nm = d != null ? C.dp[d][0] : g.k, pt = d != null ? C.dp[d][1] : "", ab = !cidF.has(String(g.k)), eu = C && d === C.eu;
+    corpo = (A.length ? A.map((g, i) => { const d = typeof g.k === "number" ? g.k : null, nm = d != null ? C.dp[d][0] : g.k, pt = d != null ? C.dp[d][1] : "", ab = !cidF.has(String(g.k)), eu = C && d === C.eu;
       return `<div class="rg au${ab ? " ab" : ""}${eu ? " eu" : ""}"><button data-cau="${esc(String(g.k))}" aria-expanded="${ab}"><span class="pz${i < 3 ? " p" + (i + 1) : ""}">${i + 1}º</span><span class="dpn">${d != null ? avatar(d) : `<span class="av">${esc(iniDe(nm))}</span>`}<span><b>${esc(nm)}</b><small>${esc(pt || (/bancada/i.test(nm) ? "Bancada regional" : ""))}</small></span></span><small>${g.L.length} ${g.L.length === 1 ? "emenda" : "emendas"} · ${brl(g.v)} · ${(g.v / tot * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%</small></button>
         ${ab ? `<div class="tw"><table class="rel"><thead><tr>${th.map(([k, t]) => `<th data-o="${k}" class="so${ord && ord[0] === k ? " on" : ""}" title="Ordenar por ${t.toLowerCase()}">${t}<i>${ord && ord[0] === k ? (ord[1] > 0 ? "↑" : "↓") : "↕"}</i></th>`).join("")}</tr></thead><tbody>
         ${g.L.slice().sort(srt).map((x) => { const o = ORI[x.ori] || [x.ori, ""]; return `<tr><td class="n">${x.ano}</td><td><span class="eia${o[0] === "CONV" ? " cv" : ""}" title="${esc(o[2] || "")}"><b>${o[0]}</b>${o[1] ? `<span>${o[1]}</span>` : ""}</span></td><td class="ob">${esc(x.obj)}${x.ben && !/^munic[ií]pio de/i.test(x.ben) ? `<small>${esc(x.ben)}</small>` : ""}</td><td class="c"><span class="fi">${funIco(x.fun)}<em>${esc(x.fun)}</em></span></td><td class="r"><span class="vp">${brl(x.v)}</span></td><td><span class="st ${sc[x.sg] || ""}">${esc(x.sg)}</span></td></tr>`; }).join("")}</tbody></table></div>` : ""}</div>`; }).join("") : `<div class="vazio">Nenhuma emenda indicada para ${esc(nomeMun)} em ${anosTxt(anos)}.</div>`)
       + `<p class="cmpn">Fonte: Portal da Transparência SC (2023 a 2026, emendas ativas; a situação segue o empenho e o pagamento do portal) e parecer da LOA 2027 (todas indicadas). A função das emendas de 2023 a 2026 é lida do objeto.</p>`; }
-  box.innerHTML = bkHead("cid", "Cidades · " + anosTxt(anos), nomeMun ? `Quem indicou para ${nomeMun}` : "Emendas por cidade", info || "todos os autores", "") + `<div class="bkc">${corpo}</div>`;
+  box.innerHTML = bkHead("cid", "Cidades · " + anosTxt(anos), nomeMun ? `Quem indicou para ${nomeMun}` : "Emendas por cidade", info || "", seletor) + `<div class="bkc">${corpo}</div>`;
   const sel = $("#cidSel"); sel.onclick = (e) => e.stopPropagation(); sel.onchange = () => { F.mun = sel.value === "" ? null : +sel.value; desenhar(); };
   box.querySelector(".bkc").onclick = (e) => { const t = e.target.closest("[data-o]"); if (t) { const k = t.dataset.o; ord = ord && ord[0] === k ? (ord[1] > 0 ? [k, -1] : null) : [k, 1]; cidades(); relacao(filtrar()); return; }
     const b = e.target.closest("[data-cau]"); if (!b) return; const k = b.dataset.cau; cidF.has(k) ? cidF.delete(k) : cidF.add(k); cidades(); }; }
