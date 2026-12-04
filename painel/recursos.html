@@ -72,7 +72,7 @@ td small{display:block;font-size:10px;color:var(--ter);margin-top:1px}
 tr.hit td{cursor:pointer}tr.hit:hover td{background:var(--suave)}tr.on td{background:var(--verdec)}
 .rel{min-width:620px}
 .rel .n{color:var(--ter);font-variant-numeric:tabular-nums;white-space:nowrap}
-.rel .mu{font-weight:700;white-space:nowrap}.rel .mu small{font-weight:500;font-size:10px;color:var(--ter);letter-spacing:.04em}.rel .ob{color:var(--sec);min-width:230px}
+.rel .mu{font-weight:700;white-space:normal;width:120px;max-width:150px;line-height:1.25}.rel .mu small{font-weight:500;font-size:10px;color:var(--ter);letter-spacing:.04em}.rel .ob{color:var(--sec);min-width:230px}
 .eia{display:inline-grid;grid-template-columns:auto auto;border-radius:4px;overflow:hidden;font-size:10px;font-weight:700;line-height:1}
 .eia b{background:var(--escuro);color:#fff;padding:4px 6px}.eia span{background:var(--chip);color:var(--sec);padding:4px 6px}.eia.cv b{background:#C6A12A;color:#111}
 .fi{display:inline-flex;flex-direction:column;align-items:center;gap:1px}.fi svg{width:15px;height:15px;fill:none;stroke:var(--tinta);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
@@ -91,7 +91,7 @@ tr.hit td{cursor:pointer}tr.hit:hover td{background:var(--suave)}tr.on td{backgr
 @media (max-width:560px){.res{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* celular: menos texto — sem as contagens nas etiquetas (ex.: "2027 97" vira "2027"), sem os rótulos e a dica dos
    controles do mapa e com a legenda mais curta */
-@media (max-width:640px){.tg i{display:none}.mctl > b,.mctl .dica,.mctl .sep{display:none}.leg .pos{margin-left:0;width:100%}
+@media (max-width:640px){.tg i,.seg button i{display:none}.ddp button small{display:inline}.mctl > b,.mctl .dica,.mctl .sep{display:none}.leg .pos{margin-left:0;width:100%}
   .grp > b{display:none}.lctl h2{display:none}.lfo{font-size:10.5px;gap:4px 9px}.lfo .av{width:18px;height:18px}
   .cab{flex-wrap:nowrap}.meta{text-align:right}.wms{letter-spacing:.12em}.grph .gin{display:none}.cidp small{display:none}}
 @media (max-width:760px){.res b{font-size:14px}.fl > span{width:100%}.meta{text-align:left}}
@@ -100,7 +100,17 @@ tr.hit td{cursor:pointer}tr.hit:hover td{background:var(--suave)}tr.on td{backgr
 .seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border:1px solid var(--linha);border-radius:999px;background:var(--suave)}
 .seg button{font:600 12px var(--f);border:0;background:none;color:var(--sec);border-radius:999px;padding:5px 12px;cursor:pointer;white-space:nowrap}
 .seg button:hover{color:var(--tinta);background:rgba(0,0,0,.04)}.seg button.on{background:#fff;color:var(--tinta);box-shadow:0 0 0 1.5px #7FA3D9,0 1px 3px rgba(0,0,0,.08)}
-.seg button.vz{color:#A9AEB3}.seg button:focus-visible{outline:2px solid var(--verde);outline-offset:1px}
+.seg button.vz{color:#A9AEB3}
+.seg button i{font-style:normal;font-weight:500;opacity:.6;font-variant-numeric:tabular-nums;margin-left:3px}.seg button em{font-style:normal;background:var(--verde);color:#fff;border-radius:999px;font-size:10px;padding:1px 6px}
+.seg button svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;vertical-align:-2px;margin-right:4px}
+.seg button.dd.ab{background:#fff;color:var(--tinta)}.seg button.dd b{font-weight:800;color:var(--tinta)}
+.ddw{position:relative;display:inline-flex}
+.ddp{position:absolute;top:calc(100% + 6px);left:0;z-index:12;min-width:180px;background:#fff;border:1px solid var(--linha);border-radius:12px;padding:5px;box-shadow:0 12px 30px rgba(0,0,0,.14);display:grid;gap:2px}
+.ddp button{all:unset;display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;font:600 12.5px var(--f);color:var(--tinta);cursor:pointer}
+.ddp button:hover{background:var(--suave)}.ddp button.on{background:#EEF3FB}.ddp button.vz{color:#A9AEB3}
+.ddp button i{font-style:normal;width:12px;color:#2F5D8A;font-weight:800}.ddp button small{margin-left:auto;color:var(--ter);font-weight:500;font-variant-numeric:tabular-nums}
+.ddp button:focus-visible{outline:2px solid var(--verde)}
+.accp .seg{border:0;padding:0;background:none;gap:6px}.accp .seg button{border:1px solid var(--linha);background:var(--suave)}.seg button:focus-visible{outline:2px solid var(--verde);outline-offset:1px}
 .mctl > b,.lctl h2 small,.grp > b{font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--ter)}
 .mctl .sep{width:1px;height:18px;background:var(--linha);margin:0 4px}
 .mctl .dica{margin-left:auto;font-size:11px;color:var(--ter)}
@@ -234,7 +244,7 @@ const anosTxt = (A) => A.length === 1 ? String(A[0]) : A.length > 2 && A[A.lengt
 const cotaIgual = (a) => { const T = C.tot[a] || []; return T.length > 1 && (T[0][1] - T[T.length - 1][1]) / T[0][1] < .01; };
 const avatar = (d, cls) => { const x = C.dp[d]; return `<span class="av${d === C.eu ? " eu" : ""}${cls ? " " + cls : ""}" title="${esc(x[0])}">${x[2] ? `<img src="${fotoUrl(x[2])}" alt="" loading="lazy">` : esc(iniDe(x[0]))}</span>`; };
 // visões enviadas (no sistema virão do link gerado; aqui, a de exemplo)
-let busOn = false, lfoTodos = false, rkTodos = false, cidF = new Set(), CID = null, VB0 = null, VB = null, ZK = 1, _anim = 0, D, C = null, L = [], F, E, cmpModo = "dep", cmpAno = null, cmpOrd = ["v", -1], acc = null, lente = "v", rkModo = "mun", ord = null, visao = null;
+let busOn = false, anoAb = false, lfoTodos = false, rkTodos = false, cidF = new Set(), CID = null, VB0 = null, VB = null, ZK = 1, _anim = 0, D, C = null, L = [], F, E, cmpModo = "dep", cmpAno = null, cmpOrd = ["v", -1], acc = null, lente = "v", rkModo = "mun", ord = null, visao = null;
 const novoF = () => ({ ano: new Set(), ori: new Set(), fun: new Set(), mod: new Set(), st: new Set(), reg: new Set(), lid: new Set(), mun: null, q: "" });
 
 // visão enviada = o que o gabinete marcou ao gerar o link (config: filtros, etiquetas e lente)
@@ -312,20 +322,22 @@ function desenhar() { const R = filtrar();
   // controles do mapa (dentro do mapa): ano, lente e selos do top 3
   const todosAnos = [...new Set(L.map((x) => x.ano))].sort((a, b) => b - a);
   // Ano e Lente no padrão de seletor do sistema (grupo em pílula; o escolhido fica branco com contorno azul)
-  $("#mctl").innerHTML = `<span class="seg" role="group" aria-label="Ano">${todosAnos.map((a) => { const n = tirandoSet("ano", () => filtrar().filter((x) => x.ano === a).length); return `<button class="${F.ano.has(a) ? "on" : ""}${n ? "" : " vz"}" data-ano="${a}" aria-pressed="${F.ano.has(a)}" title="${n} ${n === 1 ? "recurso" : "recursos"} em ${a}">${a}</button>`; }).join("")}</span>
+  // Ano: botão "Ano 2027 ▾" que abre a lista (marca um ou mais anos; "Todos" limpa). Demais grupos no seletor em pílula.
+  const anoTxt = F.ano.size ? [...F.ano].sort((a, b) => b - a).join(", ") : "todos";
+  $("#mctl").innerHTML = `<span class="ddw"><span class="seg"><button class="dd${anoAb ? " ab" : ""}" id="anoDD" aria-expanded="${anoAb}" aria-haspopup="true">Ano <b>${anoTxt}</b> ▾</button></span>${anoAb ? `<div class="ddp" id="anoP" role="menu">${todosAnos.map((a) => { const n = tirandoSet("ano", () => filtrar().filter((x) => x.ano === a).length); return `<button class="${F.ano.has(a) ? "on" : ""}${n ? "" : " vz"}" data-ano="${a}" role="menuitemcheckbox" aria-checked="${F.ano.has(a)}"><i>${F.ano.has(a) ? "✓" : ""}</i>${a}<small>${n}</small></button>`; }).join("")}<button data-anot="1" class="${F.ano.size ? "" : "on"}"><i>${F.ano.size ? "" : "✓"}</i>Todos os anos</button></div>` : ""}</span>
     <span class="seg" role="group" aria-label="Lente do mapa">${[["v", "Recursos"], ["v26", "R$ × voto 2026"], ["var", "R$ × voto 2022/26"]].map(([k, t]) => `<button class="${lente === k ? "on" : ""}" data-lente="${k}" aria-pressed="${lente === k}">${t}</button>`).join("")}</span>
-    <span class="seg" role="group" aria-label="Marcas no mapa"><button class="${E.has("selos") ? "on" : ""}" data-e="selos" aria-pressed="${E.has("selos")}">Selos do top 3</button>${C ? `<button class="${E.has("fotos") ? "on" : ""}" data-e="fotos" aria-pressed="${E.has("fotos")}" title="Foto do deputado que mais destinou ao município no ano, quando a soma dele passa de R$ 1 milhão">Quem mais destinou &gt; R$ 1 mi</button>` : ""}</span>`;
+    <span class="seg" role="group" aria-label="Marcas no mapa"><button class="${E.has("selos") ? "on" : ""}" data-e="selos" aria-pressed="${E.has("selos")}">Top3</button>${C ? `<button class="${E.has("fotos") ? "on" : ""}" data-e="fotos" aria-pressed="${E.has("fotos")}" title="Foto do deputado que mais destinou ao município no ano, quando a soma dele passa de R$ 1 milhão">&gt;R$1m</button>` : ""}</span>`;
   // controles da lista (painel separado): o que aparece embaixo e os filtros em sanfona
-  const ch = (campo, vals, rot, ico) => vals.map((v) => `<button class="tg${F[campo].has(v) ? " on" : ""}" data-c="${campo}" data-v="${esc(v)}">${ico ? ico(v) : ""}${esc(rot ? rot(v) : v)} <i>${conta(campo, v)}</i></button>`).join("");
+  const ch = (campo, vals, rot, ico) => vals.map((v) => `<button class="${F[campo].has(v) ? "on" : ""}" data-c="${campo}" data-v="${esc(v)}" aria-pressed="${F[campo].has(v)}">${ico ? ico(v) : ""}${esc(rot ? rot(v) : v)} <i>${conta(campo, v)}</i></button>`).join("");
   const regs = [...new Set(L.map((x) => x.reg))].sort((a, b) => (a === "Estado") - (b === "Estado") || a.localeCompare(b));
   const lids = [...new Set(L.flatMap((x) => x.lid))].sort((a, b) => a.localeCompare(b));
   const GR = { ori: ["Origem", () => ch("ori", Object.keys(ORI).filter((k) => L.some((x) => x.ori === k)), (k) => ORI[k][2])], fun: ["Função", () => ch("fun", FUN.map((f) => f[0]).filter((f) => L.some((x) => x.fun === f)), null, funIco)],
     mod: ["Instrumento", () => ch("mod", ["TE", "CO", "CS", "ED"].filter((m) => L.some((x) => x.mod === m)), (m) => INSTR[m])], st: ["Situação", () => ch("st", ["Indicada", "Em andamento", "Paga", "Verificar", "Suprimida"])],
     reg: ["Regiões", () => ch("reg", regs)], lid: ["Líder", () => ch("lid", lids)] };
   $("#lctl").innerHTML = `<h2>Controles da lista</h2>
-    <div class="grp">${[["ranking", "Ranking"], ["top3", "Top 3"], ["cmp", "Comparação"], ["cid", "Cidades"], ["rpv", "R$ × voto"], ["lider", "Coluna Líder"]].map(([k, t]) => `<button class="tg${E.has(k) ? " on" : ""}" data-e="${k}">${t}</button>`).join("")}</div>
-    <div class="grp"><b>Filtrar</b>${Object.entries(GR).map(([k, [t]]) => `<button class="acc${acc === k ? " ab" : ""}" data-acc="${k}" aria-expanded="${acc === k}">${t}${F[k].size ? `<em>${F[k].size}</em>` : ""}</button>`).join("")}${F.mun != null ? `<button class="tg on" id="fMun" title="Tirar o filtro do município">${esc(D.mun[F.mun][0])} ✕</button>` : ""}</div>
-    ${acc ? `<div class="accp">${GR[acc][1]()}</div>` : ""}`;
+    <div class="grp"><span class="seg" role="group" aria-label="Mostrar">${[["ranking", "Ranking"], ["top3", "Top 3"], ["cmp", "Comparação"], ["cid", "Cidades"], ["rpv", "R$ × voto"], ["lider", "Coluna Líder"]].map(([k, t]) => `<button class="${E.has(k) ? "on" : ""}" data-e="${k}" aria-pressed="${E.has(k)}">${t}</button>`).join("")}</span></div>
+    <div class="grp"><b>Filtrar</b><span class="seg" role="group" aria-label="Filtrar">${Object.entries(GR).map(([k, [t]]) => `<button class="dd${acc === k ? " ab" : ""}${F[k].size ? " on" : ""}" data-acc="${k}" aria-expanded="${acc === k}">${t}${F[k].size ? ` <em>${F[k].size}</em>` : ""} ▾</button>`).join("")}</span>${F.mun != null ? `<span class="seg"><button class="on" id="fMun" title="Tirar o filtro do município">${esc(D.mun[F.mun][0])} ✕</button></span>` : ""}</div>
+    ${acc ? `<div class="accp"><span class="seg">${GR[acc][1]()}</span></div>` : ""}`;
   if ($("#fMun")) $("#fMun").onclick = () => { F.mun = null; desenhar(); };
   // números
   const tot = R.reduce((s, x) => s + x.v, 0), pago = R.filter((x) => x.sg === "Paga").reduce((s, x) => s + x.v, 0), mun = new Set(R.filter((x) => x.mi >= 0).map((x) => x.mi));
@@ -397,7 +409,10 @@ function ligar() { const tip = $("#tip"), box = $("#mapa");
     tip.style.left = Math.min(e.clientX - r.left + 12, r.width - 210) + "px"; tip.style.top = (e.clientY - r.top + 14) + "px"; });
   $("#svg").addEventListener("mouseleave", () => { tip.hidden = true; });
   $("#svg").addEventListener("click", (e) => { const p = e.target.closest("path,.fto"); if (!p) return; const i = +(p.dataset.i ?? p.dataset.fi); F.mun = F.mun === i ? null : i; desenhar(); });
-  document.addEventListener("click", (e) => { const a = e.target.closest("[data-ano]"), et = e.target.closest("[data-e]"), c = e.target.closest("[data-c]"), ln = e.target.closest("[data-lente]"), ac = e.target.closest("[data-acc]");
+  document.addEventListener("click", (e) => { if (e.target.closest("#anoDD")) { anoAb = !anoAb; desenhar(); return; }
+    if (e.target.closest("[data-anot]")) { F.ano = new Set(); desenhar(); return; }
+    if (anoAb && !e.target.closest("#anoP")) { anoAb = false; desenhar(); }
+    const a = e.target.closest("[data-ano]"), et = e.target.closest("[data-e]"), c = e.target.closest("[data-c]"), ln = e.target.closest("[data-lente]"), ac = e.target.closest("[data-acc]");
     if (ln) { lente = lente === ln.dataset.lente ? "" : ln.dataset.lente; desenhar(); return; }
     if (ac) { acc = acc === ac.dataset.acc ? null : ac.dataset.acc; desenhar(); return; }
     if (a) { const v = +a.dataset.ano; F.ano.has(v) ? F.ano.delete(v) : F.ano.add(v); desenhar(); }
