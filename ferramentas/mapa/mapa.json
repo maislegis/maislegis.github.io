@@ -1,6 +1,6 @@
 {
   "_leia": "Mapa do site +LEGIS: a lista oficial do que existe, onde está e para onde vai. Fonte de verdade da organização. Quem mantém: o agente organizador-do-site (.claude/agents/organizador-do-site.md). Depois de editar, rodar: python3 ferramentas/mapa/gerar_mapa.py (confere com o código e gera ferramentas/mapa/mapa.html). Campos: status = pronto | construcao | prototipo | planejado | pausado; quem = visitante | cadastrado | gabinete (liberado pelo admin) | admin; arquivo + ancora = onde o item está no código (o gerador confere se o texto da âncora existe no arquivo); vai_para = mudança combinada com o usuário.",
-  "atualizado": "03/12/2026",
+  "atualizado": "04/12/2026",
   "decisoes": [
     [
       "04/11/2026",
@@ -345,6 +345,14 @@
     [
       "03/12/2026",
       "REGRA: ação que só afeta um bloco fica no título desse bloco. Por isso a 'Coluna Líder' saiu de Mostrar e virou o botão 'Líder' no título da Relação das emendas."
+    ],
+    [
+      "04/12/2026",
+      "Recursos compartilhado, Comparação › Entre anos: nova linha 'Total' no fim, com a soma do período mostrado (destinado, emendas, municípios sem repetir, posição pela soma entre os deputados, onde mais destinou no período e lidera > R$ 1 mi)."
+    ],
+    [
+      "04/12/2026",
+      "Recursos compartilhado: novo seletor 'Parlamentar <nome> ▾' logo abaixo do título, com os deputados que indicaram emendas na legislatura atual (2024 a 2027), com foto, partido e busca. O deputado do gabinete usa o Controle (convênios, situação e líder); os demais usam os dados públicos (Portal da Transparência SC 2023-2026, emendas ativas e parecer da LOA 2027), com os votos 2022/2026 de cada um; uma nota avisa isso e somem a coluna de convênios e o modo Líder. O Enviar leva o parlamentar escolhido. Os dados públicos são carregados só na troca (cerca de 1 MB comprimido, do GitHub, sem Supabase)."
     ]
   ],
   "paginas": [
@@ -1188,7 +1196,7 @@
           "arquivo": "painel/recursos.html",
           "ancora": "Comparação",
           "dados": "dados.comp do retrato do link",
-          "nota": "Título reordenável. 'Entre anos': o deputado de 2023 a 2027 (destinado, média dos deputados, emendas, municípios, por emenda, posição, onde mais destinou, lidera ≥ R$ 1 mi); em 2027 a cota é igual e a posição vira 'cota igual'. 'Entre parlamentares': todos os deputados num ano, com foto, partido e colunas ordenáveis. Bancadas ficam fora. 03/12/2026: em 'Entre anos' saíram as colunas 'Média dos deputados' e 'Por emenda'; a média aparece no traço da barra, ao passar o mouse."
+          "nota": "Título reordenável. 'Entre anos': o deputado de 2023 a 2027 (destinado, média dos deputados, emendas, municípios, por emenda, posição, onde mais destinou, lidera ≥ R$ 1 mi); em 2027 a cota é igual e a posição vira 'cota igual'. 'Entre parlamentares': todos os deputados num ano, com foto, partido e colunas ordenáveis. Bancadas ficam fora. 03/12/2026: em 'Entre anos' saíram as colunas 'Média dos deputados' e 'Por emenda'; a média aparece no traço da barra, ao passar o mouse. 04/12/2026: 'Entre anos' ganhou a linha 'Total' no fim (soma do período mostrado: destinado, emendas, municípios sem repetir, posição pela soma entre os deputados, onde mais destinou e lidera > R$ 1 mi)."
         },
         {
           "nome": "Relação das emendas por região",
