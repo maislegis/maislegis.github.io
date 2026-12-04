@@ -54,6 +54,11 @@ for (const a of B.agenda) { if (a.cancelado || !/comiss/i.test(a.t) || /^reserva
   ks.forEach((k) => { const R = COM[k].reunioes; R.total++; R[tp]++; R.por_ano[ano] = (R.por_ano[ano] || 0) + 1;
     const Y = anoDe(k, ano); Y.reun.total++; Y.reun[tp]++; Y.datas.push(a.d); const mes = (a.d || "").slice(0, 7); (MES[mes] = MES[mes] || {})[k] = (MES[mes][k] || 0) + 1; }); a._ks = ks; }
 
+// audiências públicas (04/12/2026): na agenda o título quase nunca traz o nome da comissão, então o filtro acima as perde.
+// Aqui contam todas por ano (o relatório usa a planilha de eventos, que diz a comissão, a partir de 2025).
+const AUD = {}, vistoAud = new Set(); for (const a of B.agenda) { if (a.cancelado || !/audi[eê]ncia p[uú]blica/i.test(a.t) || (a.d || "") > B.gerado.slice(0, 10)) continue;
+  const id = a.d + a.h + a.t; if (vistoAud.has(id)) continue; vistoAud.add(id); const ano = (a.d || "").slice(0, 4); AUD[ano] = (AUD[ano] || 0) + 1; }
+
 // relatorias (pautas)
 const MAT = /\b(PL|PLC|PEC|PDL|PRS|MSV|MSG|OF|OFC|RQS|RQC|PR|RQ)\s*\.?\s*\/?\s*(\d{3,4})(?:\.\d)?\s*\/\s*(\d{4})/g;
 let pautas = 0, semRel = 0;
@@ -114,5 +119,6 @@ try { const TR = JSON.parse(readFileSync(join(RAIZ, "dados/painel/alesc-tramitac
   for (const x of CT.L) { const k = SG[x.csig]; if (!k) continue; const o = E[k] = E[k] || { total: 0, mais90: 0, dias: [] }; o.total++; if ((x.dias || 0) > 90) o.mais90++; o.dias.push(x.dias || 0); }
   anual.estoque = { gerado: CT.gerado, comissoes: Object.fromEntries(Object.entries(E).map(([k, o]) => [k, { total: o.total, mais90: o.mais90, mediana_dias: med(o.dias) }])) };
 } catch (e) { console.log("tramitação: " + e.message); }
+anual.audiencias_agenda = AUD;
 writeFileSync(join(RAIZ, "dados/painel/alesc-comissoes-anual.json"), JSON.stringify(anual));
 console.log(`ok: ${comissoes.length} comissões, ${reun} reuniões, ${pautas} pautas lidas (${semRel} sem relator identificado), ${out.deputados.length} deputados`);
