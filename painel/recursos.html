@@ -97,6 +97,10 @@ tr.hit td{cursor:pointer}tr.hit:hover td{background:var(--suave)}tr.on td{backgr
 @media (max-width:760px){.res b{font-size:14px}.fl > span{width:100%}.meta{text-align:left}}
 
 .mctl{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border:1px solid var(--linha);border-radius:999px;background:var(--suave)}
+.seg button{font:600 12px var(--f);border:0;background:none;color:var(--sec);border-radius:999px;padding:5px 12px;cursor:pointer;white-space:nowrap}
+.seg button:hover{color:var(--tinta);background:rgba(0,0,0,.04)}.seg button.on{background:#fff;color:var(--tinta);box-shadow:0 0 0 1.5px #7FA3D9,0 1px 3px rgba(0,0,0,.08)}
+.seg button.vz{color:#A9AEB3}.seg button:focus-visible{outline:2px solid var(--verde);outline-offset:1px}
 .mctl > b,.lctl h2 small,.grp > b{font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--ter)}
 .mctl .sep{width:1px;height:18px;background:var(--linha);margin:0 4px}
 .mctl .dica{margin-left:auto;font-size:11px;color:var(--ter)}
@@ -307,9 +311,10 @@ function desenhar() { const R = filtrar();
   const anos = [...F.ano].sort(); $("#tit").textContent = visao && visao.nome ? visao.nome : (anos.length === 1 ? `Recursos de ${anos[0]}` : "Recursos do mandato");
   // controles do mapa (dentro do mapa): ano, lente e selos do top 3
   const todosAnos = [...new Set(L.map((x) => x.ano))].sort((a, b) => b - a);
-  $("#mctl").innerHTML = `<b>Ano</b>${todosAnos.map((a) => `<button class="tg v${F.ano.has(a) ? " on" : ""}" data-ano="${a}">${a} <i>${tirandoSet("ano", () => filtrar().filter((x) => x.ano === a).length)}</i></button>`).join("")}<span class="sep"></span>
-    <b>Lente</b>${[["v", "Recursos"], ["v26", "R$ × voto 2026"], ["var", "R$ × voto 2022/26"]].map(([k, t]) => `<button class="tg${lente === k ? " on" : ""}" data-lente="${k}">${t}</button>`).join("")}<span class="sep"></span>
-    <button class="tg${E.has("selos") ? " on" : ""}" data-e="selos">Selos do top 3</button>${C ? `<button class="tg${E.has("fotos") ? " on" : ""}" data-e="fotos" title="Foto do deputado que mais destinou ao município no ano, quando a soma dele passa de R$ 1 milhão">Quem mais destinou &gt; R$ 1 mi</button>` : ""}`;
+  // Ano e Lente no padrão de seletor do sistema (grupo em pílula; o escolhido fica branco com contorno azul)
+  $("#mctl").innerHTML = `<span class="seg" role="group" aria-label="Ano">${todosAnos.map((a) => { const n = tirandoSet("ano", () => filtrar().filter((x) => x.ano === a).length); return `<button class="${F.ano.has(a) ? "on" : ""}${n ? "" : " vz"}" data-ano="${a}" aria-pressed="${F.ano.has(a)}" title="${n} ${n === 1 ? "recurso" : "recursos"} em ${a}">${a}</button>`; }).join("")}</span>
+    <span class="seg" role="group" aria-label="Lente do mapa">${[["v", "Recursos"], ["v26", "R$ × voto 2026"], ["var", "R$ × voto 2022/26"]].map(([k, t]) => `<button class="${lente === k ? "on" : ""}" data-lente="${k}" aria-pressed="${lente === k}">${t}</button>`).join("")}</span>
+    <span class="seg" role="group" aria-label="Marcas no mapa"><button class="${E.has("selos") ? "on" : ""}" data-e="selos" aria-pressed="${E.has("selos")}">Selos do top 3</button>${C ? `<button class="${E.has("fotos") ? "on" : ""}" data-e="fotos" aria-pressed="${E.has("fotos")}" title="Foto do deputado que mais destinou ao município no ano, quando a soma dele passa de R$ 1 milhão">Quem mais destinou &gt; R$ 1 mi</button>` : ""}</span>`;
   // controles da lista (painel separado): o que aparece embaixo e os filtros em sanfona
   const ch = (campo, vals, rot, ico) => vals.map((v) => `<button class="tg${F[campo].has(v) ? " on" : ""}" data-c="${campo}" data-v="${esc(v)}">${ico ? ico(v) : ""}${esc(rot ? rot(v) : v)} <i>${conta(campo, v)}</i></button>`).join("");
   const regs = [...new Set(L.map((x) => x.reg))].sort((a, b) => (a === "Estado") - (b === "Estado") || a.localeCompare(b));
