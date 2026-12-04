@@ -271,7 +271,7 @@ function projetar(B) { const CT = B.contorno, P = []; CT.forEach((a) => a.forEac
   // dos dados públicos (Portal da Transparência SC 2023-2026 e parecer da LOA 2027)
   if (!TOKEN) { try { const [B, E0] = await Promise.all([fetch("../dados/painel/sc-base.json").then((r) => r.json()), fetch("../dados/painel/sc-estadual.json").then((r) => r.json())]);
       EST = E0; D = { ...projetar(B), r: [], top: {}, dep: { u: "", p: "" }, v26: [], v22: [], gerado: new Date().toISOString().slice(0, 10) };
-      LK = { titulo: "", config: { f: {}, e: ["fotos", "ranking", "top3", "cmp", "rpv"], lente: "v" } }; C = await compPublico(); document.title = "Emendas dos deputados estaduais de SC · +LEGIS"; }
+      LK = { titulo: "", config: { f: {}, e: [], lente: "v" } }; C = await compPublico(); document.title = "Emendas dos deputados estaduais de SC · +LEGIS"; }
     catch (e) { return erroLink("Não foi possível carregar os dados públicos agora."); } }
   else if (!/^[\w-]{10,40}$/.test(TOKEN)) return erroLink("Endereço incompleto.");
   else try {

@@ -13,14 +13,14 @@ const lkFun = (f) => (LK_FUN.find((x) => x[1].test(f || "")) || [f || "Outra"])[
 // texto que acompanha o link convite (o gestor pode editar na janela antes de copiar; o link entra no fim)
 const LK_CONVITE = `Olá!
 
-Te convido a conhecer o relatório dinâmico das emendas impositivas dos deputados estaduais de Santa Catarina, de 2023 a 2027.
+Te convido a conhecer o relatório dinâmico das emendas impositivas.
 
-Algumas funções:
-1. Escolha qualquer deputado e veja no mapa de SC para onde foram as emendas dele, ano a ano.
-2. Descubra quem mais destinou recursos para a sua cidade, com todas as emendas de cada autor.
-3. Compare o R$ por voto e quanto cada deputado ganhou ou perdeu de votos em cada município entre 2022 e 2026.
-4. Veja o ranking de cidades e regiões e a comparação entre todos os parlamentares, ano a ano.
-5. Filtre por ano, área (saúde, educação, infraestrutura…) e região, e envie a sua tela pronta para outra pessoa ou imprima.`;
++ dinâmico + simples + atualizado
+
+- Todas as emendas
+- Detalhes por município, ranking e dados estratégicos
+- R$ x voto
+- Compare`;
 const lkGere = () => typeof PAPEL !== "undefined" && PAPEL === "responsavel";
 
 // retrato: linhas do Controle do gabinete aberto + top 3 de cada ano (LOA 2027 pelo parecer; 2023-2026 pelo Portal)
@@ -85,7 +85,7 @@ async function linkAbrir() {
   modal(`<div class="mh"><div><div class="olho">Controle de Recursos</div><h3>Link do Controle</h3></div><button class="x" data-fecha>×</button></div>
     <div class="rkbox"><p class="rkd">Quem recebe o link abre sem login, já no recorte e nas etiquetas marcados aqui, e pode explorar à vontade. O link guarda os números de hoje (não muda sozinho). Cada pessoa mexe na sua própria tela: o que uma marca fica só no navegador dela e não muda a tela de quem também recebeu o link. Não vão: status interno, processo, observações e contatos; do líder, só o nome.</p>
       <div class="rkfast"><p><b>Montar direto no link:</b> gera o link com o recorte e as etiquetas marcados abaixo e abre numa aba nova. Lá você ajusta mapa, filtros e etiquetas e usa o botão Enviar para mandar exatamente aquela tela.</p><button class="btn" id="lkAbre">Gerar e abrir</button></div>
-      <div class="rkfast"><p><b>Link convite:</b> a página aberta, sem nada marcado e sem deputado escolhido. Quem recebe escolhe o parlamentar e vê os dados públicos (Portal da Transparência e LOA 2027); não leva o Controle do gabinete.</p><button class="btn sec" id="lkConv">Copiar convite</button>
+      <div class="rkfast"><p><b>Link convite:</b> o documento limpo, sem nada marcado e sem deputado escolhido. Quem recebe escolhe o parlamentar e vê os dados públicos (Portal da Transparência e LOA 2027); não leva o Controle do gabinete.</p><button class="btn sec" id="lkConv">Copiar convite</button>
         <textarea id="lkConvT" class="rkta" rows="11" aria-label="Texto do convite">${esc(LK_CONVITE)}</textarea></div>
       <label class="rkt"><span>Título</span><input id="lkTit" maxlength="120" value="${esc(ini.ano.length === 1 ? `Emendas de ${ini.ano[0]} · Dep. ${PARL.u}` : `Recursos do mandato · Dep. ${PARL.u}`)}"></label>
       <div class="rkg"><b>Recorte <button type="button" class="rklimpa" data-limpa="lk" title="Desmarcar todo o recorte">Limpar</button></b>${G.map(([k, t, vals, rot]) => vals.length ? `<div class="rkl"><em>${t}</em><div>${chips(k, vals, rot)}</div></div>` : "").join("")}</div>
@@ -98,10 +98,13 @@ async function linkAbrir() {
     m.querySelectorAll("[data-limpa]").forEach((b) => b.onclick = () => m.querySelectorAll(`[data-${b.dataset.limpa}]`).forEach((i) => { i.checked = false; }));
     const pinta = async () => { const box = m.querySelector("#lkLs"); try { const L = await lkLista();
         box.innerHTML = L.length ? L.map((x) => `<div class="rki${x.ativo ? "" : " off"}"><div><b>${esc(x.titulo)}</b><small>${lkData(x.criado_em)} · ${x.acessos} acesso${x.acessos === 1 ? "" : "s"}${x.ult_acesso ? " · último " + lkData(x.ult_acesso) : ""}${x.ativo ? "" : " · desativado"}</small></div>
-          ${x.ativo ? `<button class="btn sec" data-cp="${esc(x.token)}">Copiar</button><a class="btn sec" href="${esc(lkUrl(x.token))}" target="_blank" rel="noopener">Abrir</a>${lkGere() ? `<button class="btn sec" data-off="${x.id}">Desativar</button>` : ""}` : (lkGere() ? `<button class="btn sec" data-on="${x.id}">Reativar</button>` : "")}</div>`).join("") : `<p class="rkd">Nenhum link gerado ainda.</p>`; }
+          ${x.ativo ? `<button class="btn sec" data-cp="${esc(x.token)}">Copiar</button><a class="btn sec" href="${esc(lkUrl(x.token))}" target="_blank" rel="noopener">Abrir</a>${lkGere() ? `<button class="btn sec" data-off="${x.id}">Desativar</button>` : ""}` : (lkGere() ? `<button class="btn sec" data-on="${x.id}">Reativar</button>` : "")}${lkGere() ? `<button class="btn sec" data-del="${x.id}" data-tit="${esc(x.titulo)}" title="Excluir este link de vez">Excluir</button>` : ""}</div>`).join("") : `<p class="rkd">Nenhum link gerado ainda.</p>`; }
       catch (e) { box.innerHTML = `<p class="rkd">Não foi possível ler os links: ${esc(e.message || e)}</p>`; } };
     pinta();
-    m.querySelector("#lkLs").onclick = async (e) => { const cp = e.target.closest("[data-cp]"), of = e.target.closest("[data-off]"), on = e.target.closest("[data-on]");
+    m.querySelector("#lkLs").onclick = async (e) => { const cp = e.target.closest("[data-cp]"), of = e.target.closest("[data-off]"), on = e.target.closest("[data-on]"), del = e.target.closest("[data-del]");
+      // Excluir: apaga o link de vez (quem abrir verá que ele não existe); pede confirmação no padrão ✓ ✕
+      if (del) { const ok = typeof confirmaVX === "function" ? await confirmaVX("Excluir este link?", `"${del.dataset.tit}" deixa de existir para sempre; quem abrir verá que ele não existe mais. Isso não pode ser desfeito.`) : confirm("Excluir este link de vez?");
+        if (!ok) return; const { error } = await supabaseClient.from("gab_rec_links").delete().eq("id", del.dataset.del); if (error) { msg("Não foi possível excluir: " + esc(error.message)); return; } msg("Link excluído."); pinta(); return; }
       if (cp) { const u = lkUrl(cp.dataset.cp); try { await navigator.clipboard.writeText(u); msg("Link copiado."); } catch (_) { msg(`Copie: <input value="${esc(u)}" style="width:260px" onclick="this.select()">`); } return; }
       if (of || on) { const { error } = await supabaseClient.from("gab_rec_links").update({ ativo: !!on }).eq("id", (of || on).dataset[of ? "off" : "on"]); if (error) { msg("Não foi possível: " + esc(error.message)); return; } msg(on ? "Link reativado." : "Link desativado: quem abrir verá que ele não existe mais."); pinta(); } };
     // Gerar link (com o recorte da janela) ou Gerar e abrir (todos os recursos; abre numa aba para montar a tela lá)
