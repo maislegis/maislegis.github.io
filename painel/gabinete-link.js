@@ -71,12 +71,12 @@ async function linkAbrir() {
   const ET = [["ranking", "Ranking", 1], ["top3", "Top 3", 1], ["cmp", "Comparação", 1], ["cid", "Cidades", 0], ["rpv", "R$ × voto", 1], ["lider", "Coluna Líder", 0], ["selos", "Selos do top 3 no mapa", 1], ["fotos", "Quem mais destinou no mapa (≥ R$ 1 mi)", 1]];
   modal(`<div class="mh"><div><div class="olho">Controle de Recursos</div><h3>Link do Controle</h3></div><button class="x" data-fecha>×</button></div>
     <div class="rkbox"><p class="rkd">Quem recebe o link abre sem login, já no recorte e nas etiquetas marcados aqui, e pode explorar à vontade. O link guarda os números de hoje (não muda sozinho). Não vão: status interno, processo, observações e contatos; do líder, só o nome.</p>
-      <div class="rkfast"><p><b>Montar direto no link:</b> gera um link com todos os recursos do gabinete e abre numa aba nova. Lá você marca anos, filtros, mapa e etiquetas e usa o botão Enviar para mandar exatamente aquela tela.</p><button class="btn" id="lkAbre">Gerar e abrir</button></div>
+      <div class="rkfast"><p><b>Montar direto no link:</b> gera o link com o recorte e as etiquetas marcados abaixo e abre numa aba nova. Lá você ajusta mapa, filtros e etiquetas e usa o botão Enviar para mandar exatamente aquela tela.</p><button class="btn" id="lkAbre">Gerar e abrir</button></div>
       <label class="rkt"><span>Título</span><input id="lkTit" maxlength="120" value="${esc(ini.ano.length === 1 ? `Emendas de ${ini.ano[0]} · Dep. ${PARL.u}` : `Recursos do mandato · Dep. ${PARL.u}`)}"></label>
       <div class="rkg"><b>Recorte <button type="button" class="rklimpa" data-limpa="lk" title="Desmarcar todo o recorte">Limpar</button></b>${G.map(([k, t, vals, rot]) => vals.length ? `<div class="rkl"><em>${t}</em><div>${chips(k, vals, rot)}</div></div>` : "").join("")}</div>
       <div class="rkg"><b>Etiquetas <button type="button" class="rklimpa" data-limpa="et" title="Desmarcar todas as etiquetas">Limpar</button></b><div class="rkl"><em>Mostrar</em><div>${ET.map(([k, t, on]) => `<label class="rkc"><input type="checkbox" data-et="${k}"${on ? " checked" : ""}><span>${t}</span></label>`).join("")}</div></div>
         <div class="rkl"><em>Lente do mapa</em><div>${[["v", "Recursos"], ["v26", "R$ × voto 2026"], ["var", "R$ × voto 2022/26"]].map(([k, t], i) => `<label class="rkc"><input type="radio" name="lkLen" value="${k}"${i ? "" : " checked"}><span>${t}</span></label>`).join("")}</div></div>
-        <div class="rkl"><em>O link leva</em><div><label class="rkc"><input type="radio" name="lkAlc" value="todos" checked><span>Todos os recursos do gabinete, abrindo no recorte</span></label><label class="rkc"><input type="radio" name="lkAlc" value="recorte"><span>Só o recorte</span></label></div></div></div>
+        <div class="rkl"><em>O link leva</em><div><label class="rkc"><input type="radio" name="lkAlc" value="recorte" checked><span>Só o recorte marcado</span></label><label class="rkc"><input type="radio" name="lkAlc" value="todos"><span>Todos os recursos do gabinete, abrindo no recorte</span></label></div></div></div>
       <div class="rkg"><b>Links já gerados</b><div id="lkLs"><p class="rkd">Carregando…</p></div></div></div>
     <div class="mrod"><span class="av" id="lkMsg"></span><button class="btn sec" data-fecha>Fechar</button><button class="btn" id="lkGo">Gerar link</button></div>`, (m) => {
     const msg = (t) => { m.querySelector("#lkMsg").innerHTML = t; };
@@ -93,7 +93,7 @@ async function linkAbrir() {
     const gerar = async (b, abrir) => { if (!lkGere()) { msg("Só o gestor do gabinete (Responsável) gera links."); return; }
       const aba = abrir ? window.open("", "_blank") : null; b.disabled = true; msg("Montando o retrato…");
       try { const f = {}; m.querySelectorAll("[data-lk]:checked").forEach((i) => { const k = i.dataset.lk; (f[k] = f[k] || []).push(k === "ano" ? +i.value : i.value); });
-        const e2 = [...m.querySelectorAll("[data-et]:checked")].map((i) => i.dataset.et), lente = m.querySelector("[name=lkLen]:checked").value, alc = abrir ? "todos" : m.querySelector("[name=lkAlc]:checked").value;
+        const e2 = [...m.querySelectorAll("[data-et]:checked")].map((i) => i.dataset.et), lente = m.querySelector("[name=lkLen]:checked").value, alc = m.querySelector("[name=lkAlc]:checked").value;
         const dados = await lkRetrato();
         if (alc === "recorte") { const ok = (x) => (!f.ano || f.ano.includes(x[0])) && (!f.ori || f.ori.includes(x[7])) && (!f.fun || f.fun.includes(lkFun(x[4]))) && (!f.mod || f.mod.includes(x[5]))
             && (!f.reg || f.reg.includes(x[2] >= 0 ? BASE.mun[x[2]].assoc || "" : "Estado")) && (!f.lid || x[10].split(",").map((s) => s.trim()).some((l) => f.lid.includes(l)));
