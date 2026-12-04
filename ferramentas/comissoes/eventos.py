@@ -3,8 +3,14 @@
 # baixada pelo conector do Google Sheets em dois JSON ({range, values}), e grava dados/painel/alesc-eventos.json.
 # Só leva o que o painel usa (data, tipo, assunto, local, cidade, comissão/frente, requerente, público, situação);
 # SEI, RCC, serviços, observações e mailing ficam de fora.
-# Uso: python3 ferramentas/comissoes/eventos.py <aba-2026.json> <aba-2025.json>
-import json, re, sys, unicodedata, datetime
+# 2023 e 2024 (não estão na planilha) vêm dos Relatórios Anuais da Coordenadoria das Comissões (Word), convertidos com
+# textutil -convert html "Relatório Anual 2023.doc" e lidos por eventos_word.py.
+# Cada evento ganha a cidade (município de SC) e a distância de ida e volta a partir da ALESC, em Florianópolis
+# (linha reta × 1,3, aproximação da distância por estrada), para o destaque de quilômetros rodados.
+# O público informado na planilha ficou de fora (04/12/2026): registro incompleto, o usuário pediu para não usar.
+# Uso: python3 ferramentas/comissoes/eventos.py <aba-2026.json> <aba-2025.json> [2023=relatorio-2023.html 2024=relatorio-2024.html]
+import json, re, sys, unicodedata, datetime, math, os
+sys.path.insert(0, os.path.dirname(__file__)); import eventos_word
 
 def norm(s):
     s = unicodedata.normalize("NFD", str(s or "")).encode("ascii", "ignore").decode().lower()
@@ -13,7 +19,7 @@ def norm(s):
 CHAVES = [("agricultura", r"agricultura"), ("municipais", r"assuntos municipais"), ("ccj", r"constituicao e justica"), ("defesacivil", r"defesa civil|desastres"),
   ("crianca", r"crianca"), ("deficiencia", r"deficiencia"), ("dh", r"direitos humanos"), ("economia", r"economia|tecnologia ciencia|ciencia tecnologia"), ("educacao", r"educacao"),
   ("esportes", r"esporte"), ("financas", r"financas"), ("pesca", r"pesca"), ("drogas", r"drogas"), ("relacoes", r"relacionamento institucional|mercosul"), ("saude", r"saude"),
-  ("seguranca", r"seguranca"), ("trabalho", r"trabalho"), ("transportes", r"transportes"), ("turismo", r"turismo"), ("idoso", r"idos"), ("consumidor", r"consumidor|legislacao participativa"),
+  ("seguranca", r"seguranca"), ("trabalho", r"trabalho"), ("transportes", r"transporte"), ("turismo", r"turismo"), ("idoso", r"idos"), ("consumidor", r"consumidor|legislacao participativa"),
   ("etica", r"etica e decoro"), ("ambiente", r"meio ambiente"), ("animal", r"animal")]
 def chave(org):
     n = norm(org)
@@ -53,23 +59,80 @@ def ler(arq, ano):
     v = json.load(open(arq))["values"]; R = []
     for r in v[1:]:
         r = (r + [""] * 14)[:14]
-        st, _, _, data, ant, hora, evento, assunto, local, _, cidade, org, req, pub = [str(x).strip() for x in r]
+        st, _, _, data, ant, hora, evento, assunto, local, _, cid, org, req, _pub = [str(x).strip() for x in r]
         if not assunto or FORA.search(evento + " " + assunto + " " + org + " " + st): continue
         ds = datas(data, ano); alt = re.search(r"alterad[ao] para (.+)", ant, re.I)
         if alt and datas(alt.group(1), ano): ds = datas(alt.group(1), ano)
         if not ds: continue
-        try: p = int(re.sub(r"\D", "", pub)) if re.sub(r"\D", "", pub) else None
-        except ValueError: p = None
+        cidade_ = cidade(None if local in ("N/A", "") else local, assunto, None if cid in ("N/A", "") else cid)
         R.append({"d": ds[0], "ate": ds[-1] if len(ds) > 1 and ds[-1] > ds[0] else None,
                   "h": hora if hora not in ("N/A", "") else None, "tipo": tipo(evento, assunto), "assunto": re.sub(r"\s+", " ", assunto),
-                  "local": None if local in ("N/A", "") else re.sub(r"\s+", " ", local), "cidade": None if cidade in ("N/A", "") else cidade,
-                  "org": org or None, "chave": chave(org), "req": REQ.get(req.strip(), req.strip()) or None, "pub": p,
+                  "local": None if local in ("N/A", "") else re.sub(r"\s+", " ", local), "cidade": cidade_, "km": km(cidade_),
+                  "org": org or None, "chave": chave(org), "req": dep(req),
                   "st": "cancelado" if re.search(r"cancel", st, re.I) else ("realizado" if re.search(r"conclu", st, re.I) or ds[0] <= HOJE else "previsto")})
+    return R
+
+# municípios de SC (dados/painel/sc-base.json) para achar a cidade e a distância
+MUN = {norm(m["n"]): m for m in json.load(open("dados/painel/sc-base.json"))["mun"]}
+MUNS = sorted(MUN, key=len, reverse=True)
+ALESC = (-27.5954, -48.5480)
+CASA = re.compile(r"gabinete|gab\. dep|sala de imprensa|cost[aã]o do santinho|tribunal de contas|plen[aá]rio|plenarinho|audit[oó]rio deputad|sala de reuni|sala \d|sala das comiss|alesc|assembleia legislativa|antonieta|osni r[eé]gis|stuart wright", re.I)
+APELIDO = {"chapecco": "Chapecó", "chapeco": "Chapecó", "sera": "Seara", "externo santo amaro": "Santo Amaro da Imperatriz", "santo amaro": "Santo Amaro da Imperatriz"}
+def cidade(local, assunto, cid=None):
+    if local and norm(local) in APELIDO: return APELIDO[norm(local)]
+    if local and re.search(r"meia praia", local, re.I): return "Itapema"
+    for t in (cid, local):
+        if t:
+            n = norm(re.sub(r" - (SC|Sul)$", "", t))
+            n = re.sub(r"^externo ", "", n)
+            if n in MUN: return MUN[n]["n"]
+    if local and CASA.search(local): return "Florianópolis"
+    for t in (local, assunto):
+        n = " " + norm(t) + " "
+        for k in MUNS:
+            if len(k) > 4 and " " + k + " " in n: return MUN[k]["n"]
+    return None
+def km(c):
+    if not c or c == "Florianópolis": return 0
+    m = MUN[norm(c)]; la1, lo1, la2, lo2 = map(math.radians, (ALESC[0], ALESC[1], m["lat"], m["lon"]))
+    d = 2 * 6371 * math.asin(math.sqrt(math.sin((la2 - la1) / 2) ** 2 + math.cos(la1) * math.cos(la2) * math.sin((lo2 - lo1) / 2) ** 2))
+    return round(2 * 1.3 * d)
+DEP = {"marcos jose de abreu": "Marquito", "marquito": "Marquito", "pe pedro": "Padre Pedro", "padre pedro": "Padre Pedro", "napoleao": "Napoleão", "jose milton": "José Milton Scheffer",
+       "fernando kreling": "Fernando Krelling", "sergio motta": "Sergio Motta", "marcos do rosa": "Marcos da Rosa", "mario motta": "Mário Motta", "mauro de nadal": "Mauro De Nadal",
+       "vicente caropreso": "Dr. Vicente Caropreso", "pedrao": "Pedrão Silvestre", "carminatti": "Luciane Carminatti", "emerson stein": "Emerson Stein"}
+def dep(t):
+    t = re.split(r"\s+e\s+deputad|\s*/\s*|\s*,\s*|\s+e\s+(?=[A-Z])", re.sub(r"^\s*(deputad[oa]s?|dep\.)\s*", "", t or "", flags=re.I).strip())[0].strip(" .-")
+    t = re.sub(r"\s+(s/ ?rqs?|-.*)$", "", t, flags=re.I).strip()
+    n = norm(t)
+    for k, v in DEP.items():
+        if k in n: return v
+    return t or None
+MES = {m: i + 1 for i, m in enumerate(["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"])}
+def lerWord(arq, ano):
+    R = []
+    for r in eventos_word.registros(arq):
+        partes = [v for bloco in r["antes"] for _, v in bloco if norm(v) not in ("forum", "local", "atividade", "comissaoassuntolocaldata deputado requerente")]
+        partes = [re.sub(r"^ComissãoAssuntoLocalData Deputado Requerente\s*", "", v) for v in partes]
+        partes = [v for v in partes if v]
+        if not partes: continue
+        dt = re.sub(r"/\s*([a-z]{3})", lambda m: "/%02d" % MES.get(m.group(1).lower(), 0), r["data"])
+        ds = datas(dt, ano)
+        if not ds: continue
+        if r["sec"] == "fre":
+            org, ass, loc = ("Frente Parlamentar" if "frente" in norm(partes[0]) else "Fórum Parlamentar"), partes[0], (partes[-1] if len(partes) > 1 else None)
+            t = "Lançamento de frente parlamentar" if re.search(r"lan[cç]amento", partes[0], re.I) else "Reunião de frente parlamentar"
+        else:
+            org = partes[0]; loc = partes[-1] if len(partes) > 2 else None; ass = " ".join(partes[1:-1]) if len(partes) > 2 else partes[-1]
+            t = "Audiência pública" if r["sec"] == "aud" else tipo("", ass)
+        c = cidade(loc, ass)
+        R.append({"d": ds[0], "ate": ds[-1] if len(ds) > 1 and ds[-1] > ds[0] else None, "h": None, "tipo": t, "assunto": ass, "local": loc, "cidade": c, "km": km(c),
+                  "org": org, "chave": chave(org), "req": dep(r["req"]), "st": "realizado", "fonte": "relatorio"})
     return R
 
 if __name__ == "__main__":
     a26, a25 = sys.argv[1], sys.argv[2]
-    E = sorted(ler(a25, 2025) + ler(a26, 2026), key=lambda x: (x["d"], x["h"] or ""))
-    json.dump({"fonte": "Planilha de eventos das comissões e frentes parlamentares (abas Calendário 2025 e 2026)", "gerado": datetime.datetime.now().isoformat(timespec="seconds"), "eventos": E},
+    W = [x for a in sys.argv[3:] for x in lerWord(a.split("=", 1)[1], int(a.split("=", 1)[0]))]
+    E = sorted(W + ler(a25, 2025) + ler(a26, 2026), key=lambda x: (x["d"], x["h"] or ""))
+    json.dump({"fonte": "2023-2024: Relatórios Anuais da Coordenadoria das Comissões; 2025-2026: planilha de eventos das comissões e frentes parlamentares (abas Calendário 2025 e 2026)", "gerado": datetime.datetime.now().isoformat(timespec="seconds"), "eventos": E},
               open("dados/painel/alesc-eventos.json", "w"), ensure_ascii=False, separators=(",", ":"))
     print(len(E), "eventos")

@@ -116,8 +116,8 @@ try { const TR = JSON.parse(readFileSync(join(RAIZ, "dados/painel/alesc-tramitac
   // estoque agora: o que está parado em cada comissão (alesc-comissoes-tram.json)
   const CT = JSON.parse(readFileSync(join(RAIZ, "dados/painel/alesc-comissoes-tram.json"), "utf8")), E = {};
   const SG = Object.fromEntries((CT.coms || []).map(([n, sg]) => [sg, chaveDe(n)[0]]));
-  for (const x of CT.L) { const k = SG[x.csig]; if (!k) continue; const o = E[k] = E[k] || { total: 0, mais90: 0, dias: [] }; o.total++; if ((x.dias || 0) > 90) o.mais90++; o.dias.push(x.dias || 0); }
-  anual.estoque = { gerado: CT.gerado, comissoes: Object.fromEntries(Object.entries(E).map(([k, o]) => [k, { total: o.total, mais90: o.mais90, mediana_dias: med(o.dias) }])) };
+  for (const x of CT.L) { const k = SG[x.csig]; if (!k) continue; const o = E[k] = E[k] || { total: 0, mais90: 0, dias: [], por_ano: {} }; o.total++; if (x.ano) o.por_ano[x.ano] = (o.por_ano[x.ano] || 0) + 1; if ((x.dias || 0) > 90) o.mais90++; o.dias.push(x.dias || 0); }
+  anual.estoque = { gerado: CT.gerado, comissoes: Object.fromEntries(Object.entries(E).map(([k, o]) => [k, { total: o.total, mais90: o.mais90, mediana_dias: med(o.dias), por_ano: o.por_ano }])) };
 } catch (e) { console.log("tramitação: " + e.message); }
 anual.audiencias_agenda = AUD;
 writeFileSync(join(RAIZ, "dados/painel/alesc-comissoes-anual.json"), JSON.stringify(anual));
