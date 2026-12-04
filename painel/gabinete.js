@@ -121,7 +121,11 @@ async function salvarContato(c) { exigeEditar(); const ex = AGENDA.find((x) => n
   if (LOCAL && !SESS) { n.id = "l" + Date.now() + Math.random(); AGENDA.push(n); try { localStorage.setItem("gab_agenda", JSON.stringify(AGENDA)); } catch (e) {} }
   else { const { data, error } = await supabaseClient.from("gab_contatos").insert(n).select().single(); if (error) throw error; n = data; AGENDA.push(n); }
   return n; }
-async function lerPrivado() { lerAgenda(); const { data } = await supabaseClient.from("gab_recursos").select("*").eq("parlamentar", PARL.n).order("origem_planilha", { nullsFirst: false }); (data || []).forEach((r) => { aplicarCorr(r); r.municipio = nomeMun(r.municipio); }); MEU = data || []; PRIV = {}; (data || []).forEach((r) => { if (r.chave) PRIV[r.chave] = r; }); PRIV._n = (data || []).length; }
+async function lerPrivado() { lerAgenda(); const { data } = await supabaseClient.from("gab_recursos").select("*").eq("parlamentar", PARL.n).order("origem_planilha", { nullsFirst: false }); (data || []).forEach((r) => { aplicarCorr(r); r.municipio = nomeMun(r.municipio); }); MEU = data || []; PRIV = {}; (data || []).forEach((r) => { if (r.chave) PRIV[r.chave] = r; }); PRIV._n = (data || []).length;
+  // justificativa vem da indicação de origem (gab_itens); mostrada abaixo do Objeto no item aberto (04/12/2026)
+  try { const ids = [...new Set(MEU.map((r) => r.indicacao_id).filter(Boolean))], J = new Map();
+    for (let i = 0; i < ids.length; i += 100) { const { data: d } = await supabaseClient.from("gab_itens").select("id,justificativa").in("id", ids.slice(i, i + 100)); (d || []).forEach((x) => J.set(x.id, x.justificativa)); }
+    MEU.forEach((r) => { r._just = J.get(r.indicacao_id) || ""; }); } catch (e) {} }
 
 // Administrativo (04/11/2026): a mesma seção da página Parlamentares, embutida (novos.html?so=adm), para o parlamentar
 // aberto no painel. Um código só: o que muda num bloco de Parlamentares muda aqui também. A altura vem por postMessage.
@@ -402,7 +406,7 @@ function nomeMun(x) { if (!x) return x; if (!NOME_MUN) { NOME_MUN = {}; (BASE &&
 function mfiltros() {
   mxMigrar(); S.mf = S.mf || {}; if (S.mf.mun && !Array.isArray(S.mf.mun)) S.mf.mun = [S.mf.mun]; const nf = [S.mano, S.mori, S.met, S.lista, ...Object.values(S.hf || {}).map((x) => x && x.size + 1), S.cet && S.cet.size < 5, ...Object.values(S.mf), ...Object.values(S.mx || {}).map((x) => x && x.size)].filter((v) => Array.isArray(v) ? v.length : v).length, n = nf + (S.mq ? 1 : 0);
   const ops = (f) => { const M = new Map(); MEU.flatMap((r) => [].concat(f(r) || [])).filter(Boolean).forEach((o) => { const k = norm(o); if (!M.has(k)) M.set(k, nomeMun(o)); }); return [...M.values()].sort((a, b) => String(a).localeCompare(String(b), "pt-BR")); };
-  const tb = $("#mtool"); if (tb) tb.innerHTML = `<div class="mfb">${n ? `<button class="filx" id="filX">Limpar</button>` : ""}${S.aba === "meu" ? PZ_TGL() : ""}${S.mtool || ""}<button class="filb ico${S.mpa || S.mq ? " on" : ""}" id="lupB" title="Pesquisar" aria-label="Pesquisar">${LUPA_I}</button><button class="filb ico${S.mfa ? " on" : ""}" id="filB" title="Filtrar" aria-label="Filtrar">${FUNIL_I}${nf ? `<b>${nf}</b>` : ""}</button>${S.mad || ""}</div>`;
+  const tb = $("#mtool"); if (tb) tb.innerHTML = `<div class="mfb">${n ? `<button class="filx" id="filX">Limpar</button>` : ""}${S.aba === "meu" ? PZ_TGL() + `<button class="filb ico" id="colB" title="Colunas: escolher quais aparecem" aria-label="Colunas"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M6 3v10M10 3v10"/></svg></button>` : ""}${S.mtool || ""}<button class="filb ico${S.mpa || S.mq ? " on" : ""}" id="lupB" title="Pesquisar" aria-label="Pesquisar">${LUPA_I}</button><button class="filb ico${S.mfa ? " on" : ""}" id="filB" title="Filtrar" aria-label="Filtrar">${FUNIL_I}${nf ? `<b>${nf}</b>` : ""}</button>${S.mad || ""}</div>`;
   $("#mfil").innerHTML = `${S.mpa ? `<div class="ctl mfp"><input id="mbusca" placeholder="Pesquisar município, objeto, processo, observação ou etiqueta" value="${esc(S.mq || "")}"></div>` : ""}
     ${S.mfa ? (() => { const sel = (k) => { const m = MF.find((x) => x[0] === k), [, t, f] = m; return k === "mun" ? leq("mf_mun", t, [["", (S.mf.mun || []).length ? "Adicionar outro…" : "Todos"], ...ops(f).filter((o) => !(S.mf.mun || []).some((m2) => norm(m2) === norm(o))).map((o) => [o, o])], "") : leq("mf_" + k, t, [["", "Todos"], ...ops(f).map((o) => [o, o]), ...(["mod", "fun", "reg"].includes(k) ? [["(vazio)", "Não informado"]] : [])], S.mf[k] || ""); };
       const oriS = leq("fOri", "Origem", [["", "Todas"], ...ops((r) => sigla(r.origem)).map((o) => [o, o])], S.mori || "");
@@ -410,6 +414,7 @@ function mfiltros() {
       const mais = `${typeof opsListas === "function" && opsListas().length > 1 ? leq("fLista", "Lista de indicação", [["", "Todas"], ...opsListas().slice(1)], S.lista || "") : ""}${["fun", "ben", "tag"].map(mxBtn).join("")}${leq("mf_num", "Nº da emenda", [["", "Todos"], ["(vazio)", "Sem número (impositivas)"]], S.mf.num || "")}${leq("mf_obs", "Observação", [["", "Todas"], ["com", "Com observação"], ["sem", "Sem observação"], ["at", "Marcadas para atenção"]], S.mf.obs || "")}`;
       return `<div class="mfp mfg">${leq("fMano", "Ano", [[0, "Todos"], ...(S.manos || []).map((a) => [a, a])], S.mano || 0)}${leq("fEt", "Status", ETF, S.met || "")}${["mun", "reg", "ori", "mod", "lid"].map(mxBtn).join("")}<button class="mfmais${S.mfx ? " on" : ""}" id="mfMais" title="${S.mfx ? "Fechar os outros filtros" : "Mais filtros: lista, função, beneficiário, etiqueta, nº da emenda, observação"}" aria-expanded="${!!S.mfx}">…${nMais ? `<b>${nMais}</b>` : ""}</button>
       <button class="filb ico borr" id="filBorr" title="Limpar filtros" aria-label="Limpar filtros"${n ? "" : " disabled"}><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="M9.5 2.5l4 4-6.5 6.5H4.5l-2-2z M6.5 5.5l4 4 M7 13h6.5"/></svg></button>${typeof relAbrir === "function" ? `<button class="filb ico" id="relB" title="Imprimir ou exportar o que está no filtro" aria-label="Imprimir ou exportar">${REL_I}</button>` : ""}</div>${S.mfx ? `<div class="mfp mfg mfg2">${mais}${n ? `<button class="btn sec" id="etqG">Etiquetar os ${ni(mfiltradas().length)} itens</button>` : ""}</div>` : ""}`; })() : ""}`;
+  const cB = $("#colB"); if (cB) cB.onclick = (ev) => { ev.stopPropagation(); colAbrir(cB); };
   const pzT = $("#pzTema"); if (pzT) pzT.onclick = () => { try { localStorage.setItem("gab_ctl_claro", pzClaro() ? "0" : "1"); } catch (e) {} mtab(); };
   const fm0 = $("#fMano"); if (fm0) fm0.onchange = (e) => { S.mano = +e.target.value; desenhar(); };
   if (typeof ligarAdicionar === "function") ligarAdicionar();
@@ -452,7 +457,7 @@ const instrSig = (m) => { m = String(m || "").trim(); if (INSTR[m.toUpperCase()]
 const objHtml = (r) => r.objeto_fmt ? esc(r.objeto_fmt.trim()).replace(/~~([\s\S]*?)~~/g, (m, t) => t.trim() ? `<s class="obj-ant">${t}</s>` : "").replace(/\n{2,}/g, "<br>").replace(/\n/g, " ") : esc(r.objeto || "");
 // objeto atual (sem o trecho tachado) para listas, cotas e indicação; o tachado aparece onde há espaço (objHtml)
 const objAtual = (r) => r.objeto_fmt && /~~/.test(r.objeto_fmt) ? r.objeto_fmt.replace(/~~[\s\S]*?~~/g, " ").replace(/\s+/g, " ").trim() : (r.objeto || "");
-const MCOL = [["ano", "Ano", (r) => +r.ano || 0, "c"], ["mun", "Município", (r) => norm(r.municipio)], ["obj", "Objeto", (r) => norm(r.objeto), "hm ob"], ["fun", "Função", (r) => norm(r.funcao), "hm c"], ["mod", "Mod.", (r) => instrSig(r.modalidade), "hm c"], ["v", "R$", (r) => +r.valor || 0], ["st", "Status", (r) => { const e = etapasStatus(r.status_manual); return e.d ? e.d.filter(Boolean).length - (e.ver ? .5 : 0) : -1; }], ["pr", "Processo", (r) => norm(r.processo), "hm pr"], ["obs", "", (r) => balao(r)[1], "hm c bl"], ["inf", "Observações", (r) => (r.tags || []).length, "hm"], ["ori", "Origem", (r) => sigla(r.origem) || ""]];
+const MCOL = [["ano", "Ano", (r) => +r.ano || 0, "c"], ["num", "Nº LOA", (r) => +String(r.num_lei || r.numero || "").replace(/\D/g, "") || 0, "c"], ["mun", "Município", (r) => norm(r.municipio)], ["obj", "Objeto", (r) => norm(r.objeto), "hm ob"], ["fun", "Função", (r) => norm(r.funcao), "hm c"], ["mod", "Mod.", (r) => instrSig(r.modalidade), "hm c"], ["v", "R$", (r) => +r.valor || 0], ["st", "Status", (r) => { const e = etapasStatus(r.status_manual); return e.d ? e.d.filter(Boolean).length - (e.ver ? .5 : 0) : -1; }], ["pr", "Processo", (r) => norm(r.processo), "hm pr"], ["obs", "", (r) => balao(r)[1], "hm c bl"], ["inf", "Observações", (r) => (r.tags || []).length, "hm"], ["ori", "Origem", (r) => sigla(r.origem) || ""]];
 // balão: cinza claro = sem observação; branco = tem observação; verde = nota nova (não vista); laranja = marcado para atenção
 const visto = (r) => { try { return localStorage.getItem("gab_visto_" + mk(r)) || ""; } catch (e) { return ""; } };
 const balao = (r) => { const ul = (r.notas || []).slice(-1)[0];
@@ -490,7 +495,7 @@ const pzVal = (r) => { const v = +r.valor || 0, p = supr(r) ? 0 : (typeof relPag
   return `<span class="pz-val ${c}" title="${c === "pg" ? "Pago" : c === "pp" ? "Pago em parte: R$ " + ni(Math.round(p)) : "A pagar"}">${corrHtml(r, "valor", (x) => "R$ " + ni(Math.round(+x || 0)))}</span>`; };
 const pzFun = (r) => { const f = FUN_I.find(([re]) => re.test(r.funcao || "")); return f ? `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><title>${esc(f[1])}</title>${f[2]}</svg>${/^FUNDAM/.test(f[1]) ? `<span class="fnl">FUNDAM</span>` : ""}` : `<span class="pz-mu">—</span>`; };
 const PZ_MOD = ["TE", "CO", "CS", "ED", "TF", "TC", "AC"];
-const PZ_COLS = [["", "#", "c0"], ["ano", "Ano", "c1"], ["ori", "Origem", "c2"], ["mun", "Município", "c3"], ["obj", "Objeto", "c4"], ["fun", "Função", "c5"], ["mod", "Mod.", "c6"], ["v", "R$", "c7"], ["st", "Status", "c8"], ["pr", "Processo", "c11"], ["obs", "", "c9"], ["inf", "Observações", "c10"]];
+const PZ_COLS = [["", "#", "c0"], ["ano", "Ano", "c1"], ["num", "Nº LOA", "c12"], ["ori", "Origem", "c2"], ["mun", "Município", "c3"], ["obj", "Objeto", "c4"], ["fun", "Função", "c5"], ["mod", "Mod.", "c6"], ["v", "R$", "c7"], ["st", "Status", "c8"], ["pr", "Processo", "c11"], ["obs", "", "c9"], ["inf", "Observações", "c10"]];
 const pzClaro = () => { try { return localStorage.getItem("gab_ctl_claro") === "1"; } catch (e) { return false; } };
 // interruptor escuro/claro da planilha: lua no botão quando escuro, sol quando claro (sem legenda)
 const PZ_TGL = () => `<button class="pz-sw" id="pzTema" role="switch" aria-checked="${pzClaro()}" aria-label="Planilha em fundo branco" title="Fundo escuro ou branco"><i><svg class="lua" viewBox="0 0 16 16"><path d="M13 9.6A5.5 5.5 0 0 1 6.4 3a5.5 5.5 0 1 0 6.6 6.6z"/></svg><svg class="sol" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg></i></button>`;
@@ -504,7 +509,7 @@ function mbarra() { const b = $("#mbar"); if (!b) return; S.cet = S.cet || new S
 // filtro pelo título da coluna, como no Google Planilhas (17/11/2026): clicar no título abre ordenar A→Z / Z→A e
 // "Filtrar por valores" (pesquisa, selecionar tudo/limpar, valores com a contagem). Soma com os outros filtros (S.hf).
 const stRot = (r) => { const e = etapasStatus(r.status_manual); if (!e.d) return "Suprimida"; if (e.ver) return "Verificar"; return ["Só indicada", "Com portaria", "Pago / executado"][Math.max(0, e.d.lastIndexOf(true))]; };
-const HF_VAL = { ano: (r) => String(r.ano || "(vazio)"), ori: (r) => sigla(r.origem) || "(vazio)", mun: (r) => nomeMun(r.municipio) || "(vazio)", obj: (r) => r.objeto || "(vazio)", fun: (r) => r.funcao || "(vazio)",
+const HF_VAL = { ano: (r) => String(r.ano || "(vazio)"), num: (r) => String(r.num_lei || r.numero || "(vazio)"), ori: (r) => sigla(r.origem) || "(vazio)", mun: (r) => nomeMun(r.municipio) || "(vazio)", obj: (r) => r.objeto || "(vazio)", fun: (r) => r.funcao || "(vazio)",
   mod: (r) => instrNome(r.modalidade) || "(vazio)", v: (r) => "R$ " + ni(+r.valor || 0), st: stRot, pr: (r) => r.processo || "(vazio)", inf: (r) => (r.tags || []).length ? r.tags : ["(sem etiqueta)"] };
 const hfVals = (k, r) => [].concat(HF_VAL[k] ? HF_VAL[k](r) : []);
 const hfPassa = (r) => !S.hf || Object.entries(S.hf).every(([k, set]) => !set || hfVals(k, r).some((v) => set.has(v)));
@@ -527,11 +532,22 @@ function hfAbrir(th, k) { hfFecha(); S.hf = S.hf || {};
     if (b.hasAttribute("data-c")) { hfFecha(); return; }
     if (b.hasAttribute("data-ok")) { if (vals.every((v) => sel.has(v))) delete S.hf[k]; else S.hf[k] = new Set(sel); hfFecha(); mfiltros(); mtab(); } };
   setTimeout(() => { document.addEventListener("mousedown", hfFora, true); document.addEventListener("keydown", hfEsc, true); }, 0); }
-function mtab() {
+// colunas que aparecem na planilha do Controle (botão Colunas, 04/12/2026): cada pessoa escolhe; fica guardado no navegador
+const COL_OPC = PZ_COLS.filter(([k, t]) => k && t).map(([k, t, c]) => [c, t]).concat([["c9", "Balão de observação"]]);
+const colOff = () => { try { return new Set(JSON.parse(localStorage.getItem("gab_ctl_cols_off") || "[]")); } catch (e) { return new Set(); } };
+function colCss() { let st = document.getElementById("pzColsCss"); if (!st) { st = document.createElement("style"); st.id = "pzColsCss"; document.head.appendChild(st); } st.textContent = [...colOff()].map((c) => `#mtab .pz .${c}{display:none}`).join(""); }
+function colAbrir(bt) { hfFecha(); const off = colOff(), m = document.createElement("div"); m.id = "hfm"; m.className = "hfm";
+  m.innerHTML = `<div class="hfh">Colunas</div><div class="hfl">${COL_OPC.map(([c, t]) => `<label><input type="checkbox" value="${c}"${off.has(c) ? "" : " checked"}><span>${esc(t)}</span></label>`).join("")}</div><div class="hfb"><button class="btn sec" data-todas>Mostrar todas</button></div>`;
+  document.body.appendChild(m); const r = bt.getBoundingClientRect(); m.style.top = (r.bottom + scrollY + 4) + "px"; m.style.left = Math.max(8, Math.min(r.left + scrollX, scrollX + innerWidth - m.offsetWidth - 8)) + "px";
+  const salva = (set) => { try { localStorage.setItem("gab_ctl_cols_off", JSON.stringify([...set])); } catch (e) {} colCss(); };
+  m.onchange = (e) => { const c = e.target.closest("input"); if (!c) return; const o = colOff(); c.checked ? o.delete(c.value) : o.add(c.value); salva(o); };
+  m.onclick = (e) => { if (e.target.closest("[data-todas]")) { salva(new Set()); m.querySelectorAll("input").forEach((i) => { i.checked = true; }); } };
+  setTimeout(() => { document.addEventListener("mousedown", hfFora, true); document.addEventListener("keydown", hfEsc, true); }, 0); }
+function mtab() { colCss();
   mbarra(); const L = mfiltradas(); $("#mtab").classList.toggle("claro", pzClaro()); const tg = $("#pzTema"); if (tg) tg.setAttribute("aria-checked", String(pzClaro()));
   if (S.mord) { const c = MCOL.find((x) => x[0] === S.mord[0]) || [S.mord[0], "", (r) => norm(hfVals(S.mord[0], r).join(" "))], d = S.mord[1]; L.sort((a, b) => { const x = c[2](a), y = c[2](b); return (x > y ? 1 : x < y ? -1 : 0) * d || recente(a, b); }); }
   $("#mtab").innerHTML = `<table class="tb mt ct pz"><thead><tr>${PZ_COLS.map(([k, t, c]) => `<th${k ? ` data-mo="${k}"` : ""} class="so ${c}${S.mord && S.mord[0] === k ? " on" : ""}">${(() => { const i = k && t ? `<i>${S.mord && S.mord[0] === k ? (S.mord[1] > 0 ? "↑" : "↓") : "↕"}</i>` : ""; return t + i + (S.hf && S.hf[k] ? `<b class="hfi" title="Filtrado">${FUNIL_I}</b>` : ""); })()}</th>`).join("")}</tr></thead><tbody>${L.slice(0, S.mlim).map((r, i) => `<tr class="r${supr(r) ? " sup" : ""}${S.maberto === mk(r) ? " ab" : ""}" data-id="${esc(mk(r))}">
-    <td class="c0">${i + 1}</td><td class="c1">${corrHtml(r, "ano", (v) => esc(v || ""))}</td><td class="c2">${pzEtq(r)}</td>
+    <td class="c0">${i + 1}</td><td class="c1">${corrHtml(r, "ano", (v) => esc(v || ""))}</td><td class="c12">${r.num_lei || r.numero ? esc(r.num_lei || r.numero) : `<span class="pz-mu">—</span>`}</td><td class="c2">${pzEtq(r)}</td>
     <td class="c3"><b>${corrHtml(r, "municipio", (v) => esc(v || ""))}</b><small>${esc(regDe(r))}</small></td>
     <td class="c4">${objHtml(r)}</td><td class="c5">${pzFun(r)}</td>
     <td class="c6">${PZ_MOD.includes(instrSig(r.modalidade)) ? `<span class="modc" title="${esc(instrNome(r.modalidade))}">${esc(instrSig(r.modalidade))}</span>` : `<span class="pz-mu">—</span>`}</td>
@@ -610,11 +626,12 @@ function detalheMeu(r) {
   const step = `<div class="stp" style="--n:${PV.length};--f:${Math.max(0, ult) / Math.max(1, PV.length - 1)}">${PV.map((p, k) => `<div class="sp${p.on ? " on" : ""}${k === ult + 1 && !p.on ? " nx" : ""}${p.v ? " vv" : ""}"><span class="sd">${ic(p.v ? "band" : p.ic, "i s")}</span><b>${esc(p.t)}</b><small>${esc(p.s || (p.on ? "" : "pendente"))}</small></div>`).join("")}</div>`;
   const ori = (k) => r._orig && k in r._orig ? `<span class="fx" title="${esc((r.corr || {}).nota || "corrigido")}"></span>` : "";
   const was = (k) => r._orig && k in r._orig ? `<s>${esc(r._orig[k] || "—")}</s> · ` : "";
-  const sef = /^\d+$/.test(String(r.numero || "")) ? `${r.ano}EP${String(r.numero).padStart(6, "0")}` : "";
+  const sef = /^\d+$/.test(String(r.numero || "")) && +r.ano <= 2026 ? `${r.ano}EP${String(r.numero).padStart(6, "0")}` : "";
   const tile = (k, rot, v, sub, cls, ed) => `<div class="tl2${cls ? " " + cls : ""}${ed ? " ed" : ""}"${ed ? ` data-ed="${ed}" title="Clique para editar"` : ""}><span class="tk">${ic(k)}${rot}</span><span class="tv">${v}${sub ? `<small>${sub}</small>` : ""}</span></div>`;
   const leiV = leiDe(r) ? `${esc(leiDe(r).replace(/^Lei nº /, "Lei "))}${r.lei_url ? ` <a class="lnk2" href="${esc(r.lei_url)}" target="_blank" rel="noopener" title="Abrir a lei">↗</a>` : ""}` : `<span class="mut">+ adicionar</span>`;
   const bento = `<div class="bnt">
     ${tile("doc", "Objeto", objHtml(r) || '<span class="mut">+ adicionar</span>', "", "w4 obj", "objeto")}
+    ${tile("doc", "Justificativa", r._just ? esc(r._just) : '<span class="mut">sem justificativa na indicação</span>', "", "w4 obj just")}
     ${tile("pino", "Município", `${esc(frase(r.municipio || "—"))}${ori("municipio")}`, `${was("municipio")}${esc(regDe(r) || "")}`, "", "municipio")}
     ${tile("hash", "Emenda", r.num_lei || r.numero ? `${esc(r.num_lei || r.numero)}${ori("numero")}` : `<span class="mut">sem número</span>`, `${was("numero")}${sef ? "SEF " + sef : ""}`, "", "num_lei,numero")}
     ${tile("lei", "Base legal", leiV, esc([r.pl && r.pl.replace(/^PL nº /, "PL "), r.origem].filter(Boolean).join(" · ")), "w2", "lei,pl,lei_url")}
