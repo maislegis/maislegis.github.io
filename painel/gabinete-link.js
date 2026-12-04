@@ -28,13 +28,15 @@ async function lkRetrato() {
   await lerTodas(); const ix = {}; BASE.mun.forEach((m, i) => { ix[norm(m.n)] = i; });
   let PAR = null, nomeDep = null;
   if (typeof loaCarregar === "function") { await loaCarregar(); if (LOA.L) { PAR = LOA.L; const m = PAR.find((x) => loaN(x.dep) === loaN(PARL.u)); nomeDep = m ? m.dep : null; } }
+  const DOCS = new Map((TODAS || []).filter((e) => e.k && e.doc).map((e) => [e.k, String(e.doc)]));
   const usados = new Set(), sim = (a, b) => { const A = new Set(norm(a).split(/\W+/)); return norm(b).split(/\W+/).filter((t) => t.length > 3 && A.has(t)).length; };
   const r = MEU.map((x) => { const mi = ix[norm(x.municipio || "")] ?? -1; let n = /^\d+$/.test(String(x.numero || "")) ? +x.numero : null;
     if (n == null && +x.ano === 2027 && PAR && nomeDep) { const c = PAR.filter((p) => p.dep === nomeDep && !usados.has(p.n) && Math.abs(p.v - (+x.valor || 0)) < 1 && (mi < 0 ? !p.assoc : norm(p.mun) === norm(x.municipio)));
       const b = c.sort((a, z) => sim(z.obj, x.objeto) - sim(a.obj, x.objeto))[0]; if (b) { n = b.n; usados.add(b.n); } }
     const st = etapasStatus(x.status_manual).t, md = instrSig(x.modalidade);
     const lid = [...new Set([...contato(x, "lider").map((c) => c.nome), ...(x.lideranca ? [x.lideranca] : [])].filter(Boolean).map((s) => String(s).trim()))].join(", ");
-    return [+x.ano || 0, n, mi, objAtual(x).replace(/\s+/g, " ").trim(), x.funcao || "", LK_INSTR[md] ? md : "", Math.round((+x.valor || 0) * 100) / 100, lkOri(x.origem), st === "—" ? "Indicada" : st, String(x.beneficiario || "").slice(0, 80), lid]; });
+    const doc = n != null && +x.ano <= 2026 ? (DOCS.get(`${+x.ano}-${String(n).padStart(6, "0")}`) || "") : "";   // CNPJ do Portal, para a busca
+    return [+x.ano || 0, n, mi, objAtual(x).replace(/\s+/g, " ").trim(), x.funcao || "", LK_INSTR[md] ? md : "", Math.round((+x.valor || 0) * 100) / 100, lkOri(x.origem), st === "—" ? "Indicada" : st, String(x.beneficiario || "").slice(0, 80), lid, doc]; });
   const top = {}, rank = (lin, eu) => { const M = new Map(); lin.forEach(([dep, mi, v]) => { if (mi == null || mi < 0) return; const m = M.get(mi) || new Map(); m.set(dep, (m.get(dep) || 0) + v); M.set(mi, m); });
     const o = {}; M.forEach((m, mi) => { const A = [...m].sort((a, b) => b[1] - a[1]), p = A.findIndex((a) => eu(a[0])); if (p >= 0 && p < 3) o[mi] = [p + 1, Math.round(A.reduce((s, a) => s + a[1], 0)), A.length, A.slice(0, 3).map((a) => [a[0], Math.round(a[1])])]; }); return o; };
   const meus = casaDep(PARL);

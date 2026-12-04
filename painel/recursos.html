@@ -32,7 +32,7 @@ body{background:var(--fundo);color:var(--tinta);font-family:var(--f);font-size:1
 .mapa path{stroke:#FFFFFF;stroke-width:.9px;vector-effect:non-scaling-stroke;cursor:pointer;transition:opacity .25s}
 .mapa path.fora{opacity:.28}
 .mapa path:hover{stroke:var(--tinta);stroke-width:1.3px}
-.mapa path.sel{stroke:var(--tinta);stroke-width:2.2px}
+.mapa path.sel{fill:#E8A33D!important;stroke:var(--tinta);stroke-width:1.2px}
 .mapa text{font:700 8.5px var(--f);fill:var(--tinta);paint-order:stroke;stroke:#fff;stroke-width:2.5px;pointer-events:none}
 .mbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
 .mbar b{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--ter)}
@@ -72,7 +72,7 @@ td small{display:block;font-size:10px;color:var(--ter);margin-top:1px}
 tr.hit td{cursor:pointer}tr.hit:hover td{background:var(--suave)}tr.on td{background:var(--verdec)}
 .rel{min-width:620px}
 .rel .n{color:var(--ter);font-variant-numeric:tabular-nums;white-space:nowrap}
-.rel .mu{font-weight:700;white-space:normal;width:120px;max-width:150px;line-height:1.25}.rel .mu small{font-weight:500;font-size:10px;color:var(--ter);letter-spacing:.04em}.rel .ob{color:var(--sec);min-width:230px}
+.rel .mu{font-weight:700;white-space:normal;width:120px;max-width:150px;line-height:1.25}.rel .mu small{font-weight:500;font-size:10px;color:var(--ter);letter-spacing:.04em}.rel .ob{color:var(--sec);min-width:230px}.rel .au2{font-size:11.5px;color:var(--sec);white-space:nowrap}
 .eia{display:inline-grid;grid-template-columns:auto auto;border-radius:4px;overflow:hidden;font-size:10px;font-weight:700;line-height:1}
 .eia b{background:var(--escuro);color:#fff;padding:4px 6px}.eia span{background:var(--chip);color:var(--sec);padding:4px 6px}.eia.cv b{background:#C6A12A;color:#111}
 .fi{display:inline-flex;flex-direction:column;align-items:center;gap:1px}.fi svg{width:15px;height:15px;fill:none;stroke:var(--tinta);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
@@ -198,7 +198,7 @@ th.so{user-select:none}th.so i{font-style:normal;margin-left:4px;color:#B4B9BD;f
 
   <section class="lctl" id="lctl" aria-label="Controles da lista"></section>
   <section class="res" id="res" aria-label="Números do recorte"></section>
-  <div class="tbar" id="todos"></div><div id="blocos"><div class="bk" data-bk="rank" id="rank"></div><div class="bk" data-bk="top3" id="top3"></div><div class="bk" data-bk="cmp" id="cmpbk"></div><div class="bk" data-bk="cid" id="cidbk"></div><div class="bk" data-bk="rel" id="relbk"></div></div>
+  <div class="tbar" id="todos"></div><div id="blocos"><div class="bk" data-bk="rank" id="rank"></div><div class="bk" data-bk="top3" id="top3"></div><div class="bk" data-bk="cid" id="cidbk"></div><div class="bk" data-bk="rel" id="relbk"></div></div>
   <div class="pagfoot"><span id="rod"></span><span id="rod2">+LEGIS · link gerado pelo gabinete</span></div>
 </article>
 
@@ -271,7 +271,7 @@ function projetar(B) { const CT = B.contorno, P = []; CT.forEach((a) => a.forEac
   // dos dados públicos (Portal da Transparência SC 2023-2026 e parecer da LOA 2027)
   if (!TOKEN) { try { const [B, E0] = await Promise.all([fetch("../dados/painel/sc-base.json").then((r) => r.json()), fetch("../dados/painel/sc-estadual.json").then((r) => r.json())]);
       EST = E0; D = { ...projetar(B), r: [], top: {}, dep: { u: "", p: "" }, v26: [], v22: [], gerado: new Date().toISOString().slice(0, 10) };
-      LK = { titulo: "", config: { f: {}, e: ["fotos"], lente: "v" } }; C = await compPublico(); document.title = "Emendas dos deputados estaduais de SC · +LEGIS"; }
+      LK = { titulo: "", config: { f: {}, e: ["fotos"], lente: "v", fo: "Todos" } }; C = await compPublico(); document.title = "Emendas dos deputados estaduais de SC · +LEGIS"; }
     catch (e) { return erroLink("Não foi possível carregar os dados públicos agora."); } }
   else if (!/^[\w-]{10,40}$/.test(TOKEN)) return erroLink("Endereço incompleto.");
   else try {
@@ -285,7 +285,7 @@ function projetar(B) { const CT = B.contorno, P = []; CT.forEach((a) => a.forEac
     document.title = lk.titulo + " · +LEGIS";
   } catch (e) { return erroLink("Não foi possível carregar este link agora."); }
   L = D.r.map((r) => ({ ano: r[0], n: r[1], mi: r[2], mun: r[2] >= 0 ? D.mun[r[2]][0] : "Estado", reg: r[2] >= 0 ? (D.mun[r[2]][1] || "—") : "Estado", obj: r[3], fun: funDe(r[4]), mod: r[5], v: r[6], ori: r[7], st: r[8], sg: ST_G(r[8]), ben: r[9],
-    lid: (r[10] || "").split(",").map((s) => s.trim()).filter(Boolean) }));
+    lid: (r[10] || "").split(",").map((s) => s.trim()).filter(Boolean), doc: r[11] || "" }));
   $("#meta").innerHTML = `<b>Deputado ${esc(D.dep.u)}</b> · ${esc(D.dep.p)}<br>Retrato de ${D.gerado.split("-").reverse().join("/")}`;
   VB0 = VB = [-8, -8, D.w + 16, D.h + 16]; $("#svg").setAttribute("viewBox", VB.join(" "));
   $("#svg").innerHTML = `<g id="gm">${D.mun.map((m, i) => `<path d="${m[2]}" data-i="${i}"></path>`).join("")}</g><g id="gl"></g>`;
@@ -311,7 +311,7 @@ const telaSalva = () => { try { return JSON.parse(localStorage.getItem(EST_K()) 
 const telaGuarda = () => { try { const t = JSON.stringify(estado()); if (t === INI) localStorage.removeItem(EST_K()); else localStorage.setItem(EST_K(), t); } catch (e) {} };
 function aplicarHash(ev, limpa) { const h = location.hash.slice(1); visao = null;
   if (h.startsWith("v=")) { try { const o = de64(h.slice(2)); aplicarEstado(o); visao = { nome: o.t || LK.titulo, data: o.d || null, env: true }; } catch (e) { aplicarEstado({}); } }
-  else { const cf = (LK && LK.config) || {}; visao = { nome: LK.titulo, data: D.gerado.split("-").reverse().join("/") }; aplicarEstado({ ...(cf.f || {}), e: cf.e || ["ranking", "top3", "selos", "rpv"], le: cf.lente || "v" }); }
+  else { const cf = (LK && LK.config) || {}; visao = { nome: LK.titulo, data: D.gerado.split("-").reverse().join("/") }; aplicarEstado({ ...(cf.f || {}), e: cf.e || ["ranking", "top3", "selos", "rpv"], le: cf.lente || "v", fo: cf.fo }); }
   INI = JSON.stringify(estado());
   if (limpa) { try { localStorage.removeItem(EST_K()); } catch (e) {} }
   else { const sv = telaSalva(); if (sv) aplicarEstado(sv); }
@@ -322,6 +322,10 @@ function aplicarHash(ev, limpa) { const h = location.hash.slice(1); visao = null
 // ativas, e parecer da LOA 2027), carregados só quando escolhidos, com os votos de 2022 e 2026 de cada um.
 const EST_URL = "../dados/painel/sc-estadual.json";
 function focoLista() { const S = new Set(); [2024, 2025, 2026, 2027].forEach((a) => ((C && C.tot[a]) || []).forEach((t) => S.add(t[0]))); return [...S].map((d) => C.dp[d]).sort((a, b) => a[0].localeCompare(b[0])); }
+// "Todos": o contexto total (todas as emendas de todos os autores). Lentes de voto, Top 3 e R$ × voto não têm sentido aí e
+// ficam apagados; a Relação abre por região fechada (são milhares de emendas) e ganha a coluna Autor.
+const TODOS = "Todos", todosOn = () => FOCO_AT === TODOS, rpvOn = () => !todosOn();
+let relAbT = new Set();
 async function compPublico() { await cidCarregar([2023, 2024, 2025, 2026, 2027]);
   const M = await (await fetch(CID_NOMES)).json(), dp = M.dp.map((x) => x.slice()), nomes = { ...M.nomes };
   const idx = (n) => { if (n in nomes) return nomes[n]; if (/^bancada/i.test(na(n))) return (nomes[n] = -1); let k = dp.findIndex((x) => na(x[0]) === na(n)); if (k < 0) { dp.push([n, "", null]); k = dp.length - 1; } return (nomes[n] = k); };
@@ -332,14 +336,16 @@ async function compPublico() { await cidCarregar([2023, 2024, 2025, 2026, 2027])
     md[a] = {}; Mm.forEach((m, mi) => { md[a][mi] = [...m].sort((p, q) => q[1] - p[1]).flatMap(([d, v]) => [d, Math.round(v)]); }); });
   CID.nomes = nomes; return { dp, eu: -1, tot, md }; }
 function topsDe(d) { const o = {}; Object.keys(C.md).forEach((a) => { o[a] = {}; somaMun([+a]).forEach((A, i) => { const k = A.findIndex((x) => x[0] === d); if (k >= 0 && k < 3) o[a][i] = [k + 1, Math.round(A.reduce((s, x) => s + x[1], 0)), A.length, A.slice(0, 3).map(([dd, v]) => [C.dp[dd][0], v])]; }); }); return o; }
-async function focoAplicar() { const nome = FOCO, d = nome ? C.dp.findIndex((x) => x[0] === nome) : -1;
-  if (!nome || d < 0 || d === P0.eu) { FOCO = null; FOCO_AT = null; L = P0.L; D.top = P0.top; D.dep = P0.dep; D.v26 = P0.v26; D.v22 = P0.v22; C.eu = P0.eu; desenhar(); return; }
+async function focoAplicar() { const nome = FOCO, d = nome && nome !== TODOS ? C.dp.findIndex((x) => x[0] === nome) : -1;
+  if (!nome || (nome !== TODOS && (d < 0 || d === P0.eu))) { FOCO = null; FOCO_AT = null; L = P0.L; D.top = P0.top; D.dep = P0.dep; D.v26 = P0.v26; D.v22 = P0.v22; C.eu = P0.eu; desenhar(); return; }
   $("#pfoco").insertAdjacentHTML("beforeend", `<small class="pcar">carregando as emendas de ${esc(nome)}…</small>`);
   try { await cidCarregar([2023, 2024, 2025, 2026, 2027]); if (!EST) EST = await (await fetch(EST_URL)).json(); }
   catch (e) { FOCO = FOCO_AT; aviso("Não foi possível carregar os dados públicos agora."); desenhar(); return; }
   if (FOCO !== nome) return;
-  L = []; [2023, 2024, 2025, 2026, 2027].forEach((a) => (CID.anos[a] || []).forEach((x) => { if (cidAutor(x.dep) !== d) return;
-    L.push({ ano: x.ano, n: x.n, mi: x.mi, mun: D.mun[x.mi][0], reg: D.mun[x.mi][1] || "—", obj: x.obj, fun: x.fun, mod: x.mod, v: x.v, ori: x.ori, st: x.sg, sg: x.sg, ben: x.ben || "", lid: [] }); }));
+  const tudo = nome === TODOS; L = [];
+  [2023, 2024, 2025, 2026, 2027].forEach((a) => (CID.anos[a] || []).forEach((x) => { const au = cidAutor(x.dep); if (!tudo && au !== d) return;
+    L.push({ ano: x.ano, n: x.n, mi: x.mi, mun: D.mun[x.mi][0], reg: D.mun[x.mi][1] || "—", obj: x.obj, fun: x.fun, mod: x.mod, v: x.v, ori: x.ori, st: x.sg, sg: x.sg, ben: x.ben || "", doc: x.doc || "", lid: [], aut: typeof au === "number" ? C.dp[au][0] : x.dep }); }));
+  if (tudo) { D.top = {}; D.dep = { u: "Todos os deputados", p: "" }; D.v26 = []; D.v22 = []; C.eu = -1; FOCO_AT = TODOS; if (lente !== "v") lente = "v"; E.delete("selos"); desenhar(); return; }
   const nf = String(C.dp[d][2] || "").match(/estadual\/(\d+)\.jpg/), c = EST && EST.c.find((x) => nf ? x.n === nf[1] : na(x.u) === na(nome));
   D.top = topsDe(d); D.dep = { u: C.dp[d][0], p: C.dp[d][1] || (c ? c.p : "") }; D.v26 = c ? c.v : []; D.v22 = c ? c.v22 || [] : []; C.eu = d; FOCO_AT = nome; desenhar(); }
 const ehFoco = (n) => { const t = na(D.dep.u).split(" ").filter((w) => w.length > 2); return t.length && t.every((w) => na(n).includes(w)) || na(n).includes(t[0] || "§") && na(n).includes(t[t.length - 1] || "§"); };
@@ -352,38 +358,38 @@ function aviso(t) { let a = $("#aviso"); if (!a) { a = document.createElement("d
   a.textContent = t; a.classList.add("on"); clearTimeout(a._t); a._t = setTimeout(() => a.classList.remove("on"), 3600); }
 const tirandoSet = (campo, fn) => { const sv = F[campo]; F[campo] = campo === "st" ? new Set(["Indicada", "Em andamento", "Paga", "Verificar", "Suprimida"]) : new Set(); const r = fn(); F[campo] = sv; return r; };
 const topDe = (x) => x.mi >= 0 && D.top[x.ano] && D.top[x.ano][x.mi];
-function filtrar(semMun) { const q = na(F.q);
+function filtrar(semMun) { const q = na(F.q), qd = F.q.replace(/\D/g, "");
   return L.filter((x) => (!F.ano.size || F.ano.has(x.ano)) && (!F.ori.size || F.ori.has(x.ori)) && (!F.fun.size || F.fun.has(x.fun)) && (!F.mod.size || F.mod.has(x.mod || "—"))
     && (F.st.size ? F.st.has(x.sg) : x.sg !== "Suprimida") && (!F.reg.size || F.reg.has(x.reg)) && (!F.lid.size || x.lid.some((l) => F.lid.has(l)))
-    && (semMun || F.mun == null || x.mi === F.mun) && (!q || na([x.mun, x.obj, x.n, x.ben, x.reg, x.lid.join(" ")].join(" ")).includes(q))); }
+    && (semMun || F.mun == null || x.mi === F.mun) && (!q || na([x.mun, x.obj, x.n, x.ben, x.reg, x.aut || "", x.lid.join(" ")].join(" ")).includes(q) || (qd.length >= 5 && String(x.doc || "").replace(/\D/g, "").includes(qd)))); }
 const conta = (campo, val) => tirandoSet(campo, () => filtrar().filter((x) => campo === "lid" ? x.lid.includes(val) : (campo === "mod" ? (x.mod || "—") : x[campo]) === val).length);
 const vKey = () => "v26";
 
 function desenhar() { const R = filtrar();
   const anos = [...F.ano].sort();
   const semDep = !D.dep.u; document.body.classList.toggle("semdep", semDep);
-  $("#meta").innerHTML = semDep ? `<b>Deputados estaduais de SC</b><br>Dados públicos de ${D.gerado.split("-").reverse().join("/")}` : `<b>Deputado ${esc(D.dep.u)}</b>${D.dep.p ? " · " + esc(D.dep.p) : ""}<br>Retrato de ${D.gerado.split("-").reverse().join("/")}`;
+  $("#meta").innerHTML = semDep ? `<b>Deputados estaduais de SC</b><br>Dados públicos de ${D.gerado.split("-").reverse().join("/")}` : `<b>${todosOn() ? "Todos os deputados estaduais" : "Deputado " + esc(D.dep.u)}</b>${D.dep.p ? " · " + esc(D.dep.p) : ""}<br>${FOCO_AT ? "Dados públicos de" : "Retrato de"} ${D.gerado.split("-").reverse().join("/")}`;
   const LS = C ? focoLista() : [];
-  $("#pfoco").innerHTML = C ? `<span class="ddw"><span class="seg"><button class="dd${parAb ? " ab" : ""}" id="parDD" aria-expanded="${parAb}" aria-haspopup="true">Parlamentar <b>${semDep ? "escolher" : esc(D.dep.u)}</b> ▾</button></span>${parAb ? `<div class="ddp ddl" id="parP" role="menu"><input type="search" id="parQ" placeholder="Buscar deputado" aria-label="Buscar deputado">${LS.map((x) => { const d = C.dp.indexOf(x), gab = d === P0.eu; return `<button data-par="${esc(x[0])}" class="${d === C.eu ? "on" : ""}" role="menuitemradio" aria-checked="${d === C.eu}"><i>${d === C.eu ? "✓" : ""}</i>${avatar(d)}${esc(x[0])}<small>${gab ? "gabinete" : esc(x[1] || "")}</small></button>`; }).join("")}</div>` : ""}</span>${semDep ? `<small class="pnota">escolha um deputado para ver as emendas dele; o mapa mostra quem mais destinou em cada cidade</small>` : FOCO_AT && P0.dep.u ? `<small class="pnota">dados públicos: Portal da Transparência SC e LOA 2027 · o Controle do gabinete vale só para ${esc(P0.dep.u)}</small>` : FOCO_AT ? `<small class="pnota">dados públicos: Portal da Transparência SC e LOA 2027</small>` : ""}` : "";
+  $("#pfoco").innerHTML = C ? `<span class="ddw"><span class="seg"><button class="dd${parAb ? " ab" : ""}" id="parDD" aria-expanded="${parAb}" aria-haspopup="true">Parlamentar <b>${semDep ? "escolher" : esc(D.dep.u)}</b> ▾</button></span>${parAb ? `<div class="ddp ddl" id="parP" role="menu"><input type="search" id="parQ" placeholder="Buscar deputado" aria-label="Buscar deputado"><button data-par="${TODOS}" class="${todosOn() ? "on" : ""}" role="menuitemradio" aria-checked="${todosOn()}"><i>${todosOn() ? "✓" : ""}</i><span class="av" style="background:#3F454B">SC</span>Todos<small>contexto total</small></button>${LS.map((x) => { const d = C.dp.indexOf(x), gab = d === P0.eu; return `<button data-par="${esc(x[0])}" class="${d === C.eu ? "on" : ""}" role="menuitemradio" aria-checked="${d === C.eu}"><i>${d === C.eu ? "✓" : ""}</i>${avatar(d)}${esc(x[0])}<small>${gab ? "gabinete" : esc(x[1] || "")}</small></button>`; }).join("")}</div>` : ""}</span>${semDep ? `<small class="pnota">escolha um deputado para ver as emendas dele; o mapa mostra quem mais destinou em cada cidade</small>` : FOCO_AT && P0.dep.u ? `<small class="pnota">dados públicos: Portal da Transparência SC e LOA 2027 · o Controle do gabinete vale só para ${esc(P0.dep.u)}</small>` : FOCO_AT ? `<small class="pnota">${todosOn() ? "todas as emendas de todos os autores · " : ""}dados públicos: Portal da Transparência SC e LOA 2027</small>` : ""}` : "";
   if ($("#parQ")) { const q = $("#parQ"); q.focus(); q.oninput = () => { const t = na(q.value); document.querySelectorAll("#parP [data-par]").forEach((b) => { b.hidden = t && !na(b.dataset.par).includes(t); }); }; }
-  $("#tit").textContent = semDep ? "Emendas dos deputados estaduais de SC" : FOCO_AT ? (anos.length === 1 ? `Emendas de ${anos[0]} · Dep. ${D.dep.u}` : `Recursos · Dep. ${D.dep.u}`) : visao && visao.nome ? visao.nome : (anos.length === 1 ? `Recursos de ${anos[0]}` : "Recursos do mandato");
+  $("#tit").textContent = semDep ? "Emendas dos deputados estaduais de SC" : FOCO_AT ? (todosOn() ? (anos.length === 1 ? `Emendas de ${anos[0]} · todos os deputados` : "Emendas · todos os deputados") : anos.length === 1 ? `Emendas de ${anos[0]} · Dep. ${D.dep.u}` : `Recursos · Dep. ${D.dep.u}`) : visao && visao.nome ? visao.nome : (anos.length === 1 ? `Recursos de ${anos[0]}` : "Recursos do mandato");
   // controles do mapa (dentro do mapa): ano, lente e selos do top 3
   const todosAnos = [...new Set(L.map((x) => x.ano))].sort((a, b) => b - a);
   // Ano e Lente no padrão de seletor do sistema (grupo em pílula; o escolhido fica branco com contorno azul)
   // Ano: botão "Ano 2027 ▾" que abre a lista (marca um ou mais anos; "Todos" limpa). Demais grupos no seletor em pílula.
   const anoTxt = F.ano.size ? [...F.ano].sort((a, b) => b - a).join(", ") : "todos";
   $("#mctl").innerHTML = `<span class="ddw"><span class="seg"><button class="dd${anoAb ? " ab" : ""}" id="anoDD" aria-expanded="${anoAb}" aria-haspopup="true">Ano <b>${anoTxt}</b> ▾</button></span>${anoAb ? `<div class="ddp" id="anoP" role="menu">${todosAnos.map((a) => { const n = tirandoSet("ano", () => filtrar().filter((x) => x.ano === a).length); return `<button class="${F.ano.has(a) ? "on" : ""}${n ? "" : " vz"}" data-ano="${a}" role="menuitemcheckbox" aria-checked="${F.ano.has(a)}"><i>${F.ano.has(a) ? "✓" : ""}</i>${a}<small>${n}</small></button>`; }).join("")}<button data-anot="1" class="${F.ano.size ? "" : "on"}"><i>${F.ano.size ? "" : "✓"}</i>Todos os anos</button></div>` : ""}</span>
-    <span class="seg" role="group" aria-label="Lente do mapa">${[["v", "Recursos", "Recursos indicados por município"], ["v26", "R$/26", "R$ por voto em 2026"], ["var", "Votos 22→26", "Quanto o deputado ganhou ou perdeu de votos em cada município, de 2022 para 2026"]].map(([k, t, d]) => `<button class="${lente === k ? "on" : ""}" data-lente="${k}" aria-pressed="${lente === k}" title="${d}">${t}</button>`).join("")}</span>
-    <span class="seg" role="group" aria-label="Marcas no mapa"><button class="${E.has("selos") ? "on" : ""}" data-e="selos" aria-pressed="${E.has("selos")}">Top3</button>${C ? `<button class="${E.has("fotos") ? "on" : ""}" data-e="fotos" aria-pressed="${E.has("fotos")}" title="Foto do deputado que mais destinou ao município no ano, quando a soma dele passa de R$ 1 milhão">&gt;R$1m</button>` : ""}</span>`;
+    <span class="seg" role="group" aria-label="Lente do mapa">${[["v", "Recursos", "Recursos indicados por município"], ["v26", "R$/26", "R$ por voto em 2026"], ["var", "Votos 22→26", "Quanto o deputado ganhou ou perdeu de votos em cada município, de 2022 para 2026"]].map(([k, t, d]) => { const off = k !== "v" && todosOn(); return `<button class="${lente === k ? "on" : ""}${off ? " vz" : ""}" ${off ? "disabled " : ""}data-lente="${k}" aria-pressed="${lente === k}" title="${off ? "Só com um deputado escolhido" : d}">${t}</button>`; }).join("")}</span>
+    <span class="seg" role="group" aria-label="Marcas no mapa"><button class="${E.has("selos") ? "on" : ""}${todosOn() ? " vz" : ""}" ${todosOn() ? 'disabled title="Só com um deputado escolhido" ' : ""}data-e="selos" aria-pressed="${E.has("selos")}">Top3</button>${C ? `<button class="${E.has("fotos") ? "on" : ""}" data-e="fotos" aria-pressed="${E.has("fotos")}" title="Foto do deputado que mais destinou ao município no ano, quando a soma dele passa de R$ 1 milhão">&gt;R$1m</button>` : ""}</span>`;
   // controles da lista (painel separado): o que aparece embaixo e os filtros em sanfona
   const ch = (campo, vals, rot, ico) => vals.map((v) => `<button class="${F[campo].has(v) ? "on" : ""}" data-c="${campo}" data-v="${esc(v)}" aria-pressed="${F[campo].has(v)}">${ico ? ico(v) : ""}${esc(rot ? rot(v) : v)} <i>${conta(campo, v)}</i></button>`).join("");
   const regs = [...new Set(L.map((x) => x.reg))].sort((a, b) => (a === "Estado") - (b === "Estado") || a.localeCompare(b));
   const lids = [...new Set(L.flatMap((x) => x.lid))].sort((a, b) => a.localeCompare(b));
   const GR = { ori: ["Origem", () => ch("ori", Object.keys(ORI).filter((k) => L.some((x) => x.ori === k)), (k) => ORI[k][2])], fun: ["Função", () => ch("fun", FUN.map((f) => f[0]).filter((f) => L.some((x) => x.fun === f)), null, funIco)],
     mod: ["Instrumento", () => ch("mod", ["TE", "CO", "CS", "ED"].filter((m) => L.some((x) => x.mod === m)), (m) => INSTR[m])], st: ["Situação", () => ch("st", ["Indicada", "Em andamento", "Paga", "Verificar", "Suprimida"])],
-    reg: ["Regiões", () => ch("reg", regs)], lid: ["Líder", () => ch("lid", lids)] };
+    reg: ["Regiões", () => ch("reg", regs)], ...(FOCO_AT ? {} : { lid: ["Líder", () => ch("lid", lids)] }) };
   $("#lctl").innerHTML = `<h2>Controles da lista</h2>
-    <div class="grp"><span class="seg" role="group" aria-label="Mostrar">${[["ranking", "Ranking"], ["top3", "Top 3"], ["cmp", "Comparação"], ["cid", "Cidades"], ["rpv", "R$ × voto"]].map(([k, t]) => `<button class="${E.has(k) ? "on" : ""}" data-e="${k}" aria-pressed="${E.has(k)}">${t}</button>`).join("")}</span></div>
+    <div class="grp"><span class="seg" role="group" aria-label="Mostrar">${[["ranking", "Ranking"], ["top3", "Top 3"], ["cid", "Locais"]].map(([k, t]) => { const off = k === "top3" && todosOn(); return `<button class="${E.has(k) && !off ? "on" : ""}${off ? " vz" : ""}" ${off ? 'disabled title="Só com um deputado escolhido" ' : ""}data-e="${k}" aria-pressed="${E.has(k)}">${t}</button>`; }).join("")}</span></div>
     <div class="grp"><b>Filtrar</b><span class="seg" role="group" aria-label="Filtrar">${Object.entries(GR).map(([k, [t]]) => `<button class="dd${acc === k ? " ab" : ""}${F[k].size ? " on" : ""}" data-acc="${k}" aria-expanded="${acc === k}">${t}${F[k].size ? ` <em>${F[k].size}</em>` : ""} ▾</button>`).join("")}</span>${F.mun != null ? `<span class="seg"><button class="on" id="fMun" title="Tirar o filtro do município">${esc(D.mun[F.mun][0])} ✕</button></span>` : ""}</div>
     ${acc ? `<div class="accp"><span class="seg">${GR[acc][1]()}</span></div>` : ""}`;
   if ($("#fMun")) $("#fMun").onclick = () => { F.mun = null; desenhar(); };
@@ -391,9 +397,9 @@ function desenhar() { const R = filtrar();
   const tot = R.reduce((s, x) => s + x.v, 0), pago = R.filter((x) => x.sg === "Paga").reduce((s, x) => s + x.v, 0), mun = new Set(R.filter((x) => x.mi >= 0).map((x) => x.mi));
   const vv = (k) => [...mun].reduce((s, i) => s + (D[k][i] || 0), 0), v26 = vv("v26"), v22 = vv("v22");
   $("#res").innerHTML = `<div><b>${mi(tot)}</b><span>no recorte</span></div><div><b>${ni(R.length)}</b><span>${R.length === 1 ? "recurso" : "recursos"} · ${ni(mun.size)} municípios</span></div>${pago ? `<div><b>${mi(pago)}</b><span>pago ou executado</span></div>` : ""}
-    ${E.has("rpv") ? `<div><b>${v26 ? brl(tot / v26) : "—"}</b><span>R$ × voto 2026</span></div>` : ""}`;
-  $("#res").style.setProperty("--nc", 2 + (pago ? 1 : 0) + (E.has("rpv") ? 1 : 0));
-  pintar(); ranking(); top3(); comparacao(); cidades(); relacao(R); barraTodos();
+    ${rpvOn() ? `<div><b>${v26 ? brl(tot / v26) : "—"}</b><span>R$ × voto 2026</span></div>` : ""}`;
+  $("#res").style.setProperty("--nc", 2 + (pago ? 1 : 0) + (rpvOn() ? 1 : 0));
+  pintar(); ranking(); top3(); cidades(); relacao(R); barraTodos();
   telaGuarda();
   if (P0 && !P0.dep.u) { $("#rod").textContent = "Dados públicos: Portal da Transparência SC (2023 a 2026, emendas ativas) e parecer da LOA 2027 da Comissão de Finanças. Votos: TSE 2022 e 2026. Bancadas ficam fora das fotos e da comparação."; $("#rod2").textContent = "+LEGIS · relatório dinâmico de emendas"; return; }
   $("#rod").textContent = `Valores indicados pelo gabinete; "pago ou executado" segue a situação registrada. Suprimidas ficam fora das somas. Votos: TSE 2026. Top 3, comparação e fotos: soma das emendas de cada deputado no município (LOA 2027: parecer da CFT; 2023-2026: Portal da Transparência SC, emendas ativas; bancadas ficam fora das fotos e da comparação).`;
@@ -477,7 +483,7 @@ function ligar() { const tip = $("#tip"), box = $("#mapa");
 
 // títulos no padrão do relator da pauta (rótulo + título, faixa cinza), que abrem e fecham e mudam de lugar pela alça.
 // Padrão: tudo aberto; o que a pessoa fecha, a ordem e as regiões fechadas da relação ficam guardados neste navegador.
-const PREF_K = "lk_pref_v1"; let PREF = { ordem: ["rank", "top3", "cmp", "cid", "rel"], fech: [], regF: [] };
+const PREF_K = "lk_pref_v1"; let PREF = { ordem: ["rank", "top3", "cid", "rel"], fech: [], regF: [] };
 try { PREF = { ...PREF, ...JSON.parse(localStorage.getItem(PREF_K) || "{}") }; } catch (e) {}
 const prefSalva = () => { try { localStorage.setItem(PREF_K, JSON.stringify(PREF)); } catch (e) {} };
 const IC_ALCA = '<svg viewBox="0 0 10 16" width="10" height="16" fill="currentColor"><circle cx="2.5" cy="3" r="1.4"/><circle cx="7.5" cy="3" r="1.4"/><circle cx="2.5" cy="8" r="1.4"/><circle cx="7.5" cy="8" r="1.4"/><circle cx="2.5" cy="13" r="1.4"/><circle cx="7.5" cy="13" r="1.4"/></svg>';
@@ -487,7 +493,7 @@ function bkHead(k, em, tit, info, ctl) { const f = PREF.fech.includes(k), bk = d
 function barraTodos() { const vis = [...document.querySelectorAll("#blocos > .bk")].filter((b) => !b.hidden), ab = vis.filter((b) => !b.classList.contains("fx")).length, abrir = ab < vis.length;
   const env = `<button class="abt" id="env" title="Enviar: copia um link desta tela, com o mapa e os filtros como estão" aria-label="Enviar"><svg viewBox="0 0 24 24"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></button>`;
   const imp = `<button class="abt" id="imp" title="Imprimir o que está marcado na tela: recorte, lente, etiquetas e títulos abertos" aria-label="Imprimir"><svg viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></button>`;
-  const bus = busOn || F.q, lupa = `${bus ? `<input type="search" class="bsi" id="fQ" placeholder="Buscar município, objeto, entidade, líder ou nº da emenda" value="${esc(F.q)}" aria-label="Buscar">` : ""}<button class="abt${bus ? " on" : ""}" id="bus" title="${bus ? "Fechar a busca" : "Buscar: município, objeto, entidade, líder ou nº da emenda"}" aria-label="Buscar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></button>`;
+  const bus = busOn || F.q, lupa = `${bus ? `<input type="search" class="bsi" id="fQ" placeholder="Buscar município, objeto, entidade, CNPJ, autor ou nº" value="${esc(F.q)}" aria-label="Buscar">` : ""}<button class="abt${bus ? " on" : ""}" id="bus" title="${bus ? "Fechar a busca" : "Buscar: município, objeto, entidade, CNPJ, autor ou nº da emenda"}" aria-label="Buscar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></button>`;
   const bor = `<button class="abt" id="bor" title="Borracha: apagar os filtros, o município e a busca (o ano fica)" aria-label="Apagar filtros"${temFiltro() ? "" : " disabled"}><svg viewBox="0 0 24 24"><path d="M20 20H8.5L3.6 15.1a2 2 0 0 1 0-2.8L13.2 2.7a2 2 0 0 1 2.8 0l4.9 4.9a2 2 0 0 1 0 2.8L11 20"/><path d="M6.5 10.5l7 7"/></svg></button>`;
   $("#todos").innerHTML = lupa + env + bor + imp + (vis.length ? `<span class="ag2"><button class="nvb" id="nvb" title="${abrir ? "Abrir todos os títulos" : "Fechar todos os títulos"}" aria-label="${abrir ? "Abrir todos" : "Fechar todos"}"><svg viewBox="0 0 24 24">${abrir ? '<path d="M7 13l5 5 5-5M7 6l5 5 5-5"/>' : '<path d="M17 11l-5-5-5 5M17 18l-5-5-5 5"/>'}</svg><i class="nvd">${vis.map((b) => `<b${b.classList.contains("fx") ? "" : ' class="on"'}></b>`).join("")}</i></button></span>` : ""); $("#imp").onclick = imprimir; $("#env").onclick = enviar;
   $("#bor").onclick = () => { const an = F.ano; F = novoF(); F.ano = an; acc = null; busOn = false; desenhar(); };
@@ -496,7 +502,7 @@ function barraTodos() { const vis = [...document.querySelectorAll("#blocos > .bk
   $("#nvb") && ($("#nvb").onclick = () => { vis.forEach((b) => { b.classList.toggle("fx", !abrir); const h = b.querySelector(".grph"); if (h) h.setAttribute("aria-expanded", String(abrir)); });
     PREF.fech = abrir ? [] : vis.map((b) => b.dataset.bk); prefSalva(); barraTodos(); }); }
 function ligarBlocos() { const box = $("#blocos");
-  ["cmp", "cid"].forEach((k) => { if (!PREF.ordem.includes(k)) PREF.ordem.splice(Math.max(0, PREF.ordem.indexOf("rel")), 0, k); });
+  ["cid"].forEach((k) => { if (!PREF.ordem.includes(k)) PREF.ordem.splice(Math.max(0, PREF.ordem.indexOf("rel")), 0, k); });
   PREF.ordem.forEach((k) => { const el = box.querySelector(`.bk[data-bk="${k}"]`); if (el) box.appendChild(el); });
   box.addEventListener("click", (e) => { if (e.target.closest(".alc,button,select")) return; const h = e.target.closest(".grph"); if (!h) return; const k = h.dataset.tg;
     PREF.fech = PREF.fech.includes(k) ? PREF.fech.filter((x) => x !== k) : PREF.fech.concat(k); prefSalva(); const bk = h.parentElement; bk.classList.toggle("fx"); h.setAttribute("aria-expanded", String(!bk.classList.contains("fx"))); barraTodos(); });
@@ -520,7 +526,7 @@ function ranking() { if (FOCO_AT && rkModo === "lid") rkModo = "mun"; const box 
   const R = filtrar(rkModo === "mun"), G = new Map(); R.forEach((x) => { const ks = rkModo === "mun" ? (x.mi >= 0 ? [x.mi] : []) : rkModo === "reg" ? [x.reg] : rkModo === "lid" ? (x.lid.length ? x.lid : ["Sem líder"]) : [x.fun];
     ks.forEach((k) => { const o = G.get(k) || { v: 0, n: 0, m: new Set() }; o.v += x.v; o.n++; if (x.mi >= 0) o.m.add(x.mi); G.set(k, o); }); });
   const votos = (k, o) => rkModo === "mun" ? D[k][o.key] || 0 : [...o.m].reduce((s, i) => s + (D[k][i] || 0), 0);
-  const A = [...G].map(([key, o]) => ({ key, ...o })).sort((a, b) => b.v - a.v), mx = A.length ? A[0].v : 1, c26 = E.has("rpv");
+  const A = [...G].map(([key, o]) => ({ key, ...o })).sort((a, b) => b.v - a.v), mx = A.length ? A[0].v : 1, c26 = rpvOn();
   const nome = (o) => rkModo === "mun" ? D.mun[o.key][0] : o.key, on = (o) => rkModo === "mun" ? F.mun === o.key : rkModo === "reg" ? F.reg.has(o.key) : rkModo === "lid" ? F.lid.has(o.key) : F.fun.has(o.key);
   box.innerHTML = bkHead("rank", "Ranking · por " + { mun: "município", reg: "região", lid: "líder", fun: "função" }[rkModo], "Quem recebeu mais no recorte", `${A.length} no ranking`, `<span class="gmv">${["mun", "reg", "lid", "fun"].filter((m) => !(m === "lid" && FOCO_AT)).map((m) => `<button class="${rkModo === m ? "on" : ""}" data-rk="${m}">${{ mun: "Município", reg: "Região", lid: "Líder", fun: "Função" }[m]}</button>`).join("")}</span>`) + `<div class="bkc">
     <div class="tw"><table><thead><tr><th>#</th><th>${{ mun: "Município", reg: "Região", lid: "Líder", fun: "Função" }[rkModo]}</th><th class="c">Recursos</th><th></th><th class="r">Valor</th>${c26 ? `<th class="r">R$ × voto 2026</th><th class="r">Votos 22→26</th>` : ""}</tr></thead><tbody>
@@ -531,7 +537,7 @@ function ranking() { if (FOCO_AT && rkModo === "lid") rkModo = "mun"; const box 
     if (rkModo === "mun") F.mun = F.mun === +k ? null : +k; else { const c = { reg: "reg", lid: "lid", fun: "fun" }[rkModo]; if (rkModo === "lid" && k === "Sem líder") return; F[c].has(k) ? F[c].delete(k) : F[c].add(k); } desenhar(); }); }
 
 // top 3 (etiqueta): municípios em que o deputado é o 1º, 2º ou 3º que mais destinou emendas no ano, com quem vem junto
-function top3() { const box = $("#top3"); box.hidden = !E.has("top3"); if (box.hidden) return;
+function top3() { const box = $("#top3"); box.hidden = !E.has("top3") || todosOn(); if (box.hidden) return;
   const anos = F.ano.size ? [...F.ano].sort((a, b) => b - a) : [2027], linhas = [];
   anos.forEach((a) => Object.entries(D.top[a] || {}).forEach(([i, t]) => linhas.push({ a, i: +i, pos: t[0], tot: t[1], nd: t[2], A: t[3] })));
   linhas.sort((x, y) => x.pos - y.pos || y.tot - x.tot);
@@ -589,18 +595,19 @@ async function cidCarregar(anos) { if (!CID.ix) { CID.ix = new Map(D.mun.map((m,
     if (a === 2027) { const j = await (await fetch(CID_LOA)).json(); j.linhas.forEach((l) => { const mi = l[3] ? CID.ix.get(na(l[2])) : null; if (mi != null) L.push({ ano: a, n: l[0], dep: l[1], mi, ori: "EI-AN", mod: "", obj: l[6], fun: funDe(j.fun[l[4]]), v: +l[7] || 0, sg: "Indicada" }); }); }
     else { const j = await (await fetch(CID_BASE + `emendas-${a}.json`)).json(), I = {}; j.campos.forEach((k, i) => { I[k] = i; });
       j.linhas.forEach((l) => { if (l[I.sit] !== "Ativo") return; const mi = CID.ix.get(na(l[I.mun])); if (mi == null) return; const e = { v: +l[I.v] || 0, vp: l[I.vp], vl: l[I.vl], ve: l[I.ve], imped: l[I.imped] };
-        L.push({ ano: a, n: +String(l[I.k]).slice(5), dep: l[I.dep], mi, ori: CID_TIPO[l[I.tipo]] || "OUT", mod: cidMod(l[I.mod]), obj: l[I.obj], fun: funObj(l[I.obj]), v: e.v, sg: cidEt(e), ben: l[I.benef] }); }); }
+        L.push({ ano: a, n: +String(l[I.k]).slice(5), dep: l[I.dep], mi, ori: CID_TIPO[l[I.tipo]] || "OUT", mod: cidMod(l[I.mod]), obj: l[I.obj], fun: funObj(l[I.obj]), v: e.v, sg: cidEt(e), ben: l[I.benef], doc: String(l[I.doc] || "") }); }); }
     CID.anos[a] = L; })); }
 // autor → deputado da comparação (foto e partido); bancada e nome desconhecido ficam com o próprio nome, sem foto
 const cidAutor = (dep) => { const k = CID.nomes && CID.nomes[dep]; if (C && k != null && k >= 0 && C.dp[k]) return k; if (C) { const j = C.dp.findIndex((x) => na(x[0]) === na(dep)); if (j >= 0) return j; } return dep; };
 function cidades() { const box = $("#cidbk"); box.hidden = !E.has("cid"); if (box.hidden) return;
-  const anos = F.ano.size ? [...F.ano].sort() : [2023, 2024, 2025, 2026, 2027], mi = F.mun, falta = anos.filter((a) => !CID.anos[a]);
-  const nomeMun = mi != null ? D.mun[mi][0] : null, opts = D.mun.map((m, i) => [m[0], i]).sort((a, b) => a[0].localeCompare(b[0]));
-  const seletor = `<span class="gmv"><select id="cidSel" class="gsel" aria-label="Cidade"><option value="">Escolher a cidade</option>${opts.map(([n, i]) => `<option value="${i}"${i === mi ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></span>`;
+  // Locais: um município (F.mun) ou uma região (F.reg com uma só região); escolher aqui muda o recorte da página toda
+  const anos = F.ano.size ? [...F.ano].sort() : [2023, 2024, 2025, 2026, 2027], mi = F.mun, rg = mi == null && F.reg.size === 1 ? [...F.reg][0] : null, falta = anos.filter((a) => !CID.anos[a]);
+  const nomeMun = mi != null ? D.mun[mi][0] : rg ? `a região ${rg}` : null, opts = D.mun.map((m, i) => [m[0], i]).sort((a, b) => a[0].localeCompare(b[0])), regsL = [...new Set(D.mun.map((m) => m[1]).filter(Boolean))].sort();
+  const seletor = `<span class="gmv"><select id="cidSel" class="gsel" aria-label="Local"><option value="">Escolher o local</option><optgroup label="Regiões">${regsL.map((r) => `<option value="r:${esc(r)}"${r === rg ? " selected" : ""}>${esc(r)}</option>`).join("")}</optgroup><optgroup label="Municípios">${opts.map(([n, i]) => `<option value="m:${i}"${i === mi ? " selected" : ""}>${esc(n)}</option>`).join("")}</optgroup></select></span>`;
   let corpo, info = "";
-  if (mi == null) corpo = `<div class="vazio">Escolha a cidade no título acima (ou toque no mapa) para ver todas as emendas indicadas para ela, de todos os autores, em ordem de quem mais indicou.</div>`;
+  if (mi == null && !rg) corpo = `<div class="vazio">Escolha uma região ou um município no título acima (ou toque no mapa) para ver todas as emendas indicadas para o local, de todos os autores, em ordem de quem mais indicou.</div>`;
   else if (falta.length) { corpo = `<div class="vazio">Carregando as emendas de ${anosTxt(falta)}…</div>`; cidCarregar(falta).then(() => cidades()).catch(() => { $("#cidbk .bkc").innerHTML = `<div class="vazio">Não foi possível carregar as emendas agora.</div>`; }); }
-  else { const G = new Map(); anos.forEach((a) => CID.anos[a].forEach((x) => { if (x.mi !== mi) return; const k = cidAutor(x.dep), g = G.get(k) || { k, v: 0, L: [] }; g.v += x.v; g.L.push(x); G.set(k, g); }));
+  else { const G = new Map(); anos.forEach((a) => CID.anos[a].forEach((x) => { if (mi != null ? x.mi !== mi : (D.mun[x.mi][1] || "") !== rg) return; const k = cidAutor(x.dep), g = G.get(k) || { k, v: 0, L: [] }; g.v += x.v; g.L.push(x); G.set(k, g); }));
     const A = [...G.values()].sort((a, b) => b.v - a.v), tot = A.reduce((s, g) => s + g.v, 0), n = A.reduce((s, g) => s + g.L.length, 0);
     info = `${ni(n)} emendas · ${A.length} autores · ${brl(tot)}`;
     const sc = { Paga: "pg", "Em andamento": "an", Verificar: "vf" }, th = [["ano", "Ano"], ["ori", "Origem"], ["obj", "Objeto"], ["fun", "Função"], ["v", "Valor"], ["sg", "Situação"]];
@@ -610,8 +617,8 @@ function cidades() { const box = $("#cidbk"); box.hidden = !E.has("cid"); if (bo
         ${ab ? `<div class="tw"><table class="rel"><thead><tr>${th.map(([k, t]) => `<th data-o="${k}" class="so${ord && ord[0] === k ? " on" : ""}" title="Ordenar por ${t.toLowerCase()}">${t}<i>${ord && ord[0] === k ? (ord[1] > 0 ? "↑" : "↓") : "↕"}</i></th>`).join("")}</tr></thead><tbody>
         ${g.L.slice().sort(srt).map((x) => { const o = ORI[x.ori] || [x.ori, ""]; return `<tr><td class="n">${x.ano}</td><td><span class="eia${o[0] === "CONV" ? " cv" : ""}" title="${esc(o[2] || "")}"><b>${o[0]}</b>${o[1] ? `<span>${o[1]}</span>` : ""}</span></td><td class="ob">${esc(x.obj)}${x.ben && !/^munic[ií]pio de/i.test(x.ben) ? `<small>${esc(x.ben)}</small>` : ""}</td><td class="c"><span class="fi">${funIco(x.fun)}<em>${esc(x.fun)}</em></span></td><td class="r"><span class="vp">${brl(x.v)}</span></td><td><span class="st ${sc[x.sg] || ""}">${esc(x.sg)}</span></td></tr>`; }).join("")}</tbody></table></div>` : ""}</div>`; }).join("") : `<div class="vazio">Nenhuma emenda indicada para ${esc(nomeMun)} em ${anosTxt(anos)}.</div>`)
       + `<p class="cmpn">Fonte: Portal da Transparência SC (2023 a 2026, emendas ativas; a situação segue o empenho e o pagamento do portal) e parecer da LOA 2027 (todas indicadas). A função das emendas de 2023 a 2026 é lida do objeto.</p>`; }
-  box.innerHTML = bkHead("cid", "Cidades · " + anosTxt(anos), nomeMun ? `Quem indicou para ${nomeMun}` : "Emendas por cidade", info || "", seletor) + `<div class="bkc">${corpo}</div>`;
-  const sel = $("#cidSel"); sel.onclick = (e) => e.stopPropagation(); sel.onchange = () => { F.mun = sel.value === "" ? null : +sel.value; desenhar(); };
+  box.innerHTML = bkHead("cid", "Locais · " + anosTxt(anos), nomeMun ? `Quem indicou para ${nomeMun}` : "Emendas por local", info || "", seletor) + `<div class="bkc">${corpo}</div>`;
+  const sel = $("#cidSel"); sel.onclick = (e) => e.stopPropagation(); sel.onchange = () => { const v = sel.value; if (!v) { F.mun = null; F.reg = new Set(); } else if (v.startsWith("r:")) { F.mun = null; F.reg = new Set([v.slice(2)]); } else { F.mun = +v.slice(2); } desenhar(); };
   box.querySelector(".bkc").onclick = (e) => { const t = e.target.closest("[data-o]"); if (t) { const k = t.dataset.o; ord = ord && ord[0] === k ? (ord[1] > 0 ? [k, -1] : null) : [k, 1]; cidades(); relacao(filtrar()); return; }
     const b = e.target.closest("[data-cau]"); if (!b) return; const k = b.dataset.cau; cidF.has(k) ? cidF.delete(k) : cidF.add(k); cidades(); }; }
 
@@ -621,19 +628,19 @@ function relacao(R) { const unAno = new Set(R.map((x) => x.ano)).size <= 1, unOr
   // regiões em ordem de maior soma (decrescente); "Estado" (sem município) fica por último
   const somaG = (k) => G.get(k).reduce((s, x) => s + x.v, 0), regs = [...G.keys()].sort((a, b) => (a === "Estado") - (b === "Estado") || somaG(b) - somaG(a) || a.localeCompare(b));
   const nCid = new Set(R.map((x) => x.mun)).size;
-  $("#relbk").innerHTML = bkHead("rel", "Relação · " + (porReg ? "por região" : "por cidade") + (R.length && unAno ? " · " + R[0].ano : "") + (R.length && unOri ? " · " + ((ORI[R[0].ori] || [R[0].ori])[2] || R[0].ori) : ""), "Relação das emendas", porReg ? `${ni(R.length)} em ${regs.length} ${regs.length === 1 ? "região" : "regiões"}` : `${ni(R.length)} em ${ni(nCid)} ${nCid === 1 ? "cidade" : "cidades"}`, `<span class="gmv">${FOCO_AT ? "" : `<button id="relLid" class="${E.has("lider") ? "on" : ""}" aria-pressed="${E.has("lider")}" title="Mostrar a coluna Líder">Líder</button>`}<button id="relReg" class="${porReg ? "on" : ""}" aria-pressed="${porReg}" title="${porReg ? "Tirar a separação por região (lista só por cidade)" : "Separar por região"}">Região</button>${porReg ? `<button id="abreTudo">${regs.some((g) => PREF.regF.includes(g)) ? "Abrir todas" : "Fechar todas"}</button>` : ""}</span>`) + `<div class="bkc" id="rel"></div>`;
+  $("#relbk").innerHTML = bkHead("rel", "Relação · " + (porReg ? "por região" : "por cidade") + (R.length && unAno ? " · " + R[0].ano : "") + (R.length && unOri ? " · " + ((ORI[R[0].ori] || [R[0].ori])[2] || R[0].ori) : ""), "Relação das emendas", porReg ? `${ni(R.length)} em ${regs.length} ${regs.length === 1 ? "região" : "regiões"}` : `${ni(R.length)} em ${ni(nCid)} ${nCid === 1 ? "cidade" : "cidades"}`, `<span class="gmv">${FOCO_AT ? "" : `<button id="relLid" class="${E.has("lider") ? "on" : ""}" aria-pressed="${E.has("lider")}" title="Mostrar a coluna Líder">Líder</button>`}<button id="relReg" class="${porReg ? "on" : ""}" aria-pressed="${porReg}" title="${porReg ? "Tirar a separação por região (lista só por cidade)" : "Separar por região"}">Região</button>${porReg ? `<button id="abreTudo">${todosOn() ? (relAbT.size ? "Fechar todas" : "Abrir todas") : regs.some((g) => PREF.regF.includes(g)) ? "Abrir todas" : "Fechar todas"}</button>` : ""}</span>`) + `<div class="bkc" id="rel"></div>`;
   if ($("#relLid")) $("#relLid").onclick = (ev) => { ev.stopPropagation(); E.has("lider") ? E.delete("lider") : E.add("lider"); desenhar(); };
   $("#relReg").onclick = (ev) => { ev.stopPropagation(); PREF.relReg = !porReg; prefSalva(); relacao(filtrar()); };
-  if ($("#abreTudo")) $("#abreTudo").onclick = (ev) => { ev.stopPropagation(); PREF.regF = regs.some((g) => PREF.regF.includes(g)) ? [] : regs.slice(); prefSalva(); relacao(filtrar()); };
+  if ($("#abreTudo")) $("#abreTudo").onclick = (ev) => { ev.stopPropagation(); if (todosOn()) { relAbT = relAbT.size ? new Set() : new Set(regs); relacao(filtrar()); return; } PREF.regF = regs.some((g) => PREF.regF.includes(g)) ? [] : regs.slice(); prefSalva(); relacao(filtrar()); };
   const srt = (a, b) => ord ? ((a[ord[0]] > b[ord[0]] ? 1 : a[ord[0]] < b[ord[0]] ? -1 : 0) * ord[1]) : (na(a.mun).localeCompare(na(b.mun)) || b.ano - a.ano || (a.n || 0) - (b.n || 0));
   // coluna com um valor só no recorte (ex.: só 2027, só EI AN) sai da tabela e vai para o rótulo do título
-  const th = [["ano", "Ano"], ["ori", "Origem"], ["mun", "Município"], ["obj", "Objeto"], ["fun", "Função"], ["v", "Valor"], ["sg", "Situação"]].filter(([k]) => !(k === "ano" && unAno) && !(k === "ori" && unOri)).concat(E.has("lider") ? [["lid", "Líder"]] : []);
+  const th = [["ano", "Ano"], ["ori", "Origem"], ["mun", "Município"]].concat(todosOn() ? [["aut", "Autor"]] : []).concat([["obj", "Objeto"], ["fun", "Função"], ["v", "Valor"], ["sg", "Situação"]]).filter(([k]) => !(k === "ano" && unAno) && !(k === "ori" && unOri)).concat(E.has("lider") ? [["lid", "Líder"]] : []);
   const sc = { Paga: "pg", "Em andamento": "an", Verificar: "vf", Suprimida: "su" };
-  $("#rel").innerHTML = regs.length ? regs.map((r) => { const A = G.get(r).sort(srt), ab = !porReg || !PREF.regF.includes(r) || regs.length === 1;
-    return `<div class="rg${ab ? " ab" : ""}">${porReg ? `<button data-reg="${esc(r)}" aria-expanded="${ab}">${esc(r)}<small>${A.length} · ${brl(A.reduce((s, x) => s + x.v, 0))}</small></button>` : ""}${ab ? `<div class="tw"><table class="rel"><thead><tr>${th.map(([k, t]) => `<th data-o="${k}" class="so${ord && ord[0] === k ? " on" : ""}" title="Ordenar por ${t.toLowerCase()}">${t}<i>${ord && ord[0] === k ? (ord[1] > 0 ? "↑" : "↓") : "↕"}</i></th>`).join("")}</tr></thead><tbody>
-      ${A.map((x) => { const o = ORI[x.ori] || [x.ori, ""], tp = E.has("top3") && topDe(x); return `<tr>${unAno ? "" : `<td class="n">${x.ano}</td>`}${unOri ? "" : `<td><span class="eia${o[0] === "CONV" ? " cv" : ""}" title="${esc(o[2] || "")}"><b>${o[0]}</b>${o[1] ? `<span>${o[1]}</span>` : ""}</span></td>`}<td class="mu">${esc(x.mun)}${tp ? ` <span class="pz p${tp[0]}" title="${tp[0]}º que mais destinou em ${x.ano}">${tp[0]}º</span>` : ""}${x.reg && x.reg !== x.mun ? `<small>${esc(x.reg)}</small>` : ""}</td><td class="ob">${esc(x.obj)}${x.ben && x.mi < 0 ? `<small>${esc(x.ben)}</small>` : ""}</td><td class="c"><span class="fi">${funIco(x.fun)}<em>${esc(x.fun)}</em></span></td><td class="r"><span class="vp">${brl(x.v)}</span></td><td><span class="st ${sc[x.sg] || ""}">${esc(x.sg)}</span></td>${E.has("lider") ? `<td>${esc(x.lid.join(", ") || "—")}</td>` : ""}</tr>`; }).join("")}</tbody></table></div>` : ""}</div>`; }).join("") : `<div class="vazio">Nada neste recorte. Tire algum filtro ou etiqueta.</div>`;
+  $("#rel").innerHTML = regs.length ? regs.map((r) => { const A0 = G.get(r).sort(srt), A = todosOn() && !porReg ? A0.slice(0, 400) : A0, ab = !porReg || (todosOn() ? relAbT.has(r) : !PREF.regF.includes(r)) || regs.length === 1;
+    return `<div class="rg${ab ? " ab" : ""}">${porReg ? `<button data-reg="${esc(r)}" aria-expanded="${ab}">${esc(r)}<small>${A0.length} · ${brl(A0.reduce((s, x) => s + x.v, 0))}</small></button>` : ""}${ab ? `<div class="tw"><table class="rel"><thead><tr>${th.map(([k, t]) => `<th data-o="${k}" class="so${ord && ord[0] === k ? " on" : ""}" title="Ordenar por ${t.toLowerCase()}">${t}<i>${ord && ord[0] === k ? (ord[1] > 0 ? "↑" : "↓") : "↕"}</i></th>`).join("")}</tr></thead><tbody>
+      ${A.map((x) => { const o = ORI[x.ori] || [x.ori, ""], tp = E.has("top3") && topDe(x); return `<tr>${unAno ? "" : `<td class="n">${x.ano}</td>`}${unOri ? "" : `<td><span class="eia${o[0] === "CONV" ? " cv" : ""}" title="${esc(o[2] || "")}"><b>${o[0]}</b>${o[1] ? `<span>${o[1]}</span>` : ""}</span></td>`}<td class="mu">${esc(x.mun)}${tp ? ` <span class="pz p${tp[0]}" title="${tp[0]}º que mais destinou em ${x.ano}">${tp[0]}º</span>` : ""}${x.reg && x.reg !== x.mun ? `<small>${esc(x.reg)}</small>` : ""}</td>${todosOn() ? `<td class="au2">${esc(x.aut || "—")}</td>` : ""}<td class="ob">${esc(x.obj)}${x.ben && x.mi < 0 ? `<small>${esc(x.ben)}</small>` : ""}</td><td class="c"><span class="fi">${funIco(x.fun)}<em>${esc(x.fun)}</em></span></td><td class="r"><span class="vp">${brl(x.v)}</span></td><td><span class="st ${sc[x.sg] || ""}">${esc(x.sg)}</span></td>${E.has("lider") ? `<td>${esc(x.lid.join(", ") || "—")}</td>` : ""}</tr>`; }).join("")}</tbody></table></div>${A0.length > A.length ? `<p class="cmpn">Mostrando as ${A.length} primeiras de ${ni(A0.length)}. Use a busca, os filtros ou ligue Região para ver o resto.</p>` : ""}` : ""}</div>`; }).join("") : `<div class="vazio">Nada neste recorte. Tire algum filtro ou etiqueta.</div>`;
   $("#rel").onclick = (e) => { const t = e.target.closest("[data-o]"); if (t) { const k = t.dataset.o; ord = ord && ord[0] === k ? (ord[1] > 0 ? [k, -1] : null) : [k, 1]; relacao(filtrar()); return; }
-    const b = e.target.closest("[data-reg]"); if (!b) return; const r = b.dataset.reg; PREF.regF = PREF.regF.includes(r) ? PREF.regF.filter((x) => x !== r) : PREF.regF.concat(r); prefSalva(); relacao(filtrar()); }; }
+    const b = e.target.closest("[data-reg]"); if (!b) return; const r = b.dataset.reg; if (todosOn()) { relAbT.has(r) ? relAbT.delete(r) : relAbT.add(r); relacao(filtrar()); return; } PREF.regF = PREF.regF.includes(r) ? PREF.regF.filter((x) => x !== r) : PREF.regF.concat(r); prefSalva(); relacao(filtrar()); }; }
 </script>
 </body>
 </html>
