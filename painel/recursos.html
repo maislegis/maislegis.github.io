@@ -546,39 +546,6 @@ function top3() { const box = $("#top3"); box.hidden = !E.has("top3") || todosOn
     ${linhas.map((x) => `<tr class="hit${F.mun === x.i ? " on" : ""}" data-tmi="${x.i}"><td><span class="pz p${x.pos}">${x.pos}º</span></td><td><b>${esc(D.mun[x.i][0])}</b><small>${esc(D.mun[x.i][1])} · ${x.nd} deputados</small></td><td>${x.a}</td><td class="r">${brl(x.tot)}</td><td style="font-size:11.5px">${x.A.map((d, k) => `${k + 1}º ${ehFoco(d[0]) ? `<b>${esc(d[0])}</b>` : esc(d[0])} <span style="color:var(--ter)">${brl(d[1])}</span>`).join("<br>")}</td></tr>`).join("")}</tbody></table></div>` : `<div class="vazio">Sem municípios no top 3 para ${anos.join(", ")}.</div>`}</div>`;
   box.querySelectorAll("[data-tmi]").forEach((t) => t.onclick = () => { const i = +t.dataset.tmi; F.mun = F.mun === i ? null : i; desenhar(); }); }
 
-// comparação (etiqueta): o próprio deputado entre os anos, ou todos os parlamentares num ano. Valores: tudo o que cada um
-// destinou (portal da SEF 2023-2026, emendas ativas; LOA 2027 pelo parecer). Em 2027 a cota é igual para todos: a diferença
-// está em quantos municípios, quantas emendas e onde cada um concentrou.
-function comparacao() { const box = $("#cmpbk"); box.hidden = !(C && E.has("cmp")); if (box.hidden) return;
-  const anos = Object.keys(C.tot).map(Number).sort((a, b) => b - a), na0 = cmpAno || anoUnico();
-  const thS = (k, t, cl) => `<th data-co="${k}" class="so${cl ? " " + cl : ""}${cmpOrd[0] === k ? " on" : ""}" title="Ordenar por ${t.toLowerCase()}">${t}<i>${cmpOrd[0] === k ? (cmpOrd[1] > 0 ? "↑" : "↓") : "↕"}</i></th>`;
-  let corpo, info;
-  if (cmpModo === "dep") { const L5 = anos.slice().reverse().map((a) => { const T = C.tot[a], k = T.findIndex((t) => t[0] === C.eu), t = T[k]; return { a, t, pos: k + 1, de: T.length, med: T.reduce((s, x) => s + x[1], 0) / T.length, lid: lidN([a], C.eu) }; });
-    const mx = Math.max(...L5.map((x) => Math.max(x.t ? x.t[1] : 0, x.med)));
-    info = "2023 a 2027";
-    corpo = `<div class="tw"><table><thead><tr><th>Ano</th><th class="r">Destinado</th><th></th><th class="c">Emendas</th><th class="c">Municípios</th><th class="c">Posição</th><th>Onde mais destinou</th><th class="c">Lidera &gt; R$ 1 mi</th></tr></thead><tbody>
-      ${L5.map((x) => x.t ? `<tr class="hit" data-ca="${x.a}"><td><b>${x.a}</b></td><td class="r"><b>${brl(x.t[1])}</b></td><td><span class="bar" style="width:110px;position:relative"><i style="width:${(x.t[1] / mx * 100).toFixed(1)}%"></i><b style="position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--tinta);left:${(x.med / mx * 100).toFixed(1)}%" title="média dos deputados: ${brl(x.med)}"></b></span></td><td class="c">${ni(x.t[2])}</td><td class="c">${ni(x.t[3])}</td><td class="c">${cotaIgual(x.a) ? `<small style="display:inline;color:var(--ter)">cota igual</small>` : `<span class="pz${x.pos <= 3 ? " p" + x.pos : ""}">${x.pos}º</span> <small style="display:inline;color:var(--ter)">de ${x.de}</small>`}</td><td>${maiorMun(x.a, C.eu)}</td><td class="c">${x.lid || "—"}</td></tr>` : `<tr><td><b>${x.a}</b></td><td colspan="7" style="color:var(--ter)">Sem emendas registradas neste ano.</td></tr>`).join("")}${(() => {
-        // total do período: soma dos anos da tabela; municípios sem repetir; posição pela soma entre os deputados
-        const AN = L5.filter((x) => x.t).map((x) => x.a); if (AN.length < 2) return "";
-        const S = new Map(); AN.forEach((a) => C.tot[a].forEach((t) => S.set(t[0], (S.get(t[0]) || 0) + t[1])));
-        const v = S.get(C.eu) || 0, em = L5.reduce((s, x) => s + (x.t ? x.t[2] : 0), 0), ord = [...S.values()].sort((p, q) => q - p), pos = ord.indexOf(v) + 1;
-        const mun = new Set(); somaMun(AN).forEach((A, i) => { if (A.some((x) => x[0] === C.eu)) mun.add(i); });
-        return `<tr class="tot"><td><b>Total</b><small>${anosTxt(AN.slice().sort())}</small></td><td class="r"><b>${brl(v)}</b></td><td></td><td class="c"><b>${ni(em)}</b></td><td class="c"><b>${ni(mun.size)}</b></td><td class="c"><span class="pz${pos <= 3 ? " p" + pos : ""}">${pos}º</span> <small style="display:inline;color:var(--ter)">de ${S.size}</small></td><td>${maiorMun(AN, C.eu)}</td><td class="c">${lidN(AN, C.eu) || "—"}</td></tr>`; })()}</tbody></table></div>
-      <p class="cmpn">A barra mostra o destinado pelo deputado; o traço preto, a média dos deputados no ano. Toque num ano para ver todos os parlamentares. Em 2023 o orçamento foi votado pela legislatura anterior; em 2027 a cota é igual para todos.</p>`; }
-  else { const T = (C.tot[na0] || []).map((t) => ({ d: t[0], nm: C.dp[t[0]][0], v: t[1], n: t[2], m: t[3], pm: t[1] / t[2], lid: lidN([na0], t[0]) }));
-    const [k, s] = cmpOrd; T.sort((a, b) => (typeof a[k] === "string" ? a[k].localeCompare(b[k]) : a[k] - b[k]) * s || b.v - a.v || b.m - a.m);
-    const mx = Math.max(...T.map((x) => x.v)), igual = cotaIgual(na0), pos = new Map(T.slice().sort((a, b) => b.v - a.v).map((x, i) => [x.d, i + 1]));
-    info = `${T.length} parlamentares em ${na0}`;
-    corpo = `<div class="grp" style="margin:0 0 8px"><b>Ano</b>${anos.map((a) => `<button class="tg v${a === na0 ? " on" : ""}" data-cano="${a}">${a}</button>`).join("")}</div>
-      <div class="tw"><table><thead><tr><th>#</th>${thS("nm", "Parlamentar")}${thS("v", "Destinado", "r")}<th></th>${thS("n", "Emendas", "c")}${thS("m", "Municípios", "c")}${thS("pm", "Por emenda", "r")}<th>Onde mais destinou</th>${thS("lid", "Lidera &gt; R$ 1 mi", "c")}</tr></thead><tbody>
-      ${T.map((x) => `<tr class="${x.d === C.eu ? "eu" : ""}"><td class="n" style="color:var(--ter)">${igual ? "" : pos.get(x.d)}</td><td><span class="dpn">${avatar(x.d)}<span><b>${esc(x.nm)}</b><small>${esc(C.dp[x.d][1] || "")}</small></span></span></td><td class="r">${brl(x.v)}</td><td><span class="bar"><i style="width:${(x.v / mx * 100).toFixed(1)}%;${x.d === C.eu ? "" : "background:#9AA0A6"}"></i></span></td><td class="c">${ni(x.n)}</td><td class="c">${ni(x.m)}</td><td class="r">${brl(x.pm)}</td><td>${maiorMun(na0, x.d)}</td><td class="c">${x.lid || "—"}</td></tr>`).join("")}</tbody></table></div>
-      <p class="cmpn">${na0 === 2027 ? "Em 2027 a cota de emendas é igual para todos os deputados; compare municípios, emendas e onde cada um lidera. " : ""}"Lidera" conta os municípios em que o parlamentar foi quem mais destinou no ano, com soma acima de R$ 1 milhão. Partido: o da candidatura de 2026 (ou 2022, para quem não concorreu).</p>`; }
-  box.innerHTML = bkHead("cmp", "Comparação · " + (cmpModo === "dep" ? "entre anos" : "entre parlamentares"), cmpModo === "dep" ? `Deputado ${D.dep.u} ano a ano` : "Todos os parlamentares", info, `<span class="gmv">${[["dep", "Entre anos"], ["par", "Entre parlamentares"]].map(([m, t]) => `<button class="${cmpModo === m ? "on" : ""}" data-cm="${m}">${t}</button>`).join("")}</span>`) + `<div class="bkc">${corpo}</div>`;
-  box.querySelectorAll("[data-cm]").forEach((b) => b.onclick = (ev) => { ev.stopPropagation(); cmpModo = b.dataset.cm; desenhar(); });
-  box.querySelectorAll("[data-cano]").forEach((b) => b.onclick = () => { cmpAno = +b.dataset.cano; desenhar(); });
-  box.querySelectorAll("[data-ca]").forEach((t) => t.onclick = () => { cmpModo = "par"; cmpAno = +t.dataset.ca; desenhar(); });
-  box.querySelectorAll("[data-co]").forEach((t) => t.onclick = () => { const k = t.dataset.co; cmpOrd = cmpOrd[0] === k ? [k, -cmpOrd[1]] : [k, k === "nm" ? 1 : -1]; comparacao(); }); }
-
 // Cidades (etiqueta): todas as emendas indicadas para a cidade escolhida, de TODOS os autores, nos anos marcados (sem ano: 2023 a
 // 2027). Agrupadas por autor em ordem de quem mais indicou (subtítulo com posição, foto, emendas e soma), cada grupo na lista
 // padrão da Relação. Fonte pública, lida só quando o bloco abre: Portal da Transparência SC 2023-2026 (emendas ativas) e
