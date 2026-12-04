@@ -106,6 +106,7 @@ tr.hit td{cursor:pointer}tr.hit:hover td{background:var(--suave)}tr.on td{backgr
 .seg button.dd.ab{background:#fff;color:var(--tinta)}.seg button.dd b{font-weight:800;color:var(--tinta)}
 .ddw{position:relative;display:inline-flex}
 .pfoco{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-4px 0 12px}.pfoco .pnota,.pfoco .pcar{font-size:11px;color:var(--ter)}
+body.semdep #lctl,body.semdep #res,body.semdep #todos,body.semdep #blocos,body.semdep #prec{display:none!important}
 .ddp.ddl{max-height:340px;overflow:auto;min-width:280px}.ddp.ddl input{font:500 12.5px var(--f);border:1px solid var(--linha);border-radius:8px;padding:6px 9px;margin:2px 2px 4px;outline:none}
 .ddp.ddl .av{width:22px;height:22px;font-size:8px}.ddp button[hidden]{display:none}
 .ddp{position:absolute;top:calc(100% + 6px);left:0;z-index:12;min-width:180px;background:#fff;border:1px solid var(--linha);border-radius:12px;padding:5px;box-shadow:0 12px 30px rgba(0,0,0,.14);display:grid;gap:2px}
@@ -198,7 +199,7 @@ th.so{user-select:none}th.so i{font-style:normal;margin-left:4px;color:#B4B9BD;f
   <section class="lctl" id="lctl" aria-label="Controles da lista"></section>
   <section class="res" id="res" aria-label="Números do recorte"></section>
   <div class="tbar" id="todos"></div><div id="blocos"><div class="bk" data-bk="rank" id="rank"></div><div class="bk" data-bk="top3" id="top3"></div><div class="bk" data-bk="cmp" id="cmpbk"></div><div class="bk" data-bk="cid" id="cidbk"></div><div class="bk" data-bk="rel" id="relbk"></div></div>
-  <div class="pagfoot"><span id="rod"></span><span>+LEGIS · link gerado pelo gabinete</span></div>
+  <div class="pagfoot"><span id="rod"></span><span id="rod2">+LEGIS · link gerado pelo gabinete</span></div>
 </article>
 
 <script>
@@ -266,8 +267,14 @@ function projetar(B) { const CT = B.contorno, P = []; CT.forEach((a) => a.forEac
   const mun = B.mun.map((m, i) => { const c = pj(m.lon, m.lat); return [m.n, m.assoc || "", CT[i].map((r) => "M" + r.map((p) => pj(p[0], p[1]).map((z) => z.toFixed(1)).join(",")).join("L") + "Z").join(""), +c[0].toFixed(1), +c[1].toFixed(1)]; });
   return { w: W, h: +((la0 - la1) * Sx).toFixed(1), mun }; }
 (async () => {
-  if (!/^[\w-]{10,40}$/.test(TOKEN)) return erroLink("Endereço incompleto.");
-  try {
+  // Link convite (recursos.html sem ?c=): sem gabinete e sem deputado escolhido; quem abre escolhe o parlamentar e tudo sai
+  // dos dados públicos (Portal da Transparência SC 2023-2026 e parecer da LOA 2027)
+  if (!TOKEN) { try { const [B, E0] = await Promise.all([fetch("../dados/painel/sc-base.json").then((r) => r.json()), fetch("../dados/painel/sc-estadual.json").then((r) => r.json())]);
+      EST = E0; D = { ...projetar(B), r: [], top: {}, dep: { u: "", p: "" }, v26: [], v22: [], gerado: new Date().toISOString().slice(0, 10) };
+      LK = { titulo: "", config: { f: {}, e: ["fotos", "ranking", "top3", "cmp", "rpv"], lente: "v" } }; C = await compPublico(); document.title = "Emendas dos deputados estaduais de SC · +LEGIS"; }
+    catch (e) { return erroLink("Não foi possível carregar os dados públicos agora."); } }
+  else if (!/^[\w-]{10,40}$/.test(TOKEN)) return erroLink("Endereço incompleto.");
+  else try {
     const [lk, B, EST] = await Promise.all([
       fetch(`${SB}/rest/v1/rpc/rec_link_abrir`, { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_token: TOKEN }) }).then((r) => r.json()),
       fetch("../dados/painel/sc-base.json").then((r) => r.json()), fetch("../dados/painel/sc-estadual.json").then((r) => r.json())]);
@@ -315,6 +322,15 @@ function aplicarHash(ev, limpa) { const h = location.hash.slice(1); visao = null
 // ativas, e parecer da LOA 2027), carregados só quando escolhidos, com os votos de 2022 e 2026 de cada um.
 const EST_URL = "../dados/painel/sc-estadual.json";
 function focoLista() { const S = new Set(); [2024, 2025, 2026, 2027].forEach((a) => ((C && C.tot[a]) || []).forEach((t) => S.add(t[0]))); return [...S].map((d) => C.dp[d]).sort((a, b) => a[0].localeCompare(b[0])); }
+async function compPublico() { await cidCarregar([2023, 2024, 2025, 2026, 2027]);
+  const M = await (await fetch(CID_NOMES)).json(), dp = M.dp.map((x) => x.slice()), nomes = { ...M.nomes };
+  const idx = (n) => { if (n in nomes) return nomes[n]; if (/^bancada/i.test(na(n))) return (nomes[n] = -1); let k = dp.findIndex((x) => na(x[0]) === na(n)); if (k < 0) { dp.push([n, "", null]); k = dp.length - 1; } return (nomes[n] = k); };
+  const tot = {}, md = {};
+  [2023, 2024, 2025, 2026, 2027].forEach((a) => { const T = new Map(), Mm = new Map();
+    (CID.anos[a] || []).forEach((x) => { const d = idx(x.dep); if (d < 0) return; const t = T.get(d) || [0, 0, new Set()]; t[0] += x.v; t[1]++; t[2].add(x.mi); T.set(d, t); const m = Mm.get(x.mi) || new Map(); m.set(d, (m.get(d) || 0) + x.v); Mm.set(x.mi, m); });
+    tot[a] = [...T].map(([d, t]) => [d, Math.round(t[0]), t[1], t[2].size]).sort((p, q) => q[1] - p[1]);
+    md[a] = {}; Mm.forEach((m, mi) => { md[a][mi] = [...m].sort((p, q) => q[1] - p[1]).flatMap(([d, v]) => [d, Math.round(v)]); }); });
+  CID.nomes = nomes; return { dp, eu: -1, tot, md }; }
 function topsDe(d) { const o = {}; Object.keys(C.md).forEach((a) => { o[a] = {}; somaMun([+a]).forEach((A, i) => { const k = A.findIndex((x) => x[0] === d); if (k >= 0 && k < 3) o[a][i] = [k + 1, Math.round(A.reduce((s, x) => s + x[1], 0)), A.length, A.slice(0, 3).map(([dd, v]) => [C.dp[dd][0], v])]; }); }); return o; }
 async function focoAplicar() { const nome = FOCO, d = nome ? C.dp.findIndex((x) => x[0] === nome) : -1;
   if (!nome || d < 0 || d === P0.eu) { FOCO = null; FOCO_AT = null; L = P0.L; D.top = P0.top; D.dep = P0.dep; D.v26 = P0.v26; D.v22 = P0.v22; C.eu = P0.eu; desenhar(); return; }
@@ -345,11 +361,12 @@ const vKey = () => "v26";
 
 function desenhar() { const R = filtrar();
   const anos = [...F.ano].sort();
-  $("#meta").innerHTML = `<b>Deputado ${esc(D.dep.u)}</b>${D.dep.p ? " · " + esc(D.dep.p) : ""}<br>Retrato de ${D.gerado.split("-").reverse().join("/")}`;
+  const semDep = !D.dep.u; document.body.classList.toggle("semdep", semDep);
+  $("#meta").innerHTML = semDep ? `<b>Deputados estaduais de SC</b><br>Dados públicos de ${D.gerado.split("-").reverse().join("/")}` : `<b>Deputado ${esc(D.dep.u)}</b>${D.dep.p ? " · " + esc(D.dep.p) : ""}<br>Retrato de ${D.gerado.split("-").reverse().join("/")}`;
   const LS = C ? focoLista() : [];
-  $("#pfoco").innerHTML = C ? `<span class="ddw"><span class="seg"><button class="dd${parAb ? " ab" : ""}" id="parDD" aria-expanded="${parAb}" aria-haspopup="true">Parlamentar <b>${esc(D.dep.u)}</b> ▾</button></span>${parAb ? `<div class="ddp ddl" id="parP" role="menu"><input type="search" id="parQ" placeholder="Buscar deputado" aria-label="Buscar deputado">${LS.map((x) => { const d = C.dp.indexOf(x), gab = d === P0.eu; return `<button data-par="${esc(x[0])}" class="${d === C.eu ? "on" : ""}" role="menuitemradio" aria-checked="${d === C.eu}"><i>${d === C.eu ? "✓" : ""}</i>${avatar(d)}${esc(x[0])}<small>${gab ? "gabinete" : esc(x[1] || "")}</small></button>`; }).join("")}</div>` : ""}</span>${FOCO_AT ? `<small class="pnota">dados públicos: Portal da Transparência SC e LOA 2027 · o Controle do gabinete vale só para ${esc(P0.dep.u)}</small>` : ""}` : "";
+  $("#pfoco").innerHTML = C ? `<span class="ddw"><span class="seg"><button class="dd${parAb ? " ab" : ""}" id="parDD" aria-expanded="${parAb}" aria-haspopup="true">Parlamentar <b>${semDep ? "escolher" : esc(D.dep.u)}</b> ▾</button></span>${parAb ? `<div class="ddp ddl" id="parP" role="menu"><input type="search" id="parQ" placeholder="Buscar deputado" aria-label="Buscar deputado">${LS.map((x) => { const d = C.dp.indexOf(x), gab = d === P0.eu; return `<button data-par="${esc(x[0])}" class="${d === C.eu ? "on" : ""}" role="menuitemradio" aria-checked="${d === C.eu}"><i>${d === C.eu ? "✓" : ""}</i>${avatar(d)}${esc(x[0])}<small>${gab ? "gabinete" : esc(x[1] || "")}</small></button>`; }).join("")}</div>` : ""}</span>${semDep ? `<small class="pnota">escolha um deputado para ver as emendas dele; o mapa mostra quem mais destinou em cada cidade</small>` : FOCO_AT && P0.dep.u ? `<small class="pnota">dados públicos: Portal da Transparência SC e LOA 2027 · o Controle do gabinete vale só para ${esc(P0.dep.u)}</small>` : FOCO_AT ? `<small class="pnota">dados públicos: Portal da Transparência SC e LOA 2027</small>` : ""}` : "";
   if ($("#parQ")) { const q = $("#parQ"); q.focus(); q.oninput = () => { const t = na(q.value); document.querySelectorAll("#parP [data-par]").forEach((b) => { b.hidden = t && !na(b.dataset.par).includes(t); }); }; }
-  $("#tit").textContent = FOCO_AT ? (anos.length === 1 ? `Emendas de ${anos[0]} · Dep. ${D.dep.u}` : `Recursos · Dep. ${D.dep.u}`) : visao && visao.nome ? visao.nome : (anos.length === 1 ? `Recursos de ${anos[0]}` : "Recursos do mandato");
+  $("#tit").textContent = semDep ? "Emendas dos deputados estaduais de SC" : FOCO_AT ? (anos.length === 1 ? `Emendas de ${anos[0]} · Dep. ${D.dep.u}` : `Recursos · Dep. ${D.dep.u}`) : visao && visao.nome ? visao.nome : (anos.length === 1 ? `Recursos de ${anos[0]}` : "Recursos do mandato");
   // controles do mapa (dentro do mapa): ano, lente e selos do top 3
   const todosAnos = [...new Set(L.map((x) => x.ano))].sort((a, b) => b - a);
   // Ano e Lente no padrão de seletor do sistema (grupo em pílula; o escolhido fica branco com contorno azul)
@@ -378,6 +395,7 @@ function desenhar() { const R = filtrar();
   $("#res").style.setProperty("--nc", 2 + (pago ? 1 : 0) + (E.has("rpv") ? 1 : 0));
   pintar(); ranking(); top3(); comparacao(); cidades(); relacao(R); barraTodos();
   telaGuarda();
+  if (P0 && !P0.dep.u) { $("#rod").textContent = "Dados públicos: Portal da Transparência SC (2023 a 2026, emendas ativas) e parecer da LOA 2027 da Comissão de Finanças. Votos: TSE 2022 e 2026. Bancadas ficam fora das fotos e da comparação."; $("#rod2").textContent = "+LEGIS · relatório dinâmico de emendas"; return; }
   $("#rod").textContent = `Valores indicados pelo gabinete; "pago ou executado" segue a situação registrada. Suprimidas ficam fora das somas. Votos: TSE 2026. Top 3, comparação e fotos: soma das emendas de cada deputado no município (LOA 2027: parecer da CFT; 2023-2026: Portal da Transparência SC, emendas ativas; bancadas ficam fora das fotos e da comparação).`;
 }
 const temFiltro = () => F.ori.size || F.fun.size || F.mod.size || F.st.size || F.reg.size || F.lid.size || F.mun != null || F.q;

@@ -10,6 +10,17 @@ const LK_ORI = { "EI-AN": "Emenda impositiva (LOA)", "EI-EX": "Excesso de receit
 const LK_INSTR = { TE: "Transferência especial", CO: "Convênio", CS: "Convênio simplificado", ED: "Execução direta" };
 const lkOri = (o) => { const s = sigla(o) || ""; return s.startsWith("EI") ? s.replace(" - ", "-") : s === "CS" || s === "CONV" ? s : "OUT"; };
 const lkFun = (f) => (LK_FUN.find((x) => x[1].test(f || "")) || [f || "Outra"])[0];
+// texto que acompanha o link convite (o gestor pode editar na janela antes de copiar; o link entra no fim)
+const LK_CONVITE = `Olá!
+
+Te convido a conhecer o relatório dinâmico das emendas impositivas dos deputados estaduais de Santa Catarina, de 2023 a 2027.
+
+Algumas funções:
+1. Escolha qualquer deputado e veja no mapa de SC para onde foram as emendas dele, ano a ano.
+2. Descubra quem mais destinou recursos para a sua cidade, com todas as emendas de cada autor.
+3. Compare o R$ por voto e quanto cada deputado ganhou ou perdeu de votos em cada município entre 2022 e 2026.
+4. Veja o ranking de cidades e regiões e a comparação entre todos os parlamentares, ano a ano.
+5. Filtre por ano, área (saúde, educação, infraestrutura…) e região, e envie a sua tela pronta para outra pessoa ou imprima.`;
 const lkGere = () => typeof PAPEL !== "undefined" && PAPEL === "responsavel";
 
 // retrato: linhas do Controle do gabinete aberto + top 3 de cada ano (LOA 2027 pelo parecer; 2023-2026 pelo Portal)
@@ -55,7 +66,7 @@ async function lkComp(ix, PAR) {
 
 async function lkLista() { const { data, error } = await supabaseClient.from("gab_rec_links").select("id,token,titulo,ativo,acessos,ult_acesso,criado_em").eq("parlamentar", PARL.n).order("criado_em", { ascending: false }).limit(60);
   if (error) throw error; return data || []; }
-const lkUrl = (t) => location.origin + location.pathname.replace(/[^/]*$/, "") + "recursos.html?c=" + t;
+const lkUrl = (t) => location.origin + location.pathname.replace(/[^/]*$/, "") + "recursos.html" + (t ? "?c=" + t : "");
 const lkData = (s) => s ? new Date(s).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }).replace(",", " às") : "";
 
 async function linkAbrir() {
@@ -72,8 +83,10 @@ async function linkAbrir() {
   const chips = (k, vals, rot) => vals.map((v) => `<label class="rkc"><input type="checkbox" data-lk="${k}" value="${esc(v)}"${(ini[k] || []).includes(v) ? " checked" : ""}><span>${esc(rot(v))}</span></label>`).join("");
   const ET = [["ranking", "Ranking", 1], ["top3", "Top 3", 1], ["cmp", "Comparação", 1], ["cid", "Cidades", 0], ["rpv", "R$ × voto", 1], ["lider", "Coluna Líder", 0], ["selos", "Selos do top 3 no mapa", 1], ["fotos", "Quem mais destinou no mapa (≥ R$ 1 mi)", 1]];
   modal(`<div class="mh"><div><div class="olho">Controle de Recursos</div><h3>Link do Controle</h3></div><button class="x" data-fecha>×</button></div>
-    <div class="rkbox"><p class="rkd">Quem recebe o link abre sem login, já no recorte e nas etiquetas marcados aqui, e pode explorar à vontade. O link guarda os números de hoje (não muda sozinho). Não vão: status interno, processo, observações e contatos; do líder, só o nome.</p>
+    <div class="rkbox"><p class="rkd">Quem recebe o link abre sem login, já no recorte e nas etiquetas marcados aqui, e pode explorar à vontade. O link guarda os números de hoje (não muda sozinho). Cada pessoa mexe na sua própria tela: o que uma marca fica só no navegador dela e não muda a tela de quem também recebeu o link. Não vão: status interno, processo, observações e contatos; do líder, só o nome.</p>
       <div class="rkfast"><p><b>Montar direto no link:</b> gera o link com o recorte e as etiquetas marcados abaixo e abre numa aba nova. Lá você ajusta mapa, filtros e etiquetas e usa o botão Enviar para mandar exatamente aquela tela.</p><button class="btn" id="lkAbre">Gerar e abrir</button></div>
+      <div class="rkfast"><p><b>Link convite:</b> a página aberta, sem nada marcado e sem deputado escolhido. Quem recebe escolhe o parlamentar e vê os dados públicos (Portal da Transparência e LOA 2027); não leva o Controle do gabinete.</p><button class="btn sec" id="lkConv">Copiar convite</button>
+        <textarea id="lkConvT" class="rkta" rows="11" aria-label="Texto do convite">${esc(LK_CONVITE)}</textarea></div>
       <label class="rkt"><span>Título</span><input id="lkTit" maxlength="120" value="${esc(ini.ano.length === 1 ? `Emendas de ${ini.ano[0]} · Dep. ${PARL.u}` : `Recursos do mandato · Dep. ${PARL.u}`)}"></label>
       <div class="rkg"><b>Recorte <button type="button" class="rklimpa" data-limpa="lk" title="Desmarcar todo o recorte">Limpar</button></b>${G.map(([k, t, vals, rot]) => vals.length ? `<div class="rkl"><em>${t}</em><div>${chips(k, vals, rot)}</div></div>` : "").join("")}</div>
       <div class="rkg"><b>Etiquetas <button type="button" class="rklimpa" data-limpa="et" title="Desmarcar todas as etiquetas">Limpar</button></b><div class="rkl"><em>Mostrar</em><div>${ET.map(([k, t, on]) => `<label class="rkc"><input type="checkbox" data-et="${k}"${on ? " checked" : ""}><span>${t}</span></label>`).join("")}</div></div>
@@ -110,6 +123,8 @@ async function linkAbrir() {
       catch (er) { if (aba) aba.close(); msg("Não foi possível gerar: " + esc(er.message || er)); }
       b.disabled = false; };
     m.querySelector("#lkGo").onclick = (e) => gerar(e.target, false);
+    m.querySelector("#lkConv").onclick = async () => { const u = lkUrl(""), t = m.querySelector("#lkConvT").value.trim() + "\n\nAcesse: " + u;
+      try { await navigator.clipboard.writeText(t); msg(`Convite copiado, com o link no fim: <a href="${esc(u)}" target="_blank" rel="noopener">abrir a página</a>`); } catch (_) { msg(`Copie: <input value="${esc(u)}" style="width:260px" onclick="this.select()">`); } };
     m.querySelector("#lkAbre").onclick = (e) => gerar(e.target, true);
   });
 }
