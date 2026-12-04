@@ -269,6 +269,38 @@
     [
       "03/12/2026",
       "Recursos compartilhado, celular (tela até 640 px): etiquetas sem a contagem (ex.: '2027 97' vira '2027'), sem os rótulos e a dica dos controles do mapa, e legenda mais curta."
+    ],
+    [
+      "03/12/2026",
+      "Link: 'Gerar link' e 'Gerar e abrir' levam só o recorte marcado ('Todos os recursos' continua como opção); padrão da janela = ano do exercício corrente (calendário, se existir no Controle; senão o mais recente) e origem LOA (emenda impositiva)."
+    ],
+    [
+      "03/12/2026",
+      "Recursos compartilhado: lista de fotos embaixo do mapa mostra só os 5 primeiros e 'ver todos (N)'."
+    ],
+    [
+      "03/12/2026",
+      "Recursos compartilhado: saiu a frase 'Deputado X: nenhum município acima de R$ 1 mi'; a notação passou a '> R$ 1 mi' (título da lista, botão do mapa, coluna 'Lidera > R$ 1 mi')."
+    ],
+    [
+      "03/12/2026",
+      "Recursos compartilhado: a caixa 'Pago ou executado' some quando é zero."
+    ],
+    [
+      "03/12/2026",
+      "Recursos compartilhado, Relação: coluna Ano ou Origem com um valor só no recorte sai da tabela e aparece no rótulo do título."
+    ],
+    [
+      "03/12/2026",
+      "Recursos compartilhado, Ranking: 10 primeiros e 'Ver todos os N'."
+    ],
+    [
+      "03/12/2026",
+      "Recursos compartilhado, Comparação entre anos: sem as colunas 'Média dos deputados' e 'Por emenda' (a média aparece no traço da barra, ao passar o mouse)."
+    ],
+    [
+      "03/12/2026",
+      "Recursos compartilhado: sem a dica 'toque num item…' nos controles do mapa."
     ]
   ],
   "paginas": [
@@ -819,7 +851,7 @@
                   "arquivo": "painel/gabinete-link.js",
                   "ancora": "linkAbrir",
                   "dados": "banco: gab_rec_links (migração 140)",
-                  "nota": "Só o gestor (Responsável) ou o administrador gera. Janela com recorte (ano, origem, função, instrumento, região, líder), etiquetas (Ranking, Top 3, Coluna Líder, Selos do top 3), lente (Recursos, R$ × voto 2026, R$ × voto 2022/26), escolha 'o link leva todos / só o recorte', lista de links com acessos, copiar, abrir, desativar e reativar. Abre a página 'Recursos compartilhado'. ATUALIZAÇÃO 03/12/2026: o modal do botão Link ganhou as etiquetas Comparação, R$ × voto e 'Quem mais destinou no mapa (≥ R$ 1 mi)'. Também a etiqueta 'Cidades' (desmarcada por padrão). ATUALIZAÇÃO 03/12/2026 (noite): no topo da janela, quadro 'Montar direto no link' com o botão 'Gerar e abrir' (gera um link com todos os recursos do gabinete e abre numa aba nova, onde o gestor monta a tela e usa Enviar). A janela estava ilegível no tema escuro (estilo colidia com outro do Gabinete); agora tem estilos próprios. ATUALIZAÇÃO 03/12/2026 (noite): botões 'Limpar' ao lado de 'Recorte' e de 'Etiquetas', que desmarcam tudo daquele grupo."
+                  "nota": "Só o gestor (Responsável) ou o administrador gera. Janela com recorte (ano, origem, função, instrumento, região, líder), etiquetas (Ranking, Top 3, Coluna Líder, Selos do top 3), lente (Recursos, R$ × voto 2026, R$ × voto 2022/26), escolha 'o link leva todos / só o recorte', lista de links com acessos, copiar, abrir, desativar e reativar. Abre a página 'Recursos compartilhado'. ATUALIZAÇÃO 03/12/2026: o modal do botão Link ganhou as etiquetas Comparação, R$ × voto e 'Quem mais destinou no mapa (≥ R$ 1 mi)'. Também a etiqueta 'Cidades' (desmarcada por padrão). ATUALIZAÇÃO 03/12/2026 (noite): no topo da janela, quadro 'Montar direto no link' com o botão 'Gerar e abrir' (gera um link com todos os recursos do gabinete e abre numa aba nova, onde o gestor monta a tela e usa Enviar). A janela estava ilegível no tema escuro (estilo colidia com outro do Gabinete); agora tem estilos próprios. ATUALIZAÇÃO 03/12/2026 (noite): botões 'Limpar' ao lado de 'Recorte' e de 'Etiquetas', que desmarcam tudo daquele grupo. ATUALIZAÇÃO 03/12/2026: 'Gerar link' e 'Gerar e abrir' levam só o recorte marcado (a opção 'O link leva' vem em 'Só o recorte marcado'; 'Todos os recursos' continua como opção). Padrão da janela: o ano do exercício corrente (ano do calendário, se existir no Controle; senão o mais recente) e a origem LOA (emenda impositiva)."
                 },
                 {
                   "nome": "Analítico (antes 'Cotas'; renomeado em 02/12/2026 — as cotas são um dos itens: valores, distribuição regional e outras análises)",
@@ -1072,7 +1104,7 @@
           "quem": "visitante",
           "arquivo": "painel/recursos.html",
           "ancora": "Mapa",
-          "nota": "Controles do mapa dentro do bloco: Ano, Lente, Selos do top 3. Botão 'Quem mais destinou (≥ R$ 1 mi)': foto redonda do deputado que mais destinou a cada município (soma de R$ 1 milhão ou mais), segue os anos marcados (um ou vários somados) e o recorte de regiões/município; lista dos deputados com quantos municípios lidera abaixo da legenda. Ao filtrar regiões, o mapa dá zoom na área e clareia o resto. A lente (Recursos, R$ × voto 2026, R$ × voto 2022/26) também liga e desliga. O mapa é claro e plano (o estilo satélite/inclinado da capa foi testado e revertido em 03/12/2026). Ao filtrar regiões, o resto do estado clareia. Na impressão o mapa sai plano."
+          "nota": "Controles do mapa dentro do bloco: Ano, Lente, Selos do top 3. Botão 'Quem mais destinou (≥ R$ 1 mi)': foto redonda do deputado que mais destinou a cada município (soma de R$ 1 milhão ou mais), segue os anos marcados (um ou vários somados) e o recorte de regiões/município; lista dos deputados com quantos municípios lidera abaixo da legenda. Ao filtrar regiões, o mapa dá zoom na área e clareia o resto. A lente (Recursos, R$ × voto 2026, R$ × voto 2022/26) também liga e desliga. O mapa é claro e plano (o estilo satélite/inclinado da capa foi testado e revertido em 03/12/2026). Ao filtrar regiões, o resto do estado clareia. Na impressão o mapa sai plano. 03/12/2026: a frase 'Deputado X: nenhum município acima de R$ 1 mi' saiu; a notação virou '> R$ 1 mi' (botão do mapa); sem a dica 'toque num item…' nos controles do mapa. Abaixo do mapa, a lista de fotos mostra só os 5 primeiros e 'ver todos (N)'."
         },
         {
           "nome": "Controles da lista",
@@ -1088,7 +1120,7 @@
           "quem": "visitante",
           "arquivo": "painel/recursos.html",
           "ancora": "Total",
-          "nota": "No recorte, recursos e municípios, pago ou executado e R$ × voto 2026. Saiu a caixa R$ × voto 2022/26; as caixas ficam numa linha só."
+          "nota": "No recorte, recursos e municípios, pago ou executado e R$ × voto 2026. Saiu a caixa R$ × voto 2022/26; as caixas ficam numa linha só. 03/12/2026: a caixa 'Pago ou executado' some quando o valor é zero."
         },
         {
           "nome": "Ranking",
@@ -1096,7 +1128,7 @@
           "quem": "visitante",
           "arquivo": "painel/recursos.html",
           "ancora": "Ranking",
-          "nota": "Por município, região, líder ou função."
+          "nota": "Por município, região, líder ou função. 03/12/2026: mostra os 10 primeiros e o botão 'Ver todos os N'. A coluna 'Lidera > R$ 1 mi' usa a nova notação."
         },
         {
           "nome": "Top 3",
@@ -1112,7 +1144,7 @@
           "arquivo": "painel/recursos.html",
           "ancora": "Comparação",
           "dados": "dados.comp do retrato do link",
-          "nota": "Título reordenável. 'Entre anos': o deputado de 2023 a 2027 (destinado, média dos deputados, emendas, municípios, por emenda, posição, onde mais destinou, lidera ≥ R$ 1 mi); em 2027 a cota é igual e a posição vira 'cota igual'. 'Entre parlamentares': todos os deputados num ano, com foto, partido e colunas ordenáveis. Bancadas ficam fora."
+          "nota": "Título reordenável. 'Entre anos': o deputado de 2023 a 2027 (destinado, média dos deputados, emendas, municípios, por emenda, posição, onde mais destinou, lidera ≥ R$ 1 mi); em 2027 a cota é igual e a posição vira 'cota igual'. 'Entre parlamentares': todos os deputados num ano, com foto, partido e colunas ordenáveis. Bancadas ficam fora. 03/12/2026: em 'Entre anos' saíram as colunas 'Média dos deputados' e 'Por emenda'; a média aparece no traço da barra, ao passar o mouse."
         },
         {
           "nome": "Relação das emendas por região",
@@ -1120,7 +1152,7 @@
           "quem": "visitante",
           "arquivo": "painel/recursos.html",
           "ancora": "Relação",
-          "nota": "Aberta por padrão. Botão 'Região' no título: ligado (padrão), a relação vem separada por região em subtítulos que abrem e fecham (com Abrir/Fechar todas); desligado, vira uma lista só, por cidade ('N em X cidades'). A escolha fica guardada no navegador. Colunas: Ano, Origem, Município (com a região discreta embaixo), Objeto, Função, Valor, Situação (+ Líder quando ligado); sem Nº e sem Instrumento."
+          "nota": "Aberta por padrão. Botão 'Região' no título: ligado (padrão), a relação vem separada por região em subtítulos que abrem e fecham (com Abrir/Fechar todas); desligado, vira uma lista só, por cidade ('N em X cidades'). A escolha fica guardada no navegador. Colunas: Ano, Origem, Município (com a região discreta embaixo), Objeto, Função, Valor, Situação (+ Líder quando ligado); sem Nº e sem Instrumento. 03/12/2026: coluna Ano ou Origem com um valor só no recorte sai da tabela e vai ao rótulo do título (ex.: 'Relação · por região · 2027 · Emenda impositiva (LOA)')."
         },
         {
           "nome": "Cidades (todas as emendas da cidade)",
