@@ -216,11 +216,12 @@ const funIco = (f) => { const x = FUN.find((z) => z[0] === f); return x ? `<svg 
 const ORI = { "EI-AN": ["EI", "AN", "Emenda impositiva (LOA)"], "EI-EX": ["EI", "EX", "Excesso de receita"], "EI-0,55": ["EI", "0,55", "Adicional 0,55%"], "EI-BC": ["EI", "BC", "Bancada regional"], CS: ["CONV", "CS", "Convênio simplificado"], CONV: ["CONV", "", "Convênio"], OUT: ["OUT", "", "Outros"] };
 const ST_G = (s) => /Pago|Executado/.test(s) ? "Paga" : s === "Suprimida" ? "Suprimida" : s === "Verificar" ? "Verificar" : s === "Indicada" ? "Indicada" : "Em andamento";
 const INSTR = { TE: "Transferência especial", CO: "Convênio", CS: "Convênio simplificado", ED: "Execução direta" };
-const VAR_C = [-.3, -.15, -.05, .05, .15, .3], VRAMP = ["--d1", "--d2", "--d3", "--d4", "--d5", "--d6", "--d7"];
+// lente Votos 22→26: quanto o deputado ganhou (verde) ou perdeu (vermelho) de votos no município de 2022 para 2026
+const VAR_C = [-.3, -.15, -.05, .05, .15, .3], VRAMP = ["--d7", "--d6", "--d5", "--d4", "--d3", "--d2", "--d1"];
 // variação do R$ × voto de 2022 para 2026 = (recursos ÷ votos 2026) ÷ (recursos ÷ votos 2022) − 1 = votos 2022 ÷ votos 2026 − 1.
 // Negativo (verde) = o mesmo real rendeu mais votos em 2026; positivo (vermelho) = rendeu menos.
-const varDe = (v22, v26) => v22 > 0 && v26 > 0 ? v22 / v26 - 1 : null;
-const varTxt = (x) => x == null ? "—" : `<em class="vr" style="color:var(${x <= -.05 ? "--d1" : x >= .05 ? "--d7" : "--ter"});font-weight:700">${x > 0 ? "+" : ""}${(x * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%</em>`;
+const varDe = (v22, v26) => v22 > 0 && v26 > 0 ? v26 / v22 - 1 : null;
+const varTxt = (x) => x == null ? "—" : `<em class="vr" style="color:var(${x >= .05 ? "--d1" : x <= -.05 ? "--d7" : "--ter"});font-weight:700">${x > 0 ? "+" : ""}${(x * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%</em>`;
 const RAMP = { v: ["--a1", "--a2", "--a3", "--a4", "--a5", "--a6", "--a7"], rpv: ["--r1", "--r2", "--r3", "--r4", "--r5", "--r6", "--r7"] };
 // comparação e fotos (comp.json): dp = [nome, partido, foto]; tot[ano] = [[dep, valor, emendas, municípios]];
 // md[ano][município] = [dep, valor, dep, valor, ...] (todos os deputados que destinaram ao município no ano, do maior ao menor).
@@ -325,7 +326,7 @@ function desenhar() { const R = filtrar();
   // Ano: botão "Ano 2027 ▾" que abre a lista (marca um ou mais anos; "Todos" limpa). Demais grupos no seletor em pílula.
   const anoTxt = F.ano.size ? [...F.ano].sort((a, b) => b - a).join(", ") : "todos";
   $("#mctl").innerHTML = `<span class="ddw"><span class="seg"><button class="dd${anoAb ? " ab" : ""}" id="anoDD" aria-expanded="${anoAb}" aria-haspopup="true">Ano <b>${anoTxt}</b> ▾</button></span>${anoAb ? `<div class="ddp" id="anoP" role="menu">${todosAnos.map((a) => { const n = tirandoSet("ano", () => filtrar().filter((x) => x.ano === a).length); return `<button class="${F.ano.has(a) ? "on" : ""}${n ? "" : " vz"}" data-ano="${a}" role="menuitemcheckbox" aria-checked="${F.ano.has(a)}"><i>${F.ano.has(a) ? "✓" : ""}</i>${a}<small>${n}</small></button>`; }).join("")}<button data-anot="1" class="${F.ano.size ? "" : "on"}"><i>${F.ano.size ? "" : "✓"}</i>Todos os anos</button></div>` : ""}</span>
-    <span class="seg" role="group" aria-label="Lente do mapa">${[["v", "Recursos", "Recursos indicados por município"], ["v26", "R$/26", "R$ por voto em 2026"], ["var", "R$/22→26", "Variação do R$ por voto de 2022 para 2026"]].map(([k, t, d]) => `<button class="${lente === k ? "on" : ""}" data-lente="${k}" aria-pressed="${lente === k}" title="${d}">${t}</button>`).join("")}</span>
+    <span class="seg" role="group" aria-label="Lente do mapa">${[["v", "Recursos", "Recursos indicados por município"], ["v26", "R$/26", "R$ por voto em 2026"], ["var", "Votos 22→26", "Quanto o deputado ganhou ou perdeu de votos em cada município, de 2022 para 2026"]].map(([k, t, d]) => `<button class="${lente === k ? "on" : ""}" data-lente="${k}" aria-pressed="${lente === k}" title="${d}">${t}</button>`).join("")}</span>
     <span class="seg" role="group" aria-label="Marcas no mapa"><button class="${E.has("selos") ? "on" : ""}" data-e="selos" aria-pressed="${E.has("selos")}">Top3</button>${C ? `<button class="${E.has("fotos") ? "on" : ""}" data-e="fotos" aria-pressed="${E.has("fotos")}" title="Foto do deputado que mais destinou ao município no ano, quando a soma dele passa de R$ 1 milhão">&gt;R$1m</button>` : ""}</span>`;
   // controles da lista (painel separado): o que aparece embaixo e os filtros em sanfona
   const ch = (campo, vals, rot, ico) => vals.map((v) => `<button class="${F[campo].has(v) ? "on" : ""}" data-c="${campo}" data-v="${esc(v)}" aria-pressed="${F[campo].has(v)}">${ico ? ico(v) : ""}${esc(rot ? rot(v) : v)} <i>${conta(campo, v)}</i></button>`).join("");
@@ -369,7 +370,7 @@ function pintar() { const R = filtrar(true), S = new Map(); R.forEach((x) => { i
   document.querySelectorAll("[data-lente]").forEach((b) => b.classList.toggle("on", b.dataset.lente === lente));
   const tres = (R) => [R[0], R[3], R[6]].map((c) => `<i style="background:var(${c})"></i>`).join(""), nMun = `<span>· ${S.size} ${S.size === 1 ? "município" : "municípios"}</span>`;
   const selo = E.has("selos") ? `<span class="pos"><i style="background:var(--ouro);display:inline-block;width:9px;height:9px;border-radius:50%"></i> 1º · 2º · 3º que mais destinou</span>` : "";
-  $("#leg").innerHTML = !lente ? `<span>Mapa sem cor</span>${nMun}${selo}` : lente === "var" ? `<span>R$ × voto caiu</span>${tres(VRAMP)}<span>subiu</span>${nMun}${selo}` : `<span>${rpv ? "mais R$ por voto" : "menos"}</span>${tres(ramp)}<span>${rpv ? "melhor retorno" : "mais recursos"}</span>${nMun}${selo}`;
+  $("#leg").innerHTML = !lente ? `<span>Mapa sem cor</span>${nMun}${selo}` : lente === "var" ? `<span>perdeu votos</span>${tres(VRAMP)}<span>ganhou votos</span>${nMun}${selo}` : `<span>${rpv ? "mais R$ por voto" : "menos"}</span>${tres(ramp)}<span>${rpv ? "melhor retorno" : "mais recursos"}</span>${nMun}${selo}`;
   const lfo = $("#lfo"); lfo.hidden = !(C && E.has("fotos"));
   if (C && E.has("fotos")) { const AN = anosFoto(), LD = lideres(AN, true), r = 7.2 * ZK * (ZK < .7 ? 1.5 : 1), cnt = new Map(); window._LD = LD;
     $("#gl").innerHTML += [...LD].map(([i, A]) => { const m = D.mun[i], d = A[0][0], x = C.dp[d]; cnt.set(d, (cnt.get(d) || 0) + 1);
@@ -394,7 +395,7 @@ function enquadrar() { const ps = [...document.querySelectorAll("#gm path")], de
 function imprimir() { const anos = [...F.ano].sort(), par = [anos.length ? "Ano " + anos.join(", ") : "2023 a 2027"];
   [["ori", "Origem"], ["fun", "Função"], ["mod", "Instrumento"], ["st", "Situação"], ["reg", "Regiões"], ["lid", "Líder"]].forEach(([k, t]) => { if (F[k].size) par.push(t + ": " + [...F[k]].map((v) => k === "ori" && ORI[v] ? ORI[v][2] : k === "mod" ? INSTR[v] || v : v).join(", ")); });
   if (F.mun != null) par.push("Município: " + D.mun[F.mun][0]); if (F.q) par.push(`Busca: "${F.q}"`);
-  par.push("Mapa: " + ({ v: "Recursos", v26: "R$ × voto 2026", var: "R$ × voto 2022/26", "": "sem lente" }[lente]) + (E.has("selos") ? " · selos do top 3" : "") + (E.has("fotos") ? " · quem mais destinou (≥ R$ 1 mi)" : ""));
+  par.push("Mapa: " + ({ v: "Recursos", v26: "R$ × voto 2026", var: "votos de 2022 para 2026", "": "sem lente" }[lente]) + (E.has("selos") ? " · selos do top 3" : "") + (E.has("fotos") ? " · quem mais destinou (≥ R$ 1 mi)" : ""));
   $("#prec").textContent = "Recorte impresso: " + par.join(" · ") + ". Impresso em " + new Date().toLocaleDateString("pt-BR") + ".";
   setTimeout(() => print(), 30); }
 
@@ -405,7 +406,7 @@ function ligar() { const tip = $("#tip"), box = $("#mapa");
       tip.style.left = Math.min(e.clientX - r.left + 12, r.width - 210) + "px"; tip.style.top = (e.clientY - r.top + 14) + "px"; return; }
     const p = e.target.closest("path"); if (!p) { tip.hidden = true; return; } const i = +p.dataset.i, m = D.mun[i], v = (window._S || new Map()).get(i) || 0, r = box.getBoundingClientRect();
     const t = (F.ano.size === 1 ? [...F.ano] : [2027]).map((a) => D.top[a] && D.top[a][i] ? `${D.top[a][i][0]}º que mais destinou em ${a}` : "").filter(Boolean)[0];
-    tip.innerHTML = `<b>${esc(m[0])}</b>${esc(m[1] || "")}<br>${v ? brl(v) : "sem recursos no recorte"}${E.has("rpv") && v && D.v26[i] ? `<br>${brl(v / D.v26[i])} por voto (2026)` : ""}${E.has("rpv") && v && varDe(D.v22[i], D.v26[i]) != null ? ` · ${(varDe(D.v22[i], D.v26[i]) * 100 > 0 ? "+" : "") + (varDe(D.v22[i], D.v26[i]) * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}% desde 2022` : ""}${t ? `<br>${t}` : ""}`; tip.hidden = false;
+    tip.innerHTML = `<b>${esc(m[0])}</b>${esc(m[1] || "")}<br>${v ? brl(v) : "sem recursos no recorte"}${E.has("rpv") && v && D.v26[i] ? `<br>${brl(v / D.v26[i])} por voto (2026)` : ""}${E.has("rpv") && v && varDe(D.v22[i], D.v26[i]) != null ? ` · ${(varDe(D.v22[i], D.v26[i]) * 100 > 0 ? "+" : "") + (varDe(D.v22[i], D.v26[i]) * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}% de votos desde 2022` : ""}${t ? `<br>${t}` : ""}`; tip.hidden = false;
     tip.style.left = Math.min(e.clientX - r.left + 12, r.width - 210) + "px"; tip.style.top = (e.clientY - r.top + 14) + "px"; });
   $("#svg").addEventListener("mouseleave", () => { tip.hidden = true; });
   $("#svg").addEventListener("click", (e) => { const p = e.target.closest("path,.fto"); if (!p) return; const i = +(p.dataset.i ?? p.dataset.fi); F.mun = F.mun === i ? null : i; desenhar(); });
@@ -468,7 +469,7 @@ function ranking() { const box = $("#rank"); box.hidden = !E.has("ranking"); if 
   const A = [...G].map(([key, o]) => ({ key, ...o })).sort((a, b) => b.v - a.v), mx = A.length ? A[0].v : 1, c26 = E.has("rpv");
   const nome = (o) => rkModo === "mun" ? D.mun[o.key][0] : o.key, on = (o) => rkModo === "mun" ? F.mun === o.key : rkModo === "reg" ? F.reg.has(o.key) : rkModo === "lid" ? F.lid.has(o.key) : F.fun.has(o.key);
   box.innerHTML = bkHead("rank", "Ranking · por " + { mun: "município", reg: "região", lid: "líder", fun: "função" }[rkModo], "Quem recebeu mais no recorte", `${A.length} no ranking`, `<span class="gmv">${["mun", "reg", "lid", "fun"].map((m) => `<button class="${rkModo === m ? "on" : ""}" data-rk="${m}">${{ mun: "Município", reg: "Região", lid: "Líder", fun: "Função" }[m]}</button>`).join("")}</span>`) + `<div class="bkc">
-    <div class="tw"><table><thead><tr><th>#</th><th>${{ mun: "Município", reg: "Região", lid: "Líder", fun: "Função" }[rkModo]}</th><th class="c">Recursos</th><th></th><th class="r">Valor</th>${c26 ? `<th class="r">R$ × voto 2026</th><th class="r">2022 → 2026</th>` : ""}</tr></thead><tbody>
+    <div class="tw"><table><thead><tr><th>#</th><th>${{ mun: "Município", reg: "Região", lid: "Líder", fun: "Função" }[rkModo]}</th><th class="c">Recursos</th><th></th><th class="r">Valor</th>${c26 ? `<th class="r">R$ × voto 2026</th><th class="r">Votos 22→26</th>` : ""}</tr></thead><tbody>
     ${A.slice(0, rkTodos ? A.length : 10).map((o, i) => { const w26 = votos("v26", o), w22 = votos("v22", o); return `<tr class="hit${on(o) ? " on" : ""}" data-rkk="${esc(o.key)}"><td class="n" style="color:var(--ter)">${i + 1}</td><td><b>${esc(nome(o))}</b>${rkModo === "mun" ? `<small>${esc(D.mun[o.key][1])}</small>` : `<small>${o.m.size} municípios</small>`}</td><td class="c">${o.n}</td><td><span class="bar"><i style="width:${(o.v / mx * 100).toFixed(1)}%"></i></span></td><td class="r">${brl(o.v)}</td>${c26 ? `<td class="r">${w26 ? brl(o.v / w26) : "—"}</td><td class="r">${varTxt(varDe(w22, w26))}</td>` : ""}</tr>`; }).join("")}</tbody></table></div>${A.length > 10 ? `<p class="sub" style="margin-top:6px"><button class="bt" id="rkMais">${rkTodos ? "Mostrar os 10 primeiros" : `Ver todos os ${A.length}`}</button></p>` : ""}</div>`;
   if ($("#rkMais")) $("#rkMais").onclick = () => { rkTodos = !rkTodos; ranking(); };
   box.querySelectorAll("[data-rk]").forEach((b) => b.onclick = (ev) => { ev.stopPropagation(); rkModo = b.dataset.rk; ranking(); });
