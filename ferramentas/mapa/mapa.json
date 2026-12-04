@@ -397,6 +397,18 @@
     [
       "04/12/2026",
       "Pauta online: o resumo do item aparece no título do item, logo abaixo do autor (rótulo 'Resumo'), e saiu do corpo aberto."
+    ],
+    [
+      "04/12/2026",
+      "Controle de Recursos: nova coluna 'Nº LOA' na planilha, logo depois de Ano, que ordena e filtra pelo título como as outras; as 97 emendas de 2027 do gabinete tiveram o nº da LOA preenchido (casamento com o parecer da LOA)."
+    ],
+    [
+      "04/12/2026",
+      "Controle de Recursos: novo botão 'Colunas' (ícone de tabela, ao lado do interruptor claro/escuro) para escolher quais colunas aparecem; a escolha fica guardada no navegador de cada pessoa e 'Mostrar todas' volta ao padrão."
+    ],
+    [
+      "04/12/2026",
+      "Controle de Recursos, item aberto: novo campo 'Justificativa' logo abaixo do Objeto, lido da indicação de origem; só leitura."
     ]
   ],
   "paginas": [
@@ -913,7 +925,7 @@
                   "status": "pronto",
                   "arquivo": "painel/gabinete.js",
                   "ancora": "\"Controle\"",
-                  "nota": "Tabela no padrão do documento impresso (# · Ano · Origem · Município · Objeto · Função · Mod. · R$ · Status · Processo · balão · Observações), todas as colunas sempre visíveis. Filtros: 1ª linha Município, Região, Origem e Mod., mais botão '…' com os demais (Etapa, Lista, Líder, Função, Beneficiário, Etiqueta, Nº da emenda, Observação, Etiquetar em grupo); borracha e impressora na 1ª linha. Município, Região, Origem, Mod., Líder, Função, Beneficiário e Etiqueta funcionam como no Google Planilhas: abrem a lista de todos os valores já marcados, com pesquisa, quantidade, 'Selecionar tudo' e 'Limpar' (desmarcar esconde); Etapa, Lista de indicação e Observação seguem listas simples. No detalhe do item (clicar na linha), as etiquetas e o '+ etiqueta' ficam entre a linha do tempo e o Objeto. Só para a equipe do gabinete; Leitor só consulta e não vê Indicar. Itens mostram \"Alterado por … em …\".",
+                  "nota": "Tabela no padrão do documento impresso (# · Ano · Nº LOA · Origem · Município · Objeto · Função · Mod. · R$ · Status · Processo · balão · Observações), o botão 'Colunas' (ícone de tabela, ao lado do interruptor claro/escuro) escolhe quais colunas aparecem, guardado no navegador de cada pessoa, e 'Mostrar todas' volta ao padrão; 'Nº LOA' (logo depois de Ano) ordena e filtra pelo título; as 97 emendas de 2027 do gabinete têm o nº da LOA preenchido. Filtros: 1ª linha Município, Região, Origem e Mod., mais botão '…' com os demais (Etapa, Lista, Líder, Função, Beneficiário, Etiqueta, Nº da emenda, Observação, Etiquetar em grupo); borracha e impressora na 1ª linha. Município, Região, Origem, Mod., Líder, Função, Beneficiário e Etiqueta funcionam como no Google Planilhas: abrem a lista de todos os valores já marcados, com pesquisa, quantidade, 'Selecionar tudo' e 'Limpar' (desmarcar esconde); Etapa, Lista de indicação e Observação seguem listas simples. No detalhe do item (clicar na linha), as etiquetas e o '+ etiqueta' ficam entre a linha do tempo e o Objeto. Logo abaixo do Objeto fica o campo 'Justificativa', lido da indicação de origem (só leitura). Só para a equipe do gabinete; Leitor só consulta e não vê Indicar. Itens mostram \"Alterado por … em …\".",
                   "filhos": [
                     {
                       "nome": "Barra das 5 etapas (clicável para filtrar)",
