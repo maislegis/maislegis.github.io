@@ -21,29 +21,14 @@
 body{background:var(--fundo);color:var(--tinta);font-family:var(--f);font-size:14px;line-height:1.45;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 40px}
 .folha{max-width:1000px;margin:0 auto;background:var(--papel);border-radius:6px;box-shadow:0 8px 30px rgba(0,0,0,.08);padding:26px clamp(16px,4vw,36px) 30px}
 .cab{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap}
-.wm{font-size:22px;font-weight:800;line-height:1;letter-spacing:-.01em}.wm span{color:var(--verde)}
-.wms{font-size:9px;font-weight:800;letter-spacing:.2em;color:var(--ter);text-transform:uppercase;margin-top:5px}
-.meta{text-align:right;font-size:11.5px;color:var(--sec);line-height:1.5}
+.wm{font-size:16px;font-weight:800;line-height:1;letter-spacing:-.01em}.wm span{color:var(--verde)}
+.wms{font-size:7.5px;font-weight:800;letter-spacing:.2em;color:var(--ter);text-transform:uppercase;margin-top:4px}
+.meta{text-align:right;font-size:10px;color:var(--sec);line-height:1.5}
 .regra{margin:12px 0 16px;height:2px;background:var(--regua);position:relative}.regra::after{content:"";position:absolute;left:0;right:0;top:4px;height:1px;background:#D3D6D8}
-.tit{font-size:clamp(20px,3vw,26px);font-weight:800;letter-spacing:-.01em;margin:0;text-wrap:balance}
+.tit{font-size:clamp(16px,2.2vw,20px);margin-bottom:12px!important;font-weight:800;letter-spacing:-.01em;margin:0;text-wrap:balance}
 .sub{font-size:12.5px;color:var(--sec);margin:3px 0 12px;max-width:70ch}
 .mapa{position:relative;background:var(--papel);border:1px solid var(--linha);border-radius:10px;padding:10px 12px 10px}
 .mapa svg{width:100%;height:auto;display:block}
-/* Satélite (padrão): o mesmo jeito da capa do Gabinete — entorno e mar bem borrados ao fundo, SC nítido em satélite,
-   parede de terra na borda; os municípios com recurso ficam coloridos por cima e os sem recurso mostram o satélite.
-   Inclinado (padrão): o mapa deitado em perspectiva, sem relevo. Os dois ligam e desligam nos controles do mapa. */
-.mv{border-radius:10px;overflow:hidden;position:relative}
-.mapa.sat .mv{background:#0E1512;perspective:1150px}
-.mapa.sat #svg{overflow:visible}
-.mapa.sat{--m0:rgba(255,255,255,0)}
-.mapa.sat #gm path{fill-opacity:.84;stroke:rgba(255,255,255,.5);stroke-width:.6px}
-.mapa.sat #gm path.fora{fill:#0B110E!important;fill-opacity:.66;opacity:1;stroke:rgba(255,255,255,.12)}
-.mapa.sat #gm path:hover{stroke:#fff;stroke-width:1.4px}.mapa.sat #gm path.sel{stroke:#fff;stroke-width:2.2px}
-.mapa.sat .leg i{box-shadow:0 0 0 1px rgba(0,0,0,.08)}
-#svg{transition:transform .45s cubic-bezier(.2,.8,.2,1);transform-origin:50% 62%}
-.mapa.incl #svg{transform:rotateX(40deg) scale(1.22) translateY(-3%)}
-@media (prefers-reduced-motion:reduce){#svg{transition:none}}
-@media print{.mapa.incl #svg{transform:none}}
 .mapa path{stroke:#FFFFFF;stroke-width:.9px;vector-effect:non-scaling-stroke;cursor:pointer;transition:opacity .25s}
 .mapa path.fora{opacity:.28}
 .mapa path:hover{stroke:var(--tinta);stroke-width:1.3px}
@@ -104,6 +89,11 @@ tr.hit td{cursor:pointer}tr.hit:hover td{background:var(--suave)}tr.on td{backgr
 .vazio{padding:24px;text-align:center;color:var(--ter)}
 .pagfoot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:10px;color:#8A9095;border-top:.5px solid var(--linha);margin-top:20px;padding-top:7px}
 @media (max-width:560px){.res{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* celular: menos texto — sem as contagens nas etiquetas (ex.: "2027 97" vira "2027"), sem os rótulos e a dica dos
+   controles do mapa e com a legenda mais curta */
+@media (max-width:640px){.tg i{display:none}.mctl > b,.mctl .dica,.mctl .sep{display:none}.leg .pos{margin-left:0;width:100%}
+  .grp > b{display:none}.lctl h2{display:none}.lfo{font-size:10.5px;gap:4px 9px}.lfo .av{width:18px;height:18px}
+  .cab{flex-wrap:nowrap}.meta{text-align:right}.wms{letter-spacing:.12em}.grph .gin{display:none}.cidp small{display:none}}
 @media (max-width:760px){.res b{font-size:14px}.fl > span{width:100%}.meta{text-align:left}}
 
 .mctl{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px}
@@ -177,12 +167,11 @@ th.so{user-select:none}th.so i{font-style:normal;margin-left:4px;color:#B4B9BD;f
   <header class="cab"><div><div class="wm" id="wm">+<span>LEGIS</span></div><div class="wms">Gabinete do Deputado Estadual</div></div><div class="meta"><div id="meta"></div></div></header>
   <div class="regra"></div>
   <h1 class="tit" id="tit">Recursos do mandato</h1>
-  <p class="sub" id="sub"></p>
-  <div class="visao" id="visao" hidden></div><p class="prec" id="prec"></p>
+  <p class="prec" id="prec"></p>
 
   <section class="mapa" id="mapa" aria-label="Mapa de Santa Catarina">
     <div class="mctl" id="mctl"></div>
-    <div class="mv" id="mv"><svg id="svg" role="img" aria-label="Mapa de Santa Catarina com os recursos por município"></svg></div>
+    <svg id="svg" role="img" aria-label="Mapa de Santa Catarina com os recursos por município"></svg>
     <div class="leg" id="leg"></div><div class="lfo" id="lfo" hidden></div><div class="tip" id="tip" hidden></div>
   </section>
 
@@ -223,10 +212,7 @@ const RAMP = { v: ["--a1", "--a2", "--a3", "--a4", "--a5", "--a6", "--a7"], rpv:
 // md[ano][município] = [dep, valor, dep, valor, ...] (todos os deputados que destinaram ao município no ano, do maior ao menor).
 // Líder e "onde mais destinou" saem daqui, somando os anos marcados e respeitando o recorte de regiões e município.
 const FOTO_BASE = "../dados/fotos/", LID_MIN = 1e6;
-let FOTOS = null, FUNDO = null;   // FUNDO: só no protótipo (imagens embutidas); no site vêm de dados/painel/mapa-fundo
-const FUNDO_BASE = "../dados/painel/mapa-fundo/", FUNDO_BOX = { bg: [-1100, -1300, 2800, 2800], sc: [-260, -240, 1120, 900] }, fundoUrl = (k) => (FUNDO && FUNDO[k]) || FUNDO_BASE + `fundo-${k}.jpg`;
-const satOn = () => !E.has("claro"), inclOn = () => !E.has("plano");
-const vbBase = () => satOn() ? [-50, -40, 700, 498] : [-8, -8, D.w + 16, D.h + 16];   // só no protótipo: fotos embutidas (a página do Claude não carrega imagem de arquivo); no site vêm de dados/fotos
+let FOTOS = null;   // só no protótipo: fotos embutidas (a página do Claude não carrega imagem de arquivo); no site vêm de dados/fotos
 const fotoUrl = (p) => (FOTOS && FOTOS[p]) || FOTO_BASE + p;
 const anoUnico = () => F.ano.size === 1 ? [...F.ano][0] : 2027;
 const iniDe = (n) => n.replace(/^(Dr|Padre|Sargento|Delegado|Coronel)\.? /i, "").split(" ").filter((w) => w.length > 2 || /^[A-Z]/.test(w)).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
@@ -274,11 +260,7 @@ function projetar(B) { const CT = B.contorno, P = []; CT.forEach((a) => a.forEac
     lid: (r[10] || "").split(",").map((s) => s.trim()).filter(Boolean) }));
   $("#meta").innerHTML = `<b>Deputado ${esc(D.dep.u)}</b> · ${esc(D.dep.p)}<br>Retrato de ${D.gerado.split("-").reverse().join("/")}`;
   VB0 = VB = [-8, -8, D.w + 16, D.h + 16]; $("#svg").setAttribute("viewBox", VB.join(" "));
-  const contorno = D.mun.map((m) => `<path d="${m[2]}"></path>`).join(""), [bx, by, bw, bh] = FUNDO_BOX.sc, [gx, gy, gw, gh] = FUNDO_BOX.bg;
-  $("#svg").innerHTML = `<defs><clipPath id="scClip">${contorno}</clipPath></defs><g id="gs"><image href="${fundoUrl("bg")}" x="${gx}" y="${gy}" width="${gw}" height="${gh}" preserveAspectRatio="none"></image>
-    <g fill="#4A3220" transform="translate(0 4.2)">${contorno}</g><g fill="#7A5634" transform="translate(0 2.4)">${contorno}</g>
-    <image href="${fundoUrl("sc")}" x="${bx}" y="${by}" width="${bw}" height="${bh}" preserveAspectRatio="none" clip-path="url(#scClip)"></image></g>
-    <g id="gm">${D.mun.map((m, i) => `<path d="${m[2]}" data-i="${i}"></path>`).join("")}</g><g id="gl"></g>`;
+  $("#svg").innerHTML = `<g id="gm">${D.mun.map((m, i) => `<path d="${m[2]}" data-i="${i}"></path>`).join("")}</g><g id="gl"></g>`;
   ligar(); aplicarHash(); addEventListener("hashchange", aplicarHash);
 })();
 
@@ -323,15 +305,10 @@ const vKey = () => "v26";
 
 function desenhar() { const R = filtrar();
   const anos = [...F.ano].sort(); $("#tit").textContent = visao && visao.nome ? visao.nome : (anos.length === 1 ? `Recursos de ${anos[0]}` : "Recursos do mandato");
-  $("#sub").textContent = `Deputado ${D.dep.u}: emendas, convênios e demais recursos registrados pelo gabinete${anos.length ? " · " + anos.join(", ") : " · 2023 a 2027"}. O mapa e as tabelas acompanham o recorte escolhido.`;
-  const mudou = INI && JSON.stringify(estado()) !== INI, vz = $("#visao"); vz.hidden = !mudou;
-  if (mudou) vz.innerHTML = `<span>Você mudou a tela que recebeu${visao && visao.data ? ` (enviada em ${visao.data})` : ""}.</span><button class="bt" id="volta">Voltar ao que foi enviado</button>`;
-  if ($("#volta")) $("#volta").onclick = () => aplicarHash(null, true);
   // controles do mapa (dentro do mapa): ano, lente e selos do top 3
   const todosAnos = [...new Set(L.map((x) => x.ano))].sort((a, b) => b - a);
   $("#mctl").innerHTML = `<b>Ano</b>${todosAnos.map((a) => `<button class="tg v${F.ano.has(a) ? " on" : ""}" data-ano="${a}">${a} <i>${tirandoSet("ano", () => filtrar().filter((x) => x.ano === a).length)}</i></button>`).join("")}<span class="sep"></span>
     <b>Lente</b>${[["v", "Recursos"], ["v26", "R$ × voto 2026"], ["var", "R$ × voto 2022/26"]].map(([k, t]) => `<button class="tg${lente === k ? " on" : ""}" data-lente="${k}">${t}</button>`).join("")}<span class="sep"></span>
-    <button class="tg${satOn() ? " on" : ""}" data-e="claro" title="Fundo em satélite, como na capa do Gabinete">Satélite</button><button class="tg${inclOn() ? " on" : ""}" data-e="plano" title="Mapa inclinado em perspectiva">Inclinado</button><span class="sep"></span>
     <button class="tg${E.has("selos") ? " on" : ""}" data-e="selos">Selos do top 3</button>${C ? `<button class="tg${E.has("fotos") ? " on" : ""}" data-e="fotos" title="Foto do deputado que mais destinou ao município no ano, quando a soma dele passa de R$ 1 milhão">Quem mais destinou (≥ R$ 1 mi)</button>` : ""}<span class="dica">toque num item para ligar ou desligar; num município, para filtrar</span>`;
   // controles da lista (painel separado): o que aparece embaixo e os filtros em sanfona
   const ch = (campo, vals, rot, ico) => vals.map((v) => `<button class="tg${F[campo].has(v) ? " on" : ""}" data-c="${campo}" data-v="${esc(v)}">${ico ? ico(v) : ""}${esc(rot ? rot(v) : v)} <i>${conta(campo, v)}</i></button>`).join("");
@@ -340,8 +317,8 @@ function desenhar() { const R = filtrar();
   const GR = { ori: ["Origem", () => ch("ori", Object.keys(ORI).filter((k) => L.some((x) => x.ori === k)), (k) => ORI[k][2])], fun: ["Função", () => ch("fun", FUN.map((f) => f[0]).filter((f) => L.some((x) => x.fun === f)), null, funIco)],
     mod: ["Instrumento", () => ch("mod", ["TE", "CO", "CS", "ED"].filter((m) => L.some((x) => x.mod === m)), (m) => INSTR[m])], st: ["Situação", () => ch("st", ["Indicada", "Em andamento", "Paga", "Verificar", "Suprimida"])],
     reg: ["Regiões", () => ch("reg", regs)], lid: ["Líder", () => ch("lid", lids)] };
-  $("#lctl").innerHTML = `<h2>Controles da lista <small>o que aparece embaixo; os filtros também recortam o mapa</small></h2>
-    <div class="grp"><b>Mostrar</b>${[["ranking", "Ranking"], ["top3", "Top 3"], ["cmp", "Comparação"], ["cid", "Cidades"], ["rpv", "R$ × voto"], ["lider", "Coluna Líder"]].map(([k, t]) => `<button class="tg${E.has(k) ? " on" : ""}" data-e="${k}">${t}</button>`).join("")}</div>
+  $("#lctl").innerHTML = `<h2>Controles da lista</h2>
+    <div class="grp">${[["ranking", "Ranking"], ["top3", "Top 3"], ["cmp", "Comparação"], ["cid", "Cidades"], ["rpv", "R$ × voto"], ["lider", "Coluna Líder"]].map(([k, t]) => `<button class="tg${E.has(k) ? " on" : ""}" data-e="${k}">${t}</button>`).join("")}</div>
     <div class="grp"><b>Filtrar</b>${Object.entries(GR).map(([k, [t]]) => `<button class="acc${acc === k ? " ab" : ""}" data-acc="${k}" aria-expanded="${acc === k}">${t}${F[k].size ? `<em>${F[k].size}</em>` : ""}</button>`).join("")}${F.mun != null ? `<button class="tg on" id="fMun" title="Tirar o filtro do município">${esc(D.mun[F.mun][0])} ✕</button>` : ""}</div>
     ${acc ? `<div class="accp">${GR[acc][1]()}</div>` : ""}`;
   if ($("#fMun")) $("#fMun").onclick = () => { F.mun = null; desenhar(); };
@@ -373,7 +350,9 @@ function pintar() { const R = filtrar(true), S = new Map(); R.forEach((x) => { i
   if (E.has("selos")) anos.forEach((a) => Object.entries(D.top[a] || {}).forEach(([i, t]) => { if (S.has(+i)) { const o = marc.get(+i); if (!o || t[0] < o) marc.set(+i, t[0]); } }));
   $("#gl").innerHTML = [...marc].map(([i, p]) => { const m = D.mun[i]; return `<circle cx="${m[3]}" cy="${m[4]}" r="${5.5 * ZK}" fill="var(--${p === 1 ? "ouro" : p === 2 ? "prata" : "bronze"})" stroke="#fff" stroke-width="${1.2 * ZK}"></circle><text x="${m[3]}" y="${m[4] + 2.6 * ZK}" text-anchor="middle" style="font-size:${7 * ZK}px;stroke-width:${2.5 * ZK}px">${p}</text>`; }).join("");
   document.querySelectorAll("[data-lente]").forEach((b) => b.classList.toggle("on", b.dataset.lente === lente));
-  if (!lente) $("#leg").innerHTML = `<span>Lente desligada: toque em Recursos ou R$ × voto para colorir o mapa</span>${E.has("selos") ? `<span class="pos"><i style="background:var(--ouro);display:inline-block;width:9px;height:9px;border-radius:50%"></i> 1º · 2º · 3º que mais destinou no município</span>` : ""}`; else if (lente === "var") $("#leg").innerHTML = `<span>R$ × voto caiu (mais votos por real)</span>${VRAMP.map((c) => `<i style="background:var(${c})"></i>`).join("")}<span>subiu</span><span class="pos">−30% · −15% · −5% · +5% · +15% · +30%</span>`; else $("#leg").innerHTML = `<span>${rpv ? "mais R$ por voto" : "menos"}</span>${ramp.map((c) => `<i style="background:var(${c})"></i>`).join("")}<span>${rpv ? "melhor retorno" : "mais recursos"}</span>${E.has("selos") ? `<span class="pos"><i style="background:var(--ouro);display:inline-block;width:9px;height:9px;border-radius:50%"></i> 1º · 2º · 3º que mais destinou no município</span>` : `<span class="pos">${S.size} municípios</span>`}`;
+  const tres = (R) => [R[0], R[3], R[6]].map((c) => `<i style="background:var(${c})"></i>`).join(""), nMun = `<span>· ${S.size} ${S.size === 1 ? "município" : "municípios"}</span>`;
+  const selo = E.has("selos") ? `<span class="pos"><i style="background:var(--ouro);display:inline-block;width:9px;height:9px;border-radius:50%"></i> 1º · 2º · 3º que mais destinou</span>` : "";
+  $("#leg").innerHTML = !lente ? `<span>Mapa sem cor</span>${nMun}${selo}` : lente === "var" ? `<span>R$ × voto caiu</span>${tres(VRAMP)}<span>subiu</span>${nMun}${selo}` : `<span>${rpv ? "mais R$ por voto" : "menos"}</span>${tres(ramp)}<span>${rpv ? "melhor retorno" : "mais recursos"}</span>${nMun}${selo}`;
   const lfo = $("#lfo"); lfo.hidden = !(C && E.has("fotos"));
   if (C && E.has("fotos")) { const AN = anosFoto(), LD = lideres(AN, true), r = 7.2 * ZK * (ZK < .7 ? 1.5 : 1), cnt = new Map(); window._LD = LD;
     $("#gl").innerHTML += [...LD].map(([i, A]) => { const m = D.mun[i], d = A[0][0], x = C.dp[d]; cnt.set(d, (cnt.get(d) || 0) + 1);
@@ -385,11 +364,10 @@ function pintar() { const R = filtrar(true), S = new Map(); R.forEach((x) => { i
 // regiões marcadas: o mapa enquadra a área (com folga) e clareia o resto; sem região, volta ao estado inteiro
 function enquadrar() { const ps = [...document.querySelectorAll("#gm path")], dentro = (p) => F.reg.has(D.mun[+p.dataset.i][1] || "—");
   ps.forEach((p) => p.classList.toggle("fora", F.reg.size > 0 && !dentro(p)));
-  VB0 = vbBase(); const mp = $("#mapa"); mp.classList.toggle("sat", satOn()); mp.classList.toggle("incl", inclOn()); $("#gs").style.display = satOn() ? "" : "none";
   let alvo = VB0; if (F.reg.size) { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; ps.filter(dentro).forEach((p) => { const b = p.getBBox(); x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y); x1 = Math.max(x1, b.x + b.width); y1 = Math.max(y1, b.y + b.height); });
     if (x1 > x0) { const asp = VB0[2] / VB0[3]; let w = (x1 - x0) * 1.16, h = (y1 - y0) * 1.16; if (w / h > asp) h = w / asp; else w = h * asp; w = Math.max(w, VB0[2] * .22); h = w / asp;
       alvo = [(x0 + x1) / 2 - w / 2, (y0 + y1) / 2 - h / 2, w, h]; } }
-  ZK = alvo[2] / (D.w + 16); const de = VB.slice(), t0 = performance.now(), id = ++_anim, dur = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 380;
+  ZK = alvo[2] / VB0[2]; const de = VB.slice(), t0 = performance.now(), id = ++_anim, dur = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 380;
   const passo = (t) => { if (id !== _anim) return; const k = dur ? Math.max(0, Math.min(1, (t - t0) / dur)) : 1, e = 1 - Math.pow(1 - k, 3); VB = de.map((v, j) => v + (alvo[j] - v) * e); $("#svg").setAttribute("viewBox", VB.join(" ")); if (k < 1) requestAnimationFrame(passo); };
   requestAnimationFrame(passo); setTimeout(() => { if (id === _anim) { VB = alvo.slice(); $("#svg").setAttribute("viewBox", VB.join(" ")); } }, dur + 60); }
 
