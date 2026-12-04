@@ -66,8 +66,9 @@ async function linkAbrir() {
   const G = [["ano", "Ano", anos.map(String), (v) => v], ["ori", "Origem", Object.keys(LK_ORI).filter(tem((x) => lkOri(x.origem))), (v) => LK_ORI[v]],
     ["fun", "Função", LK_FUN.map((f) => f[0]).filter(tem((x) => lkFun(x.funcao))), (v) => v], ["mod", "Instrumento", Object.keys(LK_INSTR).filter(tem((x) => instrSig(x.modalidade))), (v) => LK_INSTR[v]],
     ["reg", "Região", regs, (v) => v], ["lid", "Líder", lids, (v) => v]];
-  // padrão (quem só gera e envia): o ano do exercício corrente e a LOA dele (emenda impositiva); sem esse ano no Controle, o mais recente
-  const exe = new Date().getFullYear(), ini = { ano: anos.includes(exe) ? [String(exe)] : (anos[0] ? [String(anos[0])] : []), ori: ["EI-AN"] };
+  // padrão (quem só gera e envia): a LOA do próximo exercício (a que está em votação ou já aprovada; em 12/2026, a LOA 2027),
+  // emenda impositiva; sem ela no Controle, o exercício corrente; senão, o ano mais recente. Decisão do usuário, 03/12/2026.
+  const exe = new Date().getFullYear(), aIni = anos.includes(exe + 1) ? exe + 1 : anos.includes(exe) ? exe : anos[0], ini = { ano: aIni ? [String(aIni)] : [], ori: ["EI-AN"] };
   const chips = (k, vals, rot) => vals.map((v) => `<label class="rkc"><input type="checkbox" data-lk="${k}" value="${esc(v)}"${(ini[k] || []).includes(v) ? " checked" : ""}><span>${esc(rot(v))}</span></label>`).join("");
   const ET = [["ranking", "Ranking", 1], ["top3", "Top 3", 1], ["cmp", "Comparação", 1], ["cid", "Cidades", 0], ["rpv", "R$ × voto", 1], ["lider", "Coluna Líder", 0], ["selos", "Selos do top 3 no mapa", 1], ["fotos", "Quem mais destinou no mapa (≥ R$ 1 mi)", 1]];
   modal(`<div class="mh"><div><div class="olho">Controle de Recursos</div><h3>Link do Controle</h3></div><button class="x" data-fecha>×</button></div>
