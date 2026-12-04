@@ -373,6 +373,22 @@
     [
       "04/12/2026",
       "Link convite (atualiza a decisão anterior): abre limpo, com o documento sem nada marcado (sem ano, sem etiquetas, sem deputado), mas com o '>R$1m' (fotos de quem mais destinou em cada cidade) LIGADO no mapa. O texto padrão do 'Copiar convite' passou a ser o do usuário: 'Olá! Te convido a conhecer o relatório dinâmico das emendas impositivas. + dinâmico + simples + atualizado — Todas as emendas; Detalhes por município, ranking e dados estratégicos; R$ x voto; Compare', com o link no fim."
+    ],
+    [
+      "04/12/2026",
+      "Recursos compartilhado: o seletor de parlamentar ganhou a primeira opção 'Todos' (contexto total: todas as emendas de todos os autores, dados públicos 2023-2027). No mapa mostra os municípios que mais e menos receberam; lentes R$/26 e Votos 22→26, Top3 e Top 3 ficam apagados; R$ × voto some dos números; a Relação ganha a coluna Autor, abre com regiões fechadas e mostra até 400 linhas na lista corrida. O link convite abre em 'Todos' (com >R$1m ligado)."
+    ],
+    [
+      "04/12/2026",
+      "Recursos compartilhado: saiu o bloco Comparação (entre anos e entre parlamentares) e o botão 'R$ × voto' de Mostrar."
+    ],
+    [
+      "04/12/2026",
+      "Recursos compartilhado: 'Cidades' virou 'Locais'; no título se escolhe uma região ou um município e a escolha muda o recorte da página. O município escolhido fica pintado inteiro de laranja no mapa."
+    ],
+    [
+      "04/12/2026",
+      "Recursos compartilhado: busca também por CNPJ da entidade (Portal da Transparência; links novos do gabinete levam o CNPJ das emendas 2023-2026; a LOA 2027 não tem CNPJ). O filtro Líder some fora do Controle do gabinete."
     ]
   ],
   "paginas": [
@@ -1210,13 +1226,13 @@
           "ancora": "Top 3"
         },
         {
-          "nome": "Comparação (Entre anos e Entre parlamentares)",
-          "status": "pronto",
+          "nome": "Comparação (REMOVIDA em 04/12/2026)",
+          "status": "pausado",
           "quem": "visitante",
           "arquivo": "painel/recursos.html",
           "ancora": "Comparação",
           "dados": "dados.comp do retrato do link",
-          "nota": "Título reordenável. 'Entre anos': o deputado de 2023 a 2027 (destinado, média dos deputados, emendas, municípios, por emenda, posição, onde mais destinou, lidera ≥ R$ 1 mi); em 2027 a cota é igual e a posição vira 'cota igual'. 'Entre parlamentares': todos os deputados num ano, com foto, partido e colunas ordenáveis. Bancadas ficam fora. 03/12/2026: em 'Entre anos' saíram as colunas 'Média dos deputados' e 'Por emenda'; a média aparece no traço da barra, ao passar o mouse. 04/12/2026: 'Entre anos' ganhou a linha 'Total' no fim (soma do período mostrado: destinado, emendas, municípios sem repetir, posição pela soma entre os deputados, onde mais destinou e lidera > R$ 1 mi)."
+          "nota": "REMOVIDA em 04/12/2026 por pedido do usuário: o bloco saiu da página Recursos compartilhado (sobra só texto antigo no código). Nota anterior: Título reordenável. 'Entre anos': o deputado de 2023 a 2027 (destinado, média dos deputados, emendas, municípios, por emenda, posição, onde mais destinou, lidera ≥ R$ 1 mi); em 2027 a cota é igual e a posição vira 'cota igual'. 'Entre parlamentares': todos os deputados num ano, com foto, partido e colunas ordenáveis. Bancadas ficam fora. 03/12/2026: em 'Entre anos' saíram as colunas 'Média dos deputados' e 'Por emenda'; a média aparece no traço da barra, ao passar o mouse. 04/12/2026: 'Entre anos' ganhou a linha 'Total' no fim (soma do período mostrado: destinado, emendas, municípios sem repetir, posição pela soma entre os deputados, onde mais destinou e lidera > R$ 1 mi)."
         },
         {
           "nome": "Relação das emendas por região",
@@ -1224,16 +1240,16 @@
           "quem": "visitante",
           "arquivo": "painel/recursos.html",
           "ancora": "Relação",
-          "nota": "Aberta por padrão. Botão 'Região' no título: ligado (padrão), a relação vem separada por região em subtítulos que abrem e fecham (com Abrir/Fechar todas); desligado, vira uma lista só, por cidade ('N em X cidades'). A escolha fica guardada no navegador. Colunas: Ano, Origem, Município (com a região discreta embaixo), Objeto, Função, Valor, Situação (+ Líder quando ligado); sem Nº e sem Instrumento. 03/12/2026: coluna Ano ou Origem com um valor só no recorte sai da tabela e vai ao rótulo do título (ex.: 'Relação · por região · 2027 · Emenda impositiva (LOA)'). 03/12/2026: botão 'Líder' no título (liga/desliga a coluna Líder da relação); saiu da etiqueta 'Coluna Líder' de Mostrar. 04/12/2026: as regiões aparecem em ordem de maior soma (decrescente), 'Estado' por último."
+          "nota": "Aberta por padrão. Botão 'Região' no título: ligado (padrão), a relação vem separada por região em subtítulos que abrem e fecham (com Abrir/Fechar todas); desligado, vira uma lista só, por cidade ('N em X cidades'). A escolha fica guardada no navegador. Colunas: Ano, Origem, Município (com a região discreta embaixo), Objeto, Função, Valor, Situação (+ Líder quando ligado); sem Nº e sem Instrumento. 03/12/2026: coluna Ano ou Origem com um valor só no recorte sai da tabela e vai ao rótulo do título (ex.: 'Relação · por região · 2027 · Emenda impositiva (LOA)'). 03/12/2026: botão 'Líder' no título (liga/desliga a coluna Líder da relação); saiu da etiqueta 'Coluna Líder' de Mostrar. 04/12/2026: as regiões aparecem em ordem de maior soma (decrescente), 'Estado' por último. 04/12/2026: no contexto 'Todos' ganha a coluna Autor, abre com as regiões fechadas e a lista corrida mostra até 400 linhas."
         },
         {
-          "nome": "Cidades (todas as emendas da cidade)",
+          "nome": "Locais (emendas da região ou do município)",
           "status": "pronto",
           "quem": "visitante",
           "arquivo": "painel/recursos.html",
-          "ancora": "Cidades",
+          "ancora": "Locais",
           "dados": "Arquivos públicos: Portal da Transparência SC 2023-2026 (ramo dados-emendas do GitHub) e parecer da LOA 2027 (dados/painel); lidos só quando o bloco abre, sem Supabase.",
-          "nota": "Título reordenável (Mostrar › Cidades). Escolhe a cidade pela lista ou tocando no mapa e vê todas as emendas indicadas para ela, de todos os autores (bancadas inclusive), nos anos marcados (sem ano: 2023 a 2027). Cada autor é um subtítulo em ordem de quem mais indicou (posição, foto, partido, nº de emendas, soma e % do total; o deputado do gabinete em verde), abre e fecha; abaixo, a lista no padrão da Relação (Ano, Origem, Objeto, Função, Valor, Situação, colunas ordenáveis; sem Nº e sem Instrumento)."
+          "nota": "RENOMEADO em 04/12/2026: antes 'Cidades'. No título se escolhe uma região ou um município (ou toca no mapa) e a escolha muda o recorte da página; o município escolhido fica pintado inteiro de laranja no mapa. Antes: Título reordenável (Mostrar › Cidades). Escolhe a cidade pela lista ou tocando no mapa e vê todas as emendas indicadas para ela, de todos os autores (bancadas inclusive), nos anos marcados (sem ano: 2023 a 2027). Cada autor é um subtítulo em ordem de quem mais indicou (posição, foto, partido, nº de emendas, soma e % do total; o deputado do gabinete em verde), abre e fecha; abaixo, a lista no padrão da Relação (Ano, Origem, Objeto, Função, Valor, Situação, colunas ordenáveis; sem Nº e sem Instrumento)."
         }
       ]
     }
