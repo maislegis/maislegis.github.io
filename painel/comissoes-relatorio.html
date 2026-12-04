@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comissões · Relatório · +LEGIS</title>
+<meta name="robots" content="noindex">
+<script src="exige-conta.js?cb=5"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Relatório das comissões permanentes da ALESC (04/12/2026). Mesmo padrão de documento da pauta online (pauta.html):
+   folha branca sobre fundo cinza, barra de ações em cima, imprime em A4. Dados: dados/painel/alesc-comissoes-anual.json,
+   gerado por ferramentas/comissoes/consolidar.mjs (reuniões e relatorias das pautas; pareceres e fila do e-Legis). */
+@page{size:A4;margin:14mm 12mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+[hidden]{display:none!important}
+html{background:#E9ECEE}body{font-family:Inter,system-ui,sans-serif;color:#111;margin:0}
+.barra{position:sticky;top:0;z-index:5;display:flex;justify-content:center;gap:10px;align-items:center;flex-wrap:wrap;padding:10px;background:#E9ECEE}
+.barra button.ac{font:600 14px Inter,system-ui,sans-serif;background:#1D2226;color:#fff;border:0;border-radius:999px;padding:9px 18px;cursor:pointer}
+.dd{position:relative}.ddb{font:600 13px Inter,system-ui,sans-serif;background:#fff;color:#111;border:0;box-shadow:inset 0 0 0 1.5px #2F6FDB;border-radius:999px;padding:8px 15px;cursor:pointer}
+.ddb small{color:#6B7178;font-weight:600;margin-right:4px}.ddp{position:absolute;top:calc(100% + 6px);left:0;min-width:170px;background:#fff;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.16);padding:6px;z-index:9}
+.ddp button{display:flex;justify-content:space-between;width:100%;font:500 13px Inter,system-ui,sans-serif;background:none;border:0;border-radius:8px;padding:8px 10px;cursor:pointer;text-align:left}.ddp button:hover{background:#F3F5F6}.ddp button.on{font-weight:700;color:#2F6FDB}
+.folha{background:#fff;max-width:900px;margin:0 auto 40px;padding:26px 30px 30px;box-shadow:0 1px 10px rgba(0,0,0,.08);position:relative;overflow:hidden}
+.agua{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}.agua span{font-size:111px;font-weight:800;color:rgba(0,0,0,.03);transform:rotate(-24deg)}
+.cab{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}.wm{font-size:19px;font-weight:800;line-height:1}.wm span{color:#1FA83A}.wm svg{height:22px;width:auto}
+.wms{font-size:8px;font-weight:800;letter-spacing:.2em;color:#6B7178;text-transform:uppercase;margin-top:3px}
+.meta{text-align:right;font-size:10px;color:#3F454B;line-height:1.5}.regra{margin:10px 0 14px;height:2px;background:#A9AEB3;position:relative}.regra:after{content:"";position:absolute;left:0;right:0;top:4px;height:1px;background:#D3D6D8}
+.tit{font-size:17px;font-weight:800}.sub{font-size:10.5px;color:#3F454B;margin:2px 0 12px;line-height:1.5}
+.res{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:4px 0 18px}.res div{border:1px solid #DCDFE2;border-radius:6px;padding:7px 8px;background:#F3F5F6}
+.res b{display:block;font-size:16px}.res span{font-size:7.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#6B7178;line-height:1.25;display:block}.res i{display:block;font-style:normal;font-size:8.5px;color:#6B7178;margin-top:2px}.res .al b{color:#C0561B}
+.sec{font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#6B7178;margin:22px 0 4px;padding-bottom:4px;border-bottom:1.5px solid #A9AEB3;page-break-after:avoid}
+.nota{font-size:9.5px;color:#6B7178;margin:0 0 8px;line-height:1.45}
+.dst{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 14px;margin:8px 0 2px}.dst div{font-size:10.5px;line-height:1.45;color:#222;border-left:3px solid #1FA83A;padding:2px 0 2px 8px}.dst div b{color:#111}
+.tb{width:100%;border-collapse:collapse;margin-top:4px;font-size:10px}.tb thead{display:table-header-group}
+.tb th{font-size:7.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#6B7178;text-align:left;padding:6px 5px;border-bottom:1.5px solid #A9AEB3;white-space:nowrap}
+.tb th.so{cursor:pointer;user-select:none}.tb th.so:hover{color:#111}.tb th .sa{color:#2F6FDB}.tb th.n,.tb td.n{text-align:right}
+.tb td{padding:6px 5px;border-bottom:.5px solid #DCDFE2;vertical-align:top}.tb tr{page-break-inside:avoid}.tb small{display:block;color:#6B7178;font-size:8.5px;margin-top:2px;line-height:1.35}
+.tb tr.ln{cursor:pointer}.tb tr.ln:hover td{background:#F7F9FA}.tb tr.ab td{background:#EEF7F0}
+.tb td.c0{width:18px;color:#9AA0A4;text-align:right}.tb td b{font-weight:700}
+.br{display:flex;align-items:center;gap:6px}.br i{display:block;height:7px;border-radius:0 4px 4px 0;background:#1FA83A;min-width:2px}.br i.c{background:#9AA0A4}.br i.l{background:#C0561B}
+.al{color:#C0561B;font-weight:700}
+.det td{background:#FAFBFB!important;padding:10px 12px 12px}.dg{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:16px}
+.dg h4{margin:0 0 5px;font-size:7.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#6B7178}
+.dg ol{margin:0;padding-left:16px;font-size:10px;line-height:1.55}.dg ol small{display:inline;color:#6B7178;font-size:9px;margin:0}
+.chs{display:flex;flex-wrap:wrap;gap:4px}.ch{font-size:8.5px;font-weight:700;border-radius:999px;padding:2px 7px;background:#F3F5F6;box-shadow:inset 0 0 0 1px #DCDFE2}
+.kv{font-size:10px;line-height:1.6}.kv span{color:#6B7178}
+.mes{display:flex;align-items:flex-end;gap:4px;height:120px;margin:10px 0 0;padding:0 2px;border-bottom:1px solid #A9AEB3}
+.mes div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.mes div i{display:block;width:100%;max-width:34px;background:#1FA83A;border-radius:4px 4px 0 0}.mes div b{font-size:8.5px;margin-bottom:2px}
+.mesl{display:flex;gap:4px;padding:0 2px}.mesl span{flex:1;text-align:center;font-size:8px;color:#6B7178;font-weight:700;text-transform:uppercase}
+.lgs{display:flex;gap:12px;flex-wrap:wrap;font-size:8.5px;color:#6B7178;margin:6px 0 0}.lgs span{display:inline-flex;align-items:center;gap:4px}.lgs i{width:9px;height:9px;border-radius:2px;background:#1FA83A;display:inline-block}.lgs i.c{background:#9AA0A4}.lgs i.l{background:#C0561B}
+.avia{font-size:8.5px;line-height:1.55;color:#8A9095;margin:14px 0 0;text-align:justify}.avia b{color:#5F656B}
+.pagfoot{display:flex;justify-content:space-between;font-size:8.5px;color:#9AA0A4;border-top:.5px solid #DCDFE2;margin-top:18px;padding-top:6px}
+.vz{padding:40px 0;text-align:center;color:#6B7178;font-size:13px}
+@media (max-width:720px){.folha{padding:18px 14px}.res{grid-template-columns:repeat(3,1fr)}.dst,.dg{grid-template-columns:1fr}.tb .hm{display:none}.meta{display:none}}
+@media print{html{background:#fff}.barra{display:none}.folha{box-shadow:none;margin:0;padding:0;max-width:none}.det td{background:#fff!important}}
+</style>
+<script src="../marca/logo.js?cb=2"></script>
+</head><body>
+<div class="barra">
+  <div class="dd" id="ddAno"><button class="ddb" id="ddAnoB"><small>Ano</small><span id="ddAnoT">…</span> ▾</button><div class="ddp" id="ddAnoP" hidden></div></div>
+  <button class="ac" id="bImp">Imprimir</button>
+</div>
+<div class="folha" id="folha"><div class="vz">Carregando o relatório…</div></div>
+<script>
+const e = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const nf = (n) => n == null ? "—" : Number(n).toLocaleString("pt-BR");
+const br = (iso) => iso ? iso.slice(0, 10).split("-").reverse().join("/") : "—";
+const curto = (n) => String(n).replace(/^Comissão (de |da |do |dos |das )/, "").replace(/, das Relações Internacionais e do MERCOSUL/, " e Mercosul").replace(/ e de Legislação Participativa/, "");
+const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+let D = null, ANO = null, ORD = { k: "reun", d: -1 }, ABERTA = null;
+const LEG = "leg";   // "Legislatura": soma de todos os anos
+
+// soma os números de uma comissão no recorte escolhido (um ano ou a legislatura inteira)
+function rec(c) {
+  const anos = ANO === LEG ? D.anos : [ANO], T = D.tramitacao?.comissoes?.[c.chave] || {};
+  const r = { reun: 0, tipos: { ordinaria: 0, extraordinaria: 0, conjunta: 0, audiencia: 0, instalacao: 0, outra: 0 }, mat: 0, rel: {}, ult: null, par: 0, fav: 0, con: 0, veto: 0, rej: 0, dil: 0, vis: 0, dN: 0, dS: 0, dMed: null };
+  for (const a of anos) { const Y = c.anos[a]; if (Y) { r.reun += Y.reunioes.total; for (const t in r.tipos) r.tipos[t] += Y.reunioes[t] || 0; r.mat += Y.materias; if (Y.ultima && (!r.ult || Y.ultima > r.ult)) r.ult = Y.ultima;
+      Y.relatores.forEach(([d, p, n]) => { const o = r.rel[d] = r.rel[d] || { d, p, n: 0 }; o.n += n; }); }
+    const X = T[a]; if (X) { r.par += X.pareceres; r.fav += X.favoravel; r.con += X.contrario; r.veto += X.veto; r.rej += X.rejeitado; r.dil += X.diligencias; r.vis += X.vistas; if (X.n_dias) { r.dN += X.n_dias; r.dS += X.media_dias * X.n_dias; } } }
+  r.dias = ANO === LEG ? (r.dN ? Math.round(r.dS / r.dN) : null) : (T[ANO]?.mediana_dias ?? null);
+  r.rels = Object.values(r.rel).sort((x, y) => y.n - x.n);
+  const E = D.estoque?.comissoes?.[c.chave] || {}; r.fila = E.total || 0; r.f90 = E.mais90 || 0; r.filaMed = E.mediana_dias ?? null;
+  return r;
+}
+
+function ddAno() {
+  const ops = [...D.anos].reverse().map((a) => [a, a]).concat([[LEG, "Legislatura"]]);
+  document.getElementById("ddAnoT").textContent = ANO === LEG ? "Legislatura" : ANO;
+  document.getElementById("ddAnoP").innerHTML = ops.map(([v, t]) => `<button data-a="${v}" class="${v === ANO ? "on" : ""}">${t}${v === ANO ? " ✓" : ""}</button>`).join("");
+}
+
+function desenhar() {
+  ddAno();
+  const C = D.comissoes.map((c) => ({ c, r: rec(c) })).filter((x) => x.r.reun || x.r.mat || x.r.par || x.r.fila);
+  const tot = C.reduce((s, { r }) => { s.mat += r.mat; s.par += r.par; s.fila += r.fila; s.f90 += r.f90; s.dN += r.dN; s.dS += r.dS; return s; }, { mat: 0, par: 0, fila: 0, f90: 0, dN: 0, dS: 0 });
+  // reuniões distintas (a conjunta conta uma vez só): pelo mapa mensal
+  const meses = Object.entries(D.meses).filter(([m]) => ANO === LEG || m.startsWith(ANO));
+  const reunTot = C.reduce((s, { r }) => s + r.reun, 0);
+  const diasMed = tot.dN ? Math.round(tot.dS / tot.dN) : null;
+  const lbl = ANO === LEG ? `20ª Legislatura (${D.anos[0]}–${D.anos.at(-1)})` : ANO;
+  const parc = ANO === new Date().getFullYear().toString() ? ` · parcial até ${br(D.periodo.ate)}` : "";
+  // ordenação da tabela
+  const K = { nome: (x) => curto(x.c.nome), reun: (x) => x.r.reun, mat: (x) => x.r.mat, par: (x) => x.r.par, dil: (x) => x.r.dil, dias: (x) => x.r.dias ?? -1, fila: (x) => x.r.fila };
+  C.sort((a, b) => { const va = K[ORD.k](a), vb = K[ORD.k](b); return (typeof va === "string" ? va.localeCompare(vb, "pt-BR") : va - vb) * ORD.d; });
+  const mx = Math.max(1, ...C.map((x) => x.r.reun)), mxf = Math.max(1, ...C.map((x) => x.r.fila));
+  const th = (k, t, cl = "") => `<th class="so ${cl}" data-o="${k}">${t}${ORD.k === k ? ` <span class="sa">${ORD.d < 0 ? "▼" : "▲"}</span>` : ""}</th>`;
+
+  // destaques
+  const by = (f) => [...C].sort((a, b) => f(b) - f(a))[0];
+  const ativa = by((x) => x.r.reun), relat = by((x) => x.r.mat), fila = by((x) => x.r.fila);
+  const rapidas = C.filter((x) => x.r.dias != null && x.r.dN >= 5).sort((a, b) => a.r.dias - b.r.dias);
+  const semReun = C.filter((x) => !x.r.reun).length, conj = C.reduce((s, x) => s + x.r.tipos.conjunta, 0), aud = C.reduce((s, x) => s + x.r.tipos.audiencia, 0);
+  const DEP = {}; C.forEach(({ c, r }) => r.rels.forEach((o) => { const q = DEP[o.d] = DEP[o.d] || { d: o.d, p: o.p, n: 0, com: [] }; q.n += o.n; q.com.push([curto(c.nome), o.n]); }));
+  const deps = Object.values(DEP).sort((a, b) => b.n - a.n), totRel = deps.reduce((s, x) => s + x.n, 0);
+  const dst = [
+    ativa && `<b>${e(curto(ativa.c.nome))}</b> foi a que mais se reuniu: ${nf(ativa.r.reun)} reuniões.`,
+    relat && `<b>${e(curto(relat.c.nome))}</b> relatou mais matérias: ${nf(relat.r.mat)} (${Math.round(100 * relat.r.mat / Math.max(1, tot.mat))}% do total).`,
+    rapidas[0] && `Parecer mais rápido: <b>${e(curto(rapidas[0].c.nome))}</b>, ${nf(rapidas[0].r.dias)} dias ${ANO === LEG ? "em média" : "de mediana"} entre chegar e ser votado.`,
+    rapidas.length > 1 && `Parecer mais demorado: <b>${e(curto(rapidas.at(-1).c.nome))}</b>, ${nf(rapidas.at(-1).r.dias)} dias.`,
+    fila && fila.r.fila && `Maior fila hoje: <b>${e(curto(fila.c.nome))}</b>, com ${nf(fila.r.fila)} proposições (${nf(fila.r.f90)} há mais de 90 dias).`,
+    deps[0] && `Deputado que mais relatou: <b>${e(deps[0].d)}</b> (${e(deps[0].p)}), ${nf(deps[0].n)} matérias.`,
+    `${nf(conj)} reuniões conjuntas e ${nf(aud)} audiências públicas no período.`,
+    semReun ? `${semReun} comissão${semReun > 1 ? "ões" : ""} sem reunião registrada no período.` : `Todas as comissões tiveram reunião no período.`,
+  ].filter(Boolean);
+
+  // linhas da tabela
+  const linhas = C.map((x, i) => { const { c, r } = x, ab = ABERTA === c.chave;
+    const tp = Object.entries(r.tipos).filter(([, n]) => n).map(([t, n]) => `${n} ${({ ordinaria: "ord.", extraordinaria: "extra", conjunta: "conj.", audiencia: "aud.", instalacao: "inst.", outra: "outra" })[t]}`).join(" · ");
+    let h = `<tr class="ln${ab ? " ab" : ""}" data-c="${c.chave}"><td class="c0">${i + 1}</td>
+      <td><b>${e(curto(c.nome))}</b><small>Pres. ${e(c.presidente || "—")}</small></td>
+      <td><div class="br"><i style="width:${Math.round(70 * r.reun / mx)}px"></i>${nf(r.reun)}</div><small class="hm">${tp || "—"}</small></td>
+      <td class="n">${nf(r.mat)}</td>
+      <td class="n">${nf(r.par)}${r.par ? `<small>${nf(r.fav)} fav. · ${nf(r.con + r.rej)} contra/rej.</small>` : ""}</td>
+      <td class="n hm">${nf(r.dil)}</td>
+      <td class="n">${r.dias == null ? "—" : nf(r.dias) + " d"}</td>
+      <td class="n"><div class="br" style="justify-content:flex-end">${r.fila ? `<i class="${r.f90 > r.fila / 2 ? "l" : "c"}" style="width:${Math.round(46 * r.fila / mxf)}px"></i>` : ""}${nf(r.fila)}</div>${r.f90 ? `<small><span class="al">${nf(r.f90)}</span> +90 dias</small>` : ""}</td></tr>`;
+    if (ab) { const mem = [c.presidente && `${c.presidente} (pres.)`, c.vice && `${c.vice} (vice)`, ...(c.membros || [])].filter(Boolean);
+      h += `<tr class="det"><td></td><td colspan="7"><div class="dg">
+        <div><h4>Quem mais relatou ${ANO === LEG ? "na legislatura" : "em " + ANO}</h4>${r.rels.length ? `<ol>${r.rels.slice(0, 6).map((o) => `<li>${e(o.d)} <small>${e(o.p)} · ${nf(o.n)} matérias</small></li>`).join("")}</ol>` : `<div class="nota">Nenhuma relatoria identificada nas pautas.</div>`}</div>
+        <div><h4>Composição atual</h4><div class="kv">${mem.map(e).join(", ")}</div><h4 style="margin-top:8px">Partidos</h4><div class="chs">${Object.entries(c.partidos || {}).sort((a, b) => b[1] - a[1]).map(([p, n]) => `<span class="ch">${e(p)} ${n}</span>`).join("")}</div></div>
+        <div><h4>Números</h4><div class="kv"><span>Última reunião:</span> ${br(r.ult)}<br><span>Pedidos de vista:</span> ${nf(r.vis)}<br><span>Diligências pedidas:</span> ${nf(r.dil)}<br><span>Pareceres sobre veto:</span> ${nf(r.veto)}<br><span>Fila hoje (mediana):</span> ${r.filaMed == null ? "—" : nf(r.filaMed) + " dias"}</div></div>
+      </div></td></tr>`; }
+    return h; }).join("");
+
+  // reuniões por mês (ou por ano, na legislatura)
+  let barras, rot;
+  if (ANO === LEG) { const pa = {}; Object.entries(D.meses).forEach(([m, o]) => { const a = m.slice(0, 4); pa[a] = (pa[a] || 0) + Object.values(o).reduce((s, n) => s + n, 0); }); barras = D.anos.map((a) => [a, pa[a] || 0]); }
+  else barras = MESES.map((m, i) => { const k = `${ANO}-${String(i + 1).padStart(2, "0")}`, o = D.meses[k] || {}; return [m, Object.values(o).reduce((s, n) => s + n, 0)]; });
+  const mb = Math.max(1, ...barras.map((b) => b[1]));
+  const grafico = `<div class="mes">${barras.map(([, n]) => `<div>${n ? `<b>${n}</b>` : ""}<i style="height:${Math.round(96 * n / mb)}px"></i></div>`).join("")}</div><div class="mesl">${barras.map(([t]) => `<span>${t}</span>`).join("")}</div>`;
+
+  // comparação entre anos
+  const comp = D.anos.map((a) => { const s = { reun: 0, mat: 0, par: 0, dN: 0, dS: 0 }; D.comissoes.forEach((c) => { const Y = c.anos[a], X = D.tramitacao?.comissoes?.[c.chave]?.[a]; if (Y) { s.reun += Y.reunioes.total; s.mat += Y.materias; } if (X) { s.par += X.pareceres; if (X.n_dias) { s.dN += X.n_dias; s.dS += X.media_dias * X.n_dias; } } }); return [a, s]; });
+
+  document.getElementById("folha").innerHTML = `<div class="agua"><span>+LEGIS</span></div>
+  <div class="cab"><div><div class="wm">${typeof LOGO_ML !== "undefined" ? LOGO_ML : "+<span>LEGIS</span>"}</div><div class="wms">Gabinete · Processo legislativo</div></div>
+    <div class="meta"><b>Assembleia Legislativa de Santa Catarina</b><br>dados até ${br(D.periodo.ate)} · fila em ${br(D.estoque?.gerado)}<br>fonte: e-Legis e agenda das comissões (ALESC)</div></div><div class="regra"></div>
+  <div class="tit">Comissões permanentes · ${e(lbl)}</div>
+  <div class="sub">Como as ${C.length} comissões permanentes trabalharam ${ANO === LEG ? "na legislatura" : "em " + ANO}${parc}: reuniões, matérias relatadas, pareceres votados, tempo até o parecer e o que está parado em cada uma hoje.</div>
+  <div class="res">
+    <div><b>${nf(reunTot)}</b><span>Reuniões</span><i>somando cada comissão</i></div>
+    <div><b>${nf(tot.mat)}</b><span>Matérias relatadas</span><i>${nf(deps.length)} deputados relatores</i></div>
+    <div><b>${nf(tot.par)}</b><span>Pareceres votados</span><i>em proposições ativas</i></div>
+    <div><b>${diasMed == null ? "—" : nf(diasMed) + " d"}</b><span>Tempo até o parecer</span><i>média ponderada</i></div>
+    <div><b>${nf(tot.fila)}</b><span>Na fila hoje</span><i>aguardando comissão</i></div>
+    <div class="al"><b>${nf(tot.f90)}</b><span>Paradas +90 dias</span><i>${tot.fila ? Math.round(100 * tot.f90 / tot.fila) + "% da fila" : ""}</i></div>
+  </div>
+  <div class="sec">Destaques</div><div class="dst">${dst.map((t) => `<div>${t}</div>`).join("")}</div>
+  <div class="sec">Panorama por comissão</div><div class="nota">Clique numa comissão para ver quem relatou, a composição e outros números. Clique no título da coluna para ordenar.</div>
+  <table class="tb"><thead><tr><th></th>${th("nome", "Comissão")}${th("reun", "Reuniões")}${th("mat", "Matérias", "n")}${th("par", "Pareceres", "n")}${th("dil", "Diligências", "n hm")}${th("dias", ANO === LEG ? "Dias (média)" : "Dias (mediana)", "n")}${th("fila", "Fila hoje", "n")}</tr></thead><tbody>${linhas}</tbody></table>
+  <div class="lgs"><span><i></i>reuniões</span><span><i class="c"></i>fila hoje</span><span><i class="l"></i>fila com mais da metade parada há +90 dias</span></div>
+  <div class="sec">${ANO === LEG ? "Reuniões por ano" : "Reuniões por mês em " + ANO}</div><div class="nota">Reuniões registradas na agenda das comissões (a conjunta conta para cada comissão participante).</div>${grafico}
+  <div class="sec">Relatoria por deputado</div><div class="nota">Matérias distintas que cada deputado relatou nas pautas ${ANO === LEG ? "da legislatura" : "de " + ANO} (uma matéria conta uma vez por comissão, mesmo voltando à pauta).</div>
+  <table class="tb"><thead><tr><th></th><th>Deputado</th><th>Partido</th><th class="n">Matérias</th><th class="n hm">% do total</th><th>Onde mais relatou</th></tr></thead><tbody>${deps.slice(0, 25).map((o, i) => { const cm = o.com.sort((a, b) => b[1] - a[1]); return `<tr><td class="c0">${i + 1}</td><td><b>${e(o.d)}</b></td><td>${e(o.p)}</td><td class="n"><div class="br" style="justify-content:flex-end"><i style="width:${Math.round(60 * o.n / Math.max(1, deps[0].n))}px"></i>${nf(o.n)}</div></td><td class="n hm">${(100 * o.n / Math.max(1, totRel)).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%</td><td>${e(cm[0][0])} <small>${cm.slice(1, 3).map(([n, k]) => `${e(n)} ${k}`).join(" · ")}</small></td></tr>`; }).join("")}</tbody></table>
+  <div class="sec">Comparação entre anos</div>
+  <table class="tb"><thead><tr><th>Ano</th><th class="n">Reuniões</th><th class="n">Matérias relatadas</th><th class="n">Pareceres votados*</th><th class="n">Dias até o parecer* (média)</th></tr></thead><tbody>${comp.map(([a, s]) => `<tr${a === ANO ? ' class="ab"' : ""}><td><b>${a}</b>${a === D.anos.at(-1) ? `<small>até ${br(D.periodo.ate)}</small>` : ""}</td><td class="n">${nf(s.reun)}</td><td class="n">${nf(s.mat)}</td><td class="n">${nf(s.par)}</td><td class="n">${s.dN ? nf(Math.round(s.dS / s.dN)) + " d" : "—"}</td></tr>`).join("")}</tbody></table>
+  <div class="nota" style="margin-top:6px">* Só proposições ainda não arquivadas: nos anos mais antigos muitas já foram arquivadas ou viraram lei, por isso os números desses anos ficam menores.</div>
+  <div class="avia"><b>Como os números são contados.</b> <b>Reuniões</b>: registros da agenda das comissões no e-Legis desde 01/02/2023, sem os cancelados e sem reservas de sala; a reunião conjunta conta para cada comissão participante. <b>Matérias relatadas</b>: lidas das pautas em PDF, onde as matérias vêm sob o nome do relator; cada matéria conta uma vez por comissão. Algumas pautas não trazem o relator e ficam de fora. <b>Pareceres, diligências, vistas e dias até o parecer</b>: histórico de tramitação do e-Legis das proposições que ainda não foram arquivadas (as que já viraram lei ou foram arquivadas não entram), contando do dia em que a proposição chegou à comissão até o parecer ser aprovado. <b>Fila hoje</b>: proposições aguardando cada comissão na última coleta diária. Composição e partidos são os atuais.</div>
+  <div class="pagfoot"><span>+LEGIS · Relatório das comissões permanentes da ALESC</span><span>gerado em ${new Date().toLocaleDateString("pt-BR")}</span></div>`;
+}
+
+document.addEventListener("click", (ev) => {
+  const t = ev.target;
+  if (t.closest("#ddAnoB")) { document.getElementById("ddAnoP").hidden = !document.getElementById("ddAnoP").hidden; return; }
+  const op = t.closest("#ddAnoP button"); if (op) { ANO = op.dataset.a; ABERTA = null; document.getElementById("ddAnoP").hidden = true; try { localStorage.setItem("cr_ano", ANO); } catch (x) {} desenhar(); return; }
+  if (!t.closest("#ddAno")) document.getElementById("ddAnoP").hidden = true;
+  const so = t.closest("th.so"); if (so) { const k = so.dataset.o; ORD = ORD.k === k ? { k, d: -ORD.d } : { k, d: k === "nome" ? 1 : -1 }; desenhar(); return; }
+  const ln = t.closest("tr.ln"); if (ln) { ABERTA = ABERTA === ln.dataset.c ? null : ln.dataset.c; desenhar(); return; }
+  if (t.closest("#bImp")) window.print();
+});
+
+(async () => {
+  try { D = await (await fetch("../dados/painel/alesc-comissoes-anual.json?h=" + Math.floor(Date.now() / 36e5))).json(); }
+  catch (x) { document.getElementById("folha").innerHTML = `<div class="vz">Não foi possível carregar os dados das comissões.</div>`; return; }
+  let s = null; try { s = localStorage.getItem("cr_ano"); } catch (x) {}
+  const q = new URLSearchParams(location.search).get("ano");
+  ANO = [q, s].find((a) => a && (a === LEG || D.anos.includes(a))) || D.anos.at(-1);
+  desenhar();
+})();
+</script>
+</body></html>

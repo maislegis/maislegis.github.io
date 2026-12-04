@@ -437,7 +437,9 @@ async function cmpAbrir() { const R = document.getElementById("cmpC"); if (!R ||
   const v = new Date().toISOString().slice(0, 10);
   try { if (!CMP_D) [CMP_D, CMP_R] = await Promise.all([fetch("../dados/painel/alesc-comissoes-tram.json?v=" + v).then((r) => r.json()), fetch("../dados/painel/alesc-comissoes-resumos.json?v=" + v).then((r) => r.ok ? r.json() : { R: {} }).catch(() => ({ R: {} }))]); if (!CMP_C) CMP_C = await fetch("../dados/painel/alesc-comissoes.json?v=" + v).then((r) => r.ok ? r.json() : null).catch(() => null); }
   catch (e) { R.innerHTML = `<p class="rh-nt">Não foi possível carregar as comissões.</p>`; delete R.dataset.ok; return; }
+  // 04/12/2026: link para o relatório anual das comissões (comissoes-relatorio.html, abre em outra aba)
   R.innerHTML = `<div class="cmp">
+  <div style="display:flex;justify-content:flex-end;margin:0 0 8px"><a href="comissoes-relatorio.html" target="_blank" rel="noopener" style="font:600 12.5px Inter,system-ui,sans-serif;color:#111;text-decoration:none;background:#fff;box-shadow:inset 0 0 0 1.5px #2F6FDB;border-radius:999px;padding:6px 14px">Relatório das comissões ↗</a></div>
   <div class="kpi" id="kpi"></div>
   <div class="st"><span>Por comissão · toque para filtrar</span><span class="stdir"><span id="stc"></span><span class="cvis" role="group" aria-label="Formato"><button data-cv="cartoes" class="on">Card</button><button data-cv="grade">Tempo</button><button data-cv="rank">Ranking</button></span></span></div>
   <div class="coms" id="coms"></div>

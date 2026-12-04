@@ -45,9 +45,14 @@ const COM = {}; for (const [nome, c] of Object.entries(B.comissoes)) { const [k]
 // reuniões
 const TIPO = (t) => { const n = norm(t); return /audiencia publica/.test(n) ? "audiencia" : /conjunta/.test(n) ? "conjunta" : /instalacao/.test(n) ? "instalacao" : /extraordinaria/.test(n) ? "extraordinaria" : /ordinaria/.test(n) ? "ordinaria" : "outra"; };
 let reun = 0; const visto = new Set();
-for (const a of B.agenda) { if (a.cancelado || !/comiss/i.test(a.t) || /^reservad/i.test(a.t)) continue; const ks = chaveDe(a.t).filter((k) => COM[k]); if (!ks.length) continue;
+// recorte por ano (04/12/2026, relatório das comissões): reuniões, matérias e relatorias de cada comissão em cada ano
+const ANO = {}, MES = {}; const anoDe = (k, ano) => ((ANO[k] = ANO[k] || {})[ano] = ANO[k][ano] || { reun: { total: 0, ordinaria: 0, extraordinaria: 0, conjunta: 0, audiencia: 0, instalacao: 0, outra: 0 }, mat: new Set(), rel: {}, datas: [] });
+for (const a of B.agenda) { if (a.cancelado || !/comiss/i.test(a.t) || /^reservad/i.test(a.t)) continue;
+  if ((a.d || "") > B.gerado.slice(0, 10)) continue;   // agendadas para depois da coleta: ainda não aconteceram (04/12/2026)
+  const ks = chaveDe(a.t).filter((k) => COM[k]); if (!ks.length) continue;
   const id = a.d + a.h + a.t; if (visto.has(id)) continue; visto.add(id); reun++; const tp = TIPO(a.t), ano = (a.d || "").slice(0, 4);
-  ks.forEach((k) => { const R = COM[k].reunioes; R.total++; R[tp]++; R.por_ano[ano] = (R.por_ano[ano] || 0) + 1; }); a._ks = ks; }
+  ks.forEach((k) => { const R = COM[k].reunioes; R.total++; R[tp]++; R.por_ano[ano] = (R.por_ano[ano] || 0) + 1;
+    const Y = anoDe(k, ano); Y.reun.total++; Y.reun[tp]++; Y.datas.push(a.d); const mes = (a.d || "").slice(0, 7); (MES[mes] = MES[mes] || {})[k] = (MES[mes][k] || 0) + 1; }); a._ks = ks; }
 
 // relatorias (pautas)
 const MAT = /\b(PL|PLC|PEC|PDL|PRS|MSV|MSG|OF|OFC|RQS|RQC|PR|RQ)\s*\.?\s*\/?\s*(\d{3,4})(?:\.\d)?\s*\/\s*(\d{4})/g;
@@ -58,7 +63,8 @@ const RB = /Relator(?:\(a\))?a?(?: na Comiss[ãa]o [^:]{3,90})?\s*(?:Designad[oa
 for (const a of B.agenda) { if (!a._ks) continue;
   for (const an of a.anexos) { const t = TX[an.id]; if (!t) continue; pautas++;
     const cab = (t.match(/COMISS[ÃA]O (?:DE |DA |DO |DOS |DAS )[^\n,]{3,90}/) || [])[0], kc = (cab ? chaveDe(cab).filter((k) => COM[k]) : [])[0] || a._ks[0], C = COM[kc];
-    const conta = (rel, cod) => { const R = C.relatorias[rel] = C.relatorias[rel] || new Set(); R.add(cod); C.materias.add(cod); };
+    const conta = (rel, cod) => { const R = C.relatorias[rel] = C.relatorias[rel] || new Set(); R.add(cod); C.materias.add(cod);
+      const Y = anoDe(kc, (a.d || "").slice(0, 4)); Y.mat.add(cod); (Y.rel[rel] = Y.rel[rel] || new Set()).add(cod); };
     let rel = null, pend = [], achou = false;
     for (const lin of t.split(/\n/)) { const l = lin.trim();
       const ra = l.match(/^DEPUTAD[OA]\s+([A-ZÁÉÍÓÚÂÊÔÃÕÇÜ][A-ZÁÉÍÓÚÂÊÔÃÕÇÜ'.\- ]{2,40})$/), rb = l.match(RB);
@@ -79,4 +85,34 @@ const out = { fonte: "ALESC — portalelegis.alesc.sc.gov.br (comissões permane
   totais: { reunioes_distintas: reun, pautas_lidas: pautas, pautas_sem_relator_identificado: semRel, comissoes: comissoes.length, anos },
   comissoes, deputados: Object.values(porDep).sort((a, b) => b.relatorias - a.relatorias) };
 writeFileSync(join(RAIZ, "dados/painel/alesc-comissoes.json"), JSON.stringify(out));
+// arquivo do relatório anual (dados/painel/alesc-comissoes-anual.json): por comissão e ano
+const anual = { gerado: B.gerado, periodo: out.periodo, anos, metodo: out.metodo,
+  comissoes: Object.entries(COM).map(([k, c]) => ({ chave: k, nome: c.nome, presidente: c.presidente, vice: c.vice, membros: c.membros, partidos: c.partidos,
+    anos: Object.fromEntries(Object.entries(ANO[k] || {}).map(([ano, Y]) => [ano, { reunioes: Y.reun, materias: Y.mat.size, ultima: Y.datas.sort().at(-1) || null,
+      relatores: Object.entries(Y.rel).map(([d, st]) => [d, partido(d), st.size]).sort((x, y) => y[2] - x[2]) }])) })).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR")),
+  meses: MES };
+// tramitação (e-Legis, só proposições NÃO arquivadas — alesc-tramitacao.json, atualizado pela rotina diária): pareceres
+// votados por comissão e ano, diligências e vistas, e dias entre chegar à comissão e o parecer ser votado
+try { const TR = JSON.parse(readFileSync(join(RAIZ, "dados/painel/alesc-tramitacao.json"), "utf8")), T = {};
+  const tAno = (k, ano) => ((T[k] = T[k] || {})[ano] = T[k][ano] || { pareceres: 0, favoravel: 0, contrario: 0, veto: 0, rejeitado: 0, diligencias: 0, vistas: 0, dias: [] });
+  const dd = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5);
+  for (const p of TR.proposicoes) { let cur = null; const ini = {};
+    for (const e of [...(p.tram || [])].sort((x, y) => (x.d || "").localeCompare(y.d || ""))) { const sit = e.sit || "", ano = (e.d || "").slice(0, 4);
+      const kp = /^Comiss/.test(e.para || "") ? chaveDe(e.para)[0] : null, kd = /^Comiss/.test(e.de || "") ? chaveDe(e.de)[0] : null;
+      if (/Aguardando aprecia/.test(sit) && kp) { cur = kp; if (!ini[kp]) ini[kp] = e.d; continue; }
+      if (/^Parecer|^Voto vista/.test(sit) && kd && /Aprovado|Rejeitado/.test(sit)) { const Y = tAno(kd, ano); Y.pareceres++;
+        if (/Rejeitado/.test(sit)) Y.rejeitado++; else if (/Veto/.test(sit)) Y.veto++; else if (/CONTR/.test(sit)) Y.contrario++; else Y.favoravel++;
+        if (ini[kd] && !/Rejeitado/.test(sit)) { const n = dd(ini[kd], e.d); if (n >= 0) Y.dias.push(n); delete ini[kd]; } continue; }
+      if (/Diligência solicitado/.test(sit) && cur) tAno(cur, ano).diligencias++;
+      if (/^Vista ao/.test(sit) && (kd || cur)) tAno(kd || cur, ano).vistas++; } }
+  const med = (a) => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : Math.round((s[m - 1] + s[m]) / 2); };
+  anual.tramitacao = { gerado: TR.gerado, nota: "proposições não arquivadas no e-Legis; as já arquivadas (inclusive as que viraram lei) não entram",
+    comissoes: Object.fromEntries(Object.entries(T).map(([k, A]) => [k, Object.fromEntries(Object.entries(A).map(([ano, Y]) => [ano, { ...Y, dias: undefined, n_dias: Y.dias.length, media_dias: Y.dias.length ? Math.round(Y.dias.reduce((s, x) => s + x, 0) / Y.dias.length) : null, mediana_dias: med(Y.dias) }]))])) };
+  // estoque agora: o que está parado em cada comissão (alesc-comissoes-tram.json)
+  const CT = JSON.parse(readFileSync(join(RAIZ, "dados/painel/alesc-comissoes-tram.json"), "utf8")), E = {};
+  const SG = Object.fromEntries((CT.coms || []).map(([n, sg]) => [sg, chaveDe(n)[0]]));
+  for (const x of CT.L) { const k = SG[x.csig]; if (!k) continue; const o = E[k] = E[k] || { total: 0, mais90: 0, dias: [] }; o.total++; if ((x.dias || 0) > 90) o.mais90++; o.dias.push(x.dias || 0); }
+  anual.estoque = { gerado: CT.gerado, comissoes: Object.fromEntries(Object.entries(E).map(([k, o]) => [k, { total: o.total, mais90: o.mais90, mediana_dias: med(o.dias) }])) };
+} catch (e) { console.log("tramitação: " + e.message); }
+writeFileSync(join(RAIZ, "dados/painel/alesc-comissoes-anual.json"), JSON.stringify(anual));
 console.log(`ok: ${comissoes.length} comissões, ${reun} reuniões, ${pautas} pautas lidas (${semRel} sem relator identificado), ${out.deputados.length} deputados`);
