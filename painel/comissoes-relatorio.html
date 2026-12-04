@@ -2,7 +2,7 @@
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Comissões · Painel · +LEGIS</title>
 <meta name="robots" content="noindex">
-<script src="exige-conta.js?cb=5"></script>
+<!-- Aberto sem login (04/12/2026, pedido do usuário): é um documento online, como as pautas (pauta.html) e os links de líderes e gestores; os dados já são públicos (dados/painel/*.json). -->
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* Painel das comissões permanentes da ALESC (04/12/2026). Visual da pauta digital (pauta.html): folha branca sobre fundo
@@ -84,6 +84,7 @@ html{background:#E9ECEE}body{font-family:Inter,system-ui,sans-serif;color:#111;m
 .ddp button{flex-direction:column;align-items:flex-start;gap:1px}.ddp button:disabled{opacity:.45;cursor:default}
 .ano small em{font-style:normal;color:#9AA0A4;font-size:10.5px}
 .quebra{break-before:page;height:0;margin:34px 0 0;border-top:1px dashed #DCDFE2;padding-top:24px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#1D2226;color:#fff;font:600 13.5px Inter,system-ui,sans-serif;padding:11px 18px;border-radius:999px;z-index:50;box-shadow:0 8px 24px rgba(0,0,0,.2)}
 /* destaques */
 .sec{display:flex;justify-content:space-between;align-items:baseline;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#6B7178;margin:26px 0 10px;padding-bottom:6px;border-bottom:1.5px solid #A9AEB3}
 .dst{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.dst div{border:1px solid #DCDFE2;border-radius:12px;padding:11px 13px;background:#fff;font-size:12.5px;line-height:1.45;color:#3F454B}
@@ -114,6 +115,7 @@ const MESN = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho
 const IC = { imp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>',
   cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
   lupa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>',
+  link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5"/></svg>',
   tudo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 6 5 5 5-5M7 13l5 5 5-5"/></svg>' };
 const LEG = "leg";
 // SEC: aba do painel (com = comissões, eve = eventos, fre = frentes e fóruns); VIS/VE/VF: forma de ver a lista de cada aba
@@ -363,6 +365,7 @@ function corpo(sec, qn, ferramentas) {
       <button data-p="sel"${ABE.size ? "" : " disabled"}>Só os itens abertos<small>${ABE.size ? `${ABE.size} aberto${ABE.size > 1 ? "s" : ""}` : "abra um item da lista antes"}</small></button>
       <button data-p="tudo">Documento completo<small>as três abas</small></button></div>` : ""}</div>
     ${BUSCA ? `<label class="bsc">${IC.lupa}<input id="q" value="${e(Q)}" placeholder="${A.busca}" autocomplete="off"></label>` : `<button class="rd" id="bBus" title="Buscar">${IC.lupa}</button>`}
+    <button class="rd" id="bLink" title="Copiar o link desta tela (abre sem login)">${IC.link}</button>
     <button class="rd${ABE.size ? " on" : ""}" id="bTudo" title="Abrir ou fechar todas">${IC.tudo}</button>
   </div>` : ""}
   ${A.lista}` : ""}
@@ -383,6 +386,13 @@ function desenhar() {
   const q = document.getElementById("q"); if (q && BUSCA) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
 }
 
+// link aberto desta tela (aba e anos escolhidos), no formato das pautas: nome em cima, link embaixo
+async function copiarLink() {
+  const u = new URL(location.pathname, location.href); u.search = ""; if (SEC !== "com") u.searchParams.set("aba", SEC); u.searchParams.set("ano", TODOS() ? "leg" : anosSel().join(","));
+  const nome = { com: "Comissões permanentes", eve: "Eventos das comissões", fre: "Frentes e fóruns parlamentares" }[SEC] + " · ALESC · " + rotulo();
+  try { await navigator.clipboard.writeText(nome + "\n" + u.href.replace(/%2C/g, ",")); } catch (x) { prompt("Copie o link:", u.href.replace(/%2C/g, ",")); return; }
+  const a = document.createElement("div"); a.className = "toast"; a.textContent = "✓ Link copiado · abre sem login"; document.body.appendChild(a); setTimeout(() => a.remove(), 2200);
+}
 // impressão: esta aba, só os itens abertos ou o documento completo (as três abas)
 function imprimir(modo) {
   PRN = modo; DDP = false; document.body.classList.toggle("pr-sel", modo === "sel"); desenhar();
@@ -403,6 +413,7 @@ document.addEventListener("click", (ev) => {
   const sg = t.closest(".seg button"); if (sg) { const v = sg.dataset.v; if (SEC === "eve") VE = v; else if (SEC === "fre") VF = v; else VIS = v; ABE.clear(); Q = ""; guarda(); desenhar(); return; }
   const so = t.closest("button.cf[data-o]"); if (so) { const k = so.dataset.o; ORD = ORD.k === k ? { k, d: -ORD.d } : { k, d: k === "nome" ? 1 : -1 }; desenhar(); return; }
   const gb = t.closest(".gb"); if (gb) { const k = gb.dataset.c; ABE.has(k) ? ABE.delete(k) : ABE.add(k); desenhar(); return; }
+  if (t.closest("#bLink")) { copiarLink(); return; }
   if (t.closest("#bBus")) { BUSCA = true; desenhar(); return; }
   if (t.closest("#bTudo")) { if (ABE.size) ABE.clear(); else document.querySelectorAll(".gb").forEach((g) => ABE.add(g.dataset.c)); desenhar(); return; }
 });
