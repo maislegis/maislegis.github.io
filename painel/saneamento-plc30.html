@@ -50,6 +50,20 @@ table.t{width:100%;border-collapse:collapse;margin:6px 0 12px;font-size:11.5px}
 .t .num{width:22px;color:#9AA0A4;text-align:right}
 .lg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:11px;color:#3F454B;border:1px solid #DCDFE2;border-radius:8px;padding:8px 10px;margin:6px 0 10px}.lg>b{flex-basis:100%;font-size:8.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#6B7178}.lg>span{display:inline-flex;align-items:center;gap:6px}
 .tl{display:grid;grid-template-columns:86px 1fr;gap:4px 12px;font-size:12px;margin:6px 0 12px}.tl b{font-variant-numeric:tabular-nums;color:#111}.tl span{color:#3F454B;line-height:1.5}
+.lt{position:relative;margin:10px 0 16px;padding:12px 14px 6px;border:1px solid #DCDFE2;border-radius:12px;background:#FCFDFD;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.ltleg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:11px;color:#3F454B;margin:0 0 6px;padding-bottom:9px;border-bottom:1px solid #E3E6E8}.ltleg span{display:inline-flex;align-items:center;gap:6px}.ltleg i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.p40{--c:#9AA0A4;--cb:#EEF0F1}.p231{--c:#1FA83A;--cb:#DDF3E1}.fed{--c:#2F6FDB;--cb:#E3ECFB}.p30{--c:#1D2226;--cb:#E4E7E9}
+.ltano,.lti{display:grid;grid-template-columns:96px 22px 1fr;column-gap:12px}
+.ltano{margin:8px 0 2px}.ltano b{grid-column:1;font-size:15px;font-weight:800;color:#111;letter-spacing:-.01em;text-align:right}
+.lt::before{content:"";position:absolute;left:132px;top:52px;bottom:40px;width:2px;background:#DCDFE2}
+.lti{position:relative;break-inside:avoid;padding:5px 0}.lti>time{grid-column:1;text-align:right;font-size:11.5px;font-weight:700;color:#3F454B;font-variant-numeric:tabular-nums;padding-top:9px;white-space:nowrap}
+.lti>i{grid-column:2;position:relative;display:flex;justify-content:center}.lti>i::after{content:"";position:relative;z-index:1;margin-top:9px;width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px #FCFDFD}
+.lti>div{grid-column:3;background:var(--cb);border-left:3px solid var(--c);border-radius:0 9px 9px 0;padding:7px 11px}
+.lti>div b{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#111;margin-bottom:1px}.lti>div span{display:block;font-size:11.8px;line-height:1.5;color:#3F454B}
+.lti em{font-style:normal;font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:2px 8px;background:var(--c);color:#fff}
+.lti.ag>i::after{width:14px;height:14px;margin-top:8px;box-shadow:0 0 0 3px #FCFDFD,0 0 0 6px rgba(29,34,38,.18)}
+.lti.fu>div{background:#fff;border:1.5px dashed var(--c);border-left-width:3px}.lti.fu>i::after{background:#fff;box-shadow:inset 0 0 0 2.5px var(--c),0 0 0 3px #FCFDFD}.lti.fu>i::before{content:"";position:absolute;top:-40px;bottom:-8px;left:50%;width:4px;transform:translateX(-50%);background:#FCFDFD repeating-linear-gradient(#DCDFE2 0 4px,transparent 4px 8px) center/2px 100% no-repeat}
+@media screen and (max-width:600px){.lt::before{left:110px}.ltano,.lti{grid-template-columns:70px 18px 1fr;column-gap:8px}.lti>time{white-space:normal;font-size:10.5px}}
 /* mapa (mesmo desenho do mapaEv do painel das comissões) */
 .mapa{position:relative;border:1px solid #DCDFE2;border-radius:12px;background:#FCFDFD;padding:18px 20px;margin-top:12px;break-inside:avoid;display:grid;grid-template-columns:1.35fr 1fr;gap:26px;align-items:start}.mapa>*{min-width:0}.mlado{border-left:1px solid #E3E6E8;padding-left:22px}
 .mtot{font-size:13.5px;color:#3F454B;margin:2px 0 10px}.mtot b{font-size:17px;color:#111}.mfil{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px}
@@ -65,7 +79,7 @@ table.t{width:100%;border-collapse:collapse;margin:6px 0 12px;font-size:11.5px}
 .mnota{font-size:10.5px;color:#8A9095;line-height:1.5;margin-top:10px}
 .avia{font-size:10.5px;line-height:1.6;color:#8A9095;margin:22px 0 0;text-align:justify;border-top:1px solid #DCDFE2;padding-top:10px}.avia b{color:#5F656B}
 .pagfoot{display:flex;justify-content:space-between;font-size:10px;color:#9AA0A4;margin-top:10px}
-.quebra{break-before:page}.sec{break-after:avoid;page-break-after:avoid}
+.quebra{break-before:page}h3{break-after:avoid;page-break-after:avoid}.sec{break-after:avoid;page-break-after:avoid}
 @media screen and (max-width:900px){body{padding:0}.doc{padding:20px 14px}.kpi{grid-template-columns:1fr 1fr}.dst{grid-template-columns:1fr}.mapa{grid-template-columns:1fr}.mlado{border-left:0;padding-left:0}.meta{display:none}.t{font-size:10.5px}}
 @media print{html,body{background:#fff;padding:0}.doc{box-shadow:none;padding:0;max-width:none}.ferr,.mfil .mseg.so-tela,.mtip,.mx{display:none!important}.mapa{grid-template-columns:1.2fr 1fr}}
 </style>
@@ -107,17 +121,23 @@ table.t{width:100%;border-collapse:collapse;margin:6px 0 12px;font-size:11.5px}
 </div>
 
 <!-- ===================== 1. ANÁLISE ===================== -->
-<div class="sec">1 · Análise da proposta <small>texto protocolado em 01/12/2026 · 24 artigos e Anexo Único</small></div>
+<div class="sec quebra">1 · Análise da proposta <small>texto protocolado em 01/12/2026 · 24 artigos e Anexo Único</small></div>
 <h3>Linha do tempo</h3>
-<div class="tl">
-  <b>04/12/2023</b><span>PLC 40/2023 (Mensagem 283): microrregião única, 750 votos, câmaras temáticas por operador. Urgência pedida e retirada em 04/03/2024.</span>
-  <b>30/04/2024</b><span>Audiência pública na CCJ. Em 16/10/2024, substitutivo global com 3 microrregiões (125, 90 e 80 municípios).</span>
-  <b>25/11/2024</b><span>CCJ aprova a admissibilidade com o substitutivo (relator Camilo Martins). Vista coletiva; requerimentos de FECAM, UBAM, AMUNESC e UVESC pela retirada.</span>
-  <b>06/02/2025</b><span>Governador pede o encerramento da tramitação; arquivado em 20/02/2025.</span>
-  <b>07/05/2025</b><span>PL 231/2025 (Napoleão Bernardes, Matheus Cadorin e Rodrigo Minotto): Programa de Saneamento Catarinense, adesão voluntária por consórcios. Diligência a 21 entidades (relator Pepê Collaço).</span>
-  <b>29/12/2025</b><span>Decreto federal 12.805/2025: condições de regionalização para recursos federais adiadas para 31/12/2027.</span>
-  <b>18–30/11/2026</b><span>Anteprojeto, pareceres (SEA, SEF, GGG, CASAN, Consultoria Jurídica, PGE) e estudo atualizado. Mensagem 2127.</span>
-  <b>01–03/12/2026</b><span>Leitura no Expediente; distribuído à CCJ, CFT e CTASP. Na CCJ, aguardando apreciação.</span>
+<div class="lt"><div class="ltleg"><span class="p40"><i></i>PLC 40/2023</span><span class="p231"><i></i>PL 231/2025 (gabinete)</span><span class="fed"><i></i>Governo federal</span><span class="p30"><i></i>PLC 30/2026</span></div>
+<div class="ltano"><b>2023</b></div>
+<div class="lti p40"><time>04/12/2023</time><i></i><div><b>PLC 40/2023 chega à ALESC</b><span>Mensagem 283: microrregião única, 750 votos, câmaras temáticas por operador. Urgência pedida e retirada em 04/03/2024.</span></div></div>
+<div class="ltano"><b>2024</b></div>
+<div class="lti p40"><time>30/04/2024</time><i></i><div><b>Audiência pública na CCJ</b><span>Em 16/10/2024, substitutivo global com 3 microrregiões (125, 90 e 80 municípios).</span></div></div>
+<div class="lti p40"><time>25/11/2024</time><i></i><div><b>CCJ aprova a admissibilidade</b><span>Com o substitutivo (relator Camilo Martins). Vista coletiva; FECAM, UBAM, AMUNESC e UVESC pedem a retirada.</span></div></div>
+<div class="ltano"><b>2025</b></div>
+<div class="lti p40"><time>06/02/2025</time><i></i><div><b>Governo retira o projeto</b><span>Governador pede o encerramento da tramitação; arquivado em 20/02/2025.</span></div></div>
+<div class="lti p231"><time>07/05/2025</time><i></i><div><b>PL 231/2025 do gabinete</b><span>Napoleão Bernardes, Matheus Cadorin e Rodrigo Minotto: Programa de Saneamento Catarinense, adesão voluntária por consórcios. Diligência a 21 entidades (relator Pepê Collaço).</span></div></div>
+<div class="lti fed"><time>29/12/2025</time><i></i><div><b>Decreto federal 12.805/2025</b><span>Condições de regionalização para acesso a recursos federais adiadas para 31/12/2027.</span></div></div>
+<div class="ltano"><b>2026</b></div>
+<div class="lti p30"><time>18–30/11/2026</time><i></i><div><b>Preparação do PLC 30</b><span>Anteprojeto, pareceres (SEA, SEF, GGG, CASAN, Consultoria Jurídica, PGE) e estudo atualizado. Mensagem 2127.</span></div></div>
+<div class="lti p30 ag"><time>01–03/12/2026</time><i></i><div><b>PLC 30/2026 protocolado<em>agora</em></b><span>Leitura no Expediente; distribuído à CCJ, CFT e CTASP. Na CCJ, aguardando relator.</span></div></div>
+<div class="ltano"><b>2027</b></div>
+<div class="lti fed fu"><time>31/12/2027</time><i></i><div><b>Fim do prazo federal<em>prazo</em></b><span>Data-limite para SC ter a governança regional instalada e manter o acesso a recursos federais.</span></div></div>
 </div>
 
 <h3>Resumo por tópicos</h3>
