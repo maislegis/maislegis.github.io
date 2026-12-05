@@ -61,8 +61,8 @@ html{background:#E9ECEE}body{font-family:Inter,system-ui,sans-serif;color:#111;m
 .chs{display:flex;flex-wrap:wrap;gap:5px}.ch{font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px;background:#fff;box-shadow:inset 0 0 0 1px #DCDFE2}
 .mb{font-size:12.5px;line-height:1.5;color:#222}.mb small{color:#6B7178}
 .kv{display:grid;grid-template-columns:1fr auto;gap:5px 10px;font-size:12.5px}.kv span{color:#6B7178}.kv b{font-variant-numeric:tabular-nums}
-.mm{display:flex;align-items:flex-end;gap:3px;height:56px;margin-top:14px;border-bottom:1px solid #DCDFE2}.mm div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
-.mm i{display:block;width:100%;max-width:22px;background:#1FA83A;border-radius:3px 3px 0 0}.mm b{font-size:9px;color:#3F454B;margin-bottom:1px}.mml{display:flex;gap:3px}.mml span{flex:1;text-align:center;font-size:8.5px;color:#9AA0A4;font-weight:700;text-transform:uppercase}
+.mm{display:flex;align-items:flex-end;gap:6px;height:124px;margin-top:10px;border-bottom:1.5px solid #A9AEB3}.mm div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.mm i{display:block;width:100%;max-width:44px;background:#1FA83A;border-radius:5px 5px 0 0}.mm b{font-size:13px;font-weight:800;color:#111;margin-bottom:3px}.mml{display:flex;gap:6px;margin-top:5px}.mml span{flex:1;text-align:center;font-size:11px;color:#3F454B;font-weight:800;text-transform:uppercase}
 .cpt{font-size:9.5px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:#6B7178;margin:14px 0 0}
 /* abas do painel (Comissões · Eventos · Frentes e fóruns), mesmo seletor em pílula */
 .abas{display:flex;flex-wrap:wrap;gap:4px;background:#EEF0F1;border-radius:999px;padding:4px;width:max-content;max-width:100%;margin:0 0 16px}
@@ -85,6 +85,11 @@ html{background:#E9ECEE}body{font-family:Inter,system-ui,sans-serif;color:#111;m
 .ano small em{font-style:normal;color:#9AA0A4;font-size:10.5px}
 .quebra{break-before:page;height:0;margin:34px 0 0;border-top:1px dashed #DCDFE2;padding-top:24px}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#1D2226;color:#fff;font:600 13.5px Inter,system-ui,sans-serif;padding:11px 18px;border-radius:999px;z-index:50;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+/* gráfico em cartão (05/12/2026) */
+.graf{border:1px solid #DCDFE2;border-radius:12px;background:#F7F8F9;padding:14px 18px 12px;margin:16px 0 0;break-inside:avoid}
+.grh{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}.grh>span{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#6B7178}
+.tps{display:flex;flex-wrap:wrap;gap:6px}.tps div{background:#fff;border:1px solid #DCDFE2;border-radius:10px;padding:5px 11px;display:flex;align-items:baseline;gap:6px}.tps b{font-size:16px;font-weight:800}.tps small{font-size:11.5px;color:#3F454B;font-weight:600}
+.gb.sup{background:#A3A9AE}.gb.sup:hover{background:#979DA2}.it.ab>.gb.sup{background:#6C7278}
 /* destaques */
 .sec{display:flex;justify-content:space-between;align-items:baseline;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#6B7178;margin:26px 0 10px;padding-bottom:6px;border-bottom:1.5px solid #A9AEB3}
 .dst{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.dst div{border:1px solid #DCDFE2;border-radius:12px;padding:11px 13px;background:#fff;font-size:12.5px;line-height:1.45;color:#3F454B}
@@ -97,7 +102,7 @@ html{background:#E9ECEE}body{font-family:Inter,system-ui,sans-serif;color:#111;m
 .pagfoot{display:flex;justify-content:space-between;font-size:10px;color:#9AA0A4;margin-top:10px}
 .vz{padding:60px 0;text-align:center;color:#6B7178;font-size:14px}
 .kpi>div,.dst>div,.gb>*,.colh>*,.cg>*,.cg2>*,.evr>*{min-width:0}.nm b,.nm small{overflow-wrap:anywhere}
-@media (max-width:900px){body{padding:0}.doc{max-width:100vw}.prgh div{font-size:13px}.doc{padding:20px 14px}.kpi,.dst,.ano{grid-template-columns:1fr 1fr}.cg{grid-template-columns:1fr}.meta{display:none}
+@media screen and (max-width:900px){body{padding:0}.doc{max-width:100vw}.prgh div{font-size:13px}.doc{padding:20px 14px}.kpi,.dst,.ano{grid-template-columns:1fr 1fr}.cg{grid-template-columns:1fr}.meta{display:none}
   .lst{--g:minmax(0,1fr) 58px 58px 18px}.lst .h1,.lst .h2,.lst .h3{display:none}.lst.dep{--g:minmax(0,1fr) 70px 18px}.lst.dep .h1,.lst.dep .h2{display:none}.bsc input{width:120px}.tit{font-size:20px}
   .lst.eve{--g:minmax(0,1fr) 58px 18px}.lst.eve .h1,.lst.eve .h2,.lst.eve .h3{display:none}.lst.fre{--g:minmax(0,1fr) 58px 18px}.lst.fre .h1,.lst.fre .h2{display:none}.lst.fdep{--g:minmax(0,1fr) 70px 18px}.lst.fdep .h1,.lst.fdep .h2{display:none}.cg2{grid-template-columns:1fr}.abas button{padding:9px 12px;font-size:12.5px}}
 @media print{html,body{background:#fff;padding:0}.abas,.anos{display:none!important}.quebra{border:0;margin:0;padding:0}.pr-sel .resumo,.pr-sel .comp,.pr-sel .avia,.pr-sel .lgc,.pr-sel .it:not(.ab){display:none!important}.doc{box-shadow:none;padding:0;max-width:none}.ferr,.hd{display:none!important}.gb{break-inside:avoid}.cp{break-inside:avoid}.it .cp{display:block!important}}
@@ -119,7 +124,7 @@ const IC = { imp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
   tudo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 6 5 5 5-5M7 13l5 5 5-5"/></svg>' };
 const LEG = "leg";
 // SEC: aba do painel (com = comissões, eve = eventos, fre = frentes e fóruns); VIS/VE/VF: forma de ver a lista de cada aba
-let D = null, EV = [], FF = [], SEC = "com", ANOS = new Set(), PRN = null, DDP = false, VIS = "com", VE = "com", VF = "fre", ORD = { k: "reun", d: -1 }, ABE = new Set(), Q = "", BUSCA = false;
+let D = null, EV = [], FF = [], SEC = "com", ANOS = new Set(), PRN = null, DDP = false, VIS = "com", VE = "com", VF = "fre", ORDS = { com: { k: "reun", d: -1 }, dep: { k: "n", d: -1 }, eve: { k: "tot", d: -1 }, fre: { k: "dt", d: -1 }, fdep: { k: "tot", d: -1 } }, ABE = new Set(), Q = "", BUSCA = false;
 const guarda = () => { try { localStorage.setItem("cp_estado", JSON.stringify({ ANOS: [...ANOS], VIS, SEC, VE, VF })); } catch (x) {} };
 const anosSel = () => [...ANOS].sort();
 const UM = () => ANOS.size === 1 ? [...ANOS][0] : null;            // um ano só selecionado
@@ -137,6 +142,9 @@ const somaPor = (L, f) => { const o = {}; L.forEach((x) => { const k = f(x); if 
 
 // eventos (planilha de eventos, 2025 em diante): realizados no recorte
 const evReal = () => EV.filter((x) => x.st === "realizado" && anosSel().includes(x.d.slice(0, 4)));
+// aba Eventos: só os eventos das comissões (os encontros de frentes e fóruns ficam na aba deles, 05/12/2026)
+const ehDeFrente = (x) => x.chave === "frente" || x.chave === "forum" || /frente|fórum parlamentar/i.test(x.tipo);
+const evCom = () => evReal().filter((x) => !ehDeFrente(x));
 const ehAud = (x) => x.tipo === "Audiência pública", ehFre = (x) => /frente/i.test(x.tipo), ehSem = (x) => /Seminário|Simpósio|Fórum|Congresso|Palestra/.test(x.tipo);
 // audiências públicas do ano: planilha de eventos (diz a comissão) a partir de 2025; antes, a agenda do e-Legis
 const audAno = (a) => EV.filter((x) => x.st === "realizado" && ehAud(x) && x.d.startsWith(a)).length;
@@ -148,7 +156,8 @@ function rec(c) {
   for (const a of anos) { const Y = c.anos[a]; if (Y) { r.reun += Y.reunioes.total; for (const t in r.tipos) r.tipos[t] += Y.reunioes[t] || 0; r.mat += Y.materias; if (Y.ultima && (!r.ult || Y.ultima > r.ult)) r.ult = Y.ultima;
       Y.relatores.forEach(([d, p, n]) => { const o = r.rel[d] = r.rel[d] || { d, p, n: 0 }; o.n += n; }); }
     { const L = EV.filter((x) => x.st === "realizado" && x.chave === c.chave && x.d.startsWith(a)); r.tipos.audiencia += L.filter(ehAud).length - (Y?.reunioes.audiencia || 0); r.eve += L.length; }
-    const X = T[a]; if (X) { r.par += X.pareceres; r.fav += X.favoravel; r.con += X.contrario; r.veto += X.veto; r.rej += X.rejeitado; r.dil += X.diligencias; r.vis += X.vistas; if (X.n_dias) { r.dN += X.n_dias; r.dS += X.media_dias * X.n_dias; } } }
+    r.vis += Math.max(T[a]?.vistas || 0, Y?.vistas || 0);   // vistas: tramitação ou "devolução de vista" nas pautas, o que achar mais
+    const X = T[a]; if (X) { r.par += X.pareceres; r.fav += X.favoravel; r.con += X.contrario; r.veto += X.veto; r.rej += X.rejeitado; r.dil += X.diligencias; if (X.n_dias) { r.dN += X.n_dias; r.dS += X.media_dias * X.n_dias; } } }
   r.tipos.audiencia = Math.max(0, r.tipos.audiencia);
   r.dias = UM() ? (T[UM()]?.mediana_dias ?? null) : (r.dN ? Math.round(r.dS / r.dN) : null);
   r.rels = Object.values(r.rel).sort((x, y) => y.n - x.n);
@@ -158,18 +167,23 @@ function rec(c) {
 const mesesDe = (k) => !UM() ? anosSel().map((a) => [a, Object.entries(D.meses).filter(([m]) => m.startsWith(a)).reduce((s, [, o]) => s + (k ? o[k] || 0 : Object.values(o).reduce((x, y) => x + y, 0)), 0)])
   : MESES.map((m, i) => { const o = D.meses[`${UM()}-${String(i + 1).padStart(2, "0")}`] || {}; return [m, k ? o[k] || 0 : Object.values(o).reduce((x, y) => x + y, 0)]; });
 const mesesEv = (L) => !UM() ? anosSel().map((a) => [a, L.filter((x) => x.d.startsWith(a)).length]) : MESES.map((m, i) => [m, L.filter((x) => x.d.slice(5, 7) === String(i + 1).padStart(2, "0")).length]);
-const mini = (b) => { const mx = Math.max(1, ...b.map((x) => x[1])); return `<div class="mm">${b.map(([, n]) => `<div>${n ? `<b>${n}</b>` : ""}<i style="height:${Math.round(40 * n / mx)}px"></i></div>`).join("")}</div><div class="mml">${b.map(([t]) => `<span>${t}</span>`).join("")}</div>`; };
+// gráfico de barras num cartão (como o cartão do topo), com os tipos em destaque à direita do título
+const grafico = (tit, b, tps) => `<div class="graf"><div class="grh"><span>${tit}</span>${tps && tps.length ? `<div class="tps">${tps.map(([n, t]) => `<div><b>${nf(n)}</b><small>${t}</small></div>`).join("")}</div>` : ""}</div>${mini(b)}</div>`;
+const mini = (b) => { const mx = Math.max(1, ...b.map((x) => x[1])); return `<div class="mm">${b.map(([, n]) => `<div>${n ? `<b>${n}</b>` : ""}<i style="height:${Math.round(96 * n / mx)}px"></i></div>`).join("")}</div><div class="mml">${b.map(([t]) => `<span>${t}</span>`).join("")}</div>`; };
 const dstHtml = (L) => `<div class="sec"><span>Destaques</span></div><div class="dst">${L.filter(Boolean).slice(0, 8).map(([t, b, s]) => `<div><span>${t}</span><b>${e(b)}</b>${s}</div>`).join("")}</div>`;
 const prgHtml = (tit, txt, partes, nota) => { const tot = Math.max(1, partes.reduce((s, p) => s + p[1], 0));
   return `<div class="prg"><div class="prgh"><span>${tit}</span><div>${txt}</div></div><div class="trk">${partes.map(([, n, cor]) => `<i style="width:${100 * n / tot}%;background:${cor}"></i>`).join("")}</div>
     <div class="lg">${partes.map(([t, n, cor]) => `<span><i style="background:${cor}"></i>${t} <b>${nf(n)}</b></span>`).join("")}${nota ? `<span style="margin-left:auto;color:#9AA0A4">${nota}</span>` : ""}</div></div>`; };
+// título de coluna que ordena a lista (l = qual lista; clicar de novo inverte)
+const cf = (l, k, t, n, h = "") => { const O = ORDS[l]; return `<button class="cf${n ? " n" : ""}${O.k === k ? " on" : ""} ${h}" data-l="${l}" data-o="${k}">${t} ${O.k === k ? (O.d < 0 ? "▾" : "▴") : "▾"}</button>`; };
+const ordena = (L, l, K) => { const O = ORDS[l], f = K[O.k] || Object.values(K)[0]; return L.sort((a, b) => { const va = f(a), vb = f(b); return (typeof va === "string" ? va.localeCompare(vb, "pt-BR") : va - vb) * O.d; }); };
 const kpiHtml = (L) => `<div class="kpi">${L.map(([b, t, s]) => `<div><b>${b}</b><span>${t}</span><small>${s}</small></div>`).join("")}</div>`;
 const compHtml = (L, dica = "toque num ano para ver o painel dele") => `<div class="sec"><span>Comparação entre anos</span><span style="letter-spacing:0;text-transform:none;font-weight:600">${dica}</span></div>
   <div class="ano">${L.map(([a, txt]) => `<button data-a="${a}" class="${UM() === a ? "on" : ""}"><b>${a}</b><small>${txt}</small></button>`).join("")}</div>`;
 
 // ── aba Comissões ──
 function abaCom(qn) {
-  const C = D.comissoes.map((c) => ({ c, r: rec(c) })).filter((x) => x.r.reun || x.r.mat || x.r.par || x.r.fila || x.r.eve);
+  const C = D.comissoes.map((c) => ({ c, r: rec(c) }));   // as 24 comissões permanentes, sempre (05/12/2026)
   const tot = C.reduce((s, { r }) => { s.reun += r.reun; s.mat += r.mat; s.par += r.par; s.fav += r.fav; s.ana += r.ana; s.aud += r.tipos.audiencia; s.dN += r.dN; s.dS += r.dS; return s; }, { reun: 0, mat: 0, par: 0, fav: 0, ana: 0, aud: 0, dN: 0, dS: 0 });
   const diasMed = tot.dN ? Math.round(tot.dS / tot.dN) : null;
   const DEP = {}; C.forEach(({ c, r }) => r.rels.forEach((o) => { const q = DEP[o.d] = DEP[o.d] || { d: o.d, p: o.p, n: 0, com: [] }; q.n += o.n; q.com.push([curto(c.nome), o.n]); }));
@@ -199,13 +213,12 @@ function abaCom(qn) {
   // lista de comissões
   const K = { nome: (x) => curto(x.c.nome), reun: (x) => x.r.reun, mat: (x) => x.r.mat, par: (x) => x.r.par, aud: (x) => x.r.tipos.audiencia, fila: (x) => x.r.fila };
   const LC = C.filter((x) => !qn || [x.c.nome, x.c.presidente, x.c.vice, ...(x.c.membros || [])].join(" ").toLowerCase().includes(qn));
-  LC.sort((a, b) => { const va = K[ORD.k](a), vb = K[ORD.k](b); return (typeof va === "string" ? va.localeCompare(vb, "pt-BR") : va - vb) * ORD.d; });
+  ordena(LC, "com", K);
   const mxR = Math.max(1, ...C.map((x) => x.r.reun));
-  const cf = (k, t, n, h = "") => `<button class="cf${n ? " n" : ""}${ORD.k === k ? " on" : ""} ${h}" data-o="${k}">${t} ${ORD.k === k ? (ORD.d < 0 ? "▾" : "▴") : "▾"}</button>`;
   const lstCom = `<div class="lst">
-    <div class="colh">${cf("nome", "Comissão")}${cf("reun", "Reuniões", 0, "h1")}${cf("mat", "Matérias", 1)}${cf("par", "Pareceres", 1, "h2")}${cf("aud", "Audiências", 1, "h3")}${cf("fila", "Em análise", 1)}<span></span></div>
+    <div class="colh">${cf("com", "nome", "Comissão")}${cf("com", "reun", "Reuniões", 0, "h1")}${cf("com", "mat", "Matérias", 1)}${cf("com", "par", "Pareceres", 1, "h2")}${cf("com", "aud", "Audiências", 1, "h3")}${cf("com", "fila", "Em análise", 1)}<span></span></div>
     ${LC.map(({ c, r }) => { const ab = ABE.has(c.chave);
-      const tp = Object.entries(r.tipos).filter(([, n]) => n).map(([t, n]) => `${n} ${({ ordinaria: "ordinárias", extraordinaria: "extraord.", conjunta: "conjuntas", audiencia: "audiências públicas", instalacao: "instalação", outra: "outras" })[t]}`).join(" · ");
+      const tps = Object.entries(r.tipos).filter(([, n]) => n).map(([t, n]) => [n, ({ ordinaria: "ordinárias", extraordinaria: "extraordinárias", conjunta: "conjuntas", audiencia: "audiências públicas", instalacao: "instalação", outra: "outras" })[t]]);
       const mem = [c.presidente && `<b>${e(c.presidente)}</b> <small>pres.</small>`, c.vice && `${e(c.vice)} <small>vice</small>`, ...(c.membros || []).map(e)].filter(Boolean);
       const mr = Math.max(1, r.rels[0]?.n || 1);
       return `<div class="it${ab ? " ab" : ""}"><div class="gb" data-c="${c.chave}">
@@ -221,15 +234,15 @@ function abaCom(qn) {
           <div class="cc"><h4>Composição atual</h4><div class="mb">${mem.join(", ")}</div><h4 style="margin-top:12px">Partidos</h4><div class="chs">${Object.entries(c.partidos || {}).sort((a, b) => b[1] - a[1]).map(([p, n]) => `<span class="ch">${e(p)} ${n}</span>`).join("")}</div></div>
           <div class="cc"><h4>Números ${UM() ? "de " + UM() : "do período"}</h4><div class="kv">
             <span>Reuniões</span><b>${nf(r.reun)}</b><span>Audiências públicas</span><b>${nf(r.tipos.audiencia)}</b><span>Eventos promovidos</span><b>${nf(r.eve)}</b><span>Matérias relatadas</span><b>${nf(r.mat)}</b><span>Pareceres votados</span><b>${nf(r.par)}</b><span>Pareceres favoráveis</span><b>${nf(r.fav)}</b><span>Análises de veto</span><b>${nf(r.veto)}</b>
-            <span>Diligências pedidas</span><b>${nf(r.dil)}</b><span>Pedidos de vista</span><b>${nf(r.vis)}</b><span>Em análise hoje</span><b>${nf(r.fila)}</b>${r.dias != null ? `<span>Dias até o parecer</span><b>${nf(r.dias)}</b>` : ""}</div></div>
-        </div><div class="cpt">${UM() ? "Reuniões por mês" : "Reuniões por ano"}${tp ? ` · ${tp}` : ""}</div>${mini(mesesDe(c.chave))}</div>` : ""}</div>`; }).join("") || `<div class="vz">Nenhuma comissão com esse nome ou membro.</div>`}
+            <span>Diligências</span><b>${nf(r.dil)}</b><span>Pedidos de vista</span><b>${nf(r.vis)}</b><span>Em análise hoje</span><b>${nf(r.fila)}</b>${r.dias != null ? `<span>Dias até o parecer</span><b>${nf(r.dias)}</b>` : ""}</div></div>
+        </div>${grafico(UM() ? "Reuniões por mês" : "Reuniões por ano", mesesDe(c.chave), tps)}</div>` : ""}</div>`; }).join("") || `<div class="vz">Nenhuma comissão com esse nome ou membro.</div>`}
     <div class="lgc"><span><i></i>barra: reuniões no período, comparadas à comissão que mais se reuniu</span><span>toque numa comissão para abrir os detalhes</span></div></div>`;
 
   // lista de deputados
-  const LD = deps.filter((o) => !qn || (o.d + " " + o.p).toLowerCase().includes(qn));
-  const lstDep = `<div class="lst dep"><div class="colh"><span class="cf" style="cursor:default">Deputado</span><span class="cf h1" style="cursor:default">Relatorias no período</span><span class="cf n h2" style="cursor:default">% do total</span><span class="cf n" style="cursor:default">Matérias</span><span></span></div>
-    ${LD.map((o, i) => { const ab = ABE.has("d:" + o.d), cm = [...o.com].sort((a, b) => b[1] - a[1]), mc = Math.max(1, cm[0][1]);
-      return `<div class="it${ab ? " ab" : ""}"><div class="gb" data-c="d:${e(o.d)}"><div class="nm"><b>${i + 1}. ${e(o.d)}</b><small>${e(o.p)} · relatou em ${cm.length} comissão${cm.length > 1 ? "ões" : ""}</small></div>
+  const LD = ordena(deps.filter((o) => !qn || (o.d + " " + o.p).toLowerCase().includes(qn)), "dep", { n: (o) => o.n, nome: (o) => o.d, pct: (o) => o.n });
+  const lstDep = `<div class="lst dep"><div class="colh">${cf("dep", "nome", "Deputado")}<span class="cf h1" style="cursor:default">Relatorias no período</span>${cf("dep", "pct", "% do total", 1, "h2")}${cf("dep", "n", "Matérias", 1)}<span></span></div>
+    ${LD.map((o, i) => { const ab = ABE.has("d:" + o.d), cm = [...o.com].sort((a, b) => b[1] - a[1]), mc = Math.max(1, cm[0][1]), sup = o.p === "—" || /\*$/.test(o.p);
+      return `<div class="it${ab ? " ab" : ""}"><div class="gb${sup ? " sup" : ""}" data-c="d:${e(o.d)}"><div class="nm"><b>${i + 1}. ${e(o.d)}</b><small>${sup ? `${o.p === "—" ? "" : e(o.p.replace(/\*$/, "")) + " · "}suplente ou ex-deputado` : e(o.p)} · relatou em ${cm.length} comissão${cm.length > 1 ? "ões" : ""}</small></div>
         <div class="h1"><div class="bar"><i style="width:${Math.round(100 * o.n / Math.max(1, deps[0].n))}%"></i></div></div>
         <div class="n h2">${(100 * o.n / Math.max(1, totRel)).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%</div><div class="n">${nf(o.n)}<small>matérias</small></div><div class="hd">▾</div></div>
         ${ab ? `<div class="cp"><div class="cc"><h4>Onde relatou</h4><div class="rl">${cm.map(([n, k]) => `<div>${e(n)}</div><b>${nf(k)}</b><div class="bb"><i style="width:${Math.round(100 * k / mc)}%"></i></div>`).join("")}</div></div></div>` : ""}</div>`; }).join("") || `<div class="vz">Nenhum deputado com esse nome.</div>`}</div>`;
@@ -247,17 +260,18 @@ function abaCom(qn) {
 }
 
 // ── aba Eventos ──
-const TIPOS = [["Audiências públicas", ehAud, "#2F6FDB"], ["Seminários, fóruns e palestras", ehSem, "#1FA83A"], ["Frentes parlamentares", ehFre, "#D9A21B"], ["Outros", (x) => !ehAud(x) && !ehSem(x) && !ehFre(x), "#9AA0A4"]];
+const TIPOS = [["Audiências públicas", ehAud, "#2F6FDB"], ["Seminários, fóruns e palestras", ehSem, "#1FA83A"], ["Outros", (x) => !ehAud(x) && !ehSem(x), "#9AA0A4"]];
 const gkEv = (x) => x.chave && COMN[x.chave] ? x.chave : x.chave === "frente" ? "Frentes parlamentares" : x.chave === "forum" ? "Fóruns parlamentares" : (x.org || "Outros organizadores");
 const nomeGk = (k) => COMN[k] ? curto(COMN[k].nome) : k;
 const evLinha = (x) => `<div class="evr"><div class="evd"><b>${br(x.d).slice(0, 5)}</b><small>${x.ate ? "a " + br(x.ate).slice(0, 5) : (x.h || "").toLowerCase().split(/\s+(?:às|as|a|-|e)\s+/)[0].replace(/min$/, "")}</small></div>
-  <div><span class="evt" style="--c:${(TIPOS.find(([, f]) => f(x)) || TIPOS[3])[2]}">${e(x.tipo)}</span>${x.st === "previsto" ? ` <span class="evt" style="--c:#6B7178">previsto</span>` : ""}<div class="eva">${e(x.assunto)}</div>
+  <div><span class="evt" style="--c:${(ehFre(x) ? [, , "#D9A21B"] : TIPOS.find(([, f]) => f(x)) || TIPOS[2])[2]}">${e(x.tipo)}</span>${x.st === "previsto" ? ` <span class="evt" style="--c:#6B7178">previsto</span>` : ""}<div class="eva">${e(x.assunto)}</div>
   <small>${[x.cidade && e(x.cidade.replace(/ - (SC|Sul)$/, "")), x.local && e(x.local), x.req && "requerimento de " + e(x.req), x.km && nf(x.km) + " km ida e volta"].filter(Boolean).join(" · ")}</small></div></div>`;
 function abaEve(qn) {
-  const L = evReal(), prox = EV.filter((x) => x.st === "previsto" && ANOS.has(x.d.slice(0, 4))).sort((a, b) => a.d.localeCompare(b.d));
+  const L = evCom(), prox = EV.filter((x) => x.st === "previsto" && !ehDeFrente(x) && ANOS.has(x.d.slice(0, 4))).sort((a, b) => a.d.localeCompare(b.d));
   if (!L.length) return { tit: "Eventos", sub: "audiências públicas, seminários, fóruns e frentes parlamentares organizados pelas comissões.", topo: `<div class="vz">Nenhum evento registrado nos anos escolhidos.</div>`, seg: [], lista: "", comp: "", avia: "" };
   const kmT = L.reduce((s, x) => s + (x.km || 0), 0), longe = [...L].sort((a, b) => (b.km || 0) - (a.km || 0))[0], volta = kmT / 40075;
-  const cid = somaPor(L, (x) => x.cidade && x.cidade.replace(/ - (SC|Sul)$/, "")), fora = cid.filter(([c]) => !/florian/i.test(c));
+  const cid = somaPor(L, (x) => x.cidade), nSede = L.filter((x) => x.sede).length, foraC = somaPor(L.filter((x) => !x.sede), (x) => x.cidade);
+  const ffN = FF.filter((x) => ANOS.has(fAno(x))).length;
   const grupos = somaPor(L, gkEv), reqs = somaPor(L, (x) => x.req), mes = somaPor(L, (x) => x.d.slice(0, 7));
   const nT = TIPOS.map(([t, f, c]) => [t, L.filter(f).length, c]);
   const dst = [
@@ -266,30 +280,30 @@ function abaEve(qn) {
     kmT && ["Pé na estrada", `${nf(kmT)} km rodados`, volta >= 1 ? `${volta.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} voltas ao mundo · ${nf(Math.round(kmT / 70))} horas de estrada` : `${Math.round(100 * volta)}% de uma volta ao mundo · ${nf(Math.round(kmT / 70))} horas de estrada`],
     longe && longe.km && ["Mais longe da capital", longe.cidade, `${nf(Math.round(longe.km / 2))} km de Florianópolis · ${e(longe.tipo.toLowerCase())} em ${br(longe.d)}`],
     mes[0] && ["Mês mais movimentado", `${MESN[+mes[0][0].slice(5) - 1]} de ${mes[0][0].slice(0, 4)}`, `${nf(mes[0][1])} eventos no mês`],
-    fora.length && ["Pelo interior do estado", `${nf(fora.reduce((s, x) => s + x[1], 0))} eventos fora da capital`, `em ${nf(fora.length)} cidades · mais em ${e(fora[0][0])} (${nf(fora[0][1])})`],
-    ["Audiências públicas", `${nf(nT[0][1])} realizadas`, `${nf(somaPor(L.filter(ehAud), gkEv).length)} comissões e frentes promoveram`],
-    nT[2][1] && ["Frentes parlamentares", `${nf(nT[2][1])} encontros`, "lançamentos e reuniões de frentes"],
+    ["Na sede e fora dela", `${nf(nSede)} na sede · ${nf(L.length - nSede)} fora`, foraC.length ? `fora da Assembleia, em ${nf(foraC.length)} cidades · mais em ${e(foraC[0][0])} (${nf(foraC[0][1])})` : "todos na Assembleia"],
+    ["Audiências públicas", `${nf(nT[0][1])} realizadas`, `${nf(somaPor(L.filter(ehAud), gkEv).length)} comissões promoveram`],
+    ffN && ["Frentes e fóruns criados", `${nf(ffN)} frentes e fóruns`, "criados no período · veja a aba Frentes e fóruns"],
     prox[0] && ["Próximo evento", prox[0].assunto.length > 70 ? prox[0].assunto.slice(0, 68) + "…" : prox[0].assunto, `${br(prox[0].d)}${prox[0].h ? " · " + e(prox[0].h.toLowerCase()) : ""}${prox[0].org ? " · " + e(prox[0].org) : ""}`],
   ];
   const LQ = L.filter((x) => !qn || [x.assunto, x.org, x.req, x.cidade, x.local, x.tipo].join(" ").toLowerCase().includes(qn));
   const G = {}; LQ.forEach((x) => { const k = VE === "com" ? gkEv(x) : x.d.slice(0, 7); (G[k] = G[k] || []).push(x); });
-  const GL = Object.entries(G).sort((a, b) => VE === "com" ? b[1].length - a[1].length : b[0].localeCompare(a[0])), mx = Math.max(1, ...GL.map(([, v]) => v.length));
-  const lista = `<div class="lst eve"><div class="colh"><span class="cf" style="cursor:default">${VE === "com" ? "Comissão ou frente" : "Mês"}</span><span class="cf h1" style="cursor:default">Eventos</span><span class="cf n" style="cursor:default">Total</span><span class="cf n h2" style="cursor:default">Audiências</span><span class="cf n h3" style="cursor:default">Km rodados</span><span></span></div>
+  const GL = ordena(Object.entries(G), "eve", { tot: ([, v]) => v.length, nome: ([k]) => VE === "com" ? nomeGk(k) : k, aud: ([, v]) => v.filter(ehAud).length, km: ([, v]) => v.reduce((s, x) => s + (x.km || 0), 0) }), mx = Math.max(1, ...GL.map(([, v]) => v.length));
+  const lista = `<div class="lst eve"><div class="colh">${cf("eve", "nome", VE === "com" ? "Comissão" : "Mês")}<span class="cf h1" style="cursor:default">Eventos</span>${cf("eve", "tot", "Total", 1)}${cf("eve", "aud", "Audiências", 1, "h2")}${cf("eve", "km", "Km rodados", 1, "h3")}<span></span></div>
     ${GL.map(([k, v]) => { const ab = ABE.has("e:" + k), p = v.reduce((s, x) => s + (x.km || 0), 0), rq = somaPor(v, (x) => x.req);
       const nome = VE === "com" ? nomeGk(k) : `${MESN[+k.slice(5) - 1]} de ${k.slice(0, 4)}`;
-      const sub = VE === "com" ? (COMN[k]?.presidente ? `Pres. ${e(COMN[k].presidente)}` : "") + (rq[0] ? `${COMN[k]?.presidente ? " · " : ""}mais requeridos por ${e(rq[0][0])}` : "") : `${nf(somaPor(v, gkEv).length)} comissões e frentes`;
+      const sub = VE === "com" ? (COMN[k]?.presidente ? `Pres. ${e(COMN[k].presidente)}` : "") + (rq[0] ? `${COMN[k]?.presidente ? " · " : ""}mais requeridos por ${e(rq[0][0])}` : "") : `${nf(somaPor(v, gkEv).length)} comissões`;
       return `<div class="it${ab ? " ab" : ""}"><div class="gb" data-c="e:${e(k)}"><div class="nm"><b>${e(nome)}</b><small>${sub}</small></div>
         <div class="h1"><div class="bar">${TIPOS.map(([, f, c]) => { const n = v.filter(f).length; return n ? `<i style="width:${100 * n / mx}%;background:${c === "#9AA0A4" ? "#D3D6D8" : c}"></i>` : ""; }).join("")}</div></div>
         <div class="n">${nf(v.length)}<small>eventos</small></div><div class="n h2">${nf(v.filter(ehAud).length)}<small>audiências</small></div><div class="n h3">${p ? nf(p) : "—"}<small>km</small></div><div class="hd">▾</div></div>
         ${ab ? `<div class="cp">${[...v].sort((a, b) => a.d.localeCompare(b.d)).map(evLinha).join("")}</div>` : ""}</div>`; }).join("") || `<div class="vz">Nenhum evento com esse termo.</div>`}
     <div class="lgc">${TIPOS.map(([t, , c]) => `<span><i style="background:${c}"></i>${t}</span>`).join("")}<span>toque numa linha para ver os eventos</span></div></div>`;
-  const comp = EANOS.map((a) => { const X = EV.filter((x) => x.st === "realizado" && x.d.startsWith(a)); return [a, `${nf(X.length)} eventos realizados<br>${nf(X.filter(ehAud).length)} audiências públicas<br>${nf(X.filter(ehSem).length)} seminários e fóruns<br>${nf(X.reduce((s, x) => s + (x.km || 0), 0))} km rodados${OF[a]?.eve ? `<br><em>${OF[a].eve}</em>` : ""}`]; });
-  return { tit: "Eventos", sub: "audiências públicas, seminários, fóruns e encontros de frentes parlamentares organizados na ALESC e pelo estado.",
+  const comp = EANOS.map((a) => { const X = EV.filter((x) => x.st === "realizado" && !ehDeFrente(x) && x.d.startsWith(a)); return [a, `${nf(X.length)} eventos realizados<br>${nf(X.filter(ehAud).length)} audiências públicas<br>${nf(X.filter(ehSem).length)} seminários e fóruns<br>${nf(X.filter((x) => !x.sede).length)} fora da sede<br>${nf(X.reduce((s, x) => s + (x.km || 0), 0))} km rodados${OF[a]?.eve ? `<br><em>${OF[a].eve}</em>` : ""}`]; });
+  return { tit: "Eventos", sub: "audiências públicas, seminários, fóruns e outros eventos das comissões, na Assembleia e pelo estado.",
     topo: prgHtml("Eventos realizados", `<b>${nf(L.length)}</b> eventos em <b>${nf(cid.length)}</b> cidades`, nT, prox.length ? `${nf(prox.length)} previsto${prox.length > 1 ? "s" : ""} até o fim do ano` : "")
-      + kpiHtml([[nf(L.length), "Eventos realizados", `${nf(grupos.length)} comissões e frentes`], [nf(nT[0][1]), "Audiências públicas", "com a sociedade"], [nf(nT[1][1]), "Seminários e fóruns", "inclui simpósios e palestras"], [nf(kmT), "Km rodados", "ida e volta a partir da ALESC"]])
-      + dstHtml(dst) + `<div class="sec"><span>${UM() ? "Eventos por mês" : "Eventos por ano"}</span></div>${mini(mesesEv(L))}`,
+      + kpiHtml([[nf(L.length), "Eventos realizados", `${nf(grupos.length)} comissões e organizadores`], [nf(nT[0][1]), "Audiências públicas", "com a sociedade"], [nf(nT[1][1]), "Seminários e fóruns", "inclui simpósios e palestras"], [nf(kmT), "Km rodados", "ida e volta a partir da ALESC"]])
+      + dstHtml(dst) + grafico(UM() ? "Eventos por mês" : "Eventos por ano", mesesEv(L), nT.filter(([, n]) => n).map(([t, n]) => [n, t.toLowerCase()])),
     seg: [["com", "Por comissão"], ["mes", "Por mês"]], vis: VE, busca: "Tema, cidade ou deputado", lista, comp: compHtml(comp),
-    avia: `<b>Como os números são contados.</b> 2023 e 2024: relatórios anuais da Coordenadoria das Comissões (audiências públicas, eventos e atividades de frentes e fóruns); 2025 e 2026: planilha de eventos da ALESC (abas Calendário). Entram os eventos realizados no período; os cancelados e os feriados não entram, e os ainda por acontecer aparecem como próximos. O <b>tipo</b> vem do título do evento (audiência pública, seminário, fórum, frente parlamentar). Os <b>quilômetros</b> são estimados: distância em linha reta da ALESC até a cidade do evento, ida e volta, com acréscimo de 30% pelo traçado das estradas; as <b>horas de estrada</b> supõem 70 km/h. A <b>comissão</b> é a que consta como responsável pela estrutura do evento.` };
+    avia: `<b>Como os números são contados.</b> 2023 e 2024: relatórios anuais da Coordenadoria das Comissões (audiências públicas, eventos e atividades de frentes e fóruns); 2025 e 2026: planilha de eventos da ALESC (abas Calendário). Entram os eventos realizados pelas comissões no período (os encontros de frentes e fóruns estão na aba Frentes e fóruns); os cancelados e os feriados não entram, e os ainda por acontecer aparecem como próximos. O <b>tipo</b> vem do título do evento. <b>Na sede</b>: plenário, plenarinho, auditório e salas das comissões da ALESC; o resto conta como fora da sede, mesmo em Florianópolis. Os <b>quilômetros</b> são estimados: distância em linha reta da ALESC até a cidade do evento, ida e volta, com acréscimo de 30% pelo traçado das estradas; as <b>horas de estrada</b> supõem 70 km/h. A <b>comissão</b> é a que consta como responsável pela estrutura do evento.` };
 }
 
 // ── aba Frentes e fóruns ──
@@ -315,9 +329,9 @@ function abaFre(qn) {
   const nS = Object.entries(SIT).map(([k, [t, c]]) => [t, L.filter((x) => x.status === k).length, c]);
   let lista;
   if (VF === "fre") {
-    const LQ = L.filter((x) => !qn || [x.nome, x.coord, ...(x.membros || [])].join(" ").toLowerCase().includes(qn)).sort((a, b) => dtI(b.dt).localeCompare(dtI(a.dt)));
+    const LQ = ordena(L.filter((x) => !qn || [x.nome, x.coord, ...(x.membros || [])].join(" ").toLowerCase().includes(qn)), "fre", { dt: (x) => dtI(x.dt), nome: (x) => x.nome.replace(/^(Frente|Fórum) Parlamentar (da |de |do |dos |das |em |pela |pelo |para )?/i, ""), n: (x) => (x.membros || []).length, sit: (x) => (SIT[x.status] || [x.status])[0] });
     const mx = Math.max(1, ...L.map((x) => (x.membros || []).length + 1));
-    lista = `<div class="lst fre"><div class="colh"><span class="cf" style="cursor:default">Frente ou fórum</span><span class="cf h1" style="cursor:default">Deputados</span><span class="cf n" style="cursor:default">Membros</span><span class="cf n h2" style="cursor:default">Situação</span><span></span></div>
+    lista = `<div class="lst fre"><div class="colh"><span style="display:flex;gap:2px">${cf("fre", "nome", "Frente ou fórum")}${cf("fre", "dt", "Data")}</span><span class="cf h1" style="cursor:default">Deputados</span>${cf("fre", "n", "Membros", 1)}${cf("fre", "sit", "Situação", 1, "h2")}<span></span></div>
       ${LQ.map((x, i) => { const k = "f:" + (x.rcc || x.nome), ab = ABE.has(k), n = (x.membros || []).length + 1, s = SIT[x.status] || [x.status, "#D3D6D8"];
         const ev = EV.filter((y) => ehFre(y) && y.st !== "cancelado" && mesmaFrente(y.assunto, x.nome));
         return `<div class="it${ab ? " ab" : ""}"><div class="gb" data-c="${e(k)}"><div class="nm"><b>${e(x.nome.replace(/^Frente Parlamentar (da |de |do |dos |das |em |pela |pelo |para )?/i, "").replace(/^Fórum Parlamentar (da |de |do |dos |das )?/i, (m) => m))}</b><small>${e(x.tipo)} · coord. ${e(x.coord || "—")} · criada em ${e(x.dt)}</small></div>
@@ -328,8 +342,8 @@ function abaFre(qn) {
             ${ev.length ? `<div class="cpt">Encontros registrados</div>${ev.map(evLinha).join("")}` : ""}</div>` : ""}</div>`; }).join("") || `<div class="vz">Nenhuma frente ou fórum com esse termo.</div>`}
       <div class="lgc">${Object.values(SIT).map(([t, c]) => `<span><i style="background:${c};width:10px;height:10px;border-radius:50%"></i>${t}</span>`).join("")}<span>barra: deputados na frente, contando a coordenação</span></div></div>`;
   } else {
-    const LQ = part.filter((o) => !qn || o.d.toLowerCase().includes(qn)), mx = Math.max(1, ...part.map((o) => o.c.length + o.m.length));
-    lista = `<div class="lst fdep"><div class="colh"><span class="cf" style="cursor:default">Deputado</span><span class="cf h1" style="cursor:default">Frentes e fóruns</span><span class="cf n h2" style="cursor:default">Coordena</span><span class="cf n" style="cursor:default">Participa</span><span></span></div>
+    const LQ = ordena(part.filter((o) => !qn || o.d.toLowerCase().includes(qn)), "fdep", { tot: (o) => o.c.length + o.m.length, nome: (o) => o.d, c: (o) => o.c.length }), mx = Math.max(1, ...part.map((o) => o.c.length + o.m.length));
+    lista = `<div class="lst fdep"><div class="colh">${cf("fdep", "nome", "Deputado")}<span class="cf h1" style="cursor:default">Frentes e fóruns</span>${cf("fdep", "c", "Coordena", 1, "h2")}${cf("fdep", "tot", "No total", 1)}<span></span></div>
       ${LQ.map((o, i) => { const k = "p:" + o.d, ab = ABE.has(k);
         return `<div class="it${ab ? " ab" : ""}"><div class="gb" data-c="${e(k)}"><div class="nm"><b>${i + 1}. ${e(o.d)}</b><small>${nf(o.c.length + o.m.length)} frentes e fóruns</small></div>
           <div class="h1"><div class="bar"><i style="width:${Math.round(100 * o.c.length / mx)}%;background:#1FA83A"></i><i style="width:${Math.round(100 * o.m.length / mx)}%;background:#8FC79C"></i></div></div>
@@ -411,7 +425,7 @@ document.addEventListener("click", (ev) => {
   if (t.closest("#bImp")) { DDP = !DDP; desenhar(); return; }
   if (DDP && !t.closest(".dd")) { DDP = false; desenhar(); }
   const sg = t.closest(".seg button"); if (sg) { const v = sg.dataset.v; if (SEC === "eve") VE = v; else if (SEC === "fre") VF = v; else VIS = v; ABE.clear(); Q = ""; guarda(); desenhar(); return; }
-  const so = t.closest("button.cf[data-o]"); if (so) { const k = so.dataset.o; ORD = ORD.k === k ? { k, d: -ORD.d } : { k, d: k === "nome" ? 1 : -1 }; desenhar(); return; }
+  const so = t.closest("button.cf[data-o]"); if (so) { const k = so.dataset.o, l = so.dataset.l, O = ORDS[l]; ORDS[l] = O.k === k ? { k, d: -O.d } : { k, d: k === "nome" || k === "sit" ? 1 : -1 }; desenhar(); return; }
   const gb = t.closest(".gb"); if (gb) { const k = gb.dataset.c; ABE.has(k) ? ABE.delete(k) : ABE.add(k); desenhar(); return; }
   if (t.closest("#bLink")) { copiarLink(); return; }
   if (t.closest("#bBus")) { BUSCA = true; desenhar(); return; }

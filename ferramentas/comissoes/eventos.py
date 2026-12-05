@@ -67,7 +67,7 @@ def ler(arq, ano):
         cidade_ = cidade(None if local in ("N/A", "") else local, assunto, None if cid in ("N/A", "") else cid)
         R.append({"d": ds[0], "ate": ds[-1] if len(ds) > 1 and ds[-1] > ds[0] else None,
                   "h": hora if hora not in ("N/A", "") else None, "tipo": tipo(evento, assunto), "assunto": re.sub(r"\s+", " ", assunto),
-                  "local": None if local in ("N/A", "") else re.sub(r"\s+", " ", local), "cidade": cidade_, "km": km(cidade_),
+                  "local": None if local in ("N/A", "") else re.sub(r"\s+", " ", local), "cidade": cidade_, "km": km(cidade_), "sede": bool(local and SEDE.search(local)),
                   "org": org or None, "chave": chave(org), "req": dep(req),
                   "st": "cancelado" if re.search(r"cancel", st, re.I) else ("realizado" if re.search(r"conclu", st, re.I) or ds[0] <= HOJE else "previsto")})
     return R
@@ -78,20 +78,26 @@ MUNS = sorted(MUN, key=len, reverse=True)
 ALESC = (-27.5954, -48.5480)
 CASA = re.compile(r"gabinete|gab\. dep|sala de imprensa|cost[aã]o do santinho|tribunal de contas|plen[aá]rio|plenarinho|audit[oó]rio deputad|sala de reuni|sala \d|sala das comiss|alesc|assembleia legislativa|antonieta|osni r[eé]gis|stuart wright", re.I)
 APELIDO = {"chapecco": "Chapecó", "chapeco": "Chapecó", "sera": "Seara", "externo santo amaro": "Santo Amaro da Imperatriz", "santo amaro": "Santo Amaro da Imperatriz"}
+SEDE = re.compile(r"plen[aá]rio|plenarinho|stuart wright|osni r[eé]gis|antonieta|salas? (de reuni|das comiss|\d)|sala \d+ das comiss", re.I)
 def cidade(local, assunto, cid=None):
+    # ordem (05/12/2026): sede da ALESC → cidade escrita no local → coluna Cidade da planilha → cidade citada no assunto
+    # (a coluna Cidade às vezes repete "Florianópolis" para evento em Joinville, Rio do Sul etc.)
     if local and norm(local) in APELIDO: return APELIDO[norm(local)]
     if local and re.search(r"meia praia", local, re.I): return "Itapema"
-    for t in (cid, local):
-        if t:
-            n = norm(re.sub(r" - (SC|Sul)$", "", t))
-            n = re.sub(r"^externo ", "", n)
-            if n in MUN: return MUN[n]["n"]
-    if local and CASA.search(local): return "Florianópolis"
-    for t in (local, assunto):
-        n = " " + norm(t) + " "
+    for rx, c in ((r"unesc|est[eê]ner soratto", "Criciúma"), (r"dimas schlickmann", "São Ludgero"), (r"univinte|fucap", "Capivari de Baixo"), (r"sociesc.*get[uú]lio vargas", "Joinville")):
+        if local and re.search(rx, local, re.I): return c
+    if local and (SEDE.search(local) or CASA.search(local)): return "Florianópolis"
+    if local:
+        n = " " + norm(re.sub(r"^externo\s*-?\s*", "", local, flags=re.I)) + " "
         for k in MUNS:
             if len(k) > 4 and " " + k + " " in n: return MUN[k]["n"]
-    return None
+    cn = norm(re.sub(r" - (SC|Sul)$", "", cid or ""))
+    if cn in MUN and cn != "florianopolis": return MUN[cn]["n"]
+    if assunto:
+        n = " " + norm(assunto) + " "
+        for k in MUNS:
+            if len(k) > 4 and " " + k + " " in n: return MUN[k]["n"]
+    return MUN[cn]["n"] if cn in MUN else None
 def km(c):
     if not c or c == "Florianópolis": return 0
     m = MUN[norm(c)]; la1, lo1, la2, lo2 = map(math.radians, (ALESC[0], ALESC[1], m["lat"], m["lon"]))
@@ -125,7 +131,7 @@ def lerWord(arq, ano):
             org = partes[0]; loc = partes[-1] if len(partes) > 2 else None; ass = " ".join(partes[1:-1]) if len(partes) > 2 else partes[-1]
             t = "Audiência pública" if r["sec"] == "aud" else tipo("", ass)
         c = cidade(loc, ass)
-        R.append({"d": ds[0], "ate": ds[-1] if len(ds) > 1 and ds[-1] > ds[0] else None, "h": None, "tipo": t, "assunto": ass, "local": loc, "cidade": c, "km": km(c),
+        R.append({"d": ds[0], "ate": ds[-1] if len(ds) > 1 and ds[-1] > ds[0] else None, "h": None, "tipo": t, "assunto": ass, "local": loc, "cidade": c, "km": km(c), "sede": bool(loc and SEDE.search(loc)),
                   "org": org, "chave": chave(org), "req": dep(r["req"]), "st": "realizado", "fonte": "relatorio"})
     return R
 

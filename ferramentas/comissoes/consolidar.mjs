@@ -46,7 +46,7 @@ const COM = {}; for (const [nome, c] of Object.entries(B.comissoes)) { const [k]
 const TIPO = (t) => { const n = norm(t); return /audiencia publica/.test(n) ? "audiencia" : /conjunta/.test(n) ? "conjunta" : /instalacao/.test(n) ? "instalacao" : /extraordinaria/.test(n) ? "extraordinaria" : /ordinaria/.test(n) ? "ordinaria" : "outra"; };
 let reun = 0; const visto = new Set();
 // recorte por ano (04/12/2026, relatório das comissões): reuniões, matérias e relatorias de cada comissão em cada ano
-const ANO = {}, MES = {}; const anoDe = (k, ano) => ((ANO[k] = ANO[k] || {})[ano] = ANO[k][ano] || { reun: { total: 0, ordinaria: 0, extraordinaria: 0, conjunta: 0, audiencia: 0, instalacao: 0, outra: 0 }, mat: new Set(), rel: {}, datas: [] });
+const ANO = {}, MES = {}; const anoDe = (k, ano) => ((ANO[k] = ANO[k] || {})[ano] = ANO[k][ano] || { reun: { total: 0, ordinaria: 0, extraordinaria: 0, conjunta: 0, audiencia: 0, instalacao: 0, outra: 0 }, mat: new Set(), rel: {}, datas: [], vis: new Set() });
 for (const a of B.agenda) { if (a.cancelado || !/comiss/i.test(a.t) || /^reservad/i.test(a.t)) continue;
   if ((a.d || "") > B.gerado.slice(0, 10)) continue;   // agendadas para depois da coleta: ainda não aconteceram (04/12/2026)
   const ks = chaveDe(a.t).filter((k) => COM[k]); if (!ks.length) continue;
@@ -70,11 +70,15 @@ for (const a of B.agenda) { if (!a._ks) continue;
     const cab = (t.match(/COMISS[ÃA]O (?:DE |DA |DO |DOS |DAS )[^\n,]{3,90}/) || [])[0], kc = (cab ? chaveDe(cab).filter((k) => COM[k]) : [])[0] || a._ks[0], C = COM[kc];
     const conta = (rel, cod) => { const R = C.relatorias[rel] = C.relatorias[rel] || new Set(); R.add(cod); C.materias.add(cod);
       const Y = anoDe(kc, (a.d || "").slice(0, 4)); Y.mat.add(cod); (Y.rel[rel] = Y.rel[rel] || new Set()).add(cod); };
-    let rel = null, pend = [], achou = false;
+    let rel = null, pend = [], achou = false, ultCods = [];
     for (const lin of t.split(/\n/)) { const l = lin.trim();
       const ra = l.match(/^DEPUTAD[OA]\s+([A-ZÁÉÍÓÚÂÊÔÃÕÇÜ][A-ZÁÉÍÓÚÂÊÔÃÕÇÜ'.\- ]{2,40})$/), rb = l.match(RB);
       if (ra) { rel = /-$/.test(ra[1].trim()) || ra[1].trim().length < 5 ? null : quem(ra[1]); pend = []; continue; }   // fragmento cortado ("MAUR", "MAS-"): não conta
-      if (rb) { const r = quem(rb[1]); pend.forEach((cod) => conta(r, cod)); if (pend.length) achou = true; pend = []; rel = null; continue; }
+      if (rb) { const r = /-$/.test(rb[1].trim()) || rb[1].trim().length < 5 ? null : quem(rb[1]); if (r) pend.forEach((cod) => conta(r, cod)); if (pend.length) achou = true; pend = []; rel = null; continue; }
+      const cods = [...l.matchAll(MAT)].map((m) => `${m[1].replace("MSG", "MSV")}/${m[2].padStart(4, "0")}/${m[3]}`);
+      // vista devolvida (05/12/2026): "PL./0357/2022 - DEVOLUÇÃO DE VISTA" ou a matéria e, na linha de baixo, "(Devolução de Vista)"
+      if (/DEVOLU[ÇC][ÃA]O DE VISTAS?/i.test(l)) (cods.length ? cods : ultCods).forEach((cod) => anoDe(kc, (a.d || "").slice(0, 4)).vis.add(cod));
+      if (cods.length) ultCods = cods;
       for (const m of l.matchAll(MAT)) { const cod = `${m[1].replace("MSG", "MSV")}/${m[2].padStart(4, "0")}/${m[3]}`; if (rel) { conta(rel, cod); achou = true; } else pend.push(cod); } }
     if (!achou) semRel++; } }
 
@@ -93,7 +97,7 @@ writeFileSync(join(RAIZ, "dados/painel/alesc-comissoes.json"), JSON.stringify(ou
 // arquivo do relatório anual (dados/painel/alesc-comissoes-anual.json): por comissão e ano
 const anual = { gerado: B.gerado, periodo: out.periodo, anos, metodo: out.metodo,
   comissoes: Object.entries(COM).map(([k, c]) => ({ chave: k, nome: c.nome, presidente: c.presidente, vice: c.vice, membros: c.membros, partidos: c.partidos,
-    anos: Object.fromEntries(Object.entries(ANO[k] || {}).map(([ano, Y]) => [ano, { reunioes: Y.reun, materias: Y.mat.size, ultima: Y.datas.sort().at(-1) || null,
+    anos: Object.fromEntries(Object.entries(ANO[k] || {}).map(([ano, Y]) => [ano, { reunioes: Y.reun, materias: Y.mat.size, vistas: Y.vis.size, ultima: Y.datas.sort().at(-1) || null,
       relatores: Object.entries(Y.rel).map(([d, st]) => [d, partido(d), st.size]).sort((x, y) => y[2] - x[2]) }])) })).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR")),
   meses: MES };
 // tramitação (e-Legis, só proposições NÃO arquivadas — alesc-tramitacao.json, atualizado pela rotina diária): pareceres
