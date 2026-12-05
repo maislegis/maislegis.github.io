@@ -115,6 +115,21 @@ const corpoPTR = () => `<div class="rhb${S.fech.ptrB === false ? "" : " fech"}" 
 // Pedido do usuário: os itens marcados como "Favoritado" (favoritados nas pautas) vão receber aviso de cada nova
 // movimentação no e-Legis. Por enquanto a subseção existe só como lugar reservado; a mecânica será desenhada depois.
 const corpoPush = () => `<div class="rhb${S.fech.pshB === false ? "" : " fech"}" id="pshB"><h3 data-bk="pshB">Pushing<small>avisos de movimentação das proposições que você acompanha</small></h3><div><div class="obra">Em construção. Aqui vão aparecer as proposições marcadas como <b>Favoritado</b> (a estrela nas pautas) e o aviso de cada nova movimentação no e-Legis: relator designado, parecer, vista, diligência, entrada na Ordem do Dia, votação e sanção.</div></div></div>`;
+// ---------- Processo legislativo › Pareceres e relatórios (05/12/2026, pedido do usuário) ----------
+// Trabalhos prontos do gabinete sobre proposições (relatórios e pareceres), cada um num card com o link aberto.
+// Para incluir um novo trabalho, basta acrescentar uma linha em PR_ITENS (o mais recente primeiro).
+const PR_ITENS = [
+  { tipo: "Relatório de proposição", data: "05/12/2026", tit: "PLC 30/2026 · Saneamento básico (MIRAE-SC)", url: "saneamento-plc30.html",
+    d: "Análise do projeto, compatibilidade com o Marco Legal, outros estados, comparação com o PLC 40/2023 e o PL 231/2025, checklist, emendas, manifestações das entidades e mapa de SC do saneamento." }];
+const corpoPR = () => `<div class="rhb${S.fech.prB === false ? "" : " fech"}" id="prB"><h3 data-bk="prB">Pareceres e relatórios<small>trabalhos do gabinete sobre as proposições, com link aberto</small></h3><div class="prL">${PR_ITENS.map((x) => `<div class="prC"><div class="prT"><span class="prK">${esc(x.tipo)}</span><span class="prD">${esc(x.data)}</span></div><b>${esc(x.tit)}</b><p>${esc(x.d)}</p><div class="prB"><a href="${esc(x.url)}" target="_blank" rel="noopener">Abrir ↗</a><button type="button" data-prlk="${esc(x.url)}" data-prt="${esc(x.tit)}">Copiar link</button></div></div>`).join("")}</div></div>`;
+document.addEventListener("click", async (e) => { const b = e.target.closest("[data-prlk]"); if (!b) return; const u = new URL(b.dataset.prlk, location.href).href;
+  try { await navigator.clipboard.writeText(b.dataset.prt + "\n" + u); const o = b.textContent; b.textContent = "✓ Link copiado"; setTimeout(() => (b.textContent = o), 1800); } catch (er) { prompt("Copie o link:", u); } });
+(() => { const st = document.createElement("style"); st.textContent = `.prL{ display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:12px; margin-top:16px; }
+.prC{ background:var(--sup2,#1B2022); border:1px solid var(--linha); border-radius:16px; padding:16px 18px; display:flex; flex-direction:column; gap:8px; }
+.prC b{ font-size:15.5px; letter-spacing:-.01em; color:var(--texto); } .prC p{ margin:0; font-size:13px; line-height:1.5; color:var(--sec); }
+.prT{ display:flex; align-items:center; gap:8px; } .prK{ font:600 11px Inter,system-ui,sans-serif; color:#BFD3EA; background:rgba(43,95,217,.18); border-radius:999px; padding:3px 10px; } .prD{ margin-left:auto; font-size:12px; color:var(--ter); }
+.prB{ display:flex; gap:8px; margin-top:auto; padding-top:6px; } .prB a,.prB button{ font:600 12.5px Inter,system-ui,sans-serif; border-radius:999px; padding:7px 15px; cursor:pointer; text-decoration:none; }
+.prB a{ background:#F2F4F5; color:#0B0F0D; } .prB a:hover{ background:#fff; } .prB button{ background:none; color:var(--sec); border:1px solid rgba(242,244,245,.16); } .prB button:hover{ color:var(--texto); border-color:var(--sec); }`; document.head.appendChild(st); })();
 const PTR = { prev: null, ag: null, odj: null, aba: "pau", M: null, od: { g: "data", sit: "", tipo: "", aut: "", q: "", sel: new Set() } };
 const ptrSem = (t) => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const ptrDia = (d) => { const x = new Date(d + "T12:00:00"); return x.toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", "") + " " + x.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }); };

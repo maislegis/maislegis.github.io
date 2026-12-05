@@ -437,6 +437,10 @@
     [
       "05/12/2026",
       "Nova página de topo 'Relatório do saneamento · PLC 30/2026 (MIRAE-SC)' (painel/saneamento-plc30.html), aberta sem login como o Relatório das comissões; em construção até conferência. Ainda sem botão no Gabinete (a escolher: botão em Pautas e Relatórios › Listas ou só link). O mapa dela e o da aba Eventos das comissões devem ficar iguais."
+    ],
+    [
+      "05/12/2026",
+      "Processo legislativo ganha a subseção 'Pareceres e relatórios' (entre Pautas e Relatórios e Pushing): trabalhos prontos do gabinete sobre proposições, um card por trabalho com 'Abrir' e 'Copiar link'. Primeiro card: relatório do PLC 30/2026 (saneamento). Resolve o acesso pendente ao relatório (não vai para Listas). Pautas e Relatórios continua para pautas e listas de trabalho."
     ]
   ],
   "paginas": [
@@ -818,8 +822,7 @@
       "arquivo": "painel/saneamento-plc30.html",
       "ancora": "Pontos-chave para o gabinete",
       "dados": "dados/painel/sc-saneamento.json (146 KB), gerado à mão por ferramentas/saneamento/gerar_sc_saneamento.py a partir do SINISA 2023, do Anexo do PLC 30 e de dados/painel/sc-base.json. Coleta manual, fora de qualquer rotina; não usa o Supabase.",
-      "nota": "Página de topo, ao lado do Relatório das comissões. Abre SEM login para quem tiver o link (documento online, decisão de 05/12/2026 seguindo a de 04/12). Em construção até o usuário conferir. Leitura, nada é gravado. Versões impressas em relatorios/ ('PLC 30-2026 Saneamento MIRAE-SC - relatorio 05-12-2026', .html e .pdf; fora do git).",
-      "vai_para": "Falta o botão de acesso no Gabinete: o usuário vai escolher entre um botão em Pautas e Relatórios › Listas ou deixar só o link direto.",
+      "nota": "Página de topo, ao lado do Relatório das comissões. Abre SEM login para quem tiver o link (documento online, decisão de 05/12/2026 seguindo a de 04/12). Em construção até o usuário conferir. Leitura, nada é gravado. Acesso pelo card em Gabinete › Processo legislativo › Pareceres e relatórios (05/12/2026). Versões impressas em relatorios/ ('PLC 30-2026 Saneamento MIRAE-SC - relatorio 05-12-2026', .html e .pdf; fora do git).",
       "filhos": [
         {
           "nome": "Pontos-chave",
@@ -1192,7 +1195,7 @@
           "quem": "cadastrado",
           "arquivo": "painel/gabinete.js",
           "ancora": "Processo legislativo",
-          "nota": "Três blocos: Comissões · proposições em tramitação, Pautas e Relatórios e Pushing (este ainda é só um lugar reservado). Os demais blocos do processo legislativo ainda estão planejados.",
+          "nota": "Quatro blocos: Comissões · proposições em tramitação, Pautas e Relatórios, Pareceres e relatórios e Pushing (este ainda é só um lugar reservado). Os demais blocos do processo legislativo ainda estão planejados.",
           "filhos": [
             {
               "nome": "Comissões · proposições em tramitação",
@@ -1211,6 +1214,14 @@
               "ancora": "Pautas e Relatórios",
               "dados": "banco: gab_pautas (migrações 126 a 136); dados/painel/ordem-do-dia.json (sessões do Plenário); dados/painel/pautas-previstas.json (~17 KB, gerado todo dia à 0h por ferramentas/pautas/previstas.mjs, tarefa 'alesc-pautas-previstas'; não usa o Supabase); leitor de PDF/pautas compartilhado: painel/pauta-leitor.js",
               "nota": "Subseção irmã de Comissões, com 3 abas: 'Pautas (comissões)', 'Ordem do Dia' e 'Listas'. 'Pautas (comissões)' (02/12/2026, juntou as antigas abas 'Pautas' previstas e 'Montadas'): calendário por semana/dia com as pautas montadas e as previstas na agenda da ALESC, botões Montar, Zoom e YouTube; + Nova pauta (comissão permanente ou outra estrutura) e 'Ler PDF da ALESC' (lido no próprio navegador). 'Listas': + Nova lista, só com proposições escolhidas, sem relator nem comissão. Montador em janela: estrutura, data, hora, título, blocos por relator, busca de proposição por número ou ementa, marca de devolução de vista. JUNTADO (01/12/2026): absorveu o antigo bloco 'Pautas' (faixa dentro de Comissões); o botão 'Link do resumo' no detalhe da proposição continua em Comissões. A rotina roda à meia-noite (e na abertura do app se estava fechado) e chama a IA local (Gemma) para os resumos que faltam. ATUALIZADO (02/12/2026): aba 'Ordem do Dia' reformulada: cada sessão do Plenário vira um documento no padrão das pautas (gab_pautas, estrutura 'Plenário'), montado ao abrir a aba a partir de dados/painel/ordem-do-dia.json (gerado por ferramentas/pautas/ordem-do-dia.mjs, lendo e-Legis › Sessões Plenárias › Ordem do Dia e os extratos de votação); sessões realizadas aparecem 'conferidas' (resultado, fase, votação nominal); dentro da aba, seção recolhível 'Prontas para o Plenário' (a antiga lista de proposições prontas, agrupável, com filtros, resumo ao abrir e criação de lista); 'Pautas' também como calendário (montadas + previstas); botão 'Atualizar agora' (Edge Function pautas-atualizar, sob demanda); 'Copiar link' com o nome formal da reunião; botão do Zoom (painel/zoom-salas.js). Selos nas proposições: 'Autoria' (proposição do parlamentar do gabinete ou veto a projeto dele, com faixa verde lateral; substituiu 'Do gabinete') e 'Acompanhando' (itens favoritados)."
+            },
+            {
+              "nome": "Pareceres e relatórios",
+              "status": "construcao",
+              "quem": "gabinete",
+              "arquivo": "painel/gabinete-pautas.js",
+              "ancora": "corpoPR",
+              "nota": "Criada em 05/12/2026 a pedido do usuário. Trabalhos prontos do gabinete sobre proposições (relatórios e pareceres): um card por trabalho com tipo, data, título, resumo e os botões 'Abrir ↗' (nova aba) e 'Copiar link' (link aberto, sem login). Lista fixa no código (PR_ITENS), o mais recente primeiro; não usa o banco. Card atual: Relatório do saneamento · PLC 30/2026 (painel/saneamento-plc30.html)."
             },
             {
               "nome": "Pushing",
