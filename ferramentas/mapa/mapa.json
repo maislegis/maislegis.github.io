@@ -441,6 +441,10 @@
     [
       "05/12/2026",
       "Processo legislativo ganha a subseção 'Pareceres e relatórios' (entre Pautas e Relatórios e Pushing): trabalhos prontos do gabinete sobre proposições, um card por trabalho com 'Abrir' e 'Copiar link'. Primeiro card: relatório do PLC 30/2026 (saneamento). Resolve o acesso pendente ao relatório (não vai para Listas). Pautas e Relatórios continua para pautas e listas de trabalho."
+    ],
+    [
+      "05/12/2026",
+      "Relatório do saneamento: mapa de SC sobe para logo abaixo dos números do topo; títulos maiores; na impressão, cada título a partir do item 2 começa em página nova."
     ]
   ],
   "paginas": [
@@ -822,8 +826,16 @@
       "arquivo": "painel/saneamento-plc30.html",
       "ancora": "Pontos-chave para o gabinete",
       "dados": "dados/painel/sc-saneamento.json (146 KB), gerado à mão por ferramentas/saneamento/gerar_sc_saneamento.py a partir do SINISA 2023, do Anexo do PLC 30 e de dados/painel/sc-base.json. Coleta manual, fora de qualquer rotina; não usa o Supabase.",
-      "nota": "Página de topo, ao lado do Relatório das comissões. Abre SEM login para quem tiver o link (documento online, decisão de 05/12/2026 seguindo a de 04/12). Em construção até o usuário conferir. Leitura, nada é gravado. Acesso pelo card em Gabinete › Processo legislativo › Pareceres e relatórios (05/12/2026). Versões impressas em relatorios/ ('PLC 30-2026 Saneamento MIRAE-SC - relatorio 05-12-2026', .html e .pdf; fora do git).",
+      "nota": "Página de topo, ao lado do Relatório das comissões. Abre SEM login para quem tiver o link (documento online, decisão de 05/12/2026 seguindo a de 04/12). Em construção até o usuário conferir. Leitura, nada é gravado. Acesso pelo card em Gabinete › Processo legislativo › Pareceres e relatórios (05/12/2026). Versões impressas em relatorios/ ('PLC 30-2026 Saneamento MIRAE-SC - relatorio 05-12-2026', .html e .pdf; fora do git). IMPRESSÃO (05/12/2026): títulos maiores; do item 2 em diante cada título começa em página nova; título nunca fica sozinho no pé da página.",
       "filhos": [
+        {
+          "nome": "Mapa do saneamento em SC",
+          "status": "construcao",
+          "quem": "visitante",
+          "arquivo": "painel/saneamento-plc30.html",
+          "ancora": "Mapa do saneamento em Santa Catarina",
+          "nota": "Mapa dinâmico de SC com 8 modos: quem opera a água, câmara do PLC 30, unidade regional, associação FECAM, regulador, esgoto, investimento por habitante e votos no Colegiado. Usa o mesmo desenho do mapa da aba Eventos do Relatório das comissões (função 'caminhos' copiada): os dois mapas devem ficar iguais; quem mexer num mexe no outro. Desde 05/12/2026 (pedido do usuário) fica logo abaixo dos números do topo, antes dos Pontos-chave, sem número."
+        },
         {
           "nome": "Pontos-chave",
           "status": "construcao",
@@ -895,14 +907,6 @@
           "arquivo": "painel/saneamento-plc30.html",
           "ancora": "8 · Caminhos de emenda para o gabinete",
           "nota": "Sugestões de caminhos de emenda para o gabinete."
-        },
-        {
-          "nome": "9 · Mapa do saneamento em SC",
-          "status": "construcao",
-          "quem": "visitante",
-          "arquivo": "painel/saneamento-plc30.html",
-          "ancora": "9 · Mapa do saneamento em Santa Catarina",
-          "nota": "Mapa dinâmico de SC com 8 modos: quem opera a água, câmara do PLC 30, unidade regional, associação FECAM, regulador, esgoto, investimento por habitante e votos no Colegiado. Usa o mesmo desenho do mapa da aba Eventos do Relatório das comissões (função 'caminhos' copiada): os dois mapas devem ficar iguais; quem mexer num mexe no outro."
         }
       ]
     },

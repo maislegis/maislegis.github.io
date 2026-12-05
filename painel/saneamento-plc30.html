@@ -36,8 +36,8 @@ html{background:#E9ECEE}body{font-family:Inter,system-ui,sans-serif;color:#111;m
 .st.ok{background:#1FA83A;color:#fff}.st.pa{background:#DDF3E1;color:#157A2B;box-shadow:inset 0 0 0 1px #9BD8A8}.st.no{background:#E4E7E9;color:#3F454B}
 .eq{display:inline-block;min-width:52px;text-align:center;padding:4px 6px;border-radius:4px;font-size:9.5px;font-weight:800;line-height:1}
 .eq.s{background:#3F454B;color:#fff}.eq.p{background:#fff;color:#3F454B;box-shadow:inset 0 0 0 1px #A9AEB3}.eq.n{background:#EEF0F1;color:#9AA0A4}
-.sec{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#6B7178;margin:30px 0 10px;padding-bottom:6px;border-bottom:1.5px solid #A9AEB3}
-.sec small{font-size:10px;letter-spacing:.04em;text-transform:none;font-weight:600;color:#9AA0A4}
+.sec{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:15px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#1D2226;margin:32px 0 12px;padding-bottom:7px;border-bottom:1.5px solid #A9AEB3}
+.sec small{font-size:11px;letter-spacing:.04em;text-transform:none;font-weight:600;color:#9AA0A4}
 h2{font-size:17px;font-weight:800;margin:0 0 8px}h3{font-size:13.5px;font-weight:800;margin:16px 0 6px}
 p,li{font-size:12.5px;line-height:1.6;color:#2A2F33}p{margin:0 0 8px}ul,ol{margin:4px 0 10px;padding-left:20px}li{margin:2px 0}
 .dst{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.dst>div{border:1px solid #DCDFE2;border-radius:12px;padding:11px 13px;background:#fff;font-size:12.5px;line-height:1.5;color:#3F454B;break-inside:avoid}
@@ -65,7 +65,7 @@ table.t{width:100%;border-collapse:collapse;margin:6px 0 12px;font-size:11.5px}
 .mnota{font-size:10.5px;color:#8A9095;line-height:1.5;margin-top:10px}
 .avia{font-size:10.5px;line-height:1.6;color:#8A9095;margin:22px 0 0;text-align:justify;border-top:1px solid #DCDFE2;padding-top:10px}.avia b{color:#5F656B}
 .pagfoot{display:flex;justify-content:space-between;font-size:10px;color:#9AA0A4;margin-top:10px}
-.quebra{break-before:page}
+.quebra{break-before:page}.sec{break-after:avoid;page-break-after:avoid}
 @media screen and (max-width:900px){body{padding:0}.doc{padding:20px 14px}.kpi{grid-template-columns:1fr 1fr}.dst{grid-template-columns:1fr}.mapa{grid-template-columns:1fr}.mlado{border-left:0;padding-left:0}.meta{display:none}.t{font-size:10.5px}}
 @media print{html,body{background:#fff;padding:0}.doc{box-shadow:none;padding:0;max-width:none}.ferr,.mfil .mseg.so-tela,.mtip,.mx{display:none!important}.mapa{grid-template-columns:1.2fr 1fr}}
 </style>
@@ -89,6 +89,11 @@ table.t{width:100%;border-collapse:collapse;margin:6px 0 12px;font-size:11.5px}
   <div><b>Não consta</b><span>emendas no e-Legis</span><small>consulta em 05/12/2026</small></div>
   <div><b>31/12/2027</b><span>prazo federal</span><small>Decreto 12.805/2025 adiou a exigência de regionalização</small></div>
 </div>
+
+<!-- ===================== MAPA ===================== -->
+<div class="sec">Mapa do saneamento em Santa Catarina <small>SINISA 2023 · PLC 30/2026 · FECAM</small></div>
+<p>Escolha o recorte. Passe o mouse para ver cada município; toque para ver a ficha; toque numa linha da legenda para destacar o grupo.</p>
+<div id="mapa"><div class="mapa"><div class="mnota">Carregando o mapa…</div></div></div>
 
 <!-- ===================== PONTOS-CHAVE ===================== -->
 <div class="sec">Pontos-chave para o gabinete</div>
@@ -164,7 +169,7 @@ table.t{width:100%;border-collapse:collapse;margin:6px 0 12px;font-size:11.5px}
 </tbody></table>
 
 <!-- ===================== 3. OUTROS ESTADOS ===================== -->
-<div class="sec">3 · O que outros estados vêm aplicando</div>
+<div class="sec quebra">3 · O que outros estados vêm aplicando</div>
 <p>Até 2026, 24 estados aprovaram leis de regionalização, com 79 regiões de saneamento: 61 microrregiões em 18 estados e 18 unidades regionais em 6 estados (Tabuleiro do Saneamento 2026, Instituto Água e Saneamento). Sete estados ainda não instalaram a governança: Acre, Maranhão, Mato Grosso, Minas Gerais, Rio Grande do Sul, <b>Santa Catarina</b> e Tocantins.</p>
 <table class="t"><thead><tr><th style="width:15%">Estado</th><th style="width:22%">Modelo</th><th>Como funciona</th><th style="width:26%">Lição para SC</th></tr></thead><tbody>
 <tr><td><b>Pará</b></td><td>Microrregião única (LC 171/2023)</td><td>Estado + 144 municípios; 40/60; câmaras temáticas deliberativas. Constitucional (ADI 7.899, unânime, 11/11/2026).</td><td>É o molde do PLC 30. A validação no STF dá segurança à estrutura.</td></tr>
@@ -196,7 +201,7 @@ table.t{width:100%;border-collapse:collapse;margin:6px 0 12px;font-size:11.5px}
 <div class="cx"><b>Emendas ao PLC 40/2023:</b> Dep. Matheus Cadorin — (1) trocar as câmaras por operador por câmaras de regiões, gestão e infraestrutura; (2) Estado com 30% e municípios 70%. Ambas rejeitadas pelo relator na CCJ (a 1ª prejudicada pelo substitutivo). Dep. Napoleão Bernardes — subemenda aditiva ao substitutivo: adesão dos municípios por declaração formal em até 180 dias. <b>O PLC 30 incorpora, na prática, a ideia regional da emenda 1 (unidades regionais) mas mantém as câmaras por operador; não acolhe a adesão facultativa nem a mudança de pesos.</b></div>
 
 <!-- ===================== 5. PL 231 ===================== -->
-<div class="sec">5 · Comparação com o PL 231/2025 <small>Napoleão Bernardes, Matheus Cadorin e Rodrigo Minotto · na CCJ, fim de diligência em 03/10/2025</small></div>
+<div class="sec quebra">5 · Comparação com o PL 231/2025 <small>Napoleão Bernardes, Matheus Cadorin e Rodrigo Minotto · na CCJ, fim de diligência em 03/10/2025</small></div>
 <p>Os dois projetos partem do mesmo diagnóstico — SC tem cobertura de esgoto em torno de 29% a 34% e precisa acelerar investimentos para cumprir 2033 — mas propõem caminhos diferentes. O PLC 30 organiza <b>quem decide</b> (governança obrigatória); o PL 231 organiza <b>como contratar</b> (programa voluntário, consórcios e licitação competitiva).</p>
 <table class="t"><thead><tr><th style="width:18%">Tema</th><th>PL 231/2025</th><th>PLC 30/2026</th></tr></thead><tbody>
 <tr><td><b>Instrumento</b></td><td>Lei ordinária; programa estadual de fomento</td><td>Lei complementar; autarquia intergovernamental</td></tr>
@@ -215,7 +220,7 @@ table.t{width:100%;border-collapse:collapse;margin:6px 0 12px;font-size:11.5px}
 <table class="t" id="chk"><thead><tr><th class="num">#</th><th>Disposição do PLC 30/2026</th><th class="c" style="width:14%">Marco legal</th><th class="c" style="width:10%">PLC 40/2023</th><th class="c" style="width:10%">PL 231/2025</th></tr></thead><tbody></tbody></table>
 
 <!-- ===================== 7. EMENDAS E MANIFESTAÇÕES ===================== -->
-<div class="sec">7 · Emendas e manifestações</div>
+<div class="sec quebra">7 · Emendas e manifestações</div>
 <h3>Emendas de parlamentares ao PLC 30/2026</h3>
 <p><span class="eq n">Não consta</span>&nbsp; Consulta ao e-Legis em 05/12/2026: “Processo não possui emendas”. O projeto está na CCJ, aguardando apreciação, sem relator registrado na tramitação. Conferir novamente após a designação do relator e antes da reunião da CCJ.</p>
 <h3>Manifestações de entidades sobre o PLC 30/2026</h3>
@@ -249,11 +254,6 @@ table.t{width:100%;border-collapse:collapse;margin:6px 0 12px;font-size:11.5px}
 <tr><td class="num">9</td><td><b>Drenagem delimitada</b></td><td>Interesse comum só para macrodrenagem e bacias compartilhadas; manutenção de redes locais segue com o município; transição das atribuições.</td><td>FACISC; estudo (seção 6)</td></tr>
 <tr><td class="num">10</td><td><b>Articulação com o CONESAN</b></td><td>Manifestação do Conselho Estadual de Saneamento sobre os planos e compartilhamento de resultados.</td><td>FACISC; Lei estadual 13.517/2005</td></tr>
 </tbody></table>
-
-<!-- ===================== 9. MAPA ===================== -->
-<div class="sec quebra">9 · Mapa do saneamento em Santa Catarina <small>SINISA 2023 · PLC 30/2026 · FECAM</small></div>
-<p>Escolha o recorte. Passe o mouse para ver cada município; toque para ver a ficha; toque numa linha da legenda para destacar o grupo.</p>
-<div id="mapa"><div class="mapa"><div class="mnota">Carregando o mapa…</div></div></div>
 
 <div class="avia"><b>Fontes:</b> processos do e-Legis da ALESC (PLC 30/2026, PLC 40/2023 e PL 231/2025, emitidos em 05/12/2026); Ofício FACISC 418/2026; ofício e minuta da ARIS; SINISA 2023 (Ministério das Cidades), bases municipais de Água, Esgoto e Gestão Municipal; Instituto Água e Saneamento, Tabuleiro do Saneamento 2026; Decreto federal 12.805/2025; legislação de SP (Lei 17.383/2021 e 18.436/2026). As decisões do STF citadas (ADIs 7.705, 7.899 e 7.856) estão transcritas nos pareceres da Casa Civil e da PGE juntados ao PLC 30. <b>Votos simulados:</b> a regra do art. 6º aplicada à população do SINISA 2023 (estimativa IBGE); a lei manda usar o último censo, então os números podem variar em uma ou duas unidades. Papanduva não respondeu ao SINISA 2023 e teve a população estimada pelo eleitorado. Receitas e investimentos em R$/ano, informados pelos prestadores. Documento de análise do gabinete, elaborado com apoio de inteligência artificial e conferido nos documentos oficiais.</div>
 <div class="pagfoot"><span>+LEGIS · Relatório do saneamento · PLC 30/2026</span><span>05/12/2026</span></div>
