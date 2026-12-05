@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saneamento · PLC 30/2026 (MIRAE-SC) · +LEGIS</title>
+<meta name="robots" content="noindex">
+<!-- Relatório do saneamento (05/12/2026): análise do PLC 30/2026 (Microrregião de Águas e Esgoto de SC), comparação com o
+     PLC 40/2023 e o PL 231/2025, checklist, emendas, manifestações e mapa de SC do saneamento. Aberto sem login, como o
+     painel das comissões (documento online). Fontes do mapa: dados/painel/sc-saneamento.json
+     (ferramentas/saneamento/gerar_sc_saneamento.py, SINISA 2023) e dados/painel/sc-base.json (contornos e associações).
+     O desenho do mapa é o mesmo do mapaEv de painel/comissoes-relatorio.html: os dois devem continuar iguais. -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+@page{size:A4;margin:14mm 12mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+[hidden]{display:none!important}
+html{background:#E9ECEE}body{font-family:Inter,system-ui,sans-serif;color:#111;margin:0;padding:24px 12px 40px}
+.doc{background:#fff;max-width:1080px;margin:0 auto;padding:34px 38px 30px;box-shadow:0 10px 40px rgba(0,0,0,.12);position:relative;overflow:hidden}
+.agua{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:0}.agua span{font-size:150px;font-weight:800;color:rgba(0,0,0,.028);transform:rotate(-24deg)}
+.doc>*:not(.agua){position:relative;z-index:1}
+.cab{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}.wm{font-size:19px;font-weight:800;line-height:1}.wm span{color:#1FA83A}.wm svg,.wm img{height:24px;width:auto}
+.wms{font-size:8.5px;font-weight:800;letter-spacing:.2em;color:#6B7178;text-transform:uppercase;margin-top:4px}
+.meta{text-align:right;font-size:11px;color:#3F454B;line-height:1.5}.meta b{color:#111}
+.regra{margin:12px 0 18px;height:2px;background:#A9AEB3;position:relative}.regra:after{content:"";position:absolute;left:0;right:0;top:4px;height:1px;background:#D3D6D8}
+.tit{font-size:24px;font-weight:800;letter-spacing:-.01em}.sub{font-size:12.5px;color:#6B7178;margin:4px 0 14px;line-height:1.5}
+.ferr{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}.ferr button,.ferr a{font:600 12.5px Inter,system-ui,sans-serif;border:1px solid #DCDFE2;background:#fff;border-radius:999px;padding:8px 14px;cursor:pointer;color:#111;text-decoration:none}.ferr button:hover,.ferr a:hover{background:#F3F5F6}
+.kpi{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:0 0 12px}.kpi div{border:1px solid #DCDFE2;border-radius:10px;padding:10px 12px;background:#F3F5F6}
+.kpi b{display:block;font-size:19px;font-weight:800;letter-spacing:-.01em;font-variant-numeric:tabular-nums}.kpi span{display:block;font-size:8.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#6B7178;margin-top:3px}.kpi small{display:block;font-size:10.5px;color:#6B7178;margin-top:2px;line-height:1.35}
+.kpi .ok b{color:#1FA83A}
+.idt{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:12px;color:#3F454B;border:1px solid #DCDFE2;border-radius:10px;padding:9px 12px;margin:0 0 6px}
+.idt .ee{color:#6B7178}
+/* etiquetas neutras (padrão do documento impresso do Controle) */
+.eto{display:inline-grid;grid-template-columns:auto auto;border-radius:4px;overflow:hidden;font-size:9.5px;font-weight:700;letter-spacing:.03em;line-height:1;vertical-align:middle}
+.eto b,.eto span{display:flex;align-items:center;justify-content:center;padding:4px 6px}.eto b{background:#3F454B;color:#fff}.eto span{background:#E4E7E9;color:#3F454B}
+.eto.cv b{background:#8A9096}.eto.ou{box-shadow:inset 0 0 0 1px #DCDFE2}.eto.ou b{background:#fff;color:#3F454B}
+.com{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;border-radius:999px;padding:3px 9px;border:1px solid #C9CDD1;color:#3F454B}.com.ja{background:#1FA83A;border-color:#1FA83A;color:#fff}.com.vai{background:#E4E7E9;border-color:#E4E7E9;color:#6B7178}
+/* valores (verde = favorável/compatível, verde claro = parcial, cinza = lacuna) */
+.st{display:inline-block;min-width:76px;text-align:center;padding:4px 7px;border-radius:4px;font-size:9.5px;font-weight:700;line-height:1.1;white-space:nowrap}
+.st.ok{background:#1FA83A;color:#fff}.st.pa{background:#DDF3E1;color:#157A2B;box-shadow:inset 0 0 0 1px #9BD8A8}.st.no{background:#E4E7E9;color:#3F454B}
+.eq{display:inline-block;min-width:52px;text-align:center;padding:4px 6px;border-radius:4px;font-size:9.5px;font-weight:800;line-height:1}
+.eq.s{background:#3F454B;color:#fff}.eq.p{background:#fff;color:#3F454B;box-shadow:inset 0 0 0 1px #A9AEB3}.eq.n{background:#EEF0F1;color:#9AA0A4}
+.sec{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#6B7178;margin:30px 0 10px;padding-bottom:6px;border-bottom:1.5px solid #A9AEB3}
+.sec small{font-size:10px;letter-spacing:.04em;text-transform:none;font-weight:600;color:#9AA0A4}
+h2{font-size:17px;font-weight:800;margin:0 0 8px}h3{font-size:13.5px;font-weight:800;margin:16px 0 6px}
+p,li{font-size:12.5px;line-height:1.6;color:#2A2F33}p{margin:0 0 8px}ul,ol{margin:4px 0 10px;padding-left:20px}li{margin:2px 0}
+.dst{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.dst>div{border:1px solid #DCDFE2;border-radius:12px;padding:11px 13px;background:#fff;font-size:12.5px;line-height:1.5;color:#3F454B;break-inside:avoid}
+.dst>div>span{display:block;font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#6B7178;margin-bottom:4px}.dst>div>b{color:#111;display:block;font-size:14px;line-height:1.3;margin-bottom:3px}
+.cx{border:1px solid #DCDFE2;border-radius:10px;padding:10px 13px;margin:8px 0 12px;background:#F7F8F9;font-size:12px;line-height:1.55;color:#3F454B;break-inside:avoid}.cx b{color:#111}
+table.t{width:100%;border-collapse:collapse;margin:6px 0 12px;font-size:11.5px}
+.t thead th{font-size:8.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#6B7178;text-align:left;padding:7px 6px;border-bottom:1.5px solid #A9AEB3;vertical-align:bottom}
+.t td{padding:7px 6px;border-bottom:.5px solid #DCDFE2;vertical-align:top;line-height:1.45;color:#2A2F33}.t tr{break-inside:avoid}.t thead{display:table-header-group}
+.t td b{color:#111}.t td small{display:block;color:#7A8086;font-size:10px;margin-top:2px;line-height:1.4}.t .c{text-align:center}.t .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.t .num{width:22px;color:#9AA0A4;text-align:right}
+.lg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:11px;color:#3F454B;border:1px solid #DCDFE2;border-radius:8px;padding:8px 10px;margin:6px 0 10px}.lg>b{flex-basis:100%;font-size:8.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#6B7178}.lg>span{display:inline-flex;align-items:center;gap:6px}
+.tl{display:grid;grid-template-columns:86px 1fr;gap:4px 12px;font-size:12px;margin:6px 0 12px}.tl b{font-variant-numeric:tabular-nums;color:#111}.tl span{color:#3F454B;line-height:1.5}
+/* mapa (mesmo desenho do mapaEv do painel das comissões) */
+.mapa{position:relative;border:1px solid #DCDFE2;border-radius:12px;background:#FCFDFD;padding:18px 20px;margin-top:12px;break-inside:avoid;display:grid;grid-template-columns:1.35fr 1fr;gap:26px;align-items:start}.mapa>*{min-width:0}.mlado{border-left:1px solid #E3E6E8;padding-left:22px}
+.mtot{font-size:13.5px;color:#3F454B;margin:2px 0 10px}.mtot b{font-size:17px;color:#111}.mfil{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px}
+.mseg{display:inline-flex;flex-wrap:wrap;background:#EEF0F1;border-radius:18px;padding:3px;gap:2px}.mseg button{font:600 12px Inter,system-ui,sans-serif;border:0;background:none;border-radius:999px;padding:6px 11px;cursor:pointer;color:#3F454B}.mseg button.on{background:#fff;color:#111;box-shadow:inset 0 0 0 1.5px #2F6FDB}
+.msvg{width:100%;height:auto;display:block}.msvg path{stroke:#fff;stroke-width:.7;cursor:pointer;transition:opacity .1s}.msvg path:hover{stroke:#1D2226;stroke-width:1.4}.msvg path.sel{stroke:#1D2226;stroke-width:2}.msvg path.ap{opacity:.25}
+.msede{fill:#1D2226;stroke:#fff;stroke-width:2;pointer-events:none}.mrot{font:800 11px Inter,system-ui,sans-serif;fill:#1D2226;paint-order:stroke;stroke:#fff;stroke-width:3px;pointer-events:none}
+.mleg{display:grid;gap:3px;margin:0 0 4px}.mleg button{all:unset;display:grid;grid-template-columns:18px minmax(0,1fr) 40px 52px 44px;gap:7px;align-items:center;font-size:12px;color:#3F454B;cursor:pointer;padding:3px 4px;border-radius:6px}.mleg button:hover,.mleg button.on{background:#EEF0F1}
+.mleg i{width:18px;height:12px;border-radius:3px;display:block}.mleg b{font-size:11.5px;color:#111;font-variant-numeric:tabular-nums;text-align:right;font-weight:600}.mleg .h{cursor:default;font-size:8.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#9AA0A4}.mleg .h:hover{background:none}.mleg .h b{color:#9AA0A4;font-size:8.5px}
+.mleg span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mtip{position:absolute;z-index:8;background:#1D2226;color:#fff;border-radius:10px;padding:8px 11px;font-size:12px;line-height:1.45;pointer-events:none;max-width:240px;box-shadow:0 6px 18px rgba(0,0,0,.2)}.mtip b{display:block;font-size:13px}.mtip small{display:block;color:#B9BEC2;font-size:10.5px}
+.msel{margin-top:12px;border-top:1px solid #E3E6E8;padding-top:8px}.mselh{display:flex;align-items:baseline;gap:8px}.mselh b{font-size:15px}.mselh span{font-size:12px;color:#6B7178}.mx{margin-left:auto;border:0;background:#fff;box-shadow:inset 0 0 0 1px #DCDFE2;border-radius:50%;width:28px;height:28px;cursor:pointer}
+.mfi{display:grid;grid-template-columns:118px 1fr;gap:3px 10px;font-size:12px;margin-top:6px}.mfi span{color:#6B7178}.mfi b{font-weight:600;color:#111}
+.mnota{font-size:10.5px;color:#8A9095;line-height:1.5;margin-top:10px}
+.avia{font-size:10.5px;line-height:1.6;color:#8A9095;margin:22px 0 0;text-align:justify;border-top:1px solid #DCDFE2;padding-top:10px}.avia b{color:#5F656B}
+.pagfoot{display:flex;justify-content:space-between;font-size:10px;color:#9AA0A4;margin-top:10px}
+.quebra{break-before:page}
+@media screen and (max-width:900px){body{padding:0}.doc{padding:20px 14px}.kpi{grid-template-columns:1fr 1fr}.dst{grid-template-columns:1fr}.mapa{grid-template-columns:1fr}.mlado{border-left:0;padding-left:0}.meta{display:none}.t{font-size:10.5px}}
+@media print{html,body{background:#fff;padding:0}.doc{box-shadow:none;padding:0;max-width:none}.ferr,.mfil .mseg.so-tela,.mtip,.mx{display:none!important}.mapa{grid-template-columns:1.2fr 1fr}}
+</style>
+<script src="../marca/logo.js?cb=2"></script>
+</head><body>
+<div class="doc" id="doc"><div class="agua"><span>+LEGIS</span></div>
+
+<div class="cab"><div><div class="wm" id="wm">+<span>LEGIS</span></div><div class="wms">Gabinete · Processo legislativo · Relatório de proposição</div></div>
+  <div class="meta"><b>Dep. Napoleão Bernardes</b> · PSD<br>elaborado em 05/12/2026</div></div>
+<div class="regra"></div>
+<div class="tit">PLC 30/2026 · Microrregião de Águas e Esgoto de Santa Catarina (MIRAE-SC)</div>
+<div class="sub">Análise da proposta, compatibilidade com o Marco Legal do Saneamento, paralelo com outros estados, comparação com o PLC 40/2023 e o PL 231/2025, checklist, emendas, manifestações de entidades e mapa do saneamento em SC.</div>
+<div class="ferr"><button onclick="print()">Imprimir ou salvar PDF</button><button id="bLink">Copiar link</button><a href="https://portalelegis.alesc.sc.gov.br/proposicoes/KPQjj/documentos" target="_blank" rel="noopener">PLC 30/2026 no e-Legis ↗</a></div>
+
+<div class="idt"><span class="eto"><b>PLC</b><span>30/2026</span></span><span>Governador do Estado · Mensagem nº 2127, de 30/11/2026 · regime ordinário</span><span class="ee">·</span>
+  <span>Comissões:</span><span class="com">CCJ · aguarda relator</span><span class="com vai">CFT</span><span class="com vai">CTASP</span></div>
+<div class="kpi">
+  <div><b>295 + Estado</b><span>integrantes</span><small>adesão por força da lei, sem anuência individual</small></div>
+  <div><b>750 votos</b><span>Colegiado</span><small>300 do Estado (40%) · 450 dos municípios</small></div>
+  <div><b>8 + 3</b><span>unidades de gestão</span><small>8 regionais (macrorregiões FECAM) e 3 câmaras por operador</small></div>
+  <div><b>Não consta</b><span>emendas no e-Legis</span><small>consulta em 05/12/2026</small></div>
+  <div><b>31/12/2027</b><span>prazo federal</span><small>Decreto 12.805/2025 adiou a exigência de regionalização</small></div>
+</div>
+
+<!-- ===================== PONTOS-CHAVE ===================== -->
+<div class="sec">Pontos-chave para o gabinete</div>
+<div class="dst">
+  <div><span>O que é</span><b>O PLC 40/2023 original, refeito sobre a lei do Pará</b>Volta a microrregião única com os 295 municípios, os 750 votos e a divisão 40% Estado / 60% municípios. A estrutura copia quase literalmente a LC 171/2023 do Pará, declarada constitucional pelo STF (ADI 7.899, nov./2026). A novidade são as 8 unidades regionais (macrorregiões da FECAM) e as 3 câmaras por operador.</div>
+  <div><span>Quem decide</span><b>Estado + 10 maiores municípios já formam maioria</b>Com a regra de votos do art. 6º, o Estado (300) precisa de 76 votos municipais para a maioria (376). Os 10 municípios mais populosos somam 77. Para os 3/5 (450), bastam o Estado e os 39 maiores. 213 dos 295 municípios ficam com 1 voto. A regra é a mesma validada pelo STF, mas o peso real é concentrado.</div>
+  <div><span>Onde está o ponto sensível</span><b>As câmaras escolhem o regulador e autorizam concessões</b>Nas câmaras operacionais o Estado também tem 40%. Na CAMOC (193 municípios da CASAN), o Estado é ao mesmo tempo acionista controlador do prestador e dono de 40% do voto sobre regulador, intervenção e extinção de contratos. Bastam 16,7% do bloco municipal para acompanhar a posição do Estado.</div>
+  <div><span>O que melhorou</span><b>Salvaguardas para SAMAEs e contratos</b>Prestadores municipais em funcionamento só mudam a pedido do município (sem o antigo prazo de 24 meses). Contratos, PPPs e concessões vigentes ficam preservados. A delegação sem licitação por convênio, criticada pela FECAM em 2023, saiu do texto. A PGE fica com a representação jurídica.</div>
+  <div><span>O que falta</span><b>Regulação de transição, prazos e metas</b>O texto não diz quem regula até as câmaras decidirem (recomendação da própria Consultoria Jurídica, não incorporada). Também não fixa prazo para os planos regionais, metas por município, fundo de subsídio cruzado, articulação com o CONESAN nem o limite da drenagem urbana.</div>
+  <div><span>Tempo</span><b>Há prazo para aperfeiçoar</b>O Decreto federal 12.805/2025 afastou até 31/12/2027 as condições de regionalização para acesso a recursos federais. SC está entre os 7 estados sem governança regional instalada, mas a urgência é de 2027, não de dezembro. O projeto tramita em regime ordinário.</div>
+</div>
+
+<!-- ===================== 1. ANÁLISE ===================== -->
+<div class="sec">1 · Análise da proposta <small>texto protocolado em 01/12/2026 · 24 artigos e Anexo Único</small></div>
+<h3>Linha do tempo</h3>
+<div class="tl">
+  <b>04/12/2023</b><span>PLC 40/2023 (Mensagem 283): microrregião única, 750 votos, câmaras temáticas por operador. Urgência pedida e retirada em 04/03/2024.</span>
+  <b>30/04/2024</b><span>Audiência pública na CCJ. Em 16/10/2024, substitutivo global com 3 microrregiões (125, 90 e 80 municípios).</span>
+  <b>25/11/2024</b><span>CCJ aprova a admissibilidade com o substitutivo (relator Camilo Martins). Vista coletiva; requerimentos de FECAM, UBAM, AMUNESC e UVESC pela retirada.</span>
+  <b>06/02/2025</b><span>Governador pede o encerramento da tramitação; arquivado em 20/02/2025.</span>
+  <b>07/05/2025</b><span>PL 231/2025 (Napoleão Bernardes, Matheus Cadorin e Rodrigo Minotto): Programa de Saneamento Catarinense, adesão voluntária por consórcios. Diligência a 21 entidades (relator Pepê Collaço).</span>
+  <b>29/12/2025</b><span>Decreto federal 12.805/2025: condições de regionalização para recursos federais adiadas para 31/12/2027.</span>
+  <b>18–30/11/2026</b><span>Anteprojeto, pareceres (SEA, SEF, GGG, CASAN, Consultoria Jurídica, PGE) e estudo atualizado. Mensagem 2127.</span>
+  <b>01–03/12/2026</b><span>Leitura no Expediente; distribuído à CCJ, CFT e CTASP. Na CCJ, aguardando apreciação.</span>
+</div>
+
+<h3>Resumo por tópicos</h3>
+<table class="t"><thead><tr><th style="width:20%">Tópico</th><th>O que o projeto diz</th><th style="width:10%">Artigos</th></tr></thead><tbody>
+<tr><td><b>Instituição</b></td><td>Cria a MIRAE-SC com o Estado e os 295 municípios. Natureza de autarquia intergovernamental de regime especial, com poder deliberativo e normativo. Novos municípios (fusão, desmembramento) entram automaticamente.</td><td>1º e 2º</td></tr>
+<tr><td><b>Sem estrutura própria</b></td><td>Não tem quadro nem orçamento: atua com a estrutura dos entes. Consórcio, associação de municípios (Lei 14.341/2022) ou a FECAM podem gerir recursos de custeio técnico e administrativo. SEF e GGG atestam ausência de despesa nova.</td><td>2º §§ 3º–4º</td></tr>
+<tr><td><b>Funções de interesse comum</b></td><td>Planejamento, regulação, fiscalização e prestação (direta ou contratada) de água, esgoto <b>e manejo de águas pluviais urbanas</b>. Deve assegurar atendimento aos de menor renda, metas do PLANSAB e PNSR, ações para rurais, quilombolas e povos originários e, “tanto quanto possível”, tarifa uniforme.</td><td>3º</td></tr>
+<tr><td><b>Finalidades e plano</b></td><td>Aprovar metas e prioridades regionais, apreciar projetos com impacto regional, propor itens para PPA, LDO e LOA. A prestação deve seguir plano elaborado pela MIRAE-SC (pode haver plano para parte do território).</td><td>4º</td></tr>
+<tr><td><b>Governança</b></td><td>Colegiado Microrregional (instância máxima), Comitê Técnico (8 municipais + 3 estaduais), Conselho Participativo (11 vagas: FECAM 2, Secretaria 1, prestadores 3, usuários 2, ABES-SC 1, OSC 1, defesa do consumidor 1) e Secretário-Geral (eleito entre membros do Comitê; interino: presidente da FECAM).</td><td>5º, 11–15</td></tr>
+<tr><td><b>Votos</b></td><td>750 votos: Estado 40% (300). Municípios 60% (450), proporcional à população do último censo, com 1 voto garantido e restos pelos maiores restos. Maioria absoluta para deliberar; 3/5 para autorizar prestação isolada, delegação e intervenção. O Estado preside.</td><td>6º</td></tr>
+<tr><td><b>Competências do Colegiado</b></td><td>Normas gerais; forma de gestão administrativa; convênios com estados vizinhos; temas que ultrapassem uma unidade; compensação a municípios com ônus; homologar planos regionais; julgar recursos das unidades; regimento; eleger o Secretário-Geral.</td><td>7º</td></tr>
+<tr><td><b>Formalização da prestação</b></td><td>Prestação isolada: lei ou ato municipal / contrato do município. Delegação: contrato (licitado pela estrutura definida em resolução) ou resolução, se prestação direta regionalizada. Autorização caduca se o município não submeter edital e contrato em 24 meses. Vedados projetos prejudiciais à modicidade tarifária ou à universalização.</td><td>7º §§ 1º–4º</td></tr>
+<tr><td><b>Salvaguardas</b></td><td>Preserva direito adquirido, ato jurídico perfeito e todos os contratos vigentes (concessão, PPP, programa, gestão associada). Prestadores municipais e intermunicipais em funcionamento (SAMAEs, SEMASAs, SIMAEs) não mudam de forma sem pedido do município e podem fazer concessão ou PPP. Contrato de interdependência entre prestadores.</td><td>7º §§ 5º–7º</td></tr>
+<tr><td><b>Unidades de gestão</b></td><td>Deliberações valem como do Colegiado; recurso em 15 dias (ente afetado, 10% dos votos ou prestador) e revisão só com 3/5. Em cada unidade: Estado 40%, municípios 60%, com ponderação entre eles <b>definida no Regimento</b>.</td><td>8º</td></tr>
+<tr><td><b>8 unidades regionais</b></td><td>Sul (45), Litoral (33), Vale do Itajaí (42), Norte (26), Serra e Planalto (30), Meio Oeste (41), Oeste (42) e Extremo Oeste (36) — as macrorregiões da FECAM. Fazem planos de saneamento, metas e critérios de compensação. As câmaras operacionais opinam em 30 dias; silêncio vale concordância; divergência sobe ao Colegiado.</td><td>9º e Anexo</td></tr>
+<tr><td><b>3 câmaras operacionais</b></td><td>CAMOC (municípios da CASAN, inclusive contrato provisório), CAMOP (só operados por privado em concessão) e CAMUI (prestação municipal ou intermunicipal, inclusive com PPP). Decidem: <b>entidade reguladora</b>, prestação rural por entidade sem fins lucrativos, prestação isolada, delegação e intervenção/extinção de contratos.</td><td>10</td></tr>
+<tr><td><b>Transição</b></td><td>Convênios com estados vizinhos; servidores estaduais e municipais podem atuar na MIRAE-SC; suporte gratuito da Casa Civil (ou FECAM/associação, a critério do Secretário-Geral); PGE representa; regimento provisório por decreto; planos municipais seguem até decisão contrária; equiparação a unidade regional (art. 15 da Lei 14.026); saneamento deixa de ser função comum das 11 regiões metropolitanas.</td><td>16–24</td></tr>
+</tbody></table>
+
+<h3>Instrução do processo</h3>
+<p>O Estudo de Regionalização (Casa Civil, nov./2026) atualiza o estudo FUNDACE/USP de 2023 e compara 4 cenários em 30, 35 e 40 anos. A <b>microrregião única</b> foi a escolhida porque é o único arranjo em que nenhum município fica em bloco deficitário em 40 anos. Mesmo assim, ela não fecha a conta em 30 anos: VPL de −R$ 1,07 bilhão à TLP e reajuste tarifário de 4,86% a 6,69% para remunerar o capital (WACC 8,03%). Investimento estimado: R$ 2,3 bi em água e R$ 15,2 bi em esgoto, além de R$ 6,8 bi de base de ativos a indenizar.</p>
+<table class="t"><thead><tr><th>Cenário (30 anos)</th><th class="n">VPL à TLP</th><th class="n">TIR</th><th class="n">Reajuste p/ WACC</th><th>Leitura</th></tr></thead><tbody>
+<tr><td><b>1 · Microrregião única</b></td><td class="n">−R$ 1,07 bi</td><td class="n">5,64%</td><td class="n">6,69%</td><td>Positivo só em 40 anos (R$ 0,20 bi). Dilui o déficit entre todos.</td></tr>
+<tr><td><b>2 · 11 regiões metropolitanas</b></td><td class="n">3 de 11 positivas</td><td class="n">−6,6% a 15,5%</td><td class="n">até 73,95%</td><td>Extremo Oeste e Vale Europeu muito deficitários.</td></tr>
+<tr><td><b>3 · Norte-Oeste e Sul</b></td><td class="n">−1,39 bi / +0,32 bi</td><td class="n">4,86% / 6,95%</td><td class="n">8,88% / 3,01%</td><td>Resultado agregado igual ao único, mas concentra o déficit no Norte-Oeste.</td></tr>
+<tr><td><b>4 · Norte, Oeste e Sul</b></td><td class="n">−0,12 / −1,44 / +0,32 bi</td><td class="n">6,21% / −6,73% / 6,95%</td><td class="n">5,09% / 31,11% / 3,01%</td><td>Isola o Oeste em situação inviável.</td></tr>
+</tbody></table>
+<div class="cx"><b>Leitura do gabinete:</b> o estudo mede só água e esgoto e diz expressamente que não define planos de investimento, formas de prestação nem tarifas. O projeto, porém, inclui a drenagem urbana e preserva arranjos de prestação diferentes (CASAN, SAMAEs, privados) — e a viabilidade do cenário único depende de subsídio cruzado entre todos. A lei não diz como esse subsídio vai circular entre prestadores diferentes. É o ponto central levantado pela FACISC.</div>
+<p>A Consultoria Jurídica da Casa Civil (Parecer 192/2026, aprovado pela PGE como Parecer 462/2026) concluiu pela constitucionalidade da estrutura essencial, condicionada a: juntar o Anexo (feito), juntar estudos (feito), retirar a representação judicial pela assessoria da FECAM (feito) e ouvir a PGE (feito). Recomendou ainda audiências com todos os municípios antes da aprovação — a Casa Civil considerou atendido com as audiências de 2023 e 2024 — e quatro ajustes: art. 17 (servidores), redação do art. 18 (feito), limitar associações civis a tarefas de apoio (feito em parte) e <b>regra de transição da regulação (não incorporada)</b>.</p>
+
+<!-- ===================== 2. MARCO LEGAL ===================== -->
+<div class="sec quebra">2 · Compatibilidade com o Marco Legal <small>Lei 11.445/2007, com a redação da Lei 14.026/2020 · Decreto 11.599/2023 · Estatuto da Metrópole</small></div>
+<table class="t"><thead><tr><th style="width:24%">Exigência do marco</th><th>Como o PLC 30 atende</th><th class="c" style="width:12%">Avaliação</th></tr></thead><tbody>
+<tr><td><b>Prestação regionalizada por microrregião</b><small>art. 3º, VI, “a”; CF art. 25 § 3º</small></td><td>Lei complementar estadual, municípios limítrofes (o território de SC é contínuo), função pública de interesse comum. Modelo de 18 estados.</td><td class="c"><span class="st ok">Compatível</span></td></tr>
+<tr><td><b>Estudos técnicos e audiências</b><small>Estatuto da Metrópole, art. 3º § 2º; ADI 7.705</small></td><td>Estudo atualizado juntado. As audiências são de 2023/2024 e trataram de outro texto; o STF condiciona a microrregião única a estudos que demonstrem viabilidade e universalização.</td><td class="c"><span class="st pa">Atenção</span></td></tr>
+<tr><td><b>Titularidade compartilhada</b><small>art. 8º, II</small></td><td>Estado e municípios exercem juntos a titularidade pelo Colegiado. Integração compulsória, aceita pelo STF (ADI 1.842, 7.705, 7.899).</td><td class="c"><span class="st ok">Compatível</span></td></tr>
+<tr><td><b>Adesão facultativa</b><small>art. 8º-A</small></td><td>O art. 8º-A vale para estruturas de serviços de interesse local; na microrregião a integração decorre da lei. Tensão atenuada pela proteção aos SAMAEs (art. 7º § 6º).</td><td class="c"><span class="st pa">Atenção</span></td></tr>
+<tr><td><b>Interesse comum = instalações compartilhadas</b><small>art. 3º, XIV</small></td><td>O conceito legal fala em instalações compartilhadas entre dois ou mais municípios. A FECAM (2023) apontou que não há infraestrutura comum aos 295. O STF admitiu interesse comum também pela viabilidade econômica (subsídio cruzado).</td><td class="c"><span class="st pa">Atenção</span></td></tr>
+<tr><td><b>Governança sem predomínio absoluto</b><small>ADI 1.842; 6.911 (AL, 60% inválido)</small></td><td>40% Estado / 60% municípios, igual ao Pará (validado). Estado não decide sozinho, mas decide com os 10 maiores.</td><td class="c"><span class="st ok">Compatível</span></td></tr>
+<tr><td><b>Licitação e vedação de contrato de programa</b><small>art. 10</small></td><td>Delegação por contrato licitado ou prestação direta regionalizada. O PLC 40 admitia delegar por convênio de cooperação sem licitação; o PLC 30 retirou.</td><td class="c"><span class="st ok">Compatível</span></td></tr>
+<tr><td><b>Metas de universalização 2033</b><small>art. 11-B (99% água, 90% esgoto)</small></td><td>Refere-se às metas do PLANSAB e da legislação federal, mas não fixa prazo para planos, metas por município nem relatório de cumprimento.</td><td class="c"><span class="st pa">Atenção</span></td></tr>
+<tr><td><b>Plano regional e prevalência</b><small>art. 17 e 19</small></td><td>Plano da microrregião e planos das unidades regionais; planos municipais vigoram até decisão contrária. Sem prazo de elaboração.</td><td class="c"><span class="st pa">Atenção</span></td></tr>
+<tr><td><b>Entidade reguladora definida pelo titular</b><small>art. 8º § 5º; art. 21 a 23; normas de referência da ANA</small></td><td>As câmaras escolhem o regulador. Não há regra de transição nem menção às normas de referência da ANA. Hoje: ARIS em 214 municípios, ARESC em 24, CISAM-Sul em 18, AGIR em 14 (SINISA 2023).</td><td class="c"><span class="st no">Lacuna</span></td></tr>
+<tr><td><b>Indenização de bens reversíveis</b><small>art. 42 § 5º</small></td><td>Não trata. O PLC 40 dava ao regulador o cálculo das indenizações; o estudo estima R$ 6,8 bi de base de ativos.</td><td class="c"><span class="st no">Lacuna</span></td></tr>
+<tr><td><b>Controle social</b><small>art. 47</small></td><td>Conselho Participativo com composição do art. 47, regras de participação, acesso aos estudos e audiências.</td><td class="c"><span class="st ok">Compatível</span></td></tr>
+<tr><td><b>Equiparação a unidade regional</b><small>Lei 14.026, art. 15</small></td><td>Art. 21 equipara a MIRAE-SC a unidade regional de saneamento.</td><td class="c"><span class="st ok">Compatível</span></td></tr>
+<tr><td><b>Governança instalada para recursos federais</b><small>art. 50; Decreto 11.599/2023; Decreto 12.805/2025</small></td><td>Lei não basta: é preciso instalar o Colegiado. Regimento provisório por decreto (art. 19) permite instalar rápido. Prazo federal: 31/12/2027.</td><td class="c"><span class="st ok">Compatível</span></td></tr>
+<tr><td><b>Drenagem urbana</b><small>art. 3º, I, “d”</small></td><td>Lei federal admite regionalizar “um ou mais componentes”. Mas o estudo não modela custos de drenagem e o texto não separa macrodrenagem regional da manutenção local.</td><td class="c"><span class="st pa">Atenção</span></td></tr>
+</tbody></table>
+
+<!-- ===================== 3. OUTROS ESTADOS ===================== -->
+<div class="sec">3 · O que outros estados vêm aplicando</div>
+<p>Até 2026, 24 estados aprovaram leis de regionalização, com 79 regiões de saneamento: 61 microrregiões em 18 estados e 18 unidades regionais em 6 estados (Tabuleiro do Saneamento 2026, Instituto Água e Saneamento). Sete estados ainda não instalaram a governança: Acre, Maranhão, Mato Grosso, Minas Gerais, Rio Grande do Sul, <b>Santa Catarina</b> e Tocantins.</p>
+<table class="t"><thead><tr><th style="width:15%">Estado</th><th style="width:22%">Modelo</th><th>Como funciona</th><th style="width:26%">Lição para SC</th></tr></thead><tbody>
+<tr><td><b>Pará</b></td><td>Microrregião única (LC 171/2023)</td><td>Estado + 144 municípios; 40/60; câmaras temáticas deliberativas. Constitucional (ADI 7.899, unânime, 11/11/2026).</td><td>É o molde do PLC 30. A validação no STF dá segurança à estrutura.</td></tr>
+<tr><td><b>Sergipe</b></td><td>Microrregião única (LC 398/2023)</td><td>75 municípios. STF (ADI 7.705, 01/06/2026) exigiu estudos que provem viabilidade; aceitou regimento provisório por decreto.</td><td>A tese condiciona a validade aos estudos técnicos — atenção à qualidade do EVTE.</td></tr>
+<tr><td><b>Paraná</b></td><td>3 microrregiões (LC 237/2021)</td><td>Centro-Litoral, Centro-Leste e Oeste. A lei impede trocar o regulador em prejuízo de contratos e convênios existentes; a agência estadual atua onde não havia regulador.</td><td>Precedente citado pela ARIS para preservar as agências atuais.</td></tr>
+<tr><td><b>Ceará</b></td><td>3 microrregiões (2021)</td><td>Cinco anos de funcionamento comemorados em 2026, com governança instalada.</td><td>Mostra que dividir em poucas regiões funciona quando há prestador forte em cada uma.</td></tr>
+<tr><td><b>Bahia, Pernambuco, Paraíba, RN, Piauí</b></td><td>Microrregiões (BA 19, PB 4, PE 2, RN 2, PI 1)</td><td>Pernambuco agrupou por sistemas de adutoras; a Bahia revia as 19 para 2; o Piauí migrou para uma única.</td><td>Divisão por infraestrutura física é uma alternativa à divisão administrativa.</td></tr>
+<tr><td><b>Alagoas</b></td><td>RM de Maceió + blocos</td><td>STF (ADI 6.911) invalidou o arranjo em que o Estado tinha 60% dos votos.</td><td>Limite claro: o Estado não pode ter maioria sozinho.</td></tr>
+<tr><td><b>São Paulo</b></td><td>Unidades regionais — URAEs (Lei 17.383/2021)</td><td>Lei ordinária, adesão voluntária. Só a URAE 1 (375 municípios, Sabesp) funcionou; a Lei 18.436/2026 reorganizou em 2 URAEs, com sub-URAEs e o fundo FAUSP para modicidade tarifária.</td><td>Modelo voluntário (o que o PL 231 buscava); fundo de modicidade é ideia aproveitável.</td></tr>
+<tr><td><b>Minas Gerais</b></td><td>3 unidades regionais (lei de dez./2025)</td><td>Adesão dos municípios aberta desde abril de 2026, ainda em curso.</td><td>Adesão voluntária leva tempo; MG ainda não instalou a governança.</td></tr>
+<tr><td><b>Rio Grande do Sul</b></td><td>Unidades regionais (2021) e proposta de microrregião</td><td>URSBs na privatização da Corsan; em 2026 o Estado apresentou microrregião única para os 176 municípios não atendidos pela Corsan.</td><td>Combinação: concessão regional para um bloco e microrregião para os demais.</td></tr>
+</tbody></table>
+
+<!-- ===================== 4. PLC 40 ===================== -->
+<div class="sec quebra">4 · Comparação com o PLC 40/2023 <small>original (dez./2023) e substitutivo global (out./2024) · arquivado em 20/02/2025</small></div>
+<table class="t"><thead><tr><th style="width:18%">Tema</th><th>PLC 40/2023 (original → substitutivo)</th><th>PLC 30/2026</th></tr></thead><tbody>
+<tr><td><b>Número de microrregiões</b></td><td>1 → 3 (MIRAE 1, 2 e 3 com 125, 90 e 80 municípios; 318, 228 e 204 votos)</td><td>1, com 8 unidades regionais internas</td></tr>
+<tr><td><b>Votos</b></td><td>750; 40/60; proporcional à população; mínimo de 1 voto</td><td>Igual, com regra explícita de “quociente inteiro e maiores restos” e população do último censo</td></tr>
+<tr><td><b>Divisão por operador</b></td><td>3 câmaras temáticas (CATMOC, CATMOP, CATMUI) com homologação pelo Colegiado → suprimidas no substitutivo</td><td>3 câmaras operacionais (CAMOC, CAMOP, CAMUI) com poder originário; o Colegiado só revê por recurso com 3/5</td></tr>
+<tr><td><b>Regulador</b></td><td>Colegiado define, “admitida a existência de mais de 1 entidade reguladora”, responsável também pelo cálculo de indenizações</td><td>Câmaras definem; sem a ressalva de pluralidade e sem a atribuição de indenizações</td></tr>
+<tr><td><b>Conselho Participativo</b></td><td>5 indicados pela ALESC + 6 eleitos pelos municípios</td><td>Composição do art. 47 da LNSB (FECAM, Estado, prestadores, usuários, ABES, OSC, consumidor); ALESC sai</td></tr>
+<tr><td><b>Delegação sem licitação</b></td><td>Admitida por convênio de cooperação (criticada pela FECAM)</td><td>Retirada: só licitação ou prestação direta regionalizada</td></tr>
+<tr><td><b>Proteção aos SAMAEs</b></td><td>Só para quem funcionava há 24 meses → substitutivo tirou o prazo</td><td>Sem prazo (como o substitutivo)</td></tr>
+<tr><td><b>Contratos e processos</b></td><td>Direito adquirido; substitutivo acrescentou “processos administrativos em andamento”</td><td>Direito adquirido e lista expressa de contratos preservados (concessão, PPP, programa, gestão associada)</td></tr>
+<tr><td><b>Apoio administrativo e jurídico</b></td><td>Servidores estaduais designados pelo Governador; PGE enquanto isso</td><td>Casa Civil ou FECAM/associação/consórcio; PGE representa</td></tr>
+<tr><td><b>Secretário-Geral interino</b></td><td>Servidor estadual designado pelo Governador</td><td>Presidente da FECAM</td></tr>
+<tr><td><b>Novidades do PLC 30</b></td><td>—</td><td>PNSR, rurais, quilombolas e povos originários; compensação financeira com regras do Colegiado; unidades regionais FECAM; manifestação prévia das câmaras em 30 dias</td></tr>
+</tbody></table>
+<div class="cx"><b>Emendas ao PLC 40/2023:</b> Dep. Matheus Cadorin — (1) trocar as câmaras por operador por câmaras de regiões, gestão e infraestrutura; (2) Estado com 30% e municípios 70%. Ambas rejeitadas pelo relator na CCJ (a 1ª prejudicada pelo substitutivo). Dep. Napoleão Bernardes — subemenda aditiva ao substitutivo: adesão dos municípios por declaração formal em até 180 dias. <b>O PLC 30 incorpora, na prática, a ideia regional da emenda 1 (unidades regionais) mas mantém as câmaras por operador; não acolhe a adesão facultativa nem a mudança de pesos.</b></div>
+
+<!-- ===================== 5. PL 231 ===================== -->
+<div class="sec">5 · Comparação com o PL 231/2025 <small>Napoleão Bernardes, Matheus Cadorin e Rodrigo Minotto · na CCJ, fim de diligência em 03/10/2025</small></div>
+<p>Os dois projetos partem do mesmo diagnóstico — SC tem cobertura de esgoto em torno de 29% a 34% e precisa acelerar investimentos para cumprir 2033 — mas propõem caminhos diferentes. O PLC 30 organiza <b>quem decide</b> (governança obrigatória); o PL 231 organiza <b>como contratar</b> (programa voluntário, consórcios e licitação competitiva).</p>
+<table class="t"><thead><tr><th style="width:18%">Tema</th><th>PL 231/2025</th><th>PLC 30/2026</th></tr></thead><tbody>
+<tr><td><b>Instrumento</b></td><td>Lei ordinária; programa estadual de fomento</td><td>Lei complementar; autarquia intergovernamental</td></tr>
+<tr><td><b>Adesão</b></td><td>Voluntária, por consórcio ou convênio; prazo de 60 + 30 dias; irrevogável no texto original</td><td>Obrigatória por força da lei; SAMAEs mantidos salvo pedido</td></tr>
+<tr><td><b>Recorte</b></td><td>Sub-bacias hidrográficas ou raio de 100 km; 40 mil habitantes ou mais</td><td>Microrregião única com 8 regiões FECAM e 3 câmaras por operador</td></tr>
+<tr><td><b>Prestador</b></td><td>Seleção competitiva (licitação de concessão) com estudos contratados pelo Estado e ressarcidos pelo vencedor</td><td>Neutro: prestação direta, CASAN, autarquia ou concessão, conforme as câmaras</td></tr>
+<tr><td><b>CASAN</b></td><td>Rescisão amigável antecipada como requisito; indenização de 5%, 10% ou 15% da outorga</td><td>Contratos preservados; CASAN em câmara própria (CAMOC)</td></tr>
+<tr><td><b>Recursos estaduais</b></td><td>Alocação condicionada às diretrizes do marco e à adesão</td><td>Não trata de recursos estaduais (só propostas para PPA/LDO/LOA)</td></tr>
+<tr><td><b>Regulação e governança</b></td><td>Não trata</td><td>Colegiado, Comitê, Conselho, Secretário-Geral; câmaras escolhem o regulador</td></tr>
+</tbody></table>
+<div class="cx"><b>O que as respostas à diligência ensinaram (2025):</b> o BRDE apoiou a iniciativa; o TCE/SC admitiu que cabe ao Estado definir critérios de acesso ao seu programa, com ressalva sobre a prestação sem contrato após rescisão; o Ministério das Cidades condicionou apoio a um substitutivo alinhado ao marco (indenização por procedimento regulatório, prazos realistas, retirada voluntária); a Assemae sugeriu equiparar os consórcios a unidades regionais e permitir a saída do programa; FECAM, MPSC, ARESC, CASAN, PGE, SEMAE, ONDAS e SINTAEMA apontaram principalmente a rescisão obrigatória com a CASAN e o recorte de 40 mil habitantes. <b>Esses aprendizados mostram o caminho para levar as ideias do PL 231 ao PLC 30 por emenda</b> (seção 8): concorrência, estudos de modelagem, prazos e metas, sem rescisão compulsória.</div>
+
+<!-- ===================== 6. CHECKLIST ===================== -->
+<div class="sec quebra">6 · Checklist por dispositivo <small>coluna 2: compatibilidade com o marco · colunas 3 e 4: previsão equivalente</small></div>
+<div class="lg"><b>Legenda</b><span><span class="st ok">Compatível</span>atende ao marco</span><span><span class="st pa">Atenção</span>atende, com ressalva</span><span><span class="st no">Lacuna</span>ausente ou a ajustar</span><span><span class="eq s">Sim</span>previsão equivalente</span><span><span class="eq p">Parcial</span>previsão diferente</span><span><span class="eq n">Não</span>sem previsão</span></div>
+<table class="t" id="chk"><thead><tr><th class="num">#</th><th>Disposição do PLC 30/2026</th><th class="c" style="width:14%">Marco legal</th><th class="c" style="width:10%">PLC 40/2023</th><th class="c" style="width:10%">PL 231/2025</th></tr></thead><tbody></tbody></table>
+
+<!-- ===================== 7. EMENDAS E MANIFESTAÇÕES ===================== -->
+<div class="sec">7 · Emendas e manifestações</div>
+<h3>Emendas de parlamentares ao PLC 30/2026</h3>
+<p><span class="eq n">Não consta</span>&nbsp; Consulta ao e-Legis em 05/12/2026: “Processo não possui emendas”. O projeto está na CCJ, aguardando apreciação, sem relator registrado na tramitação. Conferir novamente após a designação do relator e antes da reunião da CCJ.</p>
+<h3>Manifestações de entidades sobre o PLC 30/2026</h3>
+<table class="t"><thead><tr><th style="width:17%">Entidade</th><th>Posição e pedidos</th></tr></thead><tbody>
+<tr><td><b>FACISC</b><small>Ofício 418/2026, 03/12/2026, ao Presidente da ALESC</small></td><td>Reconhece os ganhos da regionalização, mas pede que o projeto demonstre como a estrutura gera investimento e universalização. Preocupações: muitas etapas decisórias (atrasos); financiamento das áreas deficitárias com prestadores diferentes; ausência do CONESAN; limite da drenagem urbana (rever arts. 3º e 23); atualizar o argumento dos recursos federais (Decreto 12.805/2025). <b>Pede conversão em diligência</b>: (1) parecer do CONESAN; (2) mecanismo de subsídio cruzado e financiamento; (3) audiência pública sobre a versão protocolada com os 295 municípios. Propõe prazo para os planos regionais, metas mensuráveis e divulgação periódica por território.</td></tr>
+<tr><td><b>ARIS</b> — Agência Reguladora Intermunicipal de Saneamento<small>ofício e minuta de emenda dirigidos ao Dep. Napoleão Bernardes</small></td><td>Apoia a regionalização, sobretudo para os pequenos municípios com contratos precários da CASAN. Pede que as câmaras <b>não escolham nem substituam reguladores</b>, mas coordenem a uniformização entre as agências já designadas (ARIS em 152 municípios da CASAN, ARESC em 28, AGIR em 10, CISAM-Sul em 3), seguindo as normas da ANA. Lembra a assimetria de voto nas câmaras (Estado precisa de 16,67% do bloco municipal; posição contrária precisa de 83,33%), o precedente do Paraná e processos no TCE/SC e no STF (Rcl 97.757) sobre bens reversíveis. Minuta: nova redação do art. 10 § 1º I, §§ 3º e 4º novos e ajuste de remissões nos arts. 7º VII e 10 § 2º. Alternativa: voto só dos municípios na escolha do regulador.</td></tr>
+<tr><td><b>CASAN</b><small>Ofício CT/D-1829, 24/11/2026, na fase do anteprojeto</small></td><td>Concordância integral com o texto, citando as ADIs 1.842, 7.705 e 7.899, a distribuição de votos e as salvaguardas (resumo do Parecer 192/2026; o ofício não está nos autos da ALESC).</td></tr>
+</tbody></table>
+<h3>Manifestações anteriores (PLC 40/2023), que ajudam a prever o debate</h3>
+<table class="t"><thead><tr><th style="width:17%">Entidade</th><th>Posição</th></tr></thead><tbody>
+<tr><td><b>FECAM</b> · dez./2023</td><td>Debate acelerado; microrregião única “insustentável”, sem infraestrutura compartilhada; estudo pouco detalhado sobre subsídio cruzado; votos pulverizados; delegação sem licitação ilegal.</td></tr>
+<tr><td><b>ONDAS</b> · dez./2023 e mai./2025</td><td>Defende a regionalização com equilíbrio de votos e urgência para dar segurança jurídica a todos os operadores; crítica ao PL 231.</td></tr>
+<tr><td><b>UBAM</b> · out./2024</td><td>Microrregiões deveriam seguir bacias hidrográficas; pede passagem pela Comissão de Assuntos Municipais.</td></tr>
+<tr><td><b>AMUNESC</b> + 9 prefeitos · dez./2024</td><td>Pede retirada de pauta e troca por unidades regionais com adesão facultativa; ouvir os prefeitos eleitos.</td></tr>
+<tr><td><b>UVESC</b> · moção, dez./2024</td><td>Pede Plano Estadual de Saneamento, escuta das câmaras municipais, mecanismos de adesão e Comissão de Assuntos Municipais.</td></tr>
+</tbody></table>
+<div class="cx"><b>Para acompanhar:</b> o PLC 30 foi distribuído a CCJ, CFT e CTASP. No PLC 40, a Comissão de Meio Ambiente foi incluída a pedido (RCC 229/2024) e entidades pediram a Comissão de Assuntos Municipais — pedidos semelhantes devem voltar.</div>
+
+<!-- ===================== 8. SUGESTÕES ===================== -->
+<div class="sec quebra">8 · Caminhos de emenda para o gabinete</div>
+<p>Sugestões que aproveitam o objetivo do PL 231/2025 (concorrência, prazos, investimento) e as contribuições recebidas, dentro do modelo já validado pelo STF:</p>
+<table class="t"><thead><tr><th class="num">#</th><th style="width:24%">Emenda</th><th>O que faz</th><th style="width:20%">Base</th></tr></thead><tbody>
+<tr><td class="num">1</td><td><b>Preservar os reguladores atuais</b></td><td>Adotar a minuta da ARIS: câmaras coordenam e uniformizam a regulação, sem trocar coletivamente as agências escolhidas pelos municípios; observância das normas de referência da ANA. Alternativa: escolha do regulador só com voto dos municípios.</td><td>ARIS; LC 237/2021 (PR); art. 8º § 5º e 23 LNSB</td></tr>
+<tr><td class="num">2</td><td><b>Regra de transição da regulação</b></td><td>Manter as entidades reguladoras atuais até deliberação expressa da unidade competente.</td><td>Parecer 192/2026, item 8 “d”; leis do PA e SE</td></tr>
+<tr><td class="num">3</td><td><b>Prazos e metas</b></td><td>Planos regionais em até 24 meses da instalação; metas anuais de água e esgoto por município até 2033; relatório público anual por unidade regional.</td><td>FACISC; art. 11-B e 19 LNSB</td></tr>
+<tr><td class="num">4</td><td><b>Impedimento por conflito de interesse</b></td><td>Nas matérias em que a CASAN seja parte (regulador, intervenção, extinção, indenização), o voto do Estado não conta na CAMOC, ou exige maioria também do bloco municipal.</td><td>Assimetria apontada pela ARIS</td></tr>
+<tr><td class="num">5</td><td><b>Votos transparentes</b></td><td>Publicar a tabela de votos por município como anexo e fixar na lei a ponderação municipal nas unidades de gestão (hoje deixada ao regimento provisório, editado por decreto).</td><td>Art. 6º e 8º § 4º</td></tr>
+<tr><td class="num">6</td><td><b>Seleção competitiva com apoio do Estado</b></td><td>Estado apoia estudos de modelagem e licitação de concessões regionalizadas aprovadas pelas câmaras, com ressarcimento pelo vencedor — a ideia central do PL 231, agora sem rescisão compulsória.</td><td>PL 231/2025, arts. 5º–8º; art. 10 LNSB</td></tr>
+<tr><td class="num">7</td><td><b>Indenizações pelo regulador</b></td><td>Cálculo de indenização de bens reversíveis por procedimento regulatório prévio (art. 42 § 5º), como previa o PLC 40.</td><td>MCid (diligência do PL 231); PLC 40</td></tr>
+<tr><td class="num">8</td><td><b>Fundo de universalização</b></td><td>Instrumento explícito de subsídio cruzado entre prestadores, com regras de entrada e saída de recursos e prestação de contas.</td><td>Estudo (cenário único depende do subsídio); FAUSP (SP)</td></tr>
+<tr><td class="num">9</td><td><b>Drenagem delimitada</b></td><td>Interesse comum só para macrodrenagem e bacias compartilhadas; manutenção de redes locais segue com o município; transição das atribuições.</td><td>FACISC; estudo (seção 6)</td></tr>
+<tr><td class="num">10</td><td><b>Articulação com o CONESAN</b></td><td>Manifestação do Conselho Estadual de Saneamento sobre os planos e compartilhamento de resultados.</td><td>FACISC; Lei estadual 13.517/2005</td></tr>
+</tbody></table>
+
+<!-- ===================== 9. MAPA ===================== -->
+<div class="sec quebra">9 · Mapa do saneamento em Santa Catarina <small>SINISA 2023 · PLC 30/2026 · FECAM</small></div>
+<p>Escolha o recorte. Passe o mouse para ver cada município; toque para ver a ficha; toque numa linha da legenda para destacar o grupo.</p>
+<div id="mapa"><div class="mapa"><div class="mnota">Carregando o mapa…</div></div></div>
+
+<div class="avia"><b>Fontes:</b> processos do e-Legis da ALESC (PLC 30/2026, PLC 40/2023 e PL 231/2025, emitidos em 05/12/2026); Ofício FACISC 418/2026; ofício e minuta da ARIS; SINISA 2023 (Ministério das Cidades), bases municipais de Água, Esgoto e Gestão Municipal; Instituto Água e Saneamento, Tabuleiro do Saneamento 2026; Decreto federal 12.805/2025; legislação de SP (Lei 17.383/2021 e 18.436/2026). As decisões do STF citadas (ADIs 7.705, 7.899 e 7.856) estão transcritas nos pareceres da Casa Civil e da PGE juntados ao PLC 30. <b>Votos simulados:</b> a regra do art. 6º aplicada à população do SINISA 2023 (estimativa IBGE); a lei manda usar o último censo, então os números podem variar em uma ou duas unidades. Papanduva não respondeu ao SINISA 2023 e teve a população estimada pelo eleitorado. Receitas e investimentos em R$/ano, informados pelos prestadores. Documento de análise do gabinete, elaborado com apoio de inteligência artificial e conferido nos documentos oficiais.</div>
+<div class="pagfoot"><span>+LEGIS · Relatório do saneamento · PLC 30/2026</span><span>05/12/2026</span></div>
+</div>
+
+<script>
+const e = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const nf = (n, d = 0) => (n ?? 0).toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const mi = (v) => v >= 1e9 ? nf(v / 1e9, 2) + " bi" : v >= 1e6 ? nf(v / 1e6, 1) + " mi" : v >= 1e3 ? nf(v / 1e3, 0) + " mil" : nf(v);
+if (typeof LOGO_ML !== "undefined") document.getElementById("wm").innerHTML = LOGO_ML;
+document.getElementById("bLink").onclick = async (ev) => { try { await navigator.clipboard.writeText(location.href.split("#")[0]); ev.target.textContent = "Link copiado ✓"; } catch (x) { prompt("Copie o link:", location.href); } };
+
+// ── checklist (seção 6) ── [dispositivo, detalhe, marco: ok|pa|no, nota do marco, PLC40: s|p|n, PL231: s|p|n]
+const CHK = [
+  ["Art. 1º · objeto e princípios", "autonomia municipal, cooperação, sustentabilidade", "ok", "", "s", "p"],
+  ["Art. 1º §§ 2º–3º · municípios de estados vizinhos", "convênio subscrito pelos municípios e pelo outro Estado", "ok", "", "s", "n"],
+  ["Art. 2º · microrregião única com os 295 municípios", "integração por força da lei", "pa", "exige estudos que provem viabilidade (ADI 7.705)", "p", "n"],
+  ["Art. 2º § 1º · autarquia intergovernamental de regime especial", "", "ok", "ADI 1.842", "s", "n"],
+  ["Art. 2º §§ 3º–4º · sem estrutura própria; associação ou consórcio pode gerir recursos", "", "pa", "associação civil gerindo recurso público", "p", "n"],
+  ["Art. 3º · funções comuns: água, esgoto e drenagem", "", "pa", "drenagem sem modelagem nem limite", "s", "p"],
+  ["Art. 3º par. único · baixa renda, PLANSAB/PNSR, rurais, quilombolas, tarifa uniforme", "", "ok", "art. 2º e 11-B", "p", "p"],
+  ["Art. 4º · finalidades e plano microrregional", "", "ok", "art. 17", "s", "p"],
+  ["Art. 5º · Colegiado, Comitê Técnico, Conselho, Secretário-Geral", "", "ok", "", "s", "n"],
+  ["Art. 5º III · composição do Conselho Participativo", "FECAM, Estado, prestadores, usuários, ABES, OSC, consumidor", "ok", "art. 47", "p", "n"],
+  ["Art. 6º · 750 votos, 40% Estado, 60% municípios por população", "1 voto garantido; maiores restos", "ok", "ADI 7.899; Estado + 10 maiores = maioria", "s", "n"],
+  ["Art. 6º § 2º · maioria absoluta; 3/5 para isolada, delegação e intervenção", "", "ok", "", "s", "n"],
+  ["Art. 6º § 4º · Estado preside o Colegiado", "", "ok", "", "s", "n"],
+  ["Art. 7º I–IX · competências do Colegiado", "normas, gestão, recursos, regimento, Secretário-Geral", "ok", "", "s", "n"],
+  ["Art. 7º V · compensação a municípios com ônus", "", "ok", "", "p", "n"],
+  ["Art. 7º §§ 1º–3º · formalização; licitação; caducidade em 24 meses", "", "ok", "art. 10", "p", "p"],
+  ["Art. 7º § 4º · veda projetos contra modicidade ou universalização", "", "pa", "critério aberto; quem afere?", "s", "n"],
+  ["Art. 7º § 5º · preserva contratos e direito adquirido", "concessão, PPP, programa, gestão associada", "ok", "", "s", "n"],
+  ["Art. 7º § 6º · SAMAEs e intermunicipais só mudam a pedido", "podem fazer concessão ou PPP", "ok", "reforça o art. 8º-A", "s", "s"],
+  ["Art. 7º § 7º · contrato de interdependência", "", "ok", "art. 12", "s", "n"],
+  ["Art. 8º · unidades de gestão; recurso; 40% Estado em cada unidade", "ponderação municipal pelo regimento", "pa", "regimento provisório é decreto", "p", "n"],
+  ["Art. 9º e Anexo · 8 unidades regionais (macrorregiões FECAM)", "planos, metas e compensação regionais", "ok", "art. 17 (planos regionais)", "n", "p"],
+  ["Art. 9º §§ 2º–4º · manifestação prévia das câmaras em 30 dias", "silêncio = concordância", "pa", "prazo curto", "n", "n"],
+  ["Art. 10 · câmaras CAMOC, CAMOP e CAMUI", "divisão por operador", "pa", "Estado controla a CASAN e vota na CAMOC", "s", "n"],
+  ["Art. 10 § 1º I · câmaras escolhem o regulador", "", "no", "sem transição nem normas da ANA", "p", "n"],
+  ["Art. 10 § 1º II–V · rural, isolada, delegação, intervenção", "", "ok", "", "s", "p"],
+  ["Art. 10 § 2º · recurso com 3/5 para reformar", "", "ok", "", "p", "n"],
+  ["Art. 11 · Comitê Técnico", "", "ok", "", "s", "n"],
+  ["Arts. 12–14 · Conselho, participação, audiências públicas", "", "ok", "art. 47", "s", "p"],
+  ["Art. 15 · Secretário-Geral; interino: presidente da FECAM", "", "ok", "", "p", "n"],
+  ["Art. 16 · convênio com microrregiões vizinhas", "", "ok", "", "s", "n"],
+  ["Art. 17 · lotação de servidores", "", "pa", "SEA sugeriu vedar empregados de estatais na regulação", "s", "n"],
+  ["Art. 18 · apoio da Casa Civil ou FECAM; PGE representa", "", "ok", "ajustado pela PGE (art. 132 CF)", "p", "n"],
+  ["Art. 19 · regimento provisório por decreto", "", "ok", "ADI 7.705", "s", "n"],
+  ["Art. 20 · planos municipais vigoram até decisão contrária", "", "ok", "ADI 7.705", "s", "p"],
+  ["Art. 21 · equiparação a unidade regional", "", "ok", "Lei 14.026, art. 15", "s", "n"],
+  ["Art. 22 · acumulação provisória de funções", "", "ok", "", "s", "n"],
+  ["Art. 23 · saneamento sai das 11 regiões metropolitanas", "", "ok", "ADI 7.705", "s", "n"],
+  ["Art. 24 · vigência imediata", "", "ok", "", "s", "s"],
+  ["Ausente · regulação de transição", "", "no", "Parecer 192/2026, item 8 “d”", "p", "n"],
+  ["Ausente · prazo dos planos e metas por município", "", "no", "art. 11-B", "n", "p"],
+  ["Ausente · fundo ou regra de subsídio cruzado", "", "no", "viabilidade do estudo depende disso", "p", "p"],
+  ["Ausente · indenização de bens reversíveis", "", "no", "art. 42 § 5º", "p", "p"],
+  ["Ausente · articulação com o CONESAN", "", "no", "Lei estadual 13.517/2005", "n", "n"],
+];
+const ST = { ok: "Compatível", pa: "Atenção", no: "Lacuna" }, EQ = { s: "Sim", p: "Parcial", n: "Não" };
+document.querySelector("#chk tbody").innerHTML = CHK.map(([d, det, m, nt, a, b], i) => `<tr><td class="num">${i + 1}</td><td><b>${e(d)}</b>${det ? `<small>${e(det)}</small>` : ""}</td><td class="c"><span class="st ${m}">${ST[m]}</span>${nt ? `<small>${e(nt)}</small>` : ""}</td><td class="c"><span class="eq ${a}">${EQ[a]}</span></td><td class="c"><span class="eq ${b}">${EQ[b]}</span></td></tr>`).join("");
+
+// ── mapa ──
+let SCB = null, SAN = null, MPATH = null, MODO = "op", MSEL = null, GRP = null;
+const CINZA = "#E4E7E9";
+const OPS = { casan: ["CASAN", "#3B7DD8"], autarquia: ["Autarquia municipal (SAMAE e similares)", "#3FB25D"], direta: ["Prefeitura (administração direta)", "#A8DFB3"], empmun: ["Companhia municipal (Joinville)", "#14692B"], privada: ["Empresa privada (concessão)", "#B49CF0"], misto: ["Mais de um prestador", "#F2C230"], assoc: ["Associação comunitária", "#9EA5AB"], sd: ["Sem dado no SINISA 2023", CINZA] };
+const CAMS = { CAMOC: ["CAMOC · operados pela CASAN", "#3B7DD8"], CAMUI: ["CAMUI · prestação municipal ou intermunicipal", "#3FB25D"], CAMOP: ["CAMOP · operados por privado", "#B49CF0"], null: ["Sem dado", CINZA] };
+const UGC = ["#3B7DD8", "#F2C230", "#3FB25D", "#B49CF0", "#E8705A", "#7FD38F", "#8FB7EE", "#C9A27E"];
+const REGC = { "ARIS": "#3B7DD8", "ARESC": "#F2C230", "CISAM-Sul": "#3FB25D", "AGIR": "#B49CF0", "CISAM-REG": "#7FD38F", "Outras": "#9EA5AB", "Sem regulador informado": CINZA };
+const regN = (r) => !r ? "Sem regulador informado" : /ARIS/i.test(r) ? "ARIS" : /ARESC|Agência de Regulação de Serviços Públicos/i.test(r) ? "ARESC" : /CISAM.?SUL/i.test(r) ? "CISAM-Sul" : /AGIR/i.test(r) ? "AGIR" : /CISAM-REG/i.test(r) ? "CISAM-REG" : "Outras";
+const fx = (lim, cores, rot) => (v) => { if (v == null) return [rot.length, CINZA]; const i = lim.findIndex((x) => v < x); const k = i < 0 ? lim.length : i; return [k, cores[k]]; };
+const ESG = { lim: [1, 25, 50, 75], cores: ["#E8EEF6", "#B9D0EE", "#7FA9E0", "#3B7DD8", "#1F4E99"], rot: ["sem rede coletora", "até 25%", "25% a 50%", "50% a 75%", "75% ou mais"] };
+const VOT = { lim: [2, 4, 7], cores: ["#DDF3E1", "#8FD49D", "#3FB25D", "#14692B"], rot: ["1 voto", "2 a 3 votos", "4 a 6 votos", "7 votos ou mais"] };
+const INV = { lim: [1, 50, 150, 300], cores: ["#EEF0F1", "#DDF3E1", "#8FD49D", "#3FB25D", "#14692B"], rot: ["sem investimento informado", "até R$ 50/hab.", "R$ 50 a 150/hab.", "R$ 150 a 300/hab.", "R$ 300/hab. ou mais"] };
+const MODOS = [["op", "Quem opera a água"], ["cam", "Câmara do PLC 30"], ["ug", "Unidade regional"], ["assoc", "Associação (FECAM)"], ["reg", "Regulador"], ["esg", "Esgoto: atendimento"], ["inv", "Investimento por habitante"], ["vot", "Votos no Colegiado"]];
+function grupo(o) {
+  if (MODO === "op") return [o.op, ...OPS[o.op].slice(1), OPS[o.op][0]];
+  if (MODO === "cam") { const c = CAMS[o.cam]; return [String(o.cam), c[1], c[0]]; }
+  if (MODO === "ug") { const L = UGS(); const i = L.indexOf(o.ug); return [o.ug, UGC[i], o.ug ? o.ug[0] + o.ug.slice(1).toLowerCase() : "—"]; }
+  if (MODO === "assoc") { const L = ASSOCS(); const i = L.indexOf(o.assoc); return [o.assoc, ASCOR(i), o.assoc]; }
+  if (MODO === "reg") { const r = regN(o.reg); return [r, REGC[r], r]; }
+  if (MODO === "esg") { const v = o.atE == null ? 0 : o.atE; const [k, c] = fx(ESG.lim, ESG.cores, ESG.rot)(v); return ["e" + k, c, ESG.rot[k], k]; }
+  if (MODO === "inv") { const v = o.pop ? ((o.invA || 0) + (o.invE || 0)) / o.pop : null; const [k, c] = fx(INV.lim, INV.cores, INV.rot)(v); return ["i" + k, c, INV.rot[k] || "sem dado", k]; }
+  if (MODO === "vot") { const [k, c] = fx(VOT.lim, VOT.cores, VOT.rot)(o.votos); return ["v" + k, c, VOT.rot[k], k]; }
+}
+const UGS = () => ["SUL", "LITORAL", "VALE DO ITAJAÍ", "NORTE", "SERRA E PLANALTO", "MEIO OESTE", "OESTE", "EXTREMO OESTE"];
+const ASSOCS = () => [...new Set(SAN.mun.map((o) => o.assoc))].sort();
+const ASCOR = (i) => { const h = ["#3B7DD8", "#3FB25D", "#F2C230", "#B49CF0", "#E8705A", "#2FA6A0", "#C9A27E"][i % 7], t = Math.floor(i / 7); return t === 0 ? h : t === 1 ? mix(h, .45) : mix(h, .72); };
+const mix = (h, k) => { const n = parseInt(h.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255, f = (c) => Math.round(c + (255 - c) * k).toString(16).padStart(2, "0"); return "#" + f(r) + f(g) + f(b); };
+function caminhos() {
+  if (MPATH || !SCB) return MPATH;
+  const pts = []; const anda = (x, f) => Array.isArray(x[0]) ? x.forEach((y) => anda(y, f)) : f(x);
+  SCB.contorno.forEach((c) => anda(c, (p) => pts.push(p)));
+  const lo0 = Math.min(...pts.map((p) => p[0])), lo1 = Math.max(...pts.map((p) => p[0])), la0 = Math.min(...pts.map((p) => p[1])), la1 = Math.max(...pts.map((p) => p[1]));
+  const kx = Math.cos(((la0 + la1) / 2) * Math.PI / 180), W = 600, esc = W / ((lo1 - lo0) * kx), H = Math.round((la1 - la0) * esc);
+  const pj = (p) => [((p[0] - lo0) * kx * esc).toFixed(1), ((la1 - p[1]) * esc).toFixed(1)];
+  const anel = (r) => "M" + r.map((p) => pj(p).join(",")).join("L") + "Z";
+  const poli = (c) => Array.isArray(c[0][0]) ? c.map(poli).join("") : anel(c);
+  MPATH = { W, H, pj, d: SCB.contorno.map(poli) };
+  return MPATH;
+}
+const MUN = {}; const munDe = (n) => MUN[n];
+function desenhar() {
+  const P = caminhos(); if (!P || !SAN) return;
+  const G = {}; SAN.mun.forEach((o) => { const [k, c, t, ord] = grupo(o); const g = G[k] = G[k] || { k, c, t, ord: ord ?? 0, n: 0, pop: 0, vot: 0, rec: 0, inv: 0 }; g.n++; g.pop += o.pop || 0; g.vot += o.votos || 0; g.rec += (o.recA || 0) + (o.recE || 0); g.inv += (o.invA || 0) + (o.invE || 0); });
+  const ordem = ["esg", "inv", "vot"].includes(MODO) ? Object.values(G).sort((a, b) => b.ord - a.ord) : Object.values(G).sort((a, b) => (a.c === CINZA) - (b.c === CINZA) || b.pop - a.pop);
+  const tot = SAN.mun.reduce((s, o) => s + (o.pop || 0), 0);
+  const floripa = SCB.mun.find((m) => m.n === "Florianópolis"), [fx2, fy2] = P.pj([floripa.lon, floripa.lat]);
+  const sel = MSEL ? munDe(MSEL) : null;
+  const ficha = sel ? `<div class="msel"><div class="mselh"><b>${e(sel.n)}</b><span>${e(sel.assoc)} · ${e(sel.ug ? sel.ug[0] + sel.ug.slice(1).toLowerCase() : "")}</span><button class="mx" data-mx="1" title="Fechar">✕</button></div>
+    <div class="mfi"><span>População</span><b>${nf(sel.pop)}${sel.popEst ? " (estimada)" : ""}</b>
+    <span>Água</span><b>${e(sel.prest || "sem dado")}${sel.atA != null ? ` · ${nf(sel.atA, 1)}% atendidos` : ""}</b>
+    <span>Esgoto</span><b>${sel.prestE ? e(sel.prestE) : "sem rede informada"}${sel.atE != null ? ` · ${nf(sel.atE, 1)}% com rede` : ""}</b>
+    <span>Contrato</span><b>${e(sel.inst || "—")}${sel.fim ? ` · até ${e(sel.fim)}` : ""}</b>
+    <span>Regulador</span><b>${e(regN(sel.reg))}</b>
+    <span>Consórcio</span><b>${e(sel.cons || "—")}</b>
+    <span>Receita (ano)</span><b>R$ ${mi((sel.recA || 0) + (sel.recE || 0))}</b>
+    <span>Investimento (ano)</span><b>R$ ${mi((sel.invA || 0) + (sel.invE || 0))}</b>
+    <span>Câmara · votos</span><b>${e(sel.cam || "—")} · ${nf(sel.votos)} de 750</b></div></div>` : "";
+  document.getElementById("mapa").innerHTML = `<div class="mapa"><div class="mcol">
+    <svg class="msvg" viewBox="-4 -4 ${P.W + 8} ${P.H + 8}" role="img" aria-label="Mapa de Santa Catarina: saneamento por município">
+      ${SCB.mun.map((m, i) => { const o = munDe(m.n); const [k, c] = o ? grupo(o) : ["", CINZA]; return `<path d="${P.d[i]}" data-m="${e(m.n)}" fill="${c}" class="${MSEL === m.n ? "sel" : ""}${GRP && GRP !== k ? " ap" : ""}"/>`; }).join("")}
+      <circle cx="${fx2}" cy="${fy2}" r="5" class="msede"/><text x="${+fx2 - 9}" y="${+fy2 + 4}" class="mrot" text-anchor="end">ALESC</text>
+    </svg></div><div class="mlado">
+    <div class="mfil"><div class="mseg so-tela">${MODOS.map(([k, t]) => `<button data-mm="${k}" class="${MODO === k ? "on" : ""}">${t}</button>`).join("")}</div></div>
+    <div class="mtot"><b>295</b> municípios · <b>${nf(tot / 1e6, 2)} mi</b> habitantes</div>
+    <div class="mleg"><div class="h" style="display:grid;grid-template-columns:18px minmax(0,1fr) 40px 52px 44px;gap:7px;padding:0 4px"><i></i><span>${e(MODOS.find((m) => m[0] === MODO)[1])}</span><b>mun.</b><b>pop.</b><b>votos</b></div>
+      ${ordem.map((g) => `<button data-g="${e(g.k)}" class="${GRP === g.k ? "on" : ""}" title="receita R$ ${mi(g.rec)}/ano · investimento R$ ${mi(g.inv)}/ano"><i style="background:${g.c}"></i><span>${e(g.t)}</span><b>${nf(g.n)}</b><b>${nf(100 * g.pop / tot, 1)}%</b><b>${nf(g.vot)}</b></button>`).join("")}</div>
+    ${GRP ? (() => { const g = G[GRP]; return g ? `<div class="mnota" style="color:#3F454B"><b>${e(g.t)}</b>: receita de R$ ${mi(g.rec)} e investimento de R$ ${mi(g.inv)} por ano (SINISA 2023).</div>` : ""; })() : ""}
+    <div class="mtip" id="mtip" hidden></div>
+    ${ficha}
+    <div class="mnota">Votos: simulação do art. 6º (450 votos municipais + 300 do Estado). Câmara: CASAN na água ou no esgoto → CAMOC; só privado → CAMOP; o resto → CAMUI. Fonte: SINISA 2023, PLC 30/2026 e FECAM.</div>
+  </div></div>`;
+}
+document.addEventListener("mouseover", (ev) => { const p = ev.target.closest?.(".msvg path"), tip = document.getElementById("mtip"); if (!tip) return;
+  if (!p) { tip.hidden = true; return; } const o = munDe(p.dataset.m); if (!o) return;
+  tip.innerHTML = `<b>${e(o.n)}</b>${e(o.sig || o.prest || "sem dado")} na água${o.prestE && o.sigE !== o.sig ? ` · ${e(o.sigE || o.prestE)} no esgoto` : ""}<br>${nf(o.pop)} hab. · ${nf(o.votos)} voto${o.votos > 1 ? "s" : ""} · ${e(o.cam || "")}<br>esgoto: ${o.atE != null ? nf(o.atE, 1) + "% com rede" : "sem rede informada"}<small>toque para ver a ficha</small>`;
+  const r = p.closest(".mapa").getBoundingClientRect(); tip.style.left = (ev.clientX - r.left + 14) + "px"; tip.style.top = (ev.clientY - r.top + 14) + "px"; tip.hidden = false; });
+document.addEventListener("click", (ev) => { const t = ev.target;
+  const b = t.closest("[data-mm]"); if (b) { MODO = b.dataset.mm; GRP = null; desenhar(); return; }
+  const g = t.closest("[data-g]"); if (g) { GRP = GRP === g.dataset.g ? null : g.dataset.g; desenhar(); return; }
+  if (t.closest("[data-mx]")) { MSEL = null; desenhar(); return; }
+  const mp = t.closest(".msvg path"); if (mp) { MSEL = MSEL === mp.dataset.m ? null : mp.dataset.m; desenhar(); } });
+document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && (MSEL || GRP)) { MSEL = null; GRP = null; desenhar(); } });
+(async () => {
+  const h = "?h=" + Math.floor(Date.now() / 36e5), js = (u) => fetch(u + h).then((r) => r.json());
+  try { [SCB, SAN] = await Promise.all([js("../dados/painel/sc-base.json"), js("../dados/painel/sc-saneamento.json")]); }
+  catch (x) { document.getElementById("mapa").innerHTML = `<div class="mapa"><div class="mnota">Não foi possível carregar o mapa.</div></div>`; return; }
+  SAN.mun.forEach((o) => { MUN[o.n] = o; });
+  const P = new URLSearchParams(location.search); if (MODOS.some((m) => m[0] === P.get("mapa"))) MODO = P.get("mapa");
+  desenhar();
+})();
+</script>
+</body></html>
