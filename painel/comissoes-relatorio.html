@@ -92,21 +92,21 @@ html{background:#E9ECEE}body{font-family:Inter,system-ui,sans-serif;color:#111;m
 .gb.sup{background:#A3A9AE}.gb.sup:hover{background:#979DA2}.it.ab>.gb.sup{background:#6C7278}
 /* mapa de SC ao lado dos destaques (aba Eventos) */
 .mapdst{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start;margin-top:4px}.mapdst>*{min-width:0}.mapdst .sec{margin-top:26px}
-.mapa{position:relative;border:1px solid #DCDFE2;border-radius:12px;background:#F7F8F9;padding:14px 16px 12px;margin-top:26px;break-inside:avoid}
-.mtot{font-size:12.5px;color:#3F454B}.mfil{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 6px}
+.mapa{position:relative;border:1px solid #DCDFE2;border-radius:12px;background:#FCFDFD;padding:18px 20px;margin-top:18px;break-inside:avoid;display:grid;grid-template-columns:1.35fr 1fr;gap:26px;align-items:start}.mapa>*{min-width:0}.mlado{border-left:1px solid #E3E6E8;padding-left:22px}
+.mtot{font-size:14px;color:#3F454B;margin:2px 0 10px}.mtot b{font-size:18px;color:#111}.mfil{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px}
 .mseg{display:inline-flex;background:#EEF0F1;border-radius:999px;padding:3px;gap:2px}.mseg button{font:600 12px Inter,system-ui,sans-serif;border:0;background:none;border-radius:999px;padding:6px 11px;cursor:pointer;color:#3F454B}.mseg button.on{background:#fff;color:#111;box-shadow:inset 0 0 0 1.5px #2F6FDB}
 .mpl{font:600 12px Inter,system-ui,sans-serif;border:1px solid #DCDFE2;background:#fff;border-radius:999px;padding:7px 12px;cursor:pointer;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mdd{max-height:320px;overflow:auto;min-width:260px}.mdd button{flex-direction:row!important;justify-content:space-between;font-size:13px!important;padding:8px 12px!important}
-.msvg{width:100%;height:auto;display:block}.msvg path{stroke:#fff;stroke-width:.6;cursor:pointer;transition:opacity .1s}.msvg path:hover{stroke:#1D2226;stroke-width:1.4}.msvg path.sel{stroke:#1D2226;stroke-width:2}
+.msvg{width:100%;height:auto;display:block}.msvg path{stroke:#fff;stroke-width:.7;cursor:pointer;transition:opacity .1s}.msvg path:hover{stroke:#1D2226;stroke-width:1.4}.msvg path.sel{stroke:#1D2226;stroke-width:2}
 .msede{fill:#1D2226;stroke:#fff;stroke-width:2;pointer-events:none}.mrot{font:800 11px Inter,system-ui,sans-serif;fill:#1D2226;paint-order:stroke;stroke:#fff;stroke-width:3px;pointer-events:none}
-.mleg{display:flex;align-items:center;gap:3px;font-size:10.5px;color:#6B7178;margin-top:4px;flex-wrap:wrap}.mleg i{width:20px;height:9px;border-radius:2px;display:inline-block}.mleg span{margin:0 4px}.mleg .mz{margin-left:auto;display:inline-flex;align-items:center;gap:5px}
+.mleg{display:grid;gap:5px;margin:0 0 4px}.mleg div{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:center;font-size:12.5px;color:#3F454B}.mleg i{width:22px;height:14px;border-radius:3px;display:block}.mleg b{font-size:12px;color:#111;font-variant-numeric:tabular-nums}
 .mtip{position:absolute;z-index:8;background:#1D2226;color:#fff;border-radius:10px;padding:8px 11px;font-size:12px;line-height:1.45;pointer-events:none;max-width:220px;box-shadow:0 6px 18px rgba(0,0,0,.2)}.mtip b{display:block;font-size:13px}.mtip small{display:block;color:#B9BEC2;font-size:10.5px}
 .mreg{margin-top:10px;border-top:1px solid #E3E6E8;padding-top:8px}.mrl{display:grid;grid-template-columns:150px 1fr 34px;gap:8px;align-items:center;font-size:12px;margin:3px 0}.mrl .bb{height:7px;border-radius:999px;background:#E3E6E8;overflow:hidden}.mrl .bb i{display:block;height:100%;background:#3FB25D}.mrl b{text-align:right;font-variant-numeric:tabular-nums}
 .msel{margin-top:10px;border-top:1px solid #E3E6E8;padding-top:8px}.mselh{display:flex;align-items:baseline;gap:8px}.mselh b{font-size:15px}.mselh span{font-size:12px;color:#6B7178}.mx{margin-left:auto;border:0;background:#fff;box-shadow:inset 0 0 0 1px #DCDFE2;border-radius:50%;width:28px;height:28px;cursor:pointer}
 .msl{display:grid;grid-template-columns:52px 1fr;gap:8px;font-size:12px;padding:5px 0;border-bottom:1px solid #EEF0F1}.msl b{font-variant-numeric:tabular-nums}.msl span i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
 .mver{margin-top:8px;border:0;background:none;color:#2F6FDB;font:700 12.5px Inter,system-ui,sans-serif;cursor:pointer;padding:0}
 .dst.d2{grid-template-columns:1fr 1fr}
-@media screen and (max-width:900px){.mapdst{grid-template-columns:1fr}.mrl{grid-template-columns:110px 1fr 30px}}
+@media screen and (max-width:900px){.mapa{grid-template-columns:1fr}.mlado{border-left:0;padding-left:0}.mrl{grid-template-columns:110px 1fr 30px}}
 @media print{.mfil,.mtip,.mx,.mver{display:none!important}}
 /* destaques */
 .sec{display:flex;justify-content:space-between;align-items:baseline;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#6B7178;margin:26px 0 10px;padding-bottom:6px;border-bottom:1.5px solid #A9AEB3}
@@ -319,7 +319,7 @@ function abaEve(qn) {
   return { tit: "Eventos", sub: "audiências públicas, seminários, fóruns e outros eventos das comissões, na Assembleia e pelo estado.",
     topo: prgHtml("Eventos realizados", `<b>${nf(L.length)}</b> eventos em <b>${nf(cid.length)}</b> cidades`, nT, prox.length ? `${nf(prox.length)} previsto${prox.length > 1 ? "s" : ""} até o fim do ano` : "")
       + kpiHtml([[nf(L.length), "Eventos realizados", `${nf(grupos.length)} comissões e organizadores`], [nf(nT[0][1]), "Audiências públicas", "com a sociedade"], [nf(nT[1][1]), "Seminários e fóruns", "inclui simpósios e palestras"], [nf(kmT), "Km rodados", "ida e volta a partir da ALESC"]])
-      + `<div class="mapdst">${mapaEv(L)}<div>${dstHtml(dst, true)}</div></div>` + grafico(UM() ? "Eventos por mês" : "Eventos por ano", mesesEv(L), nT.filter(([, n]) => n).map(([t, n]) => [n, t.toLowerCase()])),
+      + dstHtml(dst) + mapaEv(L) + grafico(UM() ? "Eventos por mês" : "Eventos por ano", mesesEv(L), nT.filter(([, n]) => n).map(([t, n]) => [n, t.toLowerCase()])),
     seg: [["com", "Por comissão"], ["mes", "Por mês"]], vis: VE, busca: "Tema, cidade ou deputado", lista, comp: compHtml(comp),
     avia: `<b>Como os números são contados.</b> 2023 e 2024: relatórios anuais da Coordenadoria das Comissões (audiências públicas, eventos e atividades de frentes e fóruns); 2025 e 2026: planilha de eventos da ALESC (abas Calendário). Entram os eventos realizados pelas comissões no período (os encontros de frentes e fóruns estão na aba Frentes e fóruns); os cancelados e os feriados não entram, e os ainda por acontecer aparecem como próximos. O <b>tipo</b> vem do título do evento. <b>Na sede</b>: plenário, plenarinho, auditório e salas das comissões da ALESC; o resto conta como fora da sede, mesmo em Florianópolis. Os <b>quilômetros</b> são estimados: distância em linha reta da ALESC até a cidade do evento, ida e volta, com acréscimo de 30% pelo traçado das estradas; as <b>horas de estrada</b> supõem 70 km/h. A <b>comissão</b> é a que consta como responsável pela estrutura do evento.` };
 }
@@ -328,7 +328,7 @@ function abaEve(qn) {
 // ── mapa de SC na aba Eventos (05/12/2026): municípios pintados pelos eventos do recorte, em 7 níveis (rampa "up"
 // do DESIGN-GABINETE: o nível é a posição do município entre os que tiveram evento); filtros de tipo e comissão;
 // passar o mouse mostra o município, tocar abre os eventos dele. Contornos: dados/painel/sc-base.json.
-const RAMPA = ["#DDF5E0", "#BCEBC4", "#94DCA2", "#66C97D", "#3FB25D", "#259445", "#16722F"];
+const RAMPA = ["#A8DFB3", "#3FB25D", "#14692B"];   // 3 tons (05/12/2026, pedido do usuário)
 let SCB = null, MPATH = null, MTIPO = "", MCOM = "", MSEL = null, MDD = false;
 function caminhos() {
   if (MPATH || !SCB) return MPATH;
@@ -349,27 +349,30 @@ function mapaEv(L0) {
   const L = L0.filter((x) => (!tf || tf(x)) && (!MCOM || gkEv(x) === MCOM));
   const N = {}; L.forEach((x) => { if (x.cidade) N[x.cidade] = (N[x.cidade] || 0) + 1; });
   const ord = Object.entries(N).sort((a, b) => b[1] - a[1]), pos = {}; ord.forEach(([c], i) => { pos[c] = i; });
-  const niv = (c) => N[c] ? 6 - Math.min(6, Math.floor(7 * pos[c] / ord.length)) : -1;
+  // 3 faixas fixas por quantidade (05/12/2026): 1 evento · 2 a 5 · 6 ou mais
+  const niv = (c) => !N[c] ? -1 : N[c] === 1 ? 0 : N[c] <= 5 ? 1 : 2;
   const floripa = SCB.mun.find((m) => m.n === "Florianópolis"), [fx, fy] = P.pj([floripa.lon, floripa.lat]);
   const coms = somaPor(L0, gkEv);
   const nm = { "": "Todos", aud: "Audiências", sem: "Seminários", out: "Outros" };
   const meso = somaPor(L, (x) => x.cidade && mesoDe(x.cidade)), mxM = Math.max(1, ...meso.map((m) => m[1]));
   const sel = MSEL && N[MSEL] ? L.filter((x) => x.cidade === MSEL).sort((a, b) => b.d.localeCompare(a.d)) : null;
-  return `<div class="mapa">
-    <div class="grh"><span>Eventos pelo estado</span><b class="mtot">${nf(L.length)} eventos · ${nf(ord.length)} municípios</b></div>
+  const faixa = (i) => { const a = ord.filter(([c]) => niv(c) === i).map(([, n]) => n); if (!a.length) return ""; const lo = Math.min(...a), hi = Math.max(...a), q = a.length;
+    return `${lo === hi ? lo : lo + " a " + hi} evento${hi > 1 ? "s" : ""} · ${q} município${q > 1 ? "s" : ""}`; };
+  return `<div class="mapa"><div class="mcol">
+    <svg class="msvg" viewBox="-4 -4 ${P.W + 8} ${P.H + 8}" role="img" aria-label="Mapa de Santa Catarina com os municípios que receberam eventos">
+      ${SCB.mun.map((m, i) => { const v = niv(m.n); return `<path d="${P.d[i]}" data-m="${e(m.n)}" fill="${v < 0 ? "#E4E7E9" : RAMPA[v]}" class="${MSEL === m.n ? "sel" : ""}"/>`; }).join("")}
+      <circle cx="${fx}" cy="${fy}" r="5" class="msede"/><text x="${+fx - 9}" y="${+fy + 4}" class="mrot" text-anchor="end">ALESC</text>
+    </svg></div><div class="mlado">
+    <div class="grh"><span>Eventos pelo estado</span></div><div class="mtot"><b>${nf(L.length)}</b> eventos em <b>${nf(ord.length)}</b> municípios</div>
     <div class="mfil"><div class="mseg">${Object.entries(nm).map(([k, t]) => `<button data-mt="${k}" class="${MTIPO === k ? "on" : ""}">${t}</button>`).join("")}</div>
       <div class="dd"><button class="mpl" id="bMcom">${MCOM ? e(nomeGk(MCOM)) : "Todas as comissões"} ▾</button>${MDD ? `<div class="ddp mdd"><button data-mc="" class="${!MCOM ? "on" : ""}">Todas as comissões<small>${nf(L0.length)}</small></button>${coms.map(([k, n]) => `<button data-mc="${e(k)}" class="${MCOM === k ? "on" : ""}">${e(nomeGk(k))}<small>${nf(n)}</small></button>`).join("")}</div>` : ""}</div></div>
-    <svg class="msvg" viewBox="-4 -4 ${P.W + 8} ${P.H + 8}" role="img" aria-label="Mapa de Santa Catarina com os municípios que receberam eventos">
-      ${SCB.mun.map((m, i) => { const v = niv(m.n); return `<path d="${P.d[i]}" data-m="${e(m.n)}" fill="${v < 0 ? "#EEF0F1" : RAMPA[v]}" class="${MSEL === m.n ? "sel" : ""}"/>`; }).join("")}
-      <circle cx="${fx}" cy="${fy}" r="5" class="msede"/><text x="${+fx - 9}" y="${+fy + 4}" class="mrot" text-anchor="end">ALESC</text>
-    </svg>
-    <div class="mleg"><span>menos</span>${RAMPA.map((c) => `<i style="background:${c}"></i>`).join("")}<span>mais eventos</span><span class="mz"><i style="background:#EEF0F1"></i>sem evento</span></div>
+    <div class="mleg">${[2, 1, 0].filter((i) => faixa(i)).map((i) => `<div><i style="background:${RAMPA[i]}"></i><span>${faixa(i)}</span><b></b></div>`).join("")}<div><i style="background:#E4E7E9"></i><span>sem evento no recorte</span><b></b></div></div>
     <div class="mtip" id="mtip" hidden></div>
     ${sel ? `<div class="msel"><div class="mselh"><b>${e(MSEL)}</b><span>${nf(sel.length)} evento${sel.length > 1 ? "s" : ""}${sel[0].km ? ` · ${nf(Math.round(sel[0].km / 2))} km da ALESC` : ""}</span><button class="mx" data-mx="1" title="Fechar">✕</button></div>
       ${sel.slice(0, 5).map((x) => `<div class="msl"><b>${br(x.d).slice(0, 5)}/${x.d.slice(2, 4)}</b><span><i style="background:${(TIPOS.find(([, f]) => f(x)) || TIPOS[2])[2]}"></i>${e(x.assunto.length > 90 ? x.assunto.slice(0, 88) + "…" : x.assunto)}</span></div>`).join("")}
       ${sel.length > 5 ? `<button class="mver" data-mv="${e(MSEL)}">ver os ${nf(sel.length)} eventos na lista ↓</button>` : ""}</div>`
     : `<div class="mreg"><div class="grh"><span>Por região</span></div>${meso.map(([m, n]) => `<div class="mrl"><span>${e(m)}</span><div class="bb"><i style="width:${Math.round(100 * n / mxM)}%"></i></div><b>${nf(n)}</b></div>`).join("")}</div>`}
-  </div>`;
+  </div></div>`;
 }
 document.addEventListener("mouseover", (ev) => { const p = ev.target.closest?.(".msvg path"), tip = document.getElementById("mtip"); if (!tip) return;
   if (!p) { tip.hidden = true; return; }
