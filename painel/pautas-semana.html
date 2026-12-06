@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pauta da semana · +LEGIS</title>
+<meta property="og:title" content="Pauta da semana · comissões da ALESC">
+<meta property="og:description" content="Escolha as reuniões e as matérias da semana e baixe a sua pauta.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@400;800&display=swap" rel="stylesheet">
+<style>
+/* Pauta da semana (07/12/2026, link aberto, sem login): a Capa das Pautas do Gabinete para quem recebe o link. Semana em foco
+   no centro, vizinhas em desfoque; escolher reuniões e, dentro delas, matérias (as do deputado de ?dep= já marcadas); gerar o
+   documento para baixar/imprimir e copiar o link com a escolha. Não grava nada: a escolha fica na tela e no link.
+   Dados estáticos: dados/painel/pautas-previstas.json (rotina da meia-noite) e alesc-comissoes-tram.json (ementa, autor). */
+:root{--bg:#EEF1EF;--pap:#fff;--ink:#111;--sec:#3F454B;--ter:#6B7178;--lin:#DCDFE2;--lin2:#E9ECEE;--ver:#1FA83A;--verc:#E6F6EA}
+*{box-sizing:border-box;min-width:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.top{max-width:1240px;margin:0 auto;padding:22px max(4vw,16px) 6px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+.wm{font:800 22px/1 Inter,sans-serif}.wm span{color:var(--ver)}.wms{font-size:9px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--ter);margin-top:4px}
+.tt{font-family:Montserrat,Inter,sans-serif;max-width:1240px;margin:6px auto 0;padding:0 max(4vw,16px)}.tt-k{font-size:15px;text-transform:uppercase;color:var(--sec);letter-spacing:.03em}
+.tt-r{display:block;height:2px;width:240px;margin:6px 0 8px;background:linear-gradient(90deg,#A9AEB3,var(--ver))}.tt-n{font-weight:800;font-size:clamp(26px,4vw,38px);line-height:1.05;text-transform:uppercase;color:#3F454B}
+.dep{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--sec)}.dep select{font:600 14px Inter,sans-serif;border:1px solid var(--lin);border-radius:999px;padding:8px 12px;background:#fff}
+.wrap{max-width:1240px;margin:0 auto;padding:10px max(4vw,16px) 120px}
+.sel{display:flex;align-items:center;gap:6px;margin:8px 0 14px}.ws{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1;padding:3px;scroll-behavior:smooth;-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+.ws::-webkit-scrollbar{display:none}.w{flex:none;display:flex;flex-direction:column;align-items:flex-start;font:inherit;background:#fff;border:1px solid var(--lin);border-radius:12px;padding:7px 14px;cursor:pointer;transition:.2s}
+.w b{font-size:13px;white-space:nowrap}.w small{font-size:11px;color:var(--ter);white-space:nowrap}.w.on{background:#1D2226;border-color:#1D2226;color:#fff;transform:scale(1.05)}.w.on small{color:#C9CDD1}
+.w.d1{filter:blur(.4px);opacity:.65}.w.d2{filter:blur(1px);opacity:.45}.w.d3{filter:blur(1.6px);opacity:.3}.w:hover{filter:none;opacity:1}
+.ar{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--lin);background:#fff;font-size:20px;cursor:pointer}.ar[disabled]{opacity:.3;cursor:default}
+.tr{display:grid;grid-template-columns:minmax(0,1fr)}.tr.a{padding-left:7%}.tr.p{padding-right:7%}
+.pn{grid-row:1;grid-column:1;background:var(--pap);border:1px solid var(--lin);border-radius:16px;transition:transform .35s,filter .35s,opacity .35s}
+.pn:not(.on) *{pointer-events:none}.pn.on{position:relative;z-index:2;box-shadow:0 18px 50px rgba(0,0,0,.12)}.pn:not(.on){cursor:pointer;filter:blur(2.5px);opacity:.4;max-height:560px;overflow:hidden}
+.tr .pn:not(.on):first-child{transform:translateX(-9%) scale(.9);transform-origin:left center}.tr .pn:not(.on):last-child{transform:translateX(9%) scale(.9);transform-origin:right center}
+.ph{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:14px 16px;border-bottom:1px solid var(--lin2)}.ph b{font-size:17px;display:block}.ph small{color:var(--ter);font-size:12.5px}
+.bt{font:700 12.5px Inter,sans-serif;border:1px solid var(--lin);background:#fff;color:var(--ink);border-radius:999px;padding:8px 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}.bt.k{background:#1D2226;border-color:#1D2226;color:#fff}.bt.v{background:var(--ver);border-color:var(--ver);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(var(--n),minmax(240px,1fr))}.col{border-right:1px solid var(--lin2)}.col:last-child{border-right:0}.col.hoje{background:#F4FBF5}
+.dh{padding:10px 14px;border-bottom:1px solid var(--lin2)}.dh b{font-size:14px;text-transform:capitalize}.dh small{display:block;font-size:11.5px;color:var(--ter)}
+.cl{display:flex;flex-direction:column;gap:10px;padding:12px}.z{font-size:12.5px;color:var(--ter);margin:4px}
+.re{border:1px solid var(--lin);border-radius:14px;padding:12px;background:#fff}.re.esc{border-color:var(--ver);box-shadow:inset 0 0 0 1px var(--ver);background:#FBFEFB}
+.rh{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start}.ck{width:22px;height:22px;accent-color:var(--ver);margin:2px 0 0;cursor:pointer}
+.rt b{font-size:14.5px;line-height:1.25;display:block}.rt small{display:block;color:var(--ter);font-size:12px;margin-top:2px}.hr{font-weight:800;color:var(--ink)}
+.rf{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}.tag{font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px;background:#F1F3F4;color:var(--sec)}.tag.v{background:var(--verc);color:#16722F}
+.it{margin-top:10px;border-top:1px dashed var(--lin);padding-top:8px;display:flex;flex-direction:column;gap:2px}
+.ir{display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px;padding:6px 4px;border-radius:8px;cursor:pointer}.ir:hover{background:#F6F8F7}.ir input{width:18px;height:18px;accent-color:var(--ver);margin:2px 0 0}
+.ir b{font-size:12.5px}.ir span{font-size:12.5px;color:var(--sec);display:block;text-align:justify;text-align-last:left;hyphens:auto}.ir span.tag{display:inline-block;margin:0 0 0 6px;padding:1px 8px}.ir em{font-style:normal;font-size:11px;color:var(--ter)}.ir .tag{margin-left:4px}
+.barra{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-top:1px solid var(--lin);padding:10px max(4vw,16px)}
+.barra>div{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}.barra b{font-size:14px}.barra small{color:var(--ter);display:block;font-size:12px}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#1D2226;color:#fff;border-radius:999px;padding:9px 16px;font-size:13px;font-weight:700;z-index:30}
+.vz{padding:60px 20px;text-align:center;color:var(--ter)}
+/* documento: pauta da semana (padrão dos documentos impressos do +LEGIS) */
+.doc{max-width:860px;margin:18px auto 110px;background:#fff;padding:34px 38px;box-shadow:0 10px 40px rgba(0,0,0,.08);border-radius:6px}
+.dcab{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}.dmeta{text-align:right;font-size:11px;color:var(--sec);line-height:1.5}
+.regra{margin:12px 0 18px;height:2px;background:#A9AEB3;position:relative}.regra:after{content:"";position:absolute;left:0;right:0;top:4px;height:1px;background:#D3D6D8}
+.dtot{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:14px 0 18px}.dtot div{border:1px solid var(--lin);border-radius:8px;padding:9px 11px;background:#F3F5F6}.dtot b{display:block;font-size:20px}.dtot span{font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ter)}
+.ddia{font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--ter);margin:20px 0 6px;padding-bottom:5px;border-bottom:1.5px solid #A9AEB3}
+.dre{break-inside:avoid-page;margin:0 0 14px}.dre h3{font-size:14.5px;margin:6px 0 2px}.dre .dq{font-size:11.5px;color:var(--ter);margin-bottom:6px}
+.dt{width:100%;border-collapse:collapse;font-size:11.5px}.dt th{font-size:8.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ter);text-align:left;padding:6px;border-bottom:1.5px solid #A9AEB3}
+.dt td{padding:7px 6px;border-bottom:.5px solid var(--lin);vertical-align:top}.dt td:first-child{white-space:nowrap;font-weight:700}.dt td.e{text-align:justify;text-align-last:left;hyphens:auto}.dt tr{break-inside:avoid}
+.dpe{display:flex;justify-content:space-between;font-size:9px;color:#9AA0A4;border-top:.5px solid var(--lin);margin-top:18px;padding-top:6px}
+@media (max-width:760px){.grid{grid-template-columns:1fr}.col{border-right:0;border-bottom:1px solid var(--lin2)}.col.vz2{display:none}.tr{padding:0!important}.pn:not(.on){display:none}.doc{padding:22px 18px}}
+@media print{body{background:#fff}.top,.tt,.wrap,.barra,.noprint{display:none!important}.doc{box-shadow:none;margin:0;max-width:none;padding:0 6px}@page{size:A4;margin:14mm 12mm}}
+</style></head><body>
+<div id="app"><div class="vz">Carregando a pauta da semana…</div></div>
+<script>
+{
+const e = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const nk = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim();
+const slug = (s) => nk(s).replace(/ /g, "-");
+const hojeS = new Date().toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" });
+const seg = (d) => { const x = new Date(d + "T12:00:00"); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x.toLocaleDateString("sv-SE"); };
+const soma = (d, n) => { const x = new Date(d + "T12:00:00"); x.setDate(x.getDate() + n); return x.toLocaleDateString("sv-SE"); };
+const ddm = (d) => d.split("-").reverse().slice(0, 2).join("/"), dmy = (d) => d.split("-").reverse().join("/");
+const hora = (h) => h ? h.replace(/^0/, "").replace(/:00$/, "h").replace(":", "h") : "";
+const nomeRe = (r) => r.com && r.com.length ? r.com.join(" e ") : String(r.t || "").replace(/^Reuni[ãa]o (Ordin[áa]ria|Extraordin[áa]ria)( Presencial\/Virtual)? (da|das|do) /i, "");
+const chave = (r) => `${r.d}_${(r.h || "").replace(":", "")}_${slug(nomeRe(r)).slice(0, 24)}`;
+const mesmo = (a, b) => { const x = nk(a), y = nk(b); return !!x && !!y && (x === y || (Math.min(x.length, y.length) >= 6 && (x.startsWith(y + " ") || y.startsWith(x + " ") || x.endsWith(" " + y) || y.endsWith(" " + x)))); };
+let R = [], DEPS = [], T = new Map(), ST = { foco: null, dep: "", rs: new Set(), ms: new Set(), ab: new Set(), doc: false };
+
+function itemInfo(i) { const x = i.id ? T.get(i.id) : null; return { n: i.n, id: i.id, rel: i.g || "", autor: (x && x.autor) || i.autor || "", txt: (x && (x.resumo || x.ementa)) || i.ementa || "", ementa: (x && x.ementa) || i.ementa || "" }; }
+const doDep = (inf) => ST.dep && (mesmo(inf.rel, ST.dep) || nk(inf.autor).includes(nk(ST.dep))) ? (mesmo(inf.rel, ST.dep) ? "relator" : "autor") : "";
+
+// as do deputado já marcadas: a reunião entra e só as matérias dele ficam marcadas
+function marcaDep() { ST.rs.clear(); ST.ms.clear(); if (!ST.dep) return;
+  R.forEach((r) => { const meus = (r.itens || []).filter((i) => i.id && doDep(itemInfo(i))); if (meus.length) { ST.rs.add(chave(r)); meus.forEach((i) => ST.ms.add(i.id)); ST.ab.add(chave(r)); } }); }
+
+function lerUrl() { const P = new URLSearchParams(location.search); ST.foco = P.get("sem"); ST.doc = P.get("ver") === "doc";
+  const d = P.get("dep"); if (d) ST.dep = (DEPS.find((n) => slug(n) === d) || "");
+  if (P.get("r") || P.get("m")) { (P.get("r") || "").split(".").filter(Boolean).forEach((k) => ST.rs.add(k)); (P.get("m") || "").split(".").filter(Boolean).forEach((k) => ST.ms.add(k)); } else marcaDep(); }
+function urlAtual(doc) { const u = new URL(location.pathname, location.href); if (ST.foco) u.searchParams.set("sem", ST.foco); if (ST.dep) u.searchParams.set("dep", slug(ST.dep));
+  if (ST.rs.size) u.searchParams.set("r", [...ST.rs].join(".")); if (ST.ms.size) u.searchParams.set("m", [...ST.ms].join(".")); if (doc) u.searchParams.set("ver", "doc"); return u.href; }
+const aviso = (t) => { document.querySelector(".toast")?.remove(); const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2200); };
+
+function semanas() { const W = new Map(); R.forEach((r) => { const w = seg(r.d); if (!W.has(w)) W.set(w, []); W.get(w).push(r); }); return W; }
+function cartao(r) { const k = chave(r), sel = ST.rs.has(k), I = (r.itens || []).filter((i) => i.id || !i.outro), ab = ST.ab.has(k), nSel = I.filter((i) => i.id && ST.ms.has(i.id)).length, meus = I.filter((i) => doDep(itemInfo(i))).length;
+  return `<div class="re${sel ? " esc" : ""}"><div class="rh"><input type="checkbox" class="ck" data-r="${e(k)}"${sel ? " checked" : ""} aria-label="Incluir esta reunião"><div class="rt"><b>${e(nomeRe(r))}</b><small><span class="hr">${hora(r.h)}</span>${r.local ? " · " + e(r.local) : ""}</small></div></div>
+    <div class="rf">${r.pauta ? (I.length ? `<span class="tag">${I.length} ${I.length === 1 ? "matéria" : "matérias"}</span>` : `<span class="tag">pauta sem matérias lidas</span>`) : `<span class="tag">pauta ainda não divulgada</span>`}${meus ? `<span class="tag v">${meus} ${meus === 1 ? "do deputado" : "do deputado"}</span>` : ""}${sel && I.length ? `<span class="tag v">${nSel} de ${I.length} escolhidas</span>` : ""}
+      ${I.length ? `<button class="bt" data-ab="${e(k)}">${ab ? "Fechar matérias ▴" : "Ver matérias ▾"}</button>` : ""}${r.pauta ? `<a class="bt" href="${e(r.pauta.u)}" target="_blank" rel="noopener">PDF da pauta</a>` : ""}</div>
+    ${ab && I.length ? `<div class="it">${I.map((i) => { const inf = itemInfo(i), dp = doDep(inf); return `<label class="ir"><input type="checkbox" data-m="${e(i.id || "")}" data-rk="${e(k)}"${i.id && ST.ms.has(i.id) ? " checked" : ""}${i.id ? "" : " disabled"}><div><b>${e(inf.n)}</b>${dp ? `<span class="tag v">${dp}</span>` : ""}<span>${e(inf.txt.length > 220 ? inf.txt.slice(0, 218) + "…" : inf.txt)}</span><em>${inf.rel ? "Relator: " + e(inf.rel) : ""}${inf.autor ? (inf.rel ? " · " : "") + "Autor: " + e(inf.autor) : ""}</em></div></label>`; }).join("")}</div>` : ""}</div>`; }
+function painel(w, W, foco, dist) { const I = W.get(w) || [], D = new Map(); [1, 2, 3].forEach((k) => D.set(soma(w, k), [])); I.forEach((r) => { if (!D.has(r.d)) D.set(r.d, []); D.get(r.d).push(r); });
+  const dias = [...D.keys()].sort(), nSel = I.filter((r) => ST.rs.has(chave(r))).length;
+  return `<div class="pn${foco ? " on" : ""}"${foco ? "" : ` data-foco="${w}"`}><div class="ph"><div><b>Semana de ${ddm(w)} a ${ddm(soma(w, 6))}</b><small>${w === seg(hojeS) ? "esta semana · " : w > seg(hojeS) ? "próxima · " : ""}${I.length} ${I.length === 1 ? "reunião" : "reuniões"} de comissão${nSel ? ` · ${nSel} na sua pauta` : ""}</small></div>${foco ? `<span><button class="bt" data-todas="1">Marcar todas</button> <button class="bt" data-nenhuma="1">Desmarcar</button></span>` : ""}</div>
+    <div class="grid" style="--n:${dias.length}">${dias.map((d) => { const J = D.get(d).sort((a, b) => ((a.h || "99") < (b.h || "99") ? -1 : 1)), dt = new Date(d + "T12:00:00");
+      return `<div class="col${d === hojeS ? " hoje" : ""}${J.length ? "" : " vz2"}"><div class="dh"><b>${dt.toLocaleDateString("pt-BR", { weekday: "long" }).replace("-feira", "")}</b><small>${ddm(d)}${d === hojeS ? " · hoje" : ""}${J.length ? ` · ${J.length} ${J.length === 1 ? "reunião" : "reuniões"}` : ""}</small></div>
+        <div class="cl">${J.length ? J.map(cartao).join("") : `<p class="z">Sem reunião de comissão</p>`}</div></div>`; }).join("")}</div></div>`; }
+
+function tela() { const W = semanas(), sem = [...W.keys()].sort(), cur = seg(hojeS);
+  if (!sem.length) return `<div class="vz">Ainda não há reuniões de comissão na agenda das próximas semanas.</div>`;
+  if (!ST.foco || !W.has(ST.foco)) ST.foco = W.has(cur) ? cur : (sem.find((w) => w > cur) || sem[sem.length - 1]);
+  const iw = sem.indexOf(ST.foco), dist = (w) => Math.min(3, Math.abs(sem.indexOf(w) - iw)), viz = sem.filter((w) => dist(w) <= 1);
+  const nR = R.filter((r) => ST.rs.has(chave(r))).length, nM = ST.ms.size;
+  return `<div class="wrap"><div class="sel"><button class="ar" data-foco="${sem[iw - 1] || ST.foco}"${iw > 0 ? "" : " disabled"} title="Semana anterior">‹</button><div class="ws" id="ws">${sem.map((w) => `<button class="w${w === ST.foco ? " on" : ""} d${dist(w)}" data-foco="${w}"><b>${ddm(w)} a ${ddm(soma(w, 6))}</b><small>${w === cur ? "esta semana · " : ""}${W.get(w).length} reuniões</small></button>`).join("")}</div><button class="ar" data-foco="${sem[iw + 1] || ST.foco}"${iw < sem.length - 1 ? "" : " disabled"} title="Próxima semana">›</button></div>
+    <div class="tr${iw > 0 ? " a" : ""}${iw < sem.length - 1 ? " p" : ""}">${viz.map((w) => painel(w, W, w === ST.foco)).join("")}</div></div>
+    <div class="barra"><div><div><b>${nR ? `${nR} ${nR === 1 ? "reunião" : "reuniões"} · ${nM} ${nM === 1 ? "matéria" : "matérias"} na sua pauta` : "Escolha as reuniões e as matérias da semana"}</b><small>${ST.dep ? `As matérias de ${e(ST.dep)} (relator ou autor) já vêm marcadas.` : "Marque a reunião inteira ou abra e escolha matéria por matéria."}</small></div>
+      <span><button class="bt" data-link="1">🔗 Copiar link</button> <button class="bt k" data-gerar="1"${nR ? "" : " disabled"}>Gerar a pauta da semana</button></span></div></div>`; }
+
+function documento() { const W = semanas(), w = ST.foco, I = (W.get(w) || []).filter((r) => ST.rs.has(chave(r))).sort((a, b) => (a.d + a.h < b.d + b.h ? -1 : 1));
+  const dias = [...new Set(I.map((r) => r.d))], tot = I.reduce((s, r) => s + (r.itens || []).filter((i) => i.id && ST.ms.has(i.id)).length, 0);
+  return `<div class="doc"><div class="dcab"><div><div class="wm">+<span>LEGIS</span></div><div class="wms">Pauta da semana · comissões</div></div><div class="dmeta"><b>Assembleia Legislativa de Santa Catarina</b><br>semana de ${dmy(w)} a ${dmy(soma(w, 6))}</div></div><div class="regra"></div>
+    <div class="tt" style="padding:0"><div class="tt-k">Pauta da semana</div><i class="tt-r"></i><div class="tt-n">${ST.dep ? e(ST.dep) : `${ddm(w)} a ${ddm(soma(w, 6))}`}</div></div>
+    <div class="dtot"><div><b>${I.length}</b><span>Reuniões</span></div><div><b>${tot}</b><span>Matérias escolhidas</span></div><div><b>${dias.length}</b><span>Dias</span></div></div>
+    ${dias.map((d) => `<div class="ddia">${new Date(d + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" })}</div>
+      ${I.filter((r) => r.d === d).map((r) => { const M = (r.itens || []).filter((i) => i.id && ST.ms.has(i.id)).map(itemInfo);
+        return `<div class="dre"><h3>${e(nomeRe(r))}</h3><div class="dq">${hora(r.h)}${r.local ? " · " + e(r.local) : ""}${r.pauta ? ` · <a href="${e(r.pauta.u)}">pauta completa (PDF da ALESC)</a>` : " · pauta ainda não divulgada"}</div>
+          ${M.length ? `<table class="dt"><thead><tr><th>Matéria</th><th>Do que trata</th><th>Relator</th></tr></thead><tbody>${M.map((x) => `<tr><td>${e(x.n)}</td><td class="e">${e(x.txt)}${x.autor ? `<br><small style="color:#6B7178">Autor: ${e(x.autor)}</small>` : ""}</td><td>${e(x.rel || "—")}</td></tr>`).join("")}</tbody></table>` : `<div class="dq">Reunião acompanhada; nenhuma matéria escolhida.</div>`}</div>`; }).join("")}`).join("")}
+    <div class="dpe"><span>+LEGIS · Pauta da semana · dados da agenda e das pautas da ALESC</span><span>gerado em ${new Date().toLocaleDateString("pt-BR")}</span></div>
+    <div class="noprint" style="display:flex;gap:8px;justify-content:center;margin-top:20px"><button class="bt k" onclick="window.print()">Baixar em PDF</button><button class="bt" data-link="2">🔗 Copiar o link desta pauta</button><button class="bt" data-editar="1">‹ Voltar e editar</button></div></div>`; }
+
+function desenhar() { const app = document.getElementById("app");
+  app.innerHTML = `<div class="top"><div><div class="wm">+<span>LEGIS</span></div><div class="wms">Pautas das comissões · ALESC</div></div>
+      <label class="dep">Acompanhar <select id="dep"><option value="">todos os deputados</option>${DEPS.map((n) => `<option${n === ST.dep ? " selected" : ""}>${e(n)}</option>`).join("")}</select></label></div>
+    ${ST.doc ? documento() : `<div class="tt"><div class="tt-k">Monte a sua</div><i class="tt-r"></i><div class="tt-n">Pauta da semana</div></div>${tela()}`}`;
+  const ws = document.getElementById("ws"), on = ws && ws.querySelector(".w.on"); if (on) ws.scrollLeft = on.offsetLeft - (ws.clientWidth - on.offsetWidth) / 2; }
+
+document.addEventListener("click", async (ev) => { const t = ev.target;
+  const f = t.closest("[data-foco]"); if (f && !f.disabled && !t.closest(".pn.on")) { ST.foco = f.dataset.foco; desenhar(); return; }
+  const ab = t.closest("[data-ab]"); if (ab) { const k = ab.dataset.ab; ST.ab.has(k) ? ST.ab.delete(k) : ST.ab.add(k); desenhar(); return; }
+  if (t.closest("[data-todas]") || t.closest("[data-nenhuma]")) { const marca = !!t.closest("[data-todas]"); R.filter((r) => seg(r.d) === ST.foco).forEach((r) => { const k = chave(r); (r.itens || []).filter((i) => i.id).forEach((i) => marca ? ST.ms.add(i.id) : ST.ms.delete(i.id)); marca ? ST.rs.add(k) : ST.rs.delete(k); }); desenhar(); return; }
+  if (t.closest("[data-gerar]")) { ST.doc = true; history.replaceState(null, "", urlAtual(true)); desenhar(); scrollTo(0, 0); return; }
+  if (t.closest("[data-editar]")) { ST.doc = false; history.replaceState(null, "", urlAtual(false)); desenhar(); return; }
+  if (t.closest("[data-link]")) { const u = urlAtual(ST.doc); try { await navigator.clipboard.writeText(u); aviso("✓ Link copiado · abre sem login"); } catch (x) { prompt("Copie o link:", u); } return; } });
+document.addEventListener("change", (ev) => { const t = ev.target;
+  if (t.id === "dep") { ST.dep = t.value; marcaDep(); desenhar(); return; }
+  if (t.dataset.r) { const k = t.dataset.r, r = R.find((x) => chave(x) === k); if (t.checked) { ST.rs.add(k); (r.itens || []).filter((i) => i.id).forEach((i) => ST.ms.add(i.id)); } else { ST.rs.delete(k); (r.itens || []).filter((i) => i.id).forEach((i) => ST.ms.delete(i.id)); } desenhar(); return; }
+  if (t.dataset.m) { const id = t.dataset.m, k = t.dataset.rk; if (t.checked) { ST.ms.add(id); ST.rs.add(k); } else { ST.ms.delete(id); const r = R.find((x) => chave(x) === k); if (r && !(r.itens || []).some((i) => i.id && ST.ms.has(i.id))) ST.rs.delete(k); } desenhar(); } });
+
+(async () => { const h = "?h=" + Math.floor(Date.now() / 36e5), js = (u) => fetch(u + h).then((r) => r.json());
+  try { const [P, TR, A] = await Promise.all([js("../dados/painel/pautas-previstas.json"), js("../dados/painel/alesc-comissoes-tram.json").catch(() => ({ L: [] })), js("../dados/painel/alesc-comissoes-anual.json").catch(() => ({}))]);
+    R = (P.R || []).filter((r) => r.d); (TR.L || []).concat(TR.F || []).forEach((x) => T.set(x.id, x));
+    DEPS = Object.keys(A.deputados_exercicio || {}).sort((a, b) => a.localeCompare(b, "pt-BR")); }
+  catch (x) { document.getElementById("app").innerHTML = `<div class="vz">Não foi possível carregar a agenda das comissões.</div>`; return; }
+  lerUrl(); desenhar(); })();
+}
+</script>
+</body></html>
