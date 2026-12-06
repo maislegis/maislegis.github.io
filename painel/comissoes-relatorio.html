@@ -1185,7 +1185,10 @@ document.addEventListener("keydown", (ev) => { if (RETRO) { if (ev.key === " ") 
   SEC = SECS.includes(sc) ? sc : SECS.includes(s.SEC) ? s.SEC : "com"; VE = s.VE === "mes" ? "mes" : "com"; VF = s.VF === "dep" ? "dep" : "fre";
   if (rs || DOCD || VIDD) { if (!q) ANOS = new Set(BIENIO()); SEC = "dst"; }
   desenhar();
-  if (rs) { const o = dadosDest().dep.find((x) => slug(x.d) === rs); if (o) { RETRO = { S: telasDep(o, dadosDest()), y: null, convite: true, ...retroExtra("d:" + o.d, dadosDest()), espera: true }; RI = 0; retro(); } }
+  if (rs) { const o = dadosDest().dep.find((x) => slug(x.d) === rs); if (o) { RETRO = { S: telasDep(o, dadosDest()), y: null, convite: true, ...retroExtra("d:" + o.d, dadosDest()), espera: true }; RI = 0; retro();
+    // tenta começar já com a música; só funciona onde o navegador deixa tocar som sem toque (raro: computadores em que a
+    // pessoa já ouviu mídia neste site). Nos demais, fica o "Toque para começar".
+    const u = trilhaDe(); if (u && somQuer()) { const au = new Audio(u); au.play().then(() => { au.pause(); if (RETRO && RETRO.espera) { RETRO.espera = false; musicaLigar(); retro(); } }).catch(() => {}); } } }
 })();
 </script>
 </body></html>
