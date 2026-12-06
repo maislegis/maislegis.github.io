@@ -1035,8 +1035,8 @@ function musicaLigar() { const u = trilhaDe(); if (!u) return somLigar();
     // se o aparelho interromper (outra mídia, tela bloqueada), a próxima tela retoma
     TR.el.addEventListener("ended", () => { TR.el.currentTime = 0; TR.el.play().catch(() => {}); }); }
   TR.el.volume = 0; TR.el.play().then(() => { let v = 0; const f = setInterval(() => { v = Math.min(.85, v + .07); try { TR.el.volume = v; } catch (x) {} if (v >= .85) clearInterval(f); }, 120); }).catch(() => {});
-  SOM.on = true; SOM.convite = false; try { localStorage.setItem("retro_som", "1"); } catch (x) {} }
-function musicaDesligar(lembrar = true) { if (TR.el) TR.el.pause(); if (SOM.g) somDesligar(lembrar); SOM.on = false; if (lembrar) try { localStorage.setItem("retro_som", "0"); } catch (x) {} }
+  SOM.on = true; SOM.convite = false; try { sessionStorage.setItem("retro_trilha", "1"); } catch (x) {} }
+function musicaDesligar(lembrar = true) { if (TR.el) TR.el.pause(); if (SOM.g) somDesligar(lembrar); SOM.on = false; if (lembrar) try { sessionStorage.setItem("retro_trilha", "0"); } catch (x) {} }
 
 // ── movimento (07/12/2026): avanço automático como nos stories, números que sobem contando, entrada suave e confete
 // nas conquistas; quem prefere menos movimento (ajuste do sistema) vê tudo parado ──
@@ -1064,10 +1064,12 @@ function somCompasso() { const C = SOM.ctx, t0 = C.currentTime + .05, A = ACORDE
 function somLigar() { try { SOM.ctx = SOM.ctx || new (window.AudioContext || window.webkitAudioContext)(); SOM.ctx.resume(); } catch (x) { return; }
   if (!SOM.g) { SOM.g = SOM.ctx.createGain(); SOM.g.connect(SOM.ctx.destination); }
   SOM.g.gain.cancelScheduledValues(SOM.ctx.currentTime); SOM.g.gain.setValueAtTime(0, SOM.ctx.currentTime); SOM.g.gain.linearRampToValueAtTime(.9, SOM.ctx.currentTime + 2.5);
-  clearInterval(SOM.tm); somCompasso(); SOM.tm = setInterval(somCompasso, 2400); SOM.on = true; SOM.convite = false; try { localStorage.setItem("retro_som", "1"); } catch (x) {} }
+  clearInterval(SOM.tm); somCompasso(); SOM.tm = setInterval(somCompasso, 2400); SOM.on = true; SOM.convite = false; try { sessionStorage.setItem("retro_trilha", "1"); } catch (x) {} }
 function somDesligar(lembrar = true) { if (SOM.ctx && SOM.g) { SOM.g.gain.cancelScheduledValues(SOM.ctx.currentTime); SOM.g.gain.setValueAtTime(SOM.g.gain.value, SOM.ctx.currentTime); SOM.g.gain.linearRampToValueAtTime(0, SOM.ctx.currentTime + .8); }
-  clearInterval(SOM.tm); SOM.on = false; if (lembrar) try { localStorage.setItem("retro_som", "0"); } catch (x) {} }
-const somQuer = () => { try { return localStorage.getItem("retro_som") !== "0"; } catch (x) { return true; } };
+  clearInterval(SOM.tm); SOM.on = false; if (lembrar) try { sessionStorage.setItem("retro_trilha", "0"); } catch (x) {} }
+// 07/12/2026: desligar o som vale só para esta visita (antes ficava guardado no navegador e a música não voltava mais
+// naquele computador); cada nova visita começa com a trilha
+const somQuer = () => { try { return sessionStorage.getItem("retro_trilha") !== "0"; } catch (x) { return true; } };
 
 // corpo de uma aba (título, resumo, ferramentas, lista, comparação, nota)
 function corpo(sec, qn, ferramentas) {
