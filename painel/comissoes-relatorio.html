@@ -70,6 +70,34 @@ html{background:#E9ECEE}body{font-family:Inter,system-ui,sans-serif;color:#111;m
 /* abas do painel (Comissões · Eventos · Frentes e fóruns), mesmo seletor em pílula */
 .abas{display:flex;flex-wrap:wrap;gap:4px;background:#EEF0F1;border-radius:999px;padding:4px;width:max-content;max-width:100%;margin:0 0 16px}
 .abas button{font:700 13.5px Inter,system-ui,sans-serif;border:0;background:none;border-radius:999px;padding:10px 18px;cursor:pointer;color:#3F454B}.abas button.on{background:#1D2226;color:#fff}
+/* fotos em círculo (06/12/2026): inicial por baixo, a foto cobre quando existe */
+.av{position:relative;flex:0 0 auto;width:38px;height:38px;border-radius:50%;overflow:hidden;background:#C9CDD1;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px rgba(255,255,255,.85)}
+.av b{font-size:12px;font-weight:800;color:#3F454B}.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 18%}
+.av.g{width:64px;height:64px}.av.g b{font-size:18px}.av.xl{width:112px;height:112px;box-shadow:0 0 0 4px rgba(255,255,255,.9)}.av.xl b{font-size:30px}
+.nm.wf{display:flex;align-items:center;gap:11px}.nm.wf>span{min-width:0;display:flex;flex-direction:column}
+/* aba Destaques: cartões e retrospectiva */
+.dcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:6px 0 18px}
+.dcard{position:relative;text-align:left;border:0;border-radius:18px;padding:18px 18px 16px;min-height:220px;display:flex;flex-direction:column;gap:6px;cursor:pointer;color:#fff;font:inherit;
+  background:radial-gradient(120% 90% at 100% 0%,var(--b),var(--a));box-shadow:0 6px 18px rgba(0,0,0,.12);transition:transform .15s}
+.dcard:hover{transform:translateY(-2px)}.dcard .av{margin-bottom:6px}
+.dcard .dk{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;opacity:.8}.dcard b{font-size:18px;line-height:1.2;font-weight:800}
+.dcard .dt{font-size:12px;font-weight:700;background:rgba(255,255,255,.16);border-radius:999px;padding:4px 10px;width:max-content;max-width:100%}
+.dcard .dn{font-size:12.5px;opacity:.92}.dcard .dn em{font-style:normal;font-weight:800}.dcard .dv{margin-top:auto;font-size:12px;font-weight:700;opacity:.85}
+#retro{position:fixed;inset:0;z-index:60;background:rgba(10,12,14,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+#retro.emb{position:absolute;inset:auto 0 auto 0;height:860px;align-items:flex-start;padding-top:20px}
+.rbox{position:relative;width:min(420px,100%);height:min(740px,calc(100vh - 40px));border-radius:24px;overflow:hidden;color:#fff;cursor:pointer;user-select:none;
+  background:radial-gradient(130% 80% at 90% 0%,var(--b),var(--a) 70%);box-shadow:0 20px 60px rgba(0,0,0,.4)}
+#retro.emb .rbox{height:740px}
+.rpg{position:absolute;top:12px;left:14px;right:14px;display:flex;gap:4px}.rpg i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.3)}.rpg i.on{background:#fff}
+.rx{position:absolute;top:24px;right:12px;border:0;background:rgba(0,0,0,.2);color:#fff;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:14px;z-index:2}
+.rc{position:absolute;inset:60px 28px 70px;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.rk{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;opacity:.85}.rb2{font-size:76px;line-height:.95;font-weight:800;letter-spacing:-.02em;word-break:break-word}.rb2.m{font-size:40px;line-height:1.05}
+.rt{font-size:20px;line-height:1.3;font-weight:600}.rsub{font-size:14px;line-height:1.45;opacity:.88;border-top:1px solid rgba(255,255,255,.25);padding-top:12px}
+.rrk,.rtt{display:flex;flex-direction:column;gap:14px}.rrk>div{display:flex;align-items:center;gap:14px}.rrk .av{width:56px;height:56px}.rrk span{display:flex;flex-direction:column}.rrk b{font-size:20px}.rrk small{font-size:14px;opacity:.85}
+.rtt>div{font-size:22px;font-weight:800;line-height:1.25;background:rgba(255,255,255,.12);border-radius:14px;padding:12px 14px}
+.rnav{position:absolute;left:0;right:0;bottom:18px;display:flex;align-items:center;justify-content:center;gap:16px;font-size:12px;font-weight:700;opacity:.9}
+.rnav button{border:0;background:rgba(255,255,255,.18);color:#fff;width:36px;height:36px;border-radius:50%;font-size:20px;cursor:pointer}.rnav button:disabled{opacity:.3;cursor:default}
+@media print{#retro{display:none}}
 .pmb{margin:12px 0}.pmb h4 small{font-weight:600;letter-spacing:0;text-transform:none;color:#8A9096;margin-left:6px}
 .pml{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px 22px}.pml>div{display:grid;grid-template-columns:minmax(0,1fr) 90px 38px 86px;gap:8px;align-items:center;font-size:12.5px}
 .pml .pms{grid-column:1/-1;display:block;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#8A9096;margin:8px 0 0}.pml>div.ps{opacity:.7}
@@ -157,7 +185,7 @@ let D = null, EV = [], FF = [], SEC = "com", ANOS = new Set(), PRN = null, DDP =
 // EMB (06/12/2026): aberto dentro do Gabinete (Processo legislativo › Comissões › Painel, ?embed=1): sem o cabeçalho
 // e com a aba Desempenho, que só existe dentro do sistema (o link aberto continua só com as três abas)
 // ADMIN (06/12/2026): a presença dos membros só aparece para o administrador logado (o Gabinete manda &adm=1)
-const EMB = new URLSearchParams(location.search).has("embed"), ADMIN = EMB && new URLSearchParams(location.search).has("adm"), SECS = ADMIN ? ["com", "eve", "fre", "des"] : ["com", "eve", "fre"];
+const EMB = new URLSearchParams(location.search).has("embed"), ADMIN = EMB && new URLSearchParams(location.search).has("adm"), SECS = ADMIN ? ["com", "eve", "fre", "des", "dst"] : ["com", "eve", "fre", "dst"];
 ORDS.des = { k: "pct", d: -1 };
 const guarda = () => { try { localStorage.setItem("cp_estado", JSON.stringify({ ANOS: [...ANOS], VIS, SEC, VE, VF })); } catch (x) {} };
 const anosSel = () => [...ANOS].sort();
@@ -263,7 +291,7 @@ function abaCom(qn) {
       const mem = [c.presidente && `<b>${e(c.presidente)}</b> <small>pres.</small>`, c.vice && `${e(c.vice)} <small>vice</small>`, ...(c.membros || []).map(e)].filter(Boolean);
       const mr = Math.max(1, r.rels[0]?.n || 1);
       return `<div class="it${ab ? " ab" : ""}"><div class="gb" data-c="${c.chave}">
-        <div class="nm"><b>${e(curto(c.nome))}</b><small>Pres. ${e(c.presidente || "—")}</small></div>
+        <div class="nm wf">${fotoDe(c.presidente)}<span><b>${e(ab ? c.nome : curto(c.nome))}</b><small>Pres. ${e(c.presidente || "—")}</small></span></div>
         <div class="h1 rb"><div class="bar">${r.reun ? RTIP.map(([t, , cor]) => r.tipos[t] ? `<i style="width:${100 * r.tipos[t] / Math.max(1, r.reun)}%;background:${cor}" title="${nf(r.tipos[t])} ${RTIP.find((x) => x[0] === t)[1]}"></i>` : "").join("") : ""}</div><span>${nf(r.reun)}<small> reun.</small></span></div>
         <div class="n">${nf(r.des)}<small>designadas</small></div>
         <div class="n h2">${nf(r.par)}<small>pareceres</small></div>
@@ -523,9 +551,105 @@ function abaDes(qn) {
     avia: `<b>Como os números são contados.</b> <b>Presença</b>: lista de presença das reuniões das comissões permanentes no e-Legis, desde 01/02/2023; cada reunião conta para os membros listados nela, como <b>presente</b>, <b>ausência justificada</b> ou <b>ausente</b>, e só entram reuniões com a lista preenchida. A reunião conjunta conta em cada comissão participante. <b>Presença</b> (%) = presenças ÷ reuniões em que o deputado constava na lista. <b>Relatorias</b>: proposições distribuídas ao deputado como relator, pela data da distribuição (e-Legis, aba Comissões a tramitar). Esta aba e a presença dos membros nas comissões aparecem só para o administrador logado no +LEGIS; o link aberto do painel não as mostra.` };
 }
 
+// ── aba Destaques (06/12/2026, pedido do usuário): cartões por comissão e por deputado que abrem uma retrospectiva em
+// telas (números grandes e comparações). Só destaques positivos e só números que façam sentido (tela sem número não entra).
+// Presença (horas presentes) só para o administrador logado, como a aba Desempenho.
+const DUR = { ccj: 105, financas: 60, trabalho: 45, educacao: 45 }, durDe = (k) => DUR[k] || 30;   // minutos médios por reunião (estimativa do usuário, 06/12/2026)
+let FOTO = {}, RETRO = null, RI = 0, VD = "com";
+const nk = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim();
+const inic = (n) => String(n || "").split(/\s+/).filter((w) => w.length > 2).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "·";
+const fotoDe = (n, cls = "") => { const f = FOTO[nk(n)]; return `<span class="av ${cls}"><b>${e(inic(n))}</b>${f ? `<img src="../dados/fotos/${e(f)}" alt="" loading="lazy" onerror="this.remove()">` : ""}</span>`; };
+const horas = (m) => m >= 90 ? `${nf(Math.round(m / 60))} horas` : `${nf(m)} minutos`;
+const umDec = (x) => x.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
+const kmFrase = (km) => { const v = km / 40075, ch = km / 550;
+  return v >= 1 ? `${umDec(v)} voltas ao mundo` : ch >= 2 ? `${nf(Math.round(ch))} viagens de Florianópolis a Chapecó (cerca de 550 km cada)` : `${Math.round(100 * v) || 1}% de uma volta ao mundo`; };
+const expedientes = (m) => { const x = m / 480; return x >= 1 ? `${umDec(x)} expedientes inteiros de 8 horas` : ""; };
+function dadosDest() {
+  const anos = anosSel(), RE = D.relatorias_elegis || {}, RT = D.relatorias_temas || {}, PD = D.presenca?.por_deputado || {}, EVR = evReal();
+  const com = D.comissoes.map((c) => { const r = rec(c), ev = EVR.filter((x) => x.chave === c.chave);
+    return { c, r, min: r.reun * durDe(c.chave), ev: ev.length, aud: ev.filter(ehAud).length, km: ev.reduce((s, x) => s + (x.km || 0), 0), cid: new Set(ev.filter((x) => x.cidade && !x.sede).map((x) => x.cidade)).size }; });
+  const nomes = new Set([...Object.keys(RE), ...D.comissoes.flatMap((c) => [c.presidente, c.vice, ...(c.membros || [])])].filter((d) => d && d !== "—"));
+  const dep = [...nomes].map((d) => { const o = { d, rel: 0, relC: {}, tem: {}, P: 0, min: 0, L: 0 };
+    for (const [k, Y] of Object.entries(RE[d] || {})) for (const a of anos) if (Y[a]) { o.rel += Y[a]; o.relC[k] = (o.relC[k] || 0) + Y[a]; }
+    for (const a of anos) for (const [t, n] of Object.entries(RT[d]?.[a] || {})) if (t !== "Outros") o.tem[t] = (o.tem[t] || 0) + n;
+    o.pres = com.filter((x) => x.c.presidente === d && x.r.reun);
+    o.ev = EVR.filter((x) => x.req && nk(x.req).startsWith(nk(d))); o.aud = o.ev.filter(ehAud).length; o.km = o.ev.reduce((s, x) => s + (x.km || 0), 0);
+    o.cid = new Set(o.ev.filter((x) => x.cidade && !x.sede).map((x) => x.cidade)).size;
+    for (const [k, Y] of Object.entries(PD[d] || {})) for (const a of anos) if (Y[a]) { o.P += Y[a].P; o.L += Y[a].P + Y[a].J + Y[a].A; o.min += Y[a].P * durDe(k); }
+    o.temTop = Object.entries(o.tem).sort((a, b) => b[1] - a[1])[0] || null;
+    o.p = (D.comissoes.flatMap((c) => D.anos.flatMap((a) => c.anos[a]?.relatores || [])).find(([n, p]) => n === d && p && p !== "—") || [])[1] || "";
+    return o; }).filter((o) => o.rel || o.pres.length || o.ev.length || (ADMIN && o.P));
+  // títulos (o que cada um fez de mais): líder de tema, presidência com mais reuniões, mais relatorias, mais audiências, mais km
+  const lid = (f) => { const t = [...dep].sort((a, b) => f(b) - f(a))[0]; return t && f(t) ? t : null; };
+  const TEM = {}; dep.forEach((o) => Object.entries(o.tem).forEach(([t, n]) => { if (!TEM[t] || n > TEM[t].n) TEM[t] = { d: o.d, n }; }));
+  dep.forEach((o) => { o.tit = []; });
+  const tit = (o, t) => o && o.tit.push(t);
+  tit(lid((o) => o.rel), "Mais relatorias recebidas"); tit(lid((o) => o.aud), "Mais audiências públicas requeridas"); tit(lid((o) => o.km), "Mais quilômetros em eventos");
+  tit(lid((o) => o.pres.reduce((s, x) => s + x.r.reun, 0)), "Presidência com mais reuniões"); if (ADMIN) tit(lid((o) => o.min), "Mais horas presentes em reunião");
+  Object.entries(TEM).forEach(([t, x]) => { if (x.n >= 5) tit(dep.find((o) => o.d === x.d), `Quem mais relatou ${t}`); });
+  dep.forEach((o) => { o.pt = o.rel + 6 * o.ev.length + 25 * o.pres.length + 40 * o.tit.length; });
+  return { com, dep: dep.sort((a, b) => b.pt - a.pt), TEM };
+}
+// telas da retrospectiva: [cor, rótulo, número grande, frase, comparação]
+const RCOR = [["#0E5A2A", "#1FA83A"], ["#123E8C", "#2F6FDB"], ["#3B2A7A", "#7A5CE0"], ["#7A3E06", "#E39A1E"], ["#0F3D3E", "#1E9E95"], ["#5C1A3A", "#C8457F"]];
+function telasCom(x, T) { const { c, r } = x, nm = c.nome, S = [], per = rotulo();
+  S.push(["capa", `Retrospectiva ${per}`, nm, "Comissão permanente da ALESC", c.presidente ? `Presidência: ${c.presidente}` : "", c.presidente]);
+  if (r.reun) S.push(["n", "Reuniões", nf(r.reun), `reuniões realizadas em ${per}`, `≈ ${horas(x.min)} de trabalho em reunião${expedientes(x.min) ? ` · ${expedientes(x.min)}` : ""}`]);
+  if (r.des) S.push(["n", "Proposições", nf(r.des), `proposições designadas a relatores`, r.par ? `${nf(r.par)} pareceres votados · ${Math.round(100 * r.fav / Math.max(1, r.par))}% favoráveis` : ""]);
+  if (r.par && UTEIS()) { const h = UTEIS() * 8 * 60 / r.par; S.push(["n", "No ritmo", h >= 90 ? `${umDec(h / 60)} h` : `${Math.round(h)} min`, "um parecer votado a cada", `no expediente de 8 horas, em ${nf(UTEIS())} dias úteis`]); }
+  if (r.rels.length) S.push(["rank", "Quem mais relatou", "", "", "", r.rels.slice(0, 3).map((o) => [o.d, `${nf(o.n)} matérias`])]);
+  if (x.ev) S.push(["n", "Com a sociedade", nf(x.ev), `evento${x.ev > 1 ? "s" : ""} promovido${x.ev > 1 ? "s" : ""}${x.aud ? `, ${nf(x.aud)} audiência${x.aud > 1 ? "s" : ""} pública${x.aud > 1 ? "s" : ""}` : ""}`, x.cid ? `em ${nf(x.cid)} cidade${x.cid > 1 ? "s" : ""} fora da sede` : ""]);
+  if (x.km) S.push(["n", "Pé na estrada", `${nf(x.km)} km`, "rodados indo aos eventos (ida e volta)", `o mesmo que ${kmFrase(x.km)}`]);
+  const ord = T.com.filter((y) => y.r.reun).sort((a, b) => b.r.reun - a.r.reun), pos = ord.findIndex((y) => y.c.chave === c.chave) + 1;
+  S.push(["fim", "Resumo", "", curto(nm), `${pos && pos <= 5 ? `${pos}ª comissão em número de reuniões · ` : ""}${nf(r.reun)} reuniões · ${nf(r.par)} pareceres · ${nf(x.ev)} eventos`, c.presidente]);
+  return S; }
+function telasDep(o, T) { const S = [], per = rotulo(), ncom = Object.keys(o.relC).length;
+  S.push(["capa", `Retrospectiva ${per}`, o.d, o.p ? o.p : "Deputado(a) estadual", o.tit[0] || "", o.d]);
+  if (o.tit.length) S.push(["tit", "Em destaque", "", "", "", o.tit]);
+  if (o.rel) S.push(["n", "Relatorias", nf(o.rel), `proposições recebidas como relator`, `${ncom > 1 ? `em ${nf(ncom)} comissões · ` : ""}${UTEIS() / o.rel >= 1 ? `uma a cada ${umDec(UTEIS() / o.rel)} dias úteis` : `${umDec(o.rel / UTEIS())} por dia útil`}`]);
+  if (o.temTop && o.temTop[1] >= 3) { const lider = T.TEM[o.temTop[0]]?.d === o.d; S.push(["n", "Tema que mais relatou", o.temTop[0], `${nf(o.temTop[1])} proposições`, lider ? `ninguém relatou mais matérias desse tema em ${per}` : ""]); }
+  o.pres.forEach((x) => S.push(["n", `Presidência`, nf(x.r.reun), `reuniões conduzidas na ${curto(x.c.nome)}`, `${x.r.par ? `${nf(x.r.par)} pareceres votados · ` : ""}≈ ${horas(x.min)} conduzindo reuniões`]));
+  if (o.ev.length) S.push(["n", "Com a sociedade", nf(o.ev.length), `evento${o.ev.length > 1 ? "s" : ""} requerido${o.ev.length > 1 ? "s" : ""}${o.aud ? `, ${nf(o.aud)} audiência${o.aud > 1 ? "s" : ""} pública${o.aud > 1 ? "s" : ""}` : ""}`, o.cid ? `em ${nf(o.cid)} cidade${o.cid > 1 ? "s" : ""} fora da sede` : ""]);
+  if (o.km) S.push(["n", "Pé na estrada", `${nf(o.km)} km`, "rodados nos eventos que requereu (ida e volta)", `o mesmo que ${kmFrase(o.km)}`]);
+  if (ADMIN && o.P) S.push(["n", "Presença", horas(o.min), `em ${nf(o.P)} reuniões de comissão`, `${Math.round(100 * o.P / Math.max(1, o.L))}% de presença${expedientes(o.min) ? ` · ${expedientes(o.min)}` : ""} · visível só para o administrador`]);
+  S.push(["fim", "Resumo", "", o.d, [o.rel && `${nf(o.rel)} relatorias`, o.pres.length && `presidência da ${o.pres.map((x) => curto(x.c.nome)).join(" e ")}`, o.ev.length && `${nf(o.ev.length)} eventos`].filter(Boolean).join(" · "), o.d]);
+  return S; }
+function abaDst(qn) { const T = dadosDest();
+  const cardC = T.com.filter((x) => x.r.reun || x.ev).filter((x) => !qn || nk(x.c.nome + " " + x.c.presidente).includes(nk(qn))).sort((a, b) => b.r.reun - a.r.reun);
+  const cardD = T.dep.filter((o) => !qn || nk(o.d + " " + o.p).includes(nk(qn)));
+  const lista = `<div class="dcards">${VD === "com" ? cardC.map((x, i) => { const [a, b] = RCOR[i % RCOR.length];
+      return `<button class="dcard" data-rt="c:${e(x.c.chave)}" style="--a:${a};--b:${b}">${fotoDe(x.c.presidente, "g")}<span class="dk">Comissão</span><b>${e(x.c.nome.replace(/^Comissão (de |da |do |dos |das )/, ""))}</b>
+        <span class="dn"><em>${nf(x.r.reun)}</em> reuniões${x.r.par ? ` · <em>${nf(x.r.par)}</em> pareceres` : ""}${x.ev ? ` · <em>${nf(x.ev)}</em> eventos` : ""}</span><span class="dv">Ver retrospectiva ›</span></button>`; }).join("")
+    : cardD.map((o, i) => { const [a, b] = RCOR[(i + 2) % RCOR.length];
+      return `<button class="dcard" data-rt="d:${e(o.d)}" style="--a:${a};--b:${b}">${fotoDe(o.d, "g")}<span class="dk">${e(o.p || "Deputado(a)")}</span><b>${e(o.d)}</b>
+        ${o.tit[0] ? `<span class="dt">★ ${e(o.tit[0])}</span>` : ""}<span class="dn">${[o.rel && `<em>${nf(o.rel)}</em> relatorias`, o.pres.length && `presidente`, o.ev.length && `<em>${nf(o.ev.length)}</em> eventos`].filter(Boolean).join(" · ")}</span><span class="dv">Ver retrospectiva ›</span></button>`; }).join("")}</div>
+    ${(VD === "com" ? cardC : cardD).length ? "" : `<div class="vz">Nenhum cartão com esse nome.</div>`}`;
+  const totMin = T.com.reduce((s, x) => s + x.min, 0), totKm = T.com.reduce((s, x) => s + x.km, 0);
+  return { tit: "Destaques", sub: "a retrospectiva de cada comissão e de cada deputado, com os números que mais marcaram o período. Toque num cartão.",
+    topo: kpiHtml([[nf(Math.round(totMin / 60)), "Horas de reunião", "estimadas pela duração média de cada comissão"], [nf(T.com.filter((x) => x.r.reun).length), "Comissões", "com reuniões no período"], [nf(T.dep.length), "Deputados", "com relatoria, presidência ou evento"], [nf(totKm), "Km em eventos", "ida e volta a partir da ALESC"]]),
+    seg: [["com", "Comissões"], ["dep", "Deputados"]], vis: VD, busca: VD === "com" ? "Comissão ou presidente" : "Deputado ou partido", lista, comp: "",
+    avia: `<b>Como os números são contados.</b> Os mesmos números das outras abas, no recorte de anos escolhido. <b>Horas de reunião</b>: reuniões × duração média estimada (Constituição e Justiça 1h45; Finanças e Tributação 1h; Trabalho, Administração e Serviço Público e Educação e Cultura 45 min; as demais 30 min). <b>Presidência</b>: composição atual da comissão. <b>Eventos requeridos</b>: o requerente registrado na planilha de eventos da ALESC. <b>Km</b>: distância estimada ida e volta da ALESC até a cidade do evento, com 30% a mais pelo traçado das estradas. <b>Temas</b>: classificação pela ementa da proposição. Uma tela só aparece quando o número existe.${ADMIN ? " As horas de presença aparecem só para o administrador." : ""}` };
+}
+// a retrospectiva em telas (toque à direita avança, à esquerda volta; setas do teclado; Esc fecha)
+function abrirRetro(id, el) { const T = dadosDest(), k = id.slice(2);
+  const S = id[0] === "c" ? (() => { const x = T.com.find((y) => y.c.chave === k); return x && telasCom(x, T); })() : (() => { const o = T.dep.find((y) => y.d === k); return o && telasDep(o, T); })();
+  if (!S) return; RETRO = { S, y: EMB && el ? el.getBoundingClientRect().top + window.scrollY - 30 : null }; RI = 0; retro(); }
+function retro() { let ov = document.getElementById("retro"); if (!RETRO) { ov && ov.remove(); return; }
+  if (!ov) { ov = document.createElement("div"); ov.id = "retro"; document.body.appendChild(ov); }
+  if (RETRO.y != null) { ov.classList.add("emb"); ov.style.top = Math.max(0, RETRO.y) + "px"; }
+  const S = RETRO.S, t = S[RI], [a, b] = RCOR[RI % RCOR.length], [tp, kick, big, txt, sub, extra] = t;
+  const corpoT = tp === "capa" ? `${fotoDe(extra, "xl")}<div class="rk">${e(kick)}</div><div class="rb2${String(big).length > 12 ? " m" : ""}">${e(big)}</div><div class="rt">${e(txt)}</div>${sub ? `<div class="rsub">★ ${e(sub)}</div>` : ""}`
+    : tp === "rank" ? `<div class="rk">${e(kick)}</div><div class="rrk">${extra.map(([n, v], i) => `<div>${fotoDe(n)}<span><b>${i + 1}. ${e(n)}</b><small>${e(v)}</small></span></div>`).join("")}</div>`
+    : tp === "tit" ? `<div class="rk">${e(kick)}</div><div class="rtt">${extra.map((x) => `<div>★ ${e(x)}</div>`).join("")}</div>`
+    : tp === "fim" ? `${fotoDe(extra, "xl")}<div class="rk">${e(kick)} · ${e(rotulo())}</div><div class="rb2 m">${e(txt)}</div><div class="rt">${e(sub)}</div><div class="rsub">+LEGIS · Painel das comissões da ALESC</div>`
+    : `<div class="rk">${e(kick)}</div><div class="rb2${String(big).length > 9 ? " m" : ""}">${e(big)}</div><div class="rt">${e(txt)}</div>${sub ? `<div class="rsub">${e(sub)}</div>` : ""}`;
+  ov.innerHTML = `<div class="rbox" style="--a:${a};--b:${b}"><div class="rpg">${S.map((_, i) => `<i class="${i <= RI ? "on" : ""}"></i>`).join("")}</div><button class="rx" data-rx="1" title="Fechar">✕</button>
+    <div class="rc">${corpoT}</div><div class="rnav"><button data-rn="-1"${RI ? "" : " disabled"}>‹</button><span>${RI + 1} de ${S.length}</span><button data-rn="1"${RI < S.length - 1 ? "" : " disabled"}>›</button></div></div>`;
+  if (RETRO.y != null) ov.scrollIntoView({ block: "start", behavior: "smooth" }); }
+
 // corpo de uma aba (título, resumo, ferramentas, lista, comparação, nota)
 function corpo(sec, qn, ferramentas) {
-  const A = sec === "des" ? abaDes(qn) : sec === "eve" ? abaEve(qn) : sec === "fre" ? abaFre(qn) : abaCom(qn);
+  const A = sec === "dst" ? abaDst(qn) : sec === "des" ? abaDes(qn) : sec === "eve" ? abaEve(qn) : sec === "fre" ? abaFre(qn) : abaCom(qn);
   const ult = ANOS.has(D.anos.at(-1)) ? ` · até ${br(D.periodo.ate)}` : "";
   const per = TODOS() ? `20ª Legislatura, de fevereiro de ${D.anos[0]} a ${br(D.periodo.ate)}` : UM() ? `Ano de ${UM()}${ult}` : `Anos de ${rotulo()}${ult}`;
   return `<div class="tit">${A.tit} · ${e(rotulo())}</div>
@@ -552,7 +676,7 @@ function desenhar() {
   document.getElementById("doc").innerHTML = `${EMB ? "" : `<div class="agua"><span>+LEGIS</span></div>
   <div class="cab"><div class="ctit"><b>Coordenadoria das Comissões</b><span>Relatório de atividades (2022/26)</span></div>
     <div class="meta"><b>Assembleia Legislativa de Santa Catarina</b><br>dados até ${br(D.periodo.ate)} · fonte: e-Legis, relatórios anuais e planilhas da ALESC</div></div><div class="regra"></div>`}
-  <div class="abas">${[["com", "Comissões"], ["eve", "Eventos"], ["fre", "Frentes e fóruns parlamentares"], ["des", "Desempenho"]].filter(([k]) => SECS.includes(k)).map(([k, t]) => `<button data-s="${k}" class="${SEC === k ? "on" : ""}">${t}</button>`).join("")}</div>
+  <div class="abas">${[["com", "Comissões"], ["eve", "Eventos"], ["fre", "Frentes e fóruns parlamentares"], ["des", "Desempenho"], ["dst", "Destaques"]].filter(([k]) => SECS.includes(k)).map(([k, t]) => `<button data-s="${k}" class="${SEC === k ? "on" : ""}">${t}</button>`).join("")}</div>
   <div class="anos"><span>${IC.cal}Anos</span>${D.anos.map((a) => `<button data-y="${a}" class="${ANOS.has(a) ? "on" : ""}">${ANOS.has(a) ? "✓ " : ""}${a}</button>`).join("")}<button data-y="leg" class="lg2${TODOS() ? " on" : ""}">Legislatura</button></div>
   ${miolo}
   <div class="pagfoot"><span>+LEGIS · Painel das comissões permanentes da ALESC</span><span>gerado em ${new Date().toLocaleDateString("pt-BR")}</span></div>`;
@@ -585,8 +709,12 @@ document.addEventListener("click", (ev) => {
   const pr = t.closest(".ddp button[data-p]"); if (pr) { if (!pr.disabled) imprimir(pr.dataset.p); return; }
   if (t.closest("#bImp")) { DDP = !DDP; desenhar(); return; }
   if (DDP && !t.closest(".dd")) { DDP = false; desenhar(); }
-  const sg = t.closest(".seg button"); if (sg) { const v = sg.dataset.v; if (SEC === "eve") VE = v; else if (SEC === "fre") VF = v; else VIS = v; ABE.clear(); Q = ""; guarda(); desenhar(); return; }
+  const sg = t.closest(".seg button"); if (sg) { const v = sg.dataset.v; if (SEC === "eve") VE = v; else if (SEC === "fre") VF = v; else if (SEC === "dst") VD = v; else VIS = v; ABE.clear(); Q = ""; guarda(); desenhar(); return; }
   const so = t.closest("button.cf[data-o]"); if (so) { const k = so.dataset.o, l = so.dataset.l, O = ORDS[l]; ORDS[l] = O.k === k ? { k, d: -O.d } : { k, d: k === "nome" || k === "sit" ? 1 : -1 }; desenhar(); return; }
+  const rt = t.closest("[data-rt]"); if (rt) { abrirRetro(rt.dataset.rt, rt); return; }
+  if (RETRO) { if (t.closest("[data-rx]") || t.id === "retro") { RETRO = null; retro(); return; }
+    const rn = t.closest("[data-rn]"); if (rn) { RI = Math.max(0, Math.min(RETRO.S.length - 1, RI + +rn.dataset.rn)); retro(); return; }
+    const bx = t.closest(".rbox"); if (bx) { const r = bx.getBoundingClientRect(); RI = Math.max(0, Math.min(RETRO.S.length - 1, RI + (ev.clientX - r.left < r.width / 3 ? -1 : 1))); retro(); return; } }
   const gb = t.closest(".gb"); if (gb) { const k = gb.dataset.c; ABE.has(k) ? ABE.delete(k) : ABE.add(k); desenhar(); return; }
   if (t.closest("#bLink")) { copiarLink(); return; }
   const mm = t.closest("[data-mm]"); if (mm) { MMODO = mm.dataset.mm; MDD = false; desenhar(); return; }
@@ -601,13 +729,14 @@ document.addEventListener("click", (ev) => {
   if (t.closest("#bTudo")) { if (ABE.size) ABE.clear(); else document.querySelectorAll(".gb").forEach((g) => ABE.add(g.dataset.c)); desenhar(); return; }
 });
 document.addEventListener("input", (ev) => { if (ev.target.id === "q") { Q = ev.target.value; desenhar(); } });
-document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && (DDP || BUSCA)) { DDP = false; if (!Q) BUSCA = false; desenhar(); } });
+document.addEventListener("keydown", (ev) => { if (RETRO) { if (ev.key === "Escape") { RETRO = null; retro(); } else if (ev.key === "ArrowRight" || ev.key === "ArrowLeft") { RI = Math.max(0, Math.min(RETRO.S.length - 1, RI + (ev.key === "ArrowRight" ? 1 : -1))); retro(); } return; } if (ev.key === "Escape" && (DDP || BUSCA)) { DDP = false; if (!Q) BUSCA = false; desenhar(); } });
 
 (async () => {
   const h = "?h=" + Math.floor(Date.now() / 36e5), js = (u) => fetch(u + h).then((r) => r.json());
   try { [D, EV, FF] = await Promise.all([js("../dados/painel/alesc-comissoes-anual.json"), js("../dados/painel/alesc-eventos.json").then((x) => (() => { const vk = new Set(); return (x.eventos || []).filter((v) => { if (/itinerante/i.test(v.tipo || "")) return false;
       // linha repetida na planilha (06/12/2026): mesmo dia, horário, assunto, comissão, cidade e situação conta uma vez só
       const k = [v.d, v.h, v.assunto, v.chave, v.org, v.cidade, v.st].join("|"); if (vk.has(k)) return false; vk.add(k); return true; }); })()).catch(() => []), js("../dados/painel/frentes-foruns.json").then((x) => x.itens || []).catch(() => [])]);
+    js("../dados/painel/deputados-emendas.json").then((x) => { FOTO = {}; for (const [n, i] of Object.entries(x.nomes || {})) { const f = x.dp?.[i]?.[2]; if (f) FOTO[nk(n)] = f; } (x.dp || []).forEach(([n, , f]) => { if (f) FOTO[nk(n)] = f; }); desenhar(); }).catch(() => {});
     js("../dados/painel/sc-base.json").then((x) => { SCB = x; if (SEC === "eve") desenhar(); }).catch(() => {}); }
   catch (x) { document.getElementById("doc").innerHTML = `<div class="vz">Não foi possível carregar os dados das comissões.</div>`; return; }
   D.comissoes.forEach((c) => { COMN[c.chave] = c; });

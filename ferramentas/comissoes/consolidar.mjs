@@ -121,10 +121,17 @@ try { const TR = JSON.parse(readFileSync(join(RAIZ, "dados/painel/alesc-tramitac
   const PA = join(CACHE, "prop-arq"), jaTem = new Set(TR.proposicoes.map((p) => p.id)); let nArq = 0;
   if (existsSync(PA)) for (const f of readdirSync(PA)) { if (!/^\w{5}\.json$/.test(f)) continue; const p = JSON.parse(readFileSync(join(PA, f), "utf8")); if (jaTem.has(p.id)) continue; TR.proposicoes.push(p); nArq++; }
   // designadas: proposições distribuídas a relator na comissão, pela data de distribuição (aba Comissões a tramitar)
+  // temas das relatorias (06/12/2026, aba Destaques): mesmo classificador de temas do painel do Gabinete (painel-comissoes.mjs)
+  const TEMAS = [["Utilidade pública", /utilidade p[úu]blica/i], ["Patrimônio e datas", /patrim[ôo]nio cultural|calend[áa]rio|dia estadual|semana estadual|m[êe]s estadual|denomina/i], ["Saúde", /sa[úu]de|hospital|m[ée]dic|doen[çc]a|c[âa]ncer|vacina|sus\b/i],
+    ["Educação", /educa|escola|ensino|estudant|aluno|professor/i], ["Segurança", /seguran[çc]a p[úu]blica|pol[íi]cia|crime|viol[êe]ncia|penal|presos?\b/i], ["Animais", /anima(l|is)|c[ãa]es|gatos|fauna/i],
+    ["Tributos e finanças", /tribut|imposto|icms|ipva|fiscal|or[çc]ament|cr[ée]dito suplementar|fundo/i], ["Servidores", /servidor|cargo|carreira|remunera|vencimento|quadro de pessoal/i], ["Meio ambiente", /ambient|clim|res[íi]duo|[áa]gua|florest/i],
+    ["Pessoas com deficiência", /defici[êe]ncia|autis|tea\b/i], ["Mulheres e família", /mulher|fam[íi]lia|g[êe]nero|gestant|m[ãa]es?\b/i], ["Trânsito e transporte", /tr[âa]nsito|rodovi|transporte|ve[íi]culo/i]];
+  const temaDe = (e) => (TEMAS.find(([, re]) => re.test(e)) || ["Outros"])[0], DTEMA = {};
   const DES = {}, DESD = {}; for (const p of TR.proposicoes) for (const c of p.comissoes || []) { const k = chaveDe(c.nome)[0]; if (!k) continue; const vistoP = new Set();
     for (const r of c.relatores || []) { if (!r.dist || r.dist < "2023-02-01") continue; const ano = r.dist.slice(0, 4), id = ano + p.id;
       if (!vistoP.has(id)) { vistoP.add(id); ((DES[k] = DES[k] || {})[ano] = DES[k][ano] || new Set()).add(p.id); }
-      const d = quem(r.relator); (((DESD[d] = DESD[d] || {})[k] = DESD[d][k] || {})[ano] = DESD[d][k][ano] || new Set()).add(p.id); } }
+      const d = quem(r.relator); (((DESD[d] = DESD[d] || {})[k] = DESD[d][k] || {})[ano] = DESD[d][k][ano] || new Set()).add(p.id);
+      const tm = temaDe(p.ementa || ""), TD = ((DTEMA[d] = DTEMA[d] || {})[ano] = DTEMA[d][ano] || {}); (TD[tm] = TD[tm] || new Set()).add(p.id); } }
   const tAno = (k, ano) => ((T[k] = T[k] || {})[ano] = T[k][ano] || { pareceres: 0, favoravel: 0, contrario: 0, veto: 0, rejeitado: 0, diligencias: 0, vistas: 0, dias: [] });
   const dd = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5);
   for (const p of TR.proposicoes) { let cur = null; const ini = {};
@@ -138,6 +145,7 @@ try { const TR = JSON.parse(readFileSync(join(RAIZ, "dados/painel/alesc-tramitac
       if (/^Vista ao/.test(sit) && (kd || cur)) tAno(kd || cur, ano).vistas++; } }
   const med = (a) => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : Math.round((s[m - 1] + s[m]) / 2); };
   anual.designadas = Object.fromEntries(Object.entries(DES).map(([k, A]) => [k, Object.fromEntries(Object.entries(A).map(([a, st]) => [a, st.size]))]));
+  anual.relatorias_temas = Object.fromEntries(Object.entries(DTEMA).map(([d, A]) => [d, Object.fromEntries(Object.entries(A).map(([a, T]) => [a, Object.fromEntries(Object.entries(T).map(([t, st]) => [t, st.size]))]))]));
   anual.relatorias_elegis = Object.fromEntries(Object.entries(DESD).map(([d, C]) => [d, Object.fromEntries(Object.entries(C).map(([k, A]) => [k, Object.fromEntries(Object.entries(A).map(([a, st]) => [a, st.size]))]))]));
   anual.tramitacao = { gerado: TR.gerado, arquivadas_somadas: nArq, nota: nArq ? "proposições do e-Legis (não arquivadas e as arquivadas desde 01/02/2023)" : "proposições não arquivadas no e-Legis; as já arquivadas (inclusive as que viraram lei) não entram",
     comissoes: Object.fromEntries(Object.entries(T).map(([k, A]) => [k, Object.fromEntries(Object.entries(A).map(([ano, Y]) => [ano, { ...Y, dias: undefined, n_dias: Y.dias.length, media_dias: Y.dias.length ? Math.round(Y.dias.reduce((s, x) => s + x, 0) / Y.dias.length) : null, mediana_dias: med(Y.dias) }]))])) };
