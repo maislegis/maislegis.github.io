@@ -98,6 +98,9 @@ html{background:#E9ECEE}body{font-family:Inter,system-ui,sans-serif;color:#111;m
 .rc{position:absolute;inset:60px 28px 70px;display:flex;flex-direction:column;justify-content:center;gap:12px}
 .rk{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;opacity:.85}.rb2{font-size:76px;line-height:.95;font-weight:800;letter-spacing:-.02em;word-break:break-word}.rb2.m{font-size:40px;line-height:1.05}
 /* trilha no tocador oficial e página do vídeo (07/12/2026) */
+.rcomeca{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);z-index:6;border:0;background:#fff;color:#111;font:800 16px Inter,system-ui,sans-serif;border-radius:999px;padding:14px 22px;box-shadow:0 10px 30px rgba(0,0,0,.3);animation:pulsa 1.6s ease-in-out infinite;cursor:pointer;white-space:nowrap}
+.rmini.pz{animation-play-state:paused}.rcap-mus .am{display:block;margin-top:4px;padding:0;background:none;font-size:11px;font-weight:700;opacity:.8;text-decoration:underline}
+
 #retro.ctrilha{flex-direction:column;gap:10px}#retro.ctrilha .rbox{height:min(740px,calc(100vh - 220px))}
 #rdock{width:min(420px,calc(100vw - 32px));display:flex;flex-direction:column;align-items:center;gap:6px}#rdock iframe{width:100%;height:152px;border:0;border-radius:14px;background:#000}
 #rdock button{border:0;background:rgba(255,255,255,.16);color:#fff;font:700 12px Inter,system-ui,sans-serif;border-radius:999px;padding:6px 12px;cursor:pointer}
@@ -666,9 +669,10 @@ const TEMASJ = [["Saúde", /sa[úu]de|hospital|m[ée]dic|doen[çc]a|c[âa]ncer|v
 const temaTxt = (t) => (TEMASJ.find(([, re]) => re.test(t || "")) || [null])[0];
 const DO = (t) => /^(Saúde|Educação|Segurança|Agricultura|Juventude)$/.test(t) ? "da " + t : /^(Turismo|Esporte|Meio ambiente|Trânsito e transporte)$/.test(t) ? "do " + t : /^(Animais|Servidores|Tributos e finanças|Pessoas com deficiência|Mulheres e família)$/.test(t) ? "dos " + t : "de " + t;
 // trilha sonora: uma música para o ponto mais forte de cada deputado (só o nome; o botão abre a busca no YouTube)
-// faixa de cada música no Spotify (07/12/2026): o tocador oficial do Spotify toca dentro da página (o YouTube bloqueia
-// a reprodução das músicas fora do site dele); sem conta, o Spotify toca um trecho; com conta, a música inteira
-const YT = {"Tocando em Frente": "3ZRRIlSvOctKY5NqlRESgA", "Trabalhador": "1fnFYtdBkP46NwHepF4Y2B", "Gente": "6s6rL7P25jz0DVMdWGwkBM", "Estrada da Vida": "1G9eX3GMC8mECBXzCWoREw", "Tempo Rei": "4GaulhiIcgaAnwxJOot9xw", "Andar com Fé": "2BvDFQOl4JieEGK2cgKOey", "Metamorfose Ambulante": "2Yk0HvfTaijA47aM0Fj88u", "Aquele Abraço": "7CjSjWTdVPD0ov82Qz55Xb", "Saúde": "0G0cO66KEB81ZAZW4rqqUY", "Aquarela": "4LhxdvP3lfgH3ciOyO1BX1", "A Paz": "2bF1eYgOw5Y0CqRCXTCKbf", "Planeta Água": "3vQtokhbqoedXxjK4oaFzf", "Bicharia": "0kRbGyIft3DnMFw5XFohnN", "Maria, Maria": "1nl13AcSpiCKdbkhtvJoo7", "Diversidade": "26HngHqxluHRGjYOw6Qzzd", "Aquarela do Brasil": "15CKbJwxAhzEcqFlhQ9PFp", "O Cio da Terra": "7C0JAgbhRr2ANXVAmjFaMV"};
+// trilha (07/12/2026, pedido do usuário: já tocando desde o início, no trecho mais conhecido, sem tocador na tela):
+// prévia oficial de 30 s da Apple Music (o trecho escolhido pela própria loja, em geral o refrão) + link para a faixa
+// completa, como a Apple pede para o uso das prévias. Conferidas em 07/12/2026 (artista e faixa originais).
+const ITM = {"Tocando em Frente": ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/b7/7e/d3/b77ed3f1-6f45-057b-92b2-a0d5635844f4/mzaf_7246691027165483061.plus.aac.p.m4a", "https://music.apple.com/br/album/tocando-em-frente/1380831487?i=1380831678"], "Trabalhador": ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/5e/4f/24/5e4f244d-3255-5971-89de-bdfded43b775/mzaf_7450171866395299465.plus.aac.p.m4a", "https://music.apple.com/br/album/trabalhador/1628676267?i=1628676703"], "Gente": ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/f3/23/8e/f3238e00-ec69-6c56-9ca1-65e61ebfd802/mzaf_5008199996544982345.plus.aac.p.m4a", "https://music.apple.com/br/album/gente-remixed-original-album/1443662969?i=1443663274"], "Estrada da Vida": ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/9e/10/71/9e1071d7-2b85-14b8-246a-a2abd2ca7c10/mzaf_5572623445691934325.plus.aac.p.m4a", "https://music.apple.com/br/album/estrada-da-vida/325297017?i=325297018"], "Tempo Rei": ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/86/9c/84/869c8416-55a2-5015-998d-d5cdabe19663/mzaf_5938818869154406488.plus.aac.p.m4a", "https://music.apple.com/br/album/tempo-rei/1515969772?i=1515969776"], "Andar com Fé": ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/4c/3f/26/4c3f26a7-3545-a74e-e5a8-7796ad46a3a6/mzaf_17861358528082590281.plus.aac.p.m4a", "https://music.apple.com/br/album/andar-com-f%C3%A9/1498849205?i=1498849453"], "Metamorfose Ambulante": ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/5a/21/26/5a2126bc-1750-204d-e774-3aaa74b76b2c/mzaf_5795329228360446143.plus.aac.p.m4a", "https://music.apple.com/br/album/metamorfose-ambulante/1443561414?i=1443561817"], "Aquele Abraço": ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/a5/cb/78/a5cb788f-be6d-4ce1-db15-bbcc85690bce/mzaf_8743951623460081260.plus.aac.p.m4a", "https://music.apple.com/br/album/aquele-abra%C3%A7o/1576817998?i=1576818002"], "Saúde": ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/b1/fc/78/b1fc78db-2bc0-3540-9eec-61940b04ac70/mzaf_17364349962303392502.plus.aac.p.m4a", "https://music.apple.com/br/album/sa%C3%BAde/1443901760?i=1443901855"], "Aquarela": ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/10/07/12/100712f7-ae27-433d-44e6-94a250220377/mzaf_10653737571855531726.plus.aac.p.m4a", "https://music.apple.com/br/album/aquarela/1442267607?i=1442268638"], "A Paz": ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/bc/46/cc/bc46ccc0-1098-45b0-468b-a2db4d8cd3a2/mzaf_13396615229294745236.plus.aac.p.m4a", "https://music.apple.com/br/album/a-paz/6794376616?i=6794376617"], "Planeta Água": ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/c4/65/ee/c465eeb5-c553-d4f1-6eec-65b33f9c95ed/mzaf_10988755494951640787.plus.aac.p.m4a", "https://music.apple.com/br/album/planeta-%C3%A1gua/262493112?i=262493732"], "Bicharia": ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview126/v4/69/7c/71/697c71d8-b4d3-571f-c4fc-36b4ddf9c0ca/mzaf_11212018998114642818.plus.aac.p.m4a", "https://music.apple.com/br/album/bicharia/1443427450?i=1443427605"], "Maria, Maria": ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/fb/03/2e/fb032e4b-3f82-7554-a4a9-bf812fae2bc7/mzaf_9379423590261670275.plus.aac.p.m4a", "https://music.apple.com/br/album/maria-maria/1361080094?i=1361081880"], "Diversidade": ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/b9/13/fc/b913fc94-1b4d-f2f4-6e8c-7c530a282c8b/mzaf_6836901625051168388.plus.aac.p.m4a", "https://music.apple.com/br/album/diversidade/1464670151?i=1464670533"], "Aquarela do Brasil": ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/9c/c0/ad/9cc0ad20-9152-7ffe-7384-70aeb3f69edc/mzaf_16948902619255745873.plus.aac.p.m4a", "https://music.apple.com/br/album/aquarela-do-brasil/977430900?i=977431566"], "O Cio da Terra": ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/ed/ac/60/edac60f9-9c3c-c01f-4717-25aa156b2499/mzaf_10059709549734647064.plus.aac.p.m4a", "https://music.apple.com/br/album/o-cio-da-terra-the-earth-in-heat/358122533?i=358122657"]};
 const MUS = { mesa: ["Andar com Fé", "Gilberto Gil", "para quem conduz a Casa do povo catarinense"], frente: ["Tocando em Frente", "Almir Sater e Renato Teixeira", "para quem toca as causas em frente"], rel: ["Trabalhador", "Seu Jorge", "para quem fez do trabalho nas comissões a sua marca"],
   ev: ["Gente", "Caetano Veloso", "para quem levou a Assembleia até as pessoas"], km: ["Estrada da Vida", "Milionário e José Rico", "para quem pegou a estrada por Santa Catarina"],
   horas: ["Tempo Rei", "Gilberto Gil", "para quem dedicou tantas horas às comissões"], pres: ["Andar com Fé", "Gilberto Gil", "para quem conduziu os trabalhos de uma comissão"],
@@ -912,7 +916,7 @@ function docCom() { const T = dadosDest(), k = DOCD.slice(2), x = T.com.find((y)
 // a retrospectiva em telas (toque à direita avança, à esquerda volta; setas do teclado; Esc fecha)
 function abrirRetro(id, el) { const T = dadosDest(), k = id.slice(2);
   const S = id[0] === "c" ? (() => { const x = T.com.find((y) => y.c.chave === k); return x && telasCom(x, T); })() : (() => { const o = T.dep.find((y) => y.d === k); return o && telasDep(o, T); })();
-  if (!S) return; RETRO = { S, y: EMB && el ? el.getBoundingClientRect().top + window.scrollY - 30 : null, ...retroExtra(id, T) }; RI = 0; if (somQuer()) somLigar(); retro(); }
+  if (!S) return; RETRO = { S, y: EMB && el ? el.getBoundingClientRect().top + window.scrollY - 30 : null, ...retroExtra(id, T) }; RI = 0; if (somQuer()) musicaLigar(); retro(); }
 // foto (de leve) e relatório para baixar de cada retrospectiva: a comissão usa a sua foto; o deputado, a da comissão que
 // preside ou em que mais relata
 function retroExtra(id, T) { const k = id.slice(2);
@@ -925,23 +929,21 @@ function retro() { let ov = document.getElementById("retro"); if (!RETRO) { ov &
   if (RETRO.y != null) { ov.classList.add("emb"); ov.style.top = Math.max(0, RETRO.y) + "px"; }
   const S = RETRO.S, t = S[RI], [a, b] = RCOR[RI % RCOR.length], [tp, kick, big, txt, sub, extra] = t;
   const mus = t[6];
-  const corpoT = tp === "capa" ? `${fotoDe(extra, "xl")}${tipoTit(kick, big, "cl")}<div class="rt">${e(txt)}</div>${sub ? `<div class="rsub">★ ${e(sub)}</div>` : ""}${mus ? `<button class="rcap-mus" data-rtoca="1"><i class="rmini"></i><span><small>${RETRO.yt ? "Aperte o play no Spotify, logo abaixo" : "Toque para ouvir a trilha do seu biênio"}</small><b>${e(mus[0])}</b> · ${e(mus[1])}</span>${RETRO.yt ? "" : "<em>▶</em>"}</button>` : ""}`
+  const corpoT = tp === "capa" ? `${fotoDe(extra, "xl")}${tipoTit(kick, big, "cl")}<div class="rt">${e(txt)}</div>${sub ? `<div class="rsub">★ ${e(sub)}</div>` : ""}${mus ? `<div class="rcap-mus"><i class="rmini${SOM.on ? "" : " pz"}"></i><span><small>Trilha do seu biênio</small><b>${e(mus[0])}</b> · ${e(mus[1])}${ITM[mus[0]] ? `<a class="rdl am" href="${e(ITM[mus[0]][1])}" target="_blank" rel="noopener">ouvir completa no Apple Music</a>` : ""}</span></div>` : ""}`
     : tp === "frase" ? `<div class="rk">${e(kick)}</div><div class="rq${String(big).length > 60 ? " m" : ""}">${e(big)}</div><div class="rt">${e(txt)}</div>`
     : tp === "tags" ? `<div class="rk">${e(kick)}</div><div class="rb2${String(big).length > 9 ? " m" : ""}">${e(big)}</div><div class="rt">${e(txt)}</div><div class="rtg">${extra.map(([n, c]) => `<span>${e(n)}${c ? `<em>${e(c)}</em>` : ""}</span>`).join("")}</div>`
-    : tp === "mus" ? `<div class="rk">${e(kick)}</div><div class="rdisc"><i></i></div><div class="rb2 m">${e(big)}</div><div class="rt">${e(txt)}</div><div class="rsub">${e(sub)}</div>${YT[big] ? (RETRO.yt ? `<span class="rdl">♪ Aperte o play no Spotify, logo abaixo</span>` : `<button class="rdl" data-rtoca="1">▶ Ouvir agora</button>`) : `<a class="rdl" href="https://www.youtube.com/results?search_query=${encodeURIComponent(big + " " + txt)}" target="_blank" rel="noopener">▶ Ouvir</a>`}`
+    : tp === "mus" ? `<div class="rk">${e(kick)}</div><div class="rdisc"><i></i></div><div class="rb2 m">${e(big)}</div><div class="rt">${e(txt)}</div><div class="rsub">${e(sub)}</div>${ITM[big] ? `<a class="rdl" href="${e(ITM[big][1])}" target="_blank" rel="noopener">Ouvir completa no Apple Music ›</a>` : ""}`
     : tp === "rank" ? `<div class="rk">${e(kick)}</div><div class="rrk">${extra.map(([n, v], i) => `<div>${fotoDe(n)}<span><b>${i + 1}. ${e(n)}</b><small>${e(v)}</small></span></div>`).join("")}</div>`
     : tp === "tit" ? `<div class="rk">${e(kick)}</div><div class="rtt">${extra.map((x) => `<div>★ ${e(x)}</div>`).join("")}</div>`
     : tp === "fim" ? `${fotoDe(extra, "xl")}<div class="rk">${e(kick)} · ${e(rotulo())}</div><div class="rb2 m">${e(txt)}</div><div class="rt">${e(sub)}</div><div class="rsub">+LEGIS · Painel das comissões da ALESC</div>`
     : `<div class="rk">${e(kick)}</div><div class="rb2${String(big).length > 9 ? " m" : ""}">${e(big)}</div><div class="rt">${e(txt)}</div>${sub ? `<div class="rsub">${e(sub)}</div>` : ""}`;
   const leve = tp === "capa" || tp === "fim", F = RETRO.foto;
-  const dock = document.getElementById("rdock");
-  ov.innerHTML = `<div class="rbox" style="--a:${a};--b:${b}">${leve && F ? `<div class="rft" style="background-image:url('${e(F.img)}')"></div><div class="rcr">${credFoto(F)}</div>` : ""}<div class="rpr${leve ? "" : " fr"}">${PREDIO}</div><div class="rpg${RETRO.pausa ? " pz" : ""}">${S.map((_, i) => `<i class="${i < RI ? "on" : i === RI ? "cur" : ""}" style="--d:${RDUR}ms"></i>`).join("")}</div>
+  ov.innerHTML = `<div class="rbox" style="--a:${a};--b:${b}">${leve && F ? `<div class="rft" style="background-image:url('${e(F.img)}')"></div><div class="rcr">${credFoto(F)}</div>` : ""}<div class="rpr${leve ? "" : " fr"}">${PREDIO}</div><div class="rpg${RETRO.pausa || RETRO.espera ? " pz" : ""}">${S.map((_, i) => `<i class="${i < RI ? "on" : i === RI ? "cur" : ""}" style="--d:${RDUR}ms"></i>`).join("")}</div>
     <div class="rbt"><button data-rsom="1" class="${SOM.on ? "on" : SOM.convite ? "pulsa" : ""}" title="${SOM.on ? "Desligar a música" : "Ligar a música"}">${SOM.on ? "🔊" : "🔈"}</button><button data-rpz="1" title="${RETRO.pausa ? "Continuar" : "Pausar"}">${RETRO.pausa ? "▶" : "❚❚"}</button><button class="rx" data-rx="1" title="Fechar">✕</button></div>
-    <div class="rc ${RETRO.dir < 0 ? "vt" : "vf"}">${corpoT}</div><div class="rnav"><button data-rn="-1"${RI ? "" : " disabled"}>‹</button><span>${RI + 1} de ${S.length}</span><button data-rn="1"${RI < S.length - 1 ? "" : " disabled"}>›</button></div></div>`;
-  if (dock) ov.appendChild(dock);   // o tocador da trilha continua tocando entre as telas
+    <div class="rc ${RETRO.dir < 0 ? "vt" : "vf"}">${corpoT}</div>${RETRO.espera ? `<button class="rcomeca" data-rcomeca="1">▶ Toque para começar${trilhaDe() ? ", com a sua trilha" : ""}</button>` : ""}<div class="rnav"><button data-rn="-1"${RI ? "" : " disabled"}>‹</button><span>${RI + 1} de ${S.length}</span><button data-rn="1"${RI < S.length - 1 ? "" : " disabled"}>›</button></div></div>`;
   if (RETRO.y != null && !RETRO.rolou) { ov.scrollIntoView({ block: "start", behavior: "smooth" }); RETRO.rolou = true; }
   animaTela(ov, tp); clearTimeout(RETRO.tm);
-  if (!RETRO.pausa && RI < S.length - 1) RETRO.tm = setTimeout(() => { if (RETRO && !RETRO.pausa) { RI++; RETRO.dir = 1; retro(); } }, RDUR); }
+  if (!RETRO.pausa && !RETRO.espera && RI < S.length - 1) RETRO.tm = setTimeout(() => { if (RETRO && !RETRO.pausa) { RI++; RETRO.dir = 1; retro(); } }, RDUR); }
 
 
 // ── vídeo mudo da retrospectiva (07/12/2026): desenhado num quadro vertical 1080×1920 (formato de story) e gravado no
@@ -1005,14 +1007,16 @@ function telaVideo() { const T = dadosDest(), o = T.dep.find((x) => slug(x.d) ==
 function prevVideo() { const cv = document.getElementById("vprev"); if (!cv) return; const T = dadosDest(), o = T.dep.find((x) => slug(x.d) === VIDD); if (!o) return; const S = telasDep(o, T);
   const f = FOTO[nk(o.d)], go = (img) => predioBranco().then(() => vTela(cv.getContext("2d"), S[0], 0, S.length, 1, img, o.d)); if (!f) return go(null); const im = new Image(); im.onload = () => go(im); im.onerror = () => go(null); im.src = "../dados/fotos/" + f; }
 
-// ── trilha (07/12/2026): a música escolhida toca no tocador oficial do Spotify, visível logo abaixo da história enquanto
-// ela segue (tocador oficial, sem esconder); a música composta pelo navegador desliga para não misturar ──
-function tocaTrilha() { const mus = RETRO?.S?.[0]?.[6] || RETRO?.S?.find((t) => t[0] === "mus")?.slice(2, 4); const id = mus && YT[mus[0]]; if (!id) return;
-  if (SOM.on) somDesligar(false); RETRO.yt = id; const ov = document.getElementById("retro"); ov.classList.add("ctrilha");
-  let dk = document.getElementById("rdock"); if (!dk) { dk = document.createElement("div"); dk.id = "rdock"; ov.appendChild(dk); }
-  dk.innerHTML = `<iframe src="https://open.spotify.com/embed/track/${id}?utm_source=generator" title="${e(mus[0])} · ${e(mus[1])}" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe><button data-rparar="1" title="Parar a trilha">✕ parar a trilha</button>`;
-  retro(); }
-function paraTrilha() { if (!RETRO) return; RETRO.yt = null; document.getElementById("rdock")?.remove(); document.getElementById("retro")?.classList.remove("ctrilha"); retro(); }
+// ── trilha tocando (07/12/2026): a prévia da música escolhida toca em laço por trás da história; o 🔊 liga e desliga.
+// Sem música escolhida (retrospectiva das comissões), toca a música composta pelo navegador ──
+const TR = { el: null };
+function trilhaDe() { const m = RETRO?.S?.[0]?.[6]; return m && ITM[m[0]] ? ITM[m[0]][0] : null; }
+function musicaLigar() { const u = trilhaDe(); if (!u) return somLigar();
+  if (SOM.g && SOM.on) somDesligar(false);
+  if (!TR.el || TR.el.dataset.u !== u) { TR.el?.pause(); TR.el = new Audio(u); TR.el.dataset.u = u; TR.el.loop = true; TR.el.preload = "auto"; }
+  TR.el.volume = 0; TR.el.play().then(() => { let v = 0; const f = setInterval(() => { v = Math.min(.85, v + .07); try { TR.el.volume = v; } catch (x) {} if (v >= .85) clearInterval(f); }, 120); }).catch(() => {});
+  SOM.on = true; SOM.convite = false; try { localStorage.setItem("retro_som", "1"); } catch (x) {} }
+function musicaDesligar(lembrar = true) { if (TR.el) TR.el.pause(); if (SOM.g) somDesligar(lembrar); SOM.on = false; if (lembrar) try { localStorage.setItem("retro_som", "0"); } catch (x) {} }
 
 // ── movimento (07/12/2026): avanço automático como nos stories, números que sobem contando, entrada suave e confete
 // nas conquistas; quem prefere menos movimento (ajuste do sistema) vê tudo parado ──
@@ -1020,6 +1024,7 @@ const RDUR = 7000, MENOS = matchMedia("(prefers-reduced-motion: reduce)").matche
 function animaTela(ov, tp) {
   if (MENOS) return;
   ov.querySelectorAll(".rb2").forEach((el) => { const m = el.textContent.trim().match(/^([\d.]+)(\s?(km|horas|h|min))?$/); if (!m) return;
+    el.style.display = "inline-block"; el.style.minWidth = el.getBoundingClientRect().width + "px"; el.style.fontVariantNumeric = "tabular-nums";
     const alvo = +m[1].replace(/\./g, ""), suf = m[2] || ""; if (!alvo || alvo < 3) return; const t0 = performance.now(), T = 1100;
     const passo = (t) => { const k = Math.min(1, (t - t0) / T), v = Math.round(alvo * (1 - Math.pow(1 - k, 3))); el.textContent = nf(v) + suf; if (k < 1) requestAnimationFrame(passo); };
     requestAnimationFrame(passo); });
@@ -1117,15 +1122,13 @@ document.addEventListener("click", (ev) => {
     gravaVideo(o, (i, n) => { b.textContent = `Gravando… tela ${i} de ${n}`; }).then((ext) => { b.textContent = "✓ Vídeo baixado"; st.textContent = ext === "mp4" ? "Pronto: o arquivo MP4 está nos seus downloads." : "Pronto: o arquivo está nos seus downloads (formato WebM; se a rede social não aceitar, grave pelo Safari ou pelo Chrome atualizado)."; })
       .catch((x) => { b.disabled = false; b.textContent = "Gravar e baixar o vídeo"; st.textContent = "Não foi possível gravar: " + (x.message || x); }); return; }
   if (t.closest(".rdl")) { if (SOM.on && /youtube/.test(t.closest(".rdl").href)) { somDesligar(false); } return; }
-  if (RETRO && t.closest("[data-rtoca]")) { tocaTrilha(); return; }
-  if (RETRO && t.closest("[data-rparar]")) { paraTrilha(); return; }
-  if (RETRO && t.closest("#rdock")) return;
-  if (RETRO && t.closest("[data-rsom]")) { if (RETRO.yt) paraTrilha(); SOM.on ? somDesligar() : somLigar(); retro(); return; }
+  if (RETRO && t.closest("[data-rcomeca]")) { RETRO.espera = false; if (somQuer()) musicaLigar(); retro(); return; }
+  if (RETRO && t.closest("[data-rsom]")) { SOM.on ? musicaDesligar() : musicaLigar(); retro(); return; }
   if (RETRO && t.closest("[data-rpz]")) { RETRO.pausa = !RETRO.pausa; retro(); return; }
   const pe = t.closest("[data-per]"); if (pe) { const v = pe.dataset.per; ANOS = new Set(v === "leg" ? D.anos : v.split(","));
     const u = new URL(location.href); u.searchParams.set("ano", v); history.replaceState(null, "", u.href.replace(/%2C/g, ",")); desenhar(); return; }
-  if (RETRO) { if (t.closest("[data-rx]") || t.id === "retro") { clearTimeout(RETRO.tm); RETRO = null; somDesligar(false); document.getElementById("rdock")?.remove(); document.getElementById("retro")?.classList.remove("ctrilha"); retro(); return; }
-    if (SOM.convite && !SOM.on) somLigar();   // primeiro toque de quem chegou pelo link: liga a música
+  if (RETRO) { if (t.closest("[data-rx]") || t.id === "retro") { clearTimeout(RETRO.tm); RETRO = null; musicaDesligar(false); retro(); return; }
+    if (RETRO.espera) { RETRO.espera = false; if (somQuer()) musicaLigar(); retro(); return; }   // primeiro toque de quem chegou pelo link: começa, com a música
     const rn = t.closest("[data-rn]"); if (rn) { RETRO.dir = +rn.dataset.rn; RI = Math.max(0, Math.min(RETRO.S.length - 1, RI + +rn.dataset.rn)); retro(); return; }
     const bx = t.closest(".rbox"); if (bx) { const r = bx.getBoundingClientRect(); RETRO.dir = ev.clientX - r.left < r.width / 3 ? -1 : 1; RI = Math.max(0, Math.min(RETRO.S.length - 1, RI + RETRO.dir)); retro(); return; } }
   const gb = t.closest(".gb"); if (gb) { const k = gb.dataset.c; ABE.has(k) ? ABE.delete(k) : ABE.add(k); desenhar(); return; }
@@ -1142,7 +1145,7 @@ document.addEventListener("click", (ev) => {
   if (t.closest("#bTudo")) { if (ABE.size) ABE.clear(); else document.querySelectorAll(".gb").forEach((g) => ABE.add(g.dataset.c)); desenhar(); return; }
 });
 document.addEventListener("input", (ev) => { if (ev.target.id === "q") { Q = ev.target.value; desenhar(); } });
-document.addEventListener("keydown", (ev) => { if (RETRO) { if (ev.key === " ") { ev.preventDefault(); RETRO.pausa = !RETRO.pausa; retro(); return; } if (ev.key === "Escape") { clearTimeout(RETRO.tm); RETRO = null; somDesligar(false); document.getElementById("rdock")?.remove(); document.getElementById("retro")?.classList.remove("ctrilha"); retro(); } else if (ev.key === "ArrowRight" || ev.key === "ArrowLeft") { RI = Math.max(0, Math.min(RETRO.S.length - 1, RI + (ev.key === "ArrowRight" ? 1 : -1))); retro(); } return; } if (ev.key === "Escape" && (DDP || BUSCA)) { DDP = false; if (!Q) BUSCA = false; desenhar(); } });
+document.addEventListener("keydown", (ev) => { if (RETRO) { if (ev.key === " ") { ev.preventDefault(); RETRO.pausa = !RETRO.pausa; retro(); return; } if (ev.key === "Escape") { clearTimeout(RETRO.tm); RETRO = null; musicaDesligar(false); retro(); } else if (ev.key === "ArrowRight" || ev.key === "ArrowLeft") { RI = Math.max(0, Math.min(RETRO.S.length - 1, RI + (ev.key === "ArrowRight" ? 1 : -1))); retro(); } return; } if (ev.key === "Escape" && (DDP || BUSCA)) { DDP = false; if (!Q) BUSCA = false; desenhar(); } });
 
 (async () => {
   const h = "?h=" + Math.floor(Date.now() / 36e5), js = (u) => fetch(u + h).then((r) => r.json());
@@ -1167,7 +1170,7 @@ document.addEventListener("keydown", (ev) => { if (RETRO) { if (ev.key === " ") 
   SEC = SECS.includes(sc) ? sc : SECS.includes(s.SEC) ? s.SEC : "com"; VE = s.VE === "mes" ? "mes" : "com"; VF = s.VF === "dep" ? "dep" : "fre";
   if (rs || DOCD || VIDD) { if (!q) ANOS = new Set(BIENIO()); SEC = "dst"; }
   desenhar();
-  if (rs) { const o = dadosDest().dep.find((x) => slug(x.d) === rs); if (o) { RETRO = { S: telasDep(o, dadosDest()), y: null, convite: true, ...retroExtra("d:" + o.d, dadosDest()) }; RI = 0; SOM.convite = somQuer(); retro(); } }
+  if (rs) { const o = dadosDest().dep.find((x) => slug(x.d) === rs); if (o) { RETRO = { S: telasDep(o, dadosDest()), y: null, convite: true, ...retroExtra("d:" + o.d, dadosDest()), espera: true }; RI = 0; retro(); } }
 })();
 </script>
 </body></html>
