@@ -79,13 +79,17 @@ html{background:#E9ECEE}body{font-family:Inter,system-ui,sans-serif;color:#111;m
 .dcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:6px 0 18px}
 .dcard{position:relative;text-align:left;border:0;border-radius:18px;padding:18px 18px 16px;min-height:220px;display:flex;flex-direction:column;gap:6px;cursor:pointer;color:#fff;font:inherit;
   background:radial-gradient(120% 90% at 100% 0%,var(--b),var(--a));box-shadow:0 6px 18px rgba(0,0,0,.12);transition:transform .15s}
+.dcard.br{background:#fff;color:#111;box-shadow:inset 0 0 0 1px #DCDFE2;padding:0;gap:0;min-height:0}.dcard.br .dt{background:#F1F3F4;color:#1D2226}
+.dca{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:6px;padding:18px 18px 10px;flex:1}.dca .av{margin-bottom:6px;box-shadow:0 0 0 2px #E4E7E9}.dca:focus-visible{outline:2px solid #2F6FDB;border-radius:18px}
+.dcv{display:flex;gap:6px;padding:0 14px 14px}.dcv button{flex:1;white-space:nowrap;font:700 12px Inter,system-ui,sans-serif;border:0;border-radius:999px;padding:8px 10px;cursor:pointer;background:#fff;color:#111;box-shadow:inset 0 0 0 1px #DCDFE2}
+.dcv button[data-wa]{background:#1D2226;color:#fff;box-shadow:none}
 .dcard:hover{transform:translateY(-2px)}.dcard .av{margin-bottom:6px}
 .dcard .dk{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;opacity:.8}.dcard b{font-size:18px;line-height:1.2;font-weight:800}
 .dcard .dt{font-size:12px;font-weight:700;background:rgba(255,255,255,.16);border-radius:999px;padding:4px 10px;width:max-content;max-width:100%}
 .dcard .dn{font-size:12.5px;opacity:.92}.dcard .dn em{font-style:normal;font-weight:800}.dcard .dv{margin-top:auto;font-size:12px;font-weight:700;opacity:.85}
 #retro{position:fixed;inset:0;z-index:60;background:rgba(10,12,14,.72);display:flex;align-items:center;justify-content:center;padding:16px}
 #retro.emb{position:absolute;inset:auto 0 auto 0;height:860px;align-items:flex-start;padding-top:20px}
-.rbox{position:relative;width:min(420px,100%);height:min(740px,calc(100vh - 40px));border-radius:24px;overflow:hidden;color:#fff;cursor:pointer;user-select:none;
+.rbox{position:relative;width:min(420px,calc(100vw - 32px));height:min(740px,calc(100vh - 40px));border-radius:24px;overflow:hidden;color:#fff;cursor:pointer;user-select:none;
   background:radial-gradient(130% 80% at 90% 0%,var(--b),var(--a) 70%);box-shadow:0 20px 60px rgba(0,0,0,.4)}
 #retro.emb .rbox{height:740px}
 .rpg{position:absolute;top:12px;left:14px;right:14px;display:flex;gap:4px}.rpg i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.3)}.rpg i.on{background:#fff}
@@ -604,7 +608,7 @@ function telasCom(x, T) { const { c, r } = x, nm = c.nome, S = [], per = rotulo(
   S.push(["fim", "Resumo", "", curto(nm), `${pos && pos <= 5 ? `${pos}ª comissão em número de reuniões · ` : ""}${nf(r.reun)} reuniões · ${nf(r.par)} pareceres · ${nf(x.ev)} eventos`, c.presidente]);
   return S; }
 function telasDep(o, T) { const S = [], per = rotulo(), ncom = Object.keys(o.relC).length;
-  S.push(["capa", `Retrospectiva ${per}`, o.d, o.p ? o.p : "Deputado(a) estadual", o.tit[0] || "", o.d]);
+  S.push(["capa", `Sua retrospectiva nas comissões · ${per}`, o.d, o.p ? `${o.p} · Assembleia Legislativa de Santa Catarina` : "Assembleia Legislativa de Santa Catarina", o.tit[0] || "", o.d]);
   if (o.tit.length) S.push(["tit", "Em destaque", "", "", "", o.tit]);
   if (o.rel) S.push(["n", "Relatorias", nf(o.rel), `proposições recebidas como relator`, `${ncom > 1 ? `em ${nf(ncom)} comissões · ` : ""}${UTEIS() / o.rel >= 1 ? `uma a cada ${umDec(UTEIS() / o.rel)} dias úteis` : `${umDec(o.rel / UTEIS())} por dia útil`}`]);
   if (o.temTop && o.temTop[1] >= 3) { const lider = T.TEM[o.temTop[0]]?.d === o.d; S.push(["n", "Tema que mais relatou", o.temTop[0], `${nf(o.temTop[1])} proposições`, lider ? `ninguém relatou mais matérias desse tema em ${per}` : ""]); }
@@ -621,9 +625,9 @@ function abaDst(qn) { const T = dadosDest(); if (!EMB) VD = "com";
   const lista = `<div class="dcards">${VD === "com" ? cardC.map((x, i) => { const [a, b] = RCOR[i % RCOR.length];
       return `<button class="dcard" data-rt="c:${e(x.c.chave)}" style="--a:${a};--b:${b}">${fotoDe(x.c.presidente, "g")}<span class="dk">Comissão</span><b>${e(x.c.nome.replace(/^Comissão (de |da |do |dos |das )/, ""))}</b>
         <span class="dn"><em>${nf(x.r.reun)}</em> reuniões${x.r.par ? ` · <em>${nf(x.r.par)}</em> pareceres` : ""}${x.ev ? ` · <em>${nf(x.ev)}</em> eventos` : ""}</span><span class="dv">Ver retrospectiva ›</span></button>`; }).join("")
-    : cardD.map((o, i) => { const [a, b] = RCOR[(i + 2) % RCOR.length];
-      return `<button class="dcard" data-rt="d:${e(o.d)}" style="--a:${a};--b:${b}">${fotoDe(o.d, "g")}<span class="dk">${e(o.p || "Deputado(a)")}</span><b>${e(o.d)}</b>
-        ${o.tit[0] ? `<span class="dt">★ ${e(o.tit[0])}</span>` : ""}<span class="dn">${[o.rel && `<em>${nf(o.rel)}</em> relatorias`, o.pres.length && `presidente`, o.ev.length && `<em>${nf(o.ev.length)}</em> eventos`].filter(Boolean).join(" · ")}</span><span class="dv">Ver retrospectiva ›</span></button>`; }).join("")}</div>
+    : cardD.map((o) => `<div class="dcard br"><button class="dca" data-rt="d:${e(o.d)}">${fotoDe(o.d, "g")}<span class="dk">${e(o.p || "Deputado(a)")}</span><b>${e(o.d)}</b>
+        ${o.tit[0] ? `<span class="dt">★ ${e(o.tit[0])}</span>` : ""}<span class="dn">${[o.rel && `<em>${nf(o.rel)}</em> relatorias`, o.pres.length && `presidente`, o.ev.length && `<em>${nf(o.ev.length)}</em> eventos`].filter(Boolean).join(" · ")}</span><span class="dv">Ver retrospectiva ›</span></button>
+        <div class="dcv"><button data-wa="${e(o.d)}" title="Abrir o WhatsApp com o convite pronto">WhatsApp</button><button data-cv2="${e(o.d)}" title="Copiar o convite com o link">Copiar convite</button></div></div>`).join("")}</div>
     ${(VD === "com" ? cardC : cardD).length ? "" : `<div class="vz">Nenhum cartão com esse nome.</div>`}`;
   const totMin = T.com.reduce((s, x) => s + x.min, 0), totKm = T.com.reduce((s, x) => s + x.km, 0);
   return { tit: "Destaques", sub: "a retrospectiva de cada comissão e de cada deputado, com os números que mais marcaram o período. Toque num cartão.",
@@ -631,6 +635,12 @@ function abaDst(qn) { const T = dadosDest(); if (!EMB) VD = "com";
     seg: EMB ? [["com", "Comissões"], ["dep", "Deputados"]] : [["com", "Comissões"]], vis: VD, busca: VD === "com" ? "Comissão ou presidente" : "Deputado ou partido", lista, comp: "",
     avia: `<b>Como os números são contados.</b> Os mesmos números das outras abas, no recorte de anos escolhido. <b>Horas de reunião</b>: reuniões × duração média estimada (Constituição e Justiça 1h45; Finanças e Tributação 1h; Trabalho, Administração e Serviço Público e Educação e Cultura 45 min; as demais 30 min). <b>Presidência</b>: composição atual da comissão. <b>Eventos requeridos</b>: o requerente registrado na planilha de eventos da ALESC. <b>Km</b>: distância estimada ida e volta da ALESC até a cidade do evento, com 30% a mais pelo traçado das estradas. <b>Temas</b>: classificação pela ementa da proposição. Uma tela só aparece quando o número existe. Os cartões dos deputados ficam só dentro do +LEGIS.${ADMIN ? " As horas de presença aparecem só para o administrador." : ""}` };
 }
+// link aberto da retrospectiva de cada deputado no último biênio (06/12/2026): d/<nome>/ abre direto as telas dele;
+// o convite já vai pronto para o WhatsApp
+const slug = (n) => nk(n).replace(/ /g, "-");
+const BIENIO = () => D.anos.slice(-2);
+const linkDep = (n) => new URL(`../d/${slug(n)}/`, location.href).href;
+const convite = (n) => `Olá, ${n}! Preparamos a sua retrospectiva nas comissões da Assembleia Legislativa em ${BIENIO().join("–")}: relatorias, temas, presidência e eventos, em poucas telas. Veja aqui: ${linkDep(n)}`;
 // a retrospectiva em telas (toque à direita avança, à esquerda volta; setas do teclado; Esc fecha)
 function abrirRetro(id, el) { const T = dadosDest(), k = id.slice(2);
   const S = id[0] === "c" ? (() => { const x = T.com.find((y) => y.c.chave === k); return x && telasCom(x, T); })() : (() => { const o = T.dep.find((y) => y.d === k); return o && telasDep(o, T); })();
@@ -712,7 +722,9 @@ document.addEventListener("click", (ev) => {
   if (DDP && !t.closest(".dd")) { DDP = false; desenhar(); }
   const sg = t.closest(".seg button"); if (sg) { const v = sg.dataset.v; if (SEC === "eve") VE = v; else if (SEC === "fre") VF = v; else if (SEC === "dst") VD = v; else VIS = v; ABE.clear(); Q = ""; guarda(); desenhar(); return; }
   const so = t.closest("button.cf[data-o]"); if (so) { const k = so.dataset.o, l = so.dataset.l, O = ORDS[l]; ORDS[l] = O.k === k ? { k, d: -O.d } : { k, d: k === "nome" || k === "sit" ? 1 : -1 }; desenhar(); return; }
-  const rt = t.closest("[data-rt]"); if (rt) { abrirRetro(rt.dataset.rt, rt); return; }
+  const wa = t.closest("[data-wa]"); if (wa) { window.open("https://wa.me/?text=" + encodeURIComponent(convite(wa.dataset.wa)), "_blank", "noopener"); return; }
+  const cv2 = t.closest("[data-cv2]"); if (cv2) { const tx = convite(cv2.dataset.cv2); navigator.clipboard.writeText(tx).then(() => { const o = cv2.textContent; cv2.textContent = "✓ Copiado"; setTimeout(() => { cv2.textContent = o; }, 1800); }).catch(() => prompt("Copie o convite:", tx)); return; }
+  const rt = t.closest("[data-rt]"); if (rt) { abrirRetro(rt.dataset.rt, rt.closest(".dcard") || rt); return; }
   if (RETRO) { if (t.closest("[data-rx]") || t.id === "retro") { RETRO = null; retro(); return; }
     const rn = t.closest("[data-rn]"); if (rn) { RI = Math.max(0, Math.min(RETRO.S.length - 1, RI + +rn.dataset.rn)); retro(); return; }
     const bx = t.closest(".rbox"); if (bx) { const r = bx.getBoundingClientRect(); RI = Math.max(0, Math.min(RETRO.S.length - 1, RI + (ev.clientX - r.left < r.width / 3 ? -1 : 1))); retro(); return; } }
@@ -737,18 +749,20 @@ document.addEventListener("keydown", (ev) => { if (RETRO) { if (ev.key === "Esca
   try { [D, EV, FF] = await Promise.all([js("../dados/painel/alesc-comissoes-anual.json"), js("../dados/painel/alesc-eventos.json").then((x) => (() => { const vk = new Set(); return (x.eventos || []).filter((v) => { if (/itinerante/i.test(v.tipo || "")) return false;
       // linha repetida na planilha (06/12/2026): mesmo dia, horário, assunto, comissão, cidade e situação conta uma vez só
       const k = [v.d, v.h, v.assunto, v.chave, v.org, v.cidade, v.st].join("|"); if (vk.has(k)) return false; vk.add(k); return true; }); })()).catch(() => []), js("../dados/painel/frentes-foruns.json").then((x) => x.itens || []).catch(() => [])]);
-    js("../dados/painel/deputados-emendas.json").then((x) => { FOTO = {}; for (const [n, i] of Object.entries(x.nomes || {})) { const f = x.dp?.[i]?.[2]; if (f) FOTO[nk(n)] = f; } (x.dp || []).forEach(([n, , f]) => { if (f) FOTO[nk(n)] = f; }); desenhar(); }).catch(() => {});
+    js("../dados/painel/deputados-emendas.json").then((x) => { FOTO = {}; for (const [n, i] of Object.entries(x.nomes || {})) { const f = x.dp?.[i]?.[2]; if (f) FOTO[nk(n)] = f; } (x.dp || []).forEach(([n, , f]) => { if (f) FOTO[nk(n)] = f; }); desenhar(); if (RETRO) retro(); }).catch(() => {});
     js("../dados/painel/sc-base.json").then((x) => { SCB = x; if (SEC === "eve") desenhar(); }).catch(() => {}); }
   catch (x) { document.getElementById("doc").innerHTML = `<div class="vz">Não foi possível carregar os dados das comissões.</div>`; return; }
   D.comissoes.forEach((c) => { COMN[c.chave] = c; });
   EANOS = [...new Set(EV.map((x) => x.d.slice(0, 4)))].sort(); FANOS = [...new Set(FF.map(fAno).filter((a) => /^\d{4}$/.test(a)))].sort();
   let s = {}; try { s = JSON.parse(localStorage.getItem("cp_estado") || "{}"); } catch (x) {}
-  const P = new URLSearchParams(location.search), q = P.get("ano"), sc = P.get("aba");
+  const P = new URLSearchParams(location.search), q = P.get("ano"), sc = P.get("aba"), rs = P.get("retro");
   const lista = (v) => v === LEG ? D.anos : (Array.isArray(v) ? v : String(v || "").split(",")).filter((a) => D.anos.includes(a));
   const ini = [lista(q), lista(s.ANOS), lista(s.ANO)].find((l) => l.length) || [D.anos.at(-1)];
   ANOS = new Set(ini); VIS = s.VIS === "dep" ? "dep" : "com";
   SEC = SECS.includes(sc) ? sc : SECS.includes(s.SEC) ? s.SEC : "com"; VE = s.VE === "mes" ? "mes" : "com"; VF = s.VF === "dep" ? "dep" : "fre";
+  if (rs) { ANOS = new Set(BIENIO()); SEC = "dst"; }
   desenhar();
+  if (rs) { const o = dadosDest().dep.find((x) => slug(x.d) === rs); if (o) { RETRO = { S: telasDep(o, dadosDest()), y: null, convite: true }; RI = 0; retro(); } }
 })();
 </script>
 </body></html>

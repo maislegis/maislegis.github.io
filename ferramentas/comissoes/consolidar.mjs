@@ -2,7 +2,7 @@
 // Reuniões: registros da agenda das comissões desde 01/02/2023, sem os cancelados e sem reservas de sala; a reunião
 // conjunta conta para cada comissão participante. Relatorias: nas pautas, as matérias vêm agrupadas sob
 // "DEPUTADO <relator>"; cada matéria conta uma vez por relator e comissão (ela volta à pauta até ser votada).
-import { readFileSync, writeFileSync, readdirSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 const AQUI = dirname(fileURLToPath(import.meta.url)), RAIZ = join(AQUI, "../.."), CACHE = join(AQUI, "_cache");
@@ -165,4 +165,23 @@ try { const TR = JSON.parse(readFileSync(join(RAIZ, "dados/painel/alesc-tramitac
 anual.audiencias_agenda = AUD;
 anual.presenca = PRES ? { fonte: "e-Legis › Comissões Permanentes › Presença", por_deputado: PRESD } : null;
 writeFileSync(join(RAIZ, "dados/painel/alesc-comissoes-anual.json"), JSON.stringify(anual));
+
+// links abertos das retrospectivas (06/12/2026): d/<nome>/index.html para cada deputado com relatoria, presidência ou
+// vaga em comissão. Página mínima com a prévia do WhatsApp (título, descrição e foto) que abre o painel na retrospectiva
+// dele (comissoes-relatorio.html?retro=<nome>). SITE: endereço público do site — trocar aqui se o domínio mudar.
+{ const SITE = "https://netofloripabr.github.io/simulador-legislativo/";
+  const slug = (n) => String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim().replace(/ /g, "-");
+  let FT = {}; try { const J = JSON.parse(readFileSync(join(RAIZ, "dados/painel/deputados-emendas.json"), "utf8")); for (const [n, i] of Object.entries(J.nomes || {})) if (J.dp?.[i]?.[2]) FT[slug(n)] = J.dp[i][2]; (J.dp || []).forEach(([n, , f]) => { if (f) FT[slug(n)] = f; }); } catch {}
+  const bi = anos.slice(-2).join("–"), esc = (x) => String(x).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+  const nomesD = new Set([...Object.keys(anual.relatorias_elegis || {}), ...anual.comissoes.flatMap((c) => [c.presidente, c.vice, ...(c.membros || [])])].filter((d) => d && d !== "—" && slug(d)));
+  for (const d of nomesD) { const sl = slug(d), dir = join(RAIZ, "d", sl), alvo = `../../painel/comissoes-relatorio.html?retro=${sl}`; mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, "index.html"), `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(d)} · retrospectiva nas comissões ${bi}</title>
+<meta property="og:title" content="${esc(d)} · retrospectiva nas comissões ${bi}">
+<meta property="og:description" content="Relatorias, temas, presidência e eventos nas comissões da Assembleia Legislativa de Santa Catarina.">
+${FT[sl] ? `<meta property="og:image" content="${SITE}dados/fotos/${esc(FT[sl])}">
+` : ""}<meta http-equiv="refresh" content="0; url=${alvo}">
+<script>location.replace("${alvo}" + location.hash)</script></head><body><p><a href="${alvo}">Abrir a retrospectiva</a></p></body></html>
+`); }
+  console.log(`retrospectivas: ${nomesD.size} links em d/`); }
 console.log(`ok: ${comissoes.length} comissões, ${reun} reuniões, ${pautas} pautas lidas (${semRel} sem relator identificado), ${out.deputados.length} deputados`);
