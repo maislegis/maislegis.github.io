@@ -614,7 +614,8 @@ function telasDep(o, T) { const S = [], per = rotulo(), ncom = Object.keys(o.rel
   if (ADMIN && o.P) S.push(["n", "Presença", horas(o.min), `em ${nf(o.P)} reuniões de comissão`, `${Math.round(100 * o.P / Math.max(1, o.L))}% de presença${expedientes(o.min) ? ` · ${expedientes(o.min)}` : ""} · visível só para o administrador`]);
   S.push(["fim", "Resumo", "", o.d, [o.rel && `${nf(o.rel)} relatorias`, o.pres.length && `presidência da ${o.pres.map((x) => curto(x.c.nome)).join(" e ")}`, o.ev.length && `${nf(o.ev.length)} eventos`].filter(Boolean).join(" · "), o.d]);
   return S; }
-function abaDst(qn) { const T = dadosDest();
+// cartões dos deputados só dentro do sistema (embutido no Gabinete, com login; decisão do usuário, 06/12/2026)
+function abaDst(qn) { const T = dadosDest(); if (!EMB) VD = "com";
   const cardC = T.com.filter((x) => x.r.reun || x.ev).filter((x) => !qn || nk(x.c.nome + " " + x.c.presidente).includes(nk(qn))).sort((a, b) => b.r.reun - a.r.reun);
   const cardD = T.dep.filter((o) => !qn || nk(o.d + " " + o.p).includes(nk(qn)));
   const lista = `<div class="dcards">${VD === "com" ? cardC.map((x, i) => { const [a, b] = RCOR[i % RCOR.length];
@@ -626,9 +627,9 @@ function abaDst(qn) { const T = dadosDest();
     ${(VD === "com" ? cardC : cardD).length ? "" : `<div class="vz">Nenhum cartão com esse nome.</div>`}`;
   const totMin = T.com.reduce((s, x) => s + x.min, 0), totKm = T.com.reduce((s, x) => s + x.km, 0);
   return { tit: "Destaques", sub: "a retrospectiva de cada comissão e de cada deputado, com os números que mais marcaram o período. Toque num cartão.",
-    topo: kpiHtml([[nf(Math.round(totMin / 60)), "Horas de reunião", "estimadas pela duração média de cada comissão"], [nf(T.com.filter((x) => x.r.reun).length), "Comissões", "com reuniões no período"], [nf(T.dep.length), "Deputados", "com relatoria, presidência ou evento"], [nf(totKm), "Km em eventos", "ida e volta a partir da ALESC"]]),
-    seg: [["com", "Comissões"], ["dep", "Deputados"]], vis: VD, busca: VD === "com" ? "Comissão ou presidente" : "Deputado ou partido", lista, comp: "",
-    avia: `<b>Como os números são contados.</b> Os mesmos números das outras abas, no recorte de anos escolhido. <b>Horas de reunião</b>: reuniões × duração média estimada (Constituição e Justiça 1h45; Finanças e Tributação 1h; Trabalho, Administração e Serviço Público e Educação e Cultura 45 min; as demais 30 min). <b>Presidência</b>: composição atual da comissão. <b>Eventos requeridos</b>: o requerente registrado na planilha de eventos da ALESC. <b>Km</b>: distância estimada ida e volta da ALESC até a cidade do evento, com 30% a mais pelo traçado das estradas. <b>Temas</b>: classificação pela ementa da proposição. Uma tela só aparece quando o número existe.${ADMIN ? " As horas de presença aparecem só para o administrador." : ""}` };
+    topo: kpiHtml([[nf(Math.round(totMin / 60)), "Horas de reunião", "estimadas pela duração média de cada comissão"], [nf(T.com.filter((x) => x.r.reun).length), "Comissões", "com reuniões no período"], EMB ? [nf(T.dep.length), "Deputados", "com relatoria, presidência ou evento"] : [nf(T.com.reduce((s, x) => s + x.ev, 0)), "Eventos", "promovidos pelas comissões"], [nf(totKm), "Km em eventos", "ida e volta a partir da ALESC"]]),
+    seg: EMB ? [["com", "Comissões"], ["dep", "Deputados"]] : [["com", "Comissões"]], vis: VD, busca: VD === "com" ? "Comissão ou presidente" : "Deputado ou partido", lista, comp: "",
+    avia: `<b>Como os números são contados.</b> Os mesmos números das outras abas, no recorte de anos escolhido. <b>Horas de reunião</b>: reuniões × duração média estimada (Constituição e Justiça 1h45; Finanças e Tributação 1h; Trabalho, Administração e Serviço Público e Educação e Cultura 45 min; as demais 30 min). <b>Presidência</b>: composição atual da comissão. <b>Eventos requeridos</b>: o requerente registrado na planilha de eventos da ALESC. <b>Km</b>: distância estimada ida e volta da ALESC até a cidade do evento, com 30% a mais pelo traçado das estradas. <b>Temas</b>: classificação pela ementa da proposição. Uma tela só aparece quando o número existe. Os cartões dos deputados ficam só dentro do +LEGIS.${ADMIN ? " As horas de presença aparecem só para o administrador." : ""}` };
 }
 // a retrospectiva em telas (toque à direita avança, à esquerda volta; setas do teclado; Esc fecha)
 function abrirRetro(id, el) { const T = dadosDest(), k = id.slice(2);
