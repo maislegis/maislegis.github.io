@@ -1,2 +1,5 @@
-{"_nota": "Fotos de deputados corrigidas à mão (vencem dados/painel/deputados-emendas.json). Pedido do usuário em 06/12/2026: a foto ligada à Paulinha era de outra pessoa.",
- "Paulinha": "alesc-legislatura/paulinha.jpg"}
+{
+ "_nota": "Fotos de deputados corrigidas à mão (vencem dados/painel/deputados-emendas.json). Pedido do usuário em 06/12/2026: a foto ligada à Paulinha era de outra pessoa. Volnei Weber: foto oficial do site da ALESC (a imagem enviada na conversa não chegou como arquivo).",
+ "Paulinha": "alesc-legislatura/paulinha.jpg",
+ "Volnei Weber": "alesc-legislatura/volnei-weber.jpg"
+}

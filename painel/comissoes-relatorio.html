@@ -641,7 +641,7 @@ const TEMASJ = [["Patrimônio e datas", /patrim[ôo]nio cultural|calend[áa]rio|
 const temaTxt = (t) => (TEMASJ.find(([, re]) => re.test(t || "")) || [null])[0];
 const DO = (t) => /^(Saúde|Educação|Segurança|Agricultura|Juventude)$/.test(t) ? "da " + t : /^(Turismo|Esporte|Meio ambiente|Trânsito e transporte)$/.test(t) ? "do " + t : /^(Animais|Servidores|Tributos e finanças|Pessoas com deficiência|Mulheres e família)$/.test(t) ? "dos " + t : "de " + t;
 // trilha sonora: uma música para o ponto mais forte de cada deputado (só o nome; o botão abre a busca no YouTube)
-const MUS = { frente: ["Tocando em Frente", "Almir Sater e Renato Teixeira", "para quem toca as causas em frente"], rel: ["Trabalhador", "Seu Jorge", "para quem fez do trabalho nas comissões a sua marca"],
+const MUS = { mesa: ["Andar com Fé", "Gilberto Gil", "para quem conduz a Casa do povo catarinense"], frente: ["Tocando em Frente", "Almir Sater e Renato Teixeira", "para quem toca as causas em frente"], rel: ["Trabalhador", "Seu Jorge", "para quem fez do trabalho nas comissões a sua marca"],
   ev: ["Gente", "Caetano Veloso", "para quem levou a Assembleia até as pessoas"], km: ["Estrada da Vida", "Milionário e José Rico", "para quem pegou a estrada por Santa Catarina"],
   horas: ["Tempo Rei", "Gilberto Gil", "para quem dedicou tantas horas às comissões"], pres: ["Andar com Fé", "Gilberto Gil", "para quem conduziu os trabalhos de uma comissão"],
   var: ["Metamorfose Ambulante", "Raul Seixas", "para quem passou por tantos temas"], memb: ["Aquele Abraço", "Gilberto Gil", "para quem está em tantas comissões"],
@@ -689,6 +689,9 @@ function dadosDest() {
   // [peso (menor = mais forte), frase de efeito, explicação, selo curto, chave da trilha sonora]
   const hrs = (o) => o.min >= 120 ? ` e ${horas(o.min)} de trabalho nas reuniões das comissões, o mesmo que ${umDec(o.min / 480)} expedientes de 8 horas` : "";
   dep.forEach((o) => { const C = [], r = (k) => R[k](o);
+    o.mesa = cargoMesa(o.d);
+    if (o.mesa === "Presidente") C.push([0.5, "Você conduz a Assembleia Legislativa de Santa Catarina.", `Como Presidente no biênio ${MESA.bienio.join("–")}, você lidera a Mesa Diretora, que dirige os trabalhos do Plenário e a administração da Casa, e representa o Parlamento catarinense perante a sociedade e as instituições.`, "Presidente da ALESC", "mesa"]);
+    else if (o.mesa) C.push([1.6, "Você ajuda a conduzir a Assembleia.", `Como ${o.mesa} no biênio ${MESA.bienio.join("–")}, você integra a Mesa Diretora, que dirige os trabalhos do Plenário e a administração da Casa.`, `${o.mesa} da Mesa`, "mesa"]);
     if (r("rel") === 1) C.push([1, "Ninguém relatou tanto quanto você.", `${nf(o.rel)} proposições relatadas em ${per}: o maior volume de trabalho entre os ${N} deputados da Assembleia${hrs(o)}.`, "Maior volume de relatorias", "rel"]);
     else if (r("rel") && r("rel") <= 3) C.push([2, "Você está no pódio das relatorias.", `${nf(o.rel)} proposições relatadas em ${per}: o ${r("rel")}º maior volume de trabalho entre os ${N} deputados${hrs(o)}.`, `${r("rel")}º em relatorias`, "rel"]);
     else if (r("rel") && r("rel") <= 10) C.push([4, "Você está entre os que mais trabalham nas comissões.", `${nf(o.rel)} proposições relatadas em ${per}, no grupo dos 10 deputados que mais relataram${hrs(o)}.`, "Top 10 em relatorias", "rel"]);
@@ -737,6 +740,7 @@ function telasCom(x, T) { const { c, r } = x, nm = c.nome, S = [], per = rotulo(
 function telasDep(o, T) { const S = [], per = rotulo(), ncom = Object.keys(o.relC).length;
   S.push(["capa", `Seus destaques nas comissões · ${per}`, o.d, o.p ? `${o.p} · Assembleia Legislativa de Santa Catarina` : "Assembleia Legislativa de Santa Catarina", o.tit[0] || "", o.d]);
   if (o.C[0]) S.push(["frase", "Em destaque", o.C[0][1], o.C[0][2]]);
+  if (o.mesa) S.push(["n", "Mesa Diretora", o.mesa, `da Assembleia Legislativa de Santa Catarina · biênio ${MESA.bienio.join("–")}`, "a Mesa dirige os trabalhos do Plenário e a administração da Casa"]);
   // horas de trabalho nas comissões (sem fração de presença)
   if (o.min >= 60) S.push(["n", "Horas de trabalho", horas(o.min), `dedicadas às reuniões das comissões em ${per}`, `o mesmo que ${umDec(o.min / 480)} expedientes de 8 horas${o.R.min && o.R.min <= 5 ? ` · o ${o.R.min}º maior tempo da Casa` : ""}`]);
   if (o.rel) { const r = o.R.rel; S.push(["n", "Relatorias", nf(o.rel), r === 1 ? "proposições relatadas: o maior volume de trabalho da Assembleia" : r && r <= 5 ? "proposições relatadas: um dos 5 maiores volumes de trabalho da Assembleia" : r && r <= 10 ? "proposições relatadas: entre os 10 deputados que mais relataram" : "proposições passaram pelas suas mãos como relator",
@@ -803,7 +807,9 @@ const restoCom = (nome) => String(nome).replace(/^Comissão (de |da |do |dos |da
 const tipoTit = (kick, nome, cls = "") => `<div class="tt ${cls}"><div class="tt-k">${e(kick)}</div><i class="tt-r"></i><div class="tt-n${String(nome).length > 26 ? " l" : ""}">${e(nome)}</div></div>`;
 // fotos do acervo da Agência Alesc (dados/painel/alesc-fotos.json, ferramentas/comissoes/fotos-alesc.py): usadas de leve,
 // sempre com o crédito "fotógrafo / Agência Alesc"; uso não comercial, como pede o acervo
-let FOTOS = null;
+let FOTOS = null, MESA = null;
+// Mesa Diretora (dados/painel/mesa-diretora.json, 07/12/2026): cargo de cada membro no biênio
+const cargoMesa = (d) => { if (!MESA || !anosSel().some((a) => MESA.bienio.includes(a))) return null; const m = MESA.membros.find(([, n]) => mesmo(n, d)); return m ? m[0] : null; };
 const fotoCom = (k) => (FOTOS?.com?.[k] || [])[0] || null;
 const credFoto = (f) => f ? `Foto: ${e(f.cred || "Agência Alesc")}` : "";
 // período escolhido (exercício, biênio ou legislatura), para links, convites e relatórios
@@ -992,6 +998,7 @@ document.addEventListener("keydown", (ev) => { if (RETRO) { if (ev.key === "Esca
   try { [D, EV, FF] = await Promise.all([js("../dados/painel/alesc-comissoes-anual.json"), js("../dados/painel/alesc-eventos.json").then((x) => (() => { const vk = new Set(); return (x.eventos || []).filter((v) => { if (/itinerante/i.test(v.tipo || "")) return false;
       // linha repetida na planilha (06/12/2026): mesmo dia, horário, assunto, comissão, cidade e situação conta uma vez só
       const k = [v.d, v.h, v.assunto, v.chave, v.org, v.cidade, v.st].join("|"); if (vk.has(k)) return false; vk.add(k); return true; }); })()).catch(() => []), js("../dados/painel/frentes-foruns.json").then((x) => x.itens || []).catch(() => [])]);
+    js("../dados/painel/mesa-diretora.json").then((x) => { MESA = x; desenhar(); }).catch(() => {});
     js("../dados/painel/alesc-fotos.json").then((x) => { FOTOS = x; desenhar(); if (RETRO && !RETRO.foto && RETRO.S) { /* foto chega depois */ } }).catch(() => {});
     js("../dados/painel/deputados-emendas.json").then((x) => { FOTO = {}; for (const [n, i] of Object.entries(x.nomes || {})) { const f = x.dp?.[i]?.[2]; if (f) FOTO[nk(n)] = f; } (x.dp || []).forEach(([n, , f]) => { if (f) FOTO[nk(n)] = f; });
       // correções feitas à mão (foto errada ou que faltava) vencem a lista automática
