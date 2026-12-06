@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Comissões · Painel · +LEGIS</title>
+<title>Coordenadoria das Comissões · Relatório de atividades (2022/26)</title>
 <meta name="robots" content="noindex">
 <!-- Aberto sem login (04/12/2026, pedido do usuário): é um documento online, como as pautas (pauta.html) e os links de líderes e gestores; os dados já são públicos (dados/painel/*.json). -->
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -15,6 +15,7 @@ html{background:#E9ECEE}body{font-family:Inter,system-ui,sans-serif;color:#111;m
 .agua{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:0}.agua span{font-size:150px;font-weight:800;color:rgba(0,0,0,.028);transform:rotate(-24deg)}
 .doc>*:not(.agua){position:relative;z-index:1}.doc>.ferr{z-index:6}
 .cab{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}.wm{font-size:19px;font-weight:800;line-height:1}.wm span{color:#1FA83A}.wm svg{height:24px;width:auto}
+.ctit b{display:block;font-size:21px;font-weight:800;letter-spacing:-.02em;line-height:1.1;color:#111}.ctit span{display:block;font-size:12.5px;font-weight:600;color:#6B7178;margin-top:4px}
 .wms{font-size:8.5px;font-weight:800;letter-spacing:.2em;color:#6B7178;text-transform:uppercase;margin-top:4px}
 .meta{text-align:right;font-size:11px;color:#3F454B;line-height:1.5}.meta b{color:#111}
 .regra{margin:12px 0 18px;height:2px;background:#A9AEB3;position:relative}.regra:after{content:"";position:absolute;left:0;right:0;top:4px;height:1px;background:#D3D6D8}
@@ -477,7 +478,7 @@ function desenhar() {
   const qn = Q.trim().toLowerCase();
   const miolo = PRN === "tudo" ? ["com", "eve", "fre"].map((s) => corpo(s, "", false)).join(`<div class="quebra"></div>`) : corpo(SEC, qn, true);
   document.getElementById("doc").innerHTML = `<div class="agua"><span>+LEGIS</span></div>
-  <div class="cab"><div><div class="wm">${typeof LOGO_ML !== "undefined" ? LOGO_ML : "+<span>LEGIS</span>"}</div><div class="wms">Gabinete · Processo legislativo</div></div>
+  <div class="cab"><div class="ctit"><b>Coordenadoria das Comissões</b><span>Relatório de atividades (2022/26)</span></div>
     <div class="meta"><b>Assembleia Legislativa de Santa Catarina</b><br>dados até ${br(D.periodo.ate)} · fonte: e-Legis, relatórios anuais e planilhas da ALESC</div></div><div class="regra"></div>
   <div class="abas">${[["com", "Comissões"], ["eve", "Eventos"], ["fre", "Frentes e fóruns parlamentares"]].map(([k, t]) => `<button data-s="${k}" class="${SEC === k ? "on" : ""}">${t}</button>`).join("")}</div>
   <div class="anos"><span>${IC.cal}Anos</span>${D.anos.map((a) => `<button data-y="${a}" class="${ANOS.has(a) ? "on" : ""}">${ANOS.has(a) ? "✓ " : ""}${a}</button>`).join("")}<button data-y="leg" class="lg2${TODOS() ? " on" : ""}">Legislatura</button></div>
