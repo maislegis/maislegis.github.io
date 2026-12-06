@@ -2,7 +2,7 @@
 // Reuniões: registros da agenda das comissões desde 01/02/2023, sem os cancelados e sem reservas de sala; a reunião
 // conjunta conta para cada comissão participante. Relatorias: nas pautas, as matérias vêm agrupadas sob
 // "DEPUTADO <relator>"; cada matéria conta uma vez por relator e comissão (ela volta à pauta até ser votada).
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync, readdirSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 const AQUI = dirname(fileURLToPath(import.meta.url)), RAIZ = join(AQUI, "../.."), CACHE = join(AQUI, "_cache");
@@ -47,9 +47,21 @@ const TIPO = (t) => { const n = norm(t); return /audiencia publica/.test(n) ? "a
 let reun = 0; const visto = new Set();
 // recorte por ano (04/12/2026, relatório das comissões): reuniões, matérias e relatorias de cada comissão em cada ano
 const ANO = {}, MES = {}; const anoDe = (k, ano) => ((ANO[k] = ANO[k] || {})[ano] = ANO[k][ano] || { reun: { total: 0, ordinaria: 0, extraordinaria: 0, conjunta: 0, audiencia: 0, instalacao: 0, outra: 0 }, mat: new Set(), rel: {}, datas: [], vis: new Set() });
+// 06/12/2026: as reuniões passam a ser contadas pela lista de PRESENÇA do e-Legis (_cache/presenca.json, presenca.py) —
+// é o registro da reunião que aconteceu. A agenda (abaixo) continua só para achar as pautas e, se a presença faltar, como reserva.
+const PRES = (() => { try { return JSON.parse(readFileSync(join(CACHE, "presenca.json"), "utf8")).reunioes; } catch { return null; } })();
+const conta1 = (k, tp, d) => { const ano = d.slice(0, 4), R = COM[k].reunioes; R.total++; R[tp]++; R.por_ano[ano] = (R.por_ano[ano] || 0) + 1;
+  const Y = anoDe(k, ano); Y.reun.total++; Y.reun[tp]++; Y.datas.push(d); const mes = d.slice(0, 7); (MES[mes] = MES[mes] || {})[k] = (MES[mes][k] || 0) + 1; };
+const PRESD = {};   // presença por deputado, comissão e ano (para o Desempenho)
+if (PRES) { const vp = new Set(), TP = { "ordinária": "ordinaria", "extraordinária": "extraordinaria", "conjunta": "conjunta", "preparatória": "instalacao" };
+  for (const r of PRES) { if (r.d > B.gerado.slice(0, 10)) continue;
+    for (const k of chaveDe(r.com).filter((k) => COM[k])) { const id = k + r.d + r.h; if (vp.has(id)) continue; vp.add(id);   // a Pessoa Idosa e a Pessoa com Deficiência aparecem com dois nomes na mesma reunião
+      conta1(k, TP[r.tipo] || "outra", r.d); if (!visto.has(r.d + r.h)) { visto.add(r.d + r.h); reun++; }
+      const ano = r.d.slice(0, 4), comLista = r.m.some(([, st]) => st === "P");   // lista sem nenhum presente: presença não lançada, não entra no Desempenho
+      if (comLista) for (const [nm, st] of r.m) { const d = quem(nm), o = (((PRESD[d] = PRESD[d] || {})[k] = PRESD[d][k] || {})[ano] = PRESD[d][k][ano] || { P: 0, A: 0, J: 0 }); o[st]++; } } } }
 for (const a of B.agenda) { if (a.cancelado || !/comiss/i.test(a.t) || /^reservad/i.test(a.t)) continue;
   if ((a.d || "") > B.gerado.slice(0, 10)) continue;   // agendadas para depois da coleta: ainda não aconteceram (04/12/2026)
-  const ks = chaveDe(a.t).filter((k) => COM[k]); if (!ks.length) continue;
+  const ks = chaveDe(a.t).filter((k) => COM[k]); if (!ks.length) continue; a._ks = ks; if (PRES) continue;
   const id = a.d + a.h + a.t; if (visto.has(id)) continue; visto.add(id); reun++; const tp = TIPO(a.t), ano = (a.d || "").slice(0, 4);
   ks.forEach((k) => { const R = COM[k].reunioes; R.total++; R[tp]++; R.por_ano[ano] = (R.por_ano[ano] || 0) + 1;
     const Y = anoDe(k, ano); Y.reun.total++; Y.reun[tp]++; Y.datas.push(a.d); const mes = (a.d || "").slice(0, 7); (MES[mes] = MES[mes] || {})[k] = (MES[mes][k] || 0) + 1; }); a._ks = ks; }
@@ -90,7 +102,7 @@ const comissoes = Object.entries(COM).map(([k, c]) => ({ chave: k, nome: c.nome,
 const porDep = {}; comissoes.forEach((c) => { [c.presidente, c.vice, ...c.membros].filter(Boolean).forEach((d) => { const o = porDep[d] = porDep[d] || { deputado: d, partido: partido(d), comissoes: 0, presidencias: 0, relatorias: 0, por_comissao: {} }; o.comissoes++; if (d === c.presidente) o.presidencias++; });
   c.relatorias.forEach((r) => { const o = porDep[r.deputado] = porDep[r.deputado] || { deputado: r.deputado, partido: r.partido, comissoes: 0, presidencias: 0, relatorias: 0, por_comissao: {} }; o.relatorias += r.materias; o.por_comissao[c.nome] = r.materias; }); });
 const out = { fonte: "ALESC — portalelegis.alesc.sc.gov.br (comissões permanentes: composição, agenda e pautas) e alesc.sc.gov.br/deputados (partido atual)", gerado: B.gerado, periodo: { de: "2023-02-01", ate: B.gerado.slice(0, 10) },
-  metodo: { reunioes: "registros da agenda das comissões, sem cancelados e reservas de sala; a reunião conjunta conta para cada comissão participante", relatorias: "matérias distintas sob cada 'DEPUTADO <relator>' nas pautas; uma matéria conta uma vez por relator e comissão, mesmo voltando à pauta" },
+  metodo: { reunioes: PRES ? "lista de presença do e-Legis (reunião registrada como realizada); a conjunta conta para cada comissão participante; a preparatória conta como instalação" : "registros da agenda das comissões, sem cancelados e reservas de sala; a reunião conjunta conta para cada comissão participante", relatorias: "matérias distintas sob cada 'DEPUTADO <relator>' nas pautas; uma matéria conta uma vez por relator e comissão, mesmo voltando à pauta" },
   totais: { reunioes_distintas: reun, pautas_lidas: pautas, pautas_sem_relator_identificado: semRel, comissoes: comissoes.length, anos },
   comissoes, deputados: Object.values(porDep).sort((a, b) => b.relatorias - a.relatorias) };
 writeFileSync(join(RAIZ, "dados/painel/alesc-comissoes.json"), JSON.stringify(out));
@@ -103,6 +115,15 @@ const anual = { gerado: B.gerado, periodo: out.periodo, anos, metodo: out.metodo
 // tramitação (e-Legis, só proposições NÃO arquivadas — alesc-tramitacao.json, atualizado pela rotina diária): pareceres
 // votados por comissão e ano, diligências e vistas, e dias entre chegar à comissão e o parecer ser votado
 try { const TR = JSON.parse(readFileSync(join(RAIZ, "dados/painel/alesc-tramitacao.json"), "utf8")), T = {};
+  // 06/12/2026: somam-se as ARQUIVADAS da legislatura (arquivadas.mjs → _cache/prop-arq/), que antes ficavam de fora — sem
+  // elas, o que virou lei ou foi arquivado não contava como parecer, distribuição, vista ou diligência
+  const PA = join(CACHE, "prop-arq"), jaTem = new Set(TR.proposicoes.map((p) => p.id)); let nArq = 0;
+  if (existsSync(PA)) for (const f of readdirSync(PA)) { if (!/^\w{5}\.json$/.test(f)) continue; const p = JSON.parse(readFileSync(join(PA, f), "utf8")); if (jaTem.has(p.id)) continue; TR.proposicoes.push(p); nArq++; }
+  // designadas: proposições distribuídas a relator na comissão, pela data de distribuição (aba Comissões a tramitar)
+  const DES = {}, DESD = {}; for (const p of TR.proposicoes) for (const c of p.comissoes || []) { const k = chaveDe(c.nome)[0]; if (!k) continue; const vistoP = new Set();
+    for (const r of c.relatores || []) { if (!r.dist || r.dist < "2023-02-01") continue; const ano = r.dist.slice(0, 4), id = ano + p.id;
+      if (!vistoP.has(id)) { vistoP.add(id); ((DES[k] = DES[k] || {})[ano] = DES[k][ano] || new Set()).add(p.id); }
+      const d = quem(r.relator); (((DESD[d] = DESD[d] || {})[k] = DESD[d][k] || {})[ano] = DESD[d][k][ano] || new Set()).add(p.id); } }
   const tAno = (k, ano) => ((T[k] = T[k] || {})[ano] = T[k][ano] || { pareceres: 0, favoravel: 0, contrario: 0, veto: 0, rejeitado: 0, diligencias: 0, vistas: 0, dias: [] });
   const dd = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5);
   for (const p of TR.proposicoes) { let cur = null; const ini = {};
@@ -115,14 +136,24 @@ try { const TR = JSON.parse(readFileSync(join(RAIZ, "dados/painel/alesc-tramitac
       if (/Diligência solicitado/.test(sit) && cur) tAno(cur, ano).diligencias++;
       if (/^Vista ao/.test(sit) && (kd || cur)) tAno(kd || cur, ano).vistas++; } }
   const med = (a) => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : Math.round((s[m - 1] + s[m]) / 2); };
-  anual.tramitacao = { gerado: TR.gerado, nota: "proposições não arquivadas no e-Legis; as já arquivadas (inclusive as que viraram lei) não entram",
+  anual.designadas = Object.fromEntries(Object.entries(DES).map(([k, A]) => [k, Object.fromEntries(Object.entries(A).map(([a, st]) => [a, st.size]))]));
+  anual.relatorias_elegis = Object.fromEntries(Object.entries(DESD).map(([d, C]) => [d, Object.fromEntries(Object.entries(C).map(([k, A]) => [k, Object.fromEntries(Object.entries(A).map(([a, st]) => [a, st.size]))]))]));
+  anual.tramitacao = { gerado: TR.gerado, arquivadas_somadas: nArq, nota: nArq ? "proposições do e-Legis (não arquivadas e as arquivadas desde 01/02/2023)" : "proposições não arquivadas no e-Legis; as já arquivadas (inclusive as que viraram lei) não entram",
     comissoes: Object.fromEntries(Object.entries(T).map(([k, A]) => [k, Object.fromEntries(Object.entries(A).map(([ano, Y]) => [ano, { ...Y, dias: undefined, n_dias: Y.dias.length, media_dias: Y.dias.length ? Math.round(Y.dias.reduce((s, x) => s + x, 0) / Y.dias.length) : null, mediana_dias: med(Y.dias) }]))])) };
   // estoque agora: o que está parado em cada comissão (alesc-comissoes-tram.json)
   const CT = JSON.parse(readFileSync(join(RAIZ, "dados/painel/alesc-comissoes-tram.json"), "utf8")), E = {};
   const SG = Object.fromEntries((CT.coms || []).map(([n, sg]) => [sg, chaveDe(n)[0]]));
+  // 06/12/2026: ativos HOJE — vista em curso (campo "vista" da proposição na comissão) e diligência em curso (pedida pela
+  // comissão e ainda sem fim/resposta; nesse tempo a proposição fica fora da comissão, no gabinete ou no Expediente)
+  const VA = {}, DA = {};
+  for (const x of CT.L) { const kx = SG[x.csig]; if (kx && x.vista) VA[kx] = (VA[kx] || 0) + 1;
+    let com = null, ativa = null; for (const [, sit, setor] of x.tram || []) { if (/^Comiss/.test(setor || "")) com = chaveDe(setor)[0] || com;
+      if (/Dilig[êe]ncia solicitad|^Em Dilig/.test(sit)) ativa = ativa || com; else if (/Fim de [Dd]ilig|Respondida a Dilig|Cumprida a Dilig/.test(sit)) ativa = null; }
+    if (ativa) DA[ativa] = (DA[ativa] || 0) + 1; }
   for (const x of CT.L) { const k = SG[x.csig]; if (!k) continue; const o = E[k] = E[k] || { total: 0, mais90: 0, dias: [], por_ano: {} }; o.total++; if (x.ano) o.por_ano[x.ano] = (o.por_ano[x.ano] || 0) + 1; if ((x.dias || 0) > 90) o.mais90++; o.dias.push(x.dias || 0); }
-  anual.estoque = { gerado: CT.gerado, comissoes: Object.fromEntries(Object.entries(E).map(([k, o]) => [k, { total: o.total, mais90: o.mais90, mediana_dias: med(o.dias), por_ano: o.por_ano }])) };
+  anual.estoque = { gerado: CT.gerado, comissoes: Object.fromEntries([...new Set([...Object.keys(E), ...Object.keys(VA), ...Object.keys(DA)])].map((k) => { const o = E[k] || { total: 0, mais90: 0, dias: [], por_ano: {} }; return [k, { total: o.total, mais90: o.mais90, mediana_dias: med(o.dias), por_ano: o.por_ano, vistas_ativas: VA[k] || 0, diligencias_ativas: DA[k] || 0 }]; })) };
 } catch (e) { console.log("tramitação: " + e.message); }
 anual.audiencias_agenda = AUD;
+anual.presenca = PRES ? { fonte: "e-Legis › Comissões Permanentes › Presença", por_deputado: PRESD } : null;
 writeFileSync(join(RAIZ, "dados/painel/alesc-comissoes-anual.json"), JSON.stringify(anual));
 console.log(`ok: ${comissoes.length} comissões, ${reun} reuniões, ${pautas} pautas lidas (${semRel} sem relator identificado), ${out.deputados.length} deputados`);
