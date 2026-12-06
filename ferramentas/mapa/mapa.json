@@ -449,6 +449,10 @@
     [
       "06/12/2026",
       "Relatório das comissões: sai a logo do +LEGIS do cabeçalho; entra o título 'Coordenadoria das Comissões · Relatório de atividades (2022/26)'."
+    ],
+    [
+      "06/12/2026",
+      "Relatório do saneamento: novo item 2 · Governança (peso do Governo do Estado), 9 · Conclusão e 10 · Sugestões de encaminhamento (13 emendas por tema e requerimento de diligência, com as minutas em Word na pasta Saneamento); o antigo 8 · Caminhos de emenda sai."
     ]
   ],
   "paginas": [
@@ -857,60 +861,76 @@
           "nota": "Texto protocolado em 01/12/2026, 24 artigos e Anexo Único."
         },
         {
-          "nome": "2 · Compatibilidade com o Marco Legal",
+          "nome": "2 · Governança: o peso do Governo do Estado",
           "status": "construcao",
           "quem": "visitante",
           "arquivo": "painel/saneamento-plc30.html",
-          "ancora": "2 · Compatibilidade com o Marco Legal",
+          "ancora": "2 · Governança: o peso do Governo do Estado",
+          "nota": "Criado em 06/12/2026 a pedido do usuário: as seis instâncias e onde está o Governo em cada uma, a aritmética do controle (maioria, 3/5, recurso, câmara da CASAN), outros pontos de influência (regimento por decreto, apoio da Casa Civil/PGE, regulação, CONESAN) e as citações da FACISC sobre governança, CONESAN, drenagem e recursos federais."
+        },
+        {
+          "nome": "3 · Compatibilidade com o Marco Legal",
+          "status": "construcao",
+          "quem": "visitante",
+          "arquivo": "painel/saneamento-plc30.html",
+          "ancora": "3 · Compatibilidade com o Marco Legal",
           "nota": "Confronto com a Lei 11.445/2007."
         },
         {
-          "nome": "3 · Outros estados",
+          "nome": "4 · Outros estados",
           "status": "construcao",
           "quem": "visitante",
           "arquivo": "painel/saneamento-plc30.html",
-          "ancora": "3 · O que outros estados vêm aplicando",
+          "ancora": "4 · O que outros estados vêm aplicando",
           "nota": "Paralelo com o que outros estados aplicam."
         },
         {
-          "nome": "4 · Comparação com o PLC 40/2023",
+          "nome": "5 · Comparação com o PLC 40/2023",
           "status": "construcao",
           "quem": "visitante",
           "arquivo": "painel/saneamento-plc30.html",
-          "ancora": "4 · Comparação com o PLC 40/2023",
+          "ancora": "5 · Comparação com o PLC 40/2023",
           "nota": "Original (dez./2023) e substitutivo."
         },
         {
-          "nome": "5 · Comparação com o PL 231/2025",
+          "nome": "6 · Comparação com o PL 231/2025",
           "status": "construcao",
           "quem": "visitante",
           "arquivo": "painel/saneamento-plc30.html",
-          "ancora": "5 · Comparação com o PL 231/2025",
+          "ancora": "6 · Comparação com o PL 231/2025",
           "nota": "Projeto de Napoleão Bernardes, Matheus Cadorin e Rodrigo."
         },
         {
-          "nome": "6 · Checklist por dispositivo",
+          "nome": "7 · Checklist por dispositivo",
           "status": "construcao",
           "quem": "visitante",
           "arquivo": "painel/saneamento-plc30.html",
-          "ancora": "6 · Checklist por dispositivo",
+          "ancora": "7 · Checklist por dispositivo",
           "nota": "Compatibilidade com o marco, dispositivo por dispositivo."
         },
         {
-          "nome": "7 · Emendas e manifestações",
+          "nome": "8 · Emendas e manifestações",
           "status": "construcao",
           "quem": "visitante",
           "arquivo": "painel/saneamento-plc30.html",
-          "ancora": "7 · Emendas e manifestações",
+          "ancora": "8 · Emendas e manifestações",
           "nota": "Emendas apresentadas e manifestações de entidades."
         },
         {
-          "nome": "8 · Caminhos de emenda",
+          "nome": "9 · Conclusão",
           "status": "construcao",
           "quem": "visitante",
           "arquivo": "painel/saneamento-plc30.html",
-          "ancora": "8 · Caminhos de emenda para o gabinete",
-          "nota": "Sugestões de caminhos de emenda para o gabinete."
+          "ancora": "9 · Conclusão",
+          "nota": "Criada em 06/12/2026: pressa no saneamento × governança vinculada ao Governo, números do estudo do Governo, prazo federal de 2027 e o PL 231/2025 como modelo do futuro; usa indicadores do artigo do Portal Upiara (04/12/2026), com a fonte citada."
+        },
+        {
+          "nome": "10 · Sugestões de encaminhamento",
+          "status": "construcao",
+          "quem": "visitante",
+          "arquivo": "painel/saneamento-plc30.html",
+          "ancora": "10 · Sugestões de encaminhamento",
+          "nota": "Criada em 06/12/2026 no lugar de Caminhos de emenda: 13 emendas por tema (minutas em Word na pasta ~/Desktop/Saneamento/Emendas PLC 30-2026, fora do git; gerador em scratchpad), requerimento de diligência à CCJ (CONESAN, subsídio cruzado, audiência pública) e outras providências."
         }
       ]
     },
