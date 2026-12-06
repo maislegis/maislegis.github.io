@@ -107,6 +107,7 @@ html{background:#E9ECEE}body{font-family:Inter,system-ui,sans-serif;color:#111;m
 #retro.emb.ctrilha{height:1030px}
 button.rcap-mus{border:0;color:#fff;font:inherit;text-align:left;cursor:pointer;position:relative;z-index:3}button.rcap-mus em{font-style:normal;margin-left:6px;font-weight:800;background:#fff;color:#111;border-radius:50%;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;font-size:11px}
 button.rdl{border:0;font-family:inherit;cursor:pointer}
+#bSalva,#bComp{font:700 13px Inter,system-ui,sans-serif;border:0;border-radius:999px;padding:10px 18px;cursor:pointer;background:#1D2226;color:#fff}#bComp{background:#1FA83A}
 .vd .tt{margin:8px 0 6px}.dr-p.c,.dr-nt.c{text-align:center;text-align-last:center}.vd-prev{display:flex;justify-content:center;margin:14px 0}.vd-prev canvas{width:min(300px,70vw);height:auto;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
 #bVid:disabled{opacity:.8;cursor:default}
 /* movimento da retrospectiva (07/12/2026) */
@@ -935,7 +936,7 @@ function retro() { let ov = document.getElementById("retro"); if (!RETRO) { ov &
     : tp === "mus" ? `<div class="rk">${e(kick)}</div><div class="rdisc"><i></i></div><div class="rb2 m">${e(big)}</div><div class="rt">${e(txt)}</div><div class="rsub">${e(sub)}</div>${ITM[big] ? `<a class="rdl" href="${e(ITM[big][1])}" target="_blank" rel="noopener">Ouvir completa no Apple Music ›</a>` : ""}`
     : tp === "rank" ? `<div class="rk">${e(kick)}</div><div class="rrk">${extra.map(([n, v], i) => `<div>${fotoDe(n)}<span><b>${i + 1}. ${e(n)}</b><small>${e(v)}</small></span></div>`).join("")}</div>`
     : tp === "tit" ? `<div class="rk">${e(kick)}</div><div class="rtt">${extra.map((x) => `<div>★ ${e(x)}</div>`).join("")}</div>`
-    : tp === "fim" ? `${fotoDe(extra, "xl")}<div class="rk">${e(kick)} · ${e(rotulo())}</div><div class="rb2 m">${e(txt)}</div><div class="rt">${e(sub)}</div><div class="rsub">+LEGIS · Painel das comissões da ALESC</div>`
+    : tp === "fim" ? `${fotoDe(extra, "xl")}<div class="rk">${e(kick)} · ${e(rotulo())}</div><div class="rb2 m">${e(txt)}</div><div class="rt">${e(sub)}</div>${RETRO.vid ? `<a class="rdl" href="${e(RETRO.vid)}" target="_blank" rel="noopener">🎬 Baixar o vídeo para postar</a>` : ""}<div class="rsub">+LEGIS · Painel das comissões da ALESC</div>`
     : `<div class="rk">${e(kick)}</div><div class="rb2${String(big).length > 9 ? " m" : ""}">${e(big)}</div><div class="rt">${e(txt)}</div>${sub ? `<div class="rsub">${e(sub)}</div>` : ""}`;
   const leve = tp === "capa" || tp === "fim", F = RETRO.foto;
   ov.innerHTML = `<div class="rbox" style="--a:${a};--b:${b}">${leve && F ? `<div class="rft" style="background-image:url('${e(F.img)}')"></div><div class="rcr">${credFoto(F)}</div>` : ""}<div class="rpr${leve ? "" : " fr"}">${PREDIO}</div><div class="rpg${RETRO.pausa || RETRO.espera ? " pz" : ""}">${S.map((_, i) => `<i class="${i < RI ? "on" : i === RI ? "cur" : ""}" style="--d:${RDUR}ms"></i>`).join("")}</div>
@@ -943,6 +944,7 @@ function retro() { let ov = document.getElementById("retro"); if (!RETRO) { ov &
     <div class="rc ${RETRO.dir < 0 ? "vt" : "vf"}">${corpoT}</div>${RETRO.espera ? `<button class="rcomeca" data-rcomeca="1">▶ Toque para começar${trilhaDe() ? ", com a sua trilha" : ""}</button>` : ""}<div class="rnav"><button data-rn="-1"${RI ? "" : " disabled"}>‹</button><span>${RI + 1} de ${S.length}</span><button data-rn="1"${RI < S.length - 1 ? "" : " disabled"}>›</button></div></div>`;
   if (RETRO.y != null && !RETRO.rolou) { ov.scrollIntoView({ block: "start", behavior: "smooth" }); RETRO.rolou = true; }
   animaTela(ov, tp); clearTimeout(RETRO.tm);
+  if (SOM.on && TR.el && TR.el.paused && trilhaDe()) TR.el.play().catch(() => {});   // música continua entre as telas
   if (!RETRO.pausa && !RETRO.espera && RI < S.length - 1) RETRO.tm = setTimeout(() => { if (RETRO && !RETRO.pausa) { RI++; RETRO.dir = 1; retro(); } }, RDUR); }
 
 
@@ -994,8 +996,12 @@ async function gravaVideo(o, aviso) {
     if (k * VT < VFADE && i > 0) { cx.globalAlpha = 1 - k * VT / VFADE; vTela(cx, S[i - 1], i - 1, S.length, 1, img, o.d); cx.globalAlpha = 1; }
     aviso && aviso(i + 1, S.length); requestAnimationFrame(quadro); }; quadro(); });
   rec.stop(); await fim; const blob = new Blob(partes, { type: mime.split(";")[0] }), ext = mime.includes("mp4") ? "mp4" : "webm";
-  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `retrospectiva-${slug(o.d)}-${anosSel().join("-")}.${ext}`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+  VBLOB = { blob, nome: `retrospectiva-${slug(o.d)}-${anosSel().join("-")}.${ext}` };
   return ext; }
+// salvar e compartilhar o vídeo gravado: sempre por um toque (o iPhone só baixa ou abre o compartilhamento assim)
+let VBLOB = null;
+function salvaVideo() { if (!VBLOB) return; const a = document.createElement("a"); a.href = URL.createObjectURL(VBLOB.blob); a.download = VBLOB.nome; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 8000); }
+async function compartilhaVideo() { if (!VBLOB) return; const f = new File([VBLOB.blob], VBLOB.nome, { type: VBLOB.blob.type }); try { await navigator.share({ files: [f], title: "Minha retrospectiva nas comissões" }); } catch (x) {} }
 // página do vídeo (?video=<nome>): prévia, botão de gravar e baixar
 let VIDD = null;
 function telaVideo() { const T = dadosDest(), o = T.dep.find((x) => slug(x.d) === VIDD); if (!o) return `<div class="vz">Deputado não encontrado.</div>`;
@@ -1013,7 +1019,11 @@ const TR = { el: null };
 function trilhaDe() { const m = RETRO?.S?.[0]?.[6]; return m && ITM[m[0]] ? ITM[m[0]][0] : null; }
 function musicaLigar() { const u = trilhaDe(); if (!u) return somLigar();
   if (SOM.g && SOM.on) somDesligar(false);
-  if (!TR.el || TR.el.dataset.u !== u) { TR.el?.pause(); TR.el = new Audio(u); TR.el.dataset.u = u; TR.el.loop = true; TR.el.preload = "auto"; }
+  if (!TR.el || TR.el.dataset.u !== u) { TR.el?.pause(); TR.el = new Audio(u); TR.el.dataset.u = u; TR.el.loop = true; TR.el.preload = "auto"; TR.el.setAttribute("playsinline", "");
+    // volta suave: baixa o volume no último segundo do trecho e sobe de novo no recomeço (no iPhone o volume é fixo)
+    TR.el.addEventListener("timeupdate", () => { const r = TR.el.duration - TR.el.currentTime; try { TR.el.volume = r < 1.2 ? Math.max(.05, .85 * r / 1.2) : TR.el.currentTime < 1 ? Math.max(.05, .85 * TR.el.currentTime) : .85; } catch (x) {} });
+    // se o aparelho interromper (outra mídia, tela bloqueada), a próxima tela retoma
+    TR.el.addEventListener("ended", () => { TR.el.currentTime = 0; TR.el.play().catch(() => {}); }); }
   TR.el.volume = 0; TR.el.play().then(() => { let v = 0; const f = setInterval(() => { v = Math.min(.85, v + .07); try { TR.el.volume = v; } catch (x) {} if (v >= .85) clearInterval(f); }, 120); }).catch(() => {});
   SOM.on = true; SOM.convite = false; try { localStorage.setItem("retro_som", "1"); } catch (x) {} }
 function musicaDesligar(lembrar = true) { if (TR.el) TR.el.pause(); if (SOM.g) somDesligar(lembrar); SOM.on = false; if (lembrar) try { localStorage.setItem("retro_som", "0"); } catch (x) {} }
@@ -1119,9 +1129,14 @@ document.addEventListener("click", (ev) => {
   const cv2 = t.closest("[data-cv2]"); if (cv2) { const tx = convite(cv2.dataset.cv2); navigator.clipboard.writeText(tx).then(() => { const o = cv2.textContent; cv2.textContent = "✓ Mensagem copiada"; setTimeout(() => { cv2.textContent = o; }, 2000); }).catch(() => prompt("Copie a mensagem:", tx)); return; }
   const rt = t.closest("[data-rt]"); if (rt) { abrirRetro(rt.dataset.rt, rt.closest(".dcard") || rt); return; }
   if (t.closest("#bVid")) { const b = t.closest("#bVid"), st = document.getElementById("vst"), o = dadosDest().dep.find((x) => slug(x.d) === VIDD); if (!o || b.disabled) return; b.disabled = true;
-    gravaVideo(o, (i, n) => { b.textContent = `Gravando… tela ${i} de ${n}`; }).then((ext) => { b.textContent = "✓ Vídeo baixado"; st.textContent = ext === "mp4" ? "Pronto: o arquivo MP4 está nos seus downloads." : "Pronto: o arquivo está nos seus downloads (formato WebM; se a rede social não aceitar, grave pelo Safari ou pelo Chrome atualizado)."; })
+    gravaVideo(o, (i, n) => { b.textContent = `Gravando… tela ${i} de ${n}`; }).then((ext) => { b.textContent = "✓ Vídeo pronto"; b.hidden = true;
+      const pode = navigator.canShare && navigator.canShare({ files: [new File([VBLOB.blob], VBLOB.nome, { type: VBLOB.blob.type })] });
+      b.insertAdjacentHTML("afterend", `<button id="bSalva">⬇ Salvar o vídeo</button>${pode ? `<button id="bComp">Compartilhar ou salvar nas fotos</button>` : ""}`);
+      st.textContent = ext === "mp4" ? "Pronto: toque para salvar o vídeo (MP4) ou compartilhar direto nas redes." : "Pronto: toque para salvar (formato WebM; se a rede social não aceitar, grave pelo Safari ou pelo Chrome atualizado)."; })
       .catch((x) => { b.disabled = false; b.textContent = "Gravar e baixar o vídeo"; st.textContent = "Não foi possível gravar: " + (x.message || x); }); return; }
-  if (t.closest(".rdl")) { if (SOM.on && /youtube/.test(t.closest(".rdl").href)) { somDesligar(false); } return; }
+  if (t.closest("#bSalva")) { salvaVideo(); return; }
+  if (t.closest("#bComp")) { compartilhaVideo(); return; }
+  if (t.closest(".rdl")) return;
   if (RETRO && t.closest("[data-rcomeca]")) { RETRO.espera = false; if (somQuer()) musicaLigar(); retro(); return; }
   if (RETRO && t.closest("[data-rsom]")) { SOM.on ? musicaDesligar() : musicaLigar(); retro(); return; }
   if (RETRO && t.closest("[data-rpz]")) { RETRO.pausa = !RETRO.pausa; retro(); return; }
