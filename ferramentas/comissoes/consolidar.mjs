@@ -183,7 +183,7 @@ writeFileSync(join(RAIZ, "dados/painel/alesc-comissoes-anual.json"), JSON.string
 <meta property="og:description" content="Relatorias, temas, presidência e eventos nas comissões da Assembleia Legislativa de Santa Catarina.">
 ${FT[sl] ? `<meta property="og:image" content="${SITE}dados/fotos/${esc(FT[sl])}">
 ` : ""}<meta http-equiv="refresh" content="0; url=${alvo}">
-<script>location.replace("${alvo}" + location.hash)</script></head><body><p><a href="${alvo}">Abrir a retrospectiva</a></p></body></html>
+<script>location.replace("${alvo}" + (location.search ? "&" + location.search.slice(1) : "") + location.hash)</script></head><body><p><a href="${alvo}">Abrir a retrospectiva</a></p></body></html>
 `);
     // relatório completo do biênio (para imprimir ou salvar em PDF): d/<nome>/relatorio/ → comissoes-relatorio.html?doc=<nome>
     const rd = join(dir, "relatorio"), alvo2 = `../../../painel/comissoes-relatorio.html?doc=${sl}`; mkdirSync(rd, { recursive: true });
@@ -193,7 +193,7 @@ ${FT[sl] ? `<meta property="og:image" content="${SITE}dados/fotos/${esc(FT[sl])}
 <meta property="og:description" content="Comissões, relatorias, temas, presidência, eventos e frentes parlamentares na Assembleia Legislativa de Santa Catarina.">
 ${FT[sl] ? `<meta property="og:image" content="${SITE}dados/fotos/${esc(FT[sl])}">` : ""}
 <meta http-equiv="refresh" content="0; url=${alvo2}">
-<script>location.replace("${alvo2}")</script></head><body><p><a href="${alvo2}">Abrir o relatório</a></p></body></html>
+<script>location.replace("${alvo2}" + (location.search ? "&" + location.search.slice(1) : ""))</script></head><body><p><a href="${alvo2}">Abrir o relatório</a></p></body></html>
 `); }
   console.log(`retrospectivas: ${nomesD.size} links em d/`); }
 console.log(`ok: ${comissoes.length} comissões, ${reun} reuniões, ${pautas} pautas lidas (${semRel} sem relator identificado), ${out.deputados.length} deputados`);
