@@ -802,7 +802,11 @@ function telasDep(o, T) { const S = [], per = rotulo(), ncom = Object.keys(o.rel
   S.push(["fim", "Resumo", "", "Um biênio de trabalho nas comissões.", [o.min >= 60 && `${horas(o.min)} de trabalho`, o.rel && `${nf(o.rel)} relatorias`, o.pres.length && `presidência ${o.pres.map((x) => daCom(x.c)).join(" e ")}`, o.ev.length && `${nf(o.ev.length)} eventos`].filter(Boolean).join(" · "), o.d]);
   return S; }
 // cartões dos deputados só dentro do sistema (embutido no Gabinete, com login; decisão do usuário, 06/12/2026)
-function abaDst(qn) { const T = dadosDest(); if (!EMB) VD = "com";
+// cartões dos deputados: dentro do Gabinete ou para quem está logado no +LEGIS neste navegador (07/12/2026); o visitante
+// sem conta vê só as comissões (os links individuais dos deputados continuam abertos)
+const LOGADO = (() => { try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^sb-.*-auth-token$/.test(k)) { const v = JSON.parse(localStorage.getItem(k) || "null"); if (v && (v.refresh_token || v.access_token || v.currentSession)) return true; } } } catch (x) {} return false; })();
+const DENTRO = () => EMB || LOGADO;
+function abaDst(qn) { const T = dadosDest(); if (!DENTRO()) VD = "com";
   const cardC = T.com.filter((x) => x.r.reun || x.ev).filter((x) => !qn || nk(x.c.nome + " " + x.c.presidente).includes(nk(qn))).sort((a, b) => b.r.reun - a.r.reun);
   const cardD = T.dep.filter((o) => !qn || nk(o.d + " " + o.p).includes(nk(qn)));
   const lista = `<div class="dcards">${VD === "com" ? cardC.map((x, i) => { const [a, b] = RCOR[i % RCOR.length];
@@ -815,9 +819,9 @@ function abaDst(qn) { const T = dadosDest(); if (!EMB) VD = "com";
     ${(VD === "com" ? cardC : cardD).length ? "" : `<div class="vz">Nenhum cartão com esse nome.</div>`}`;
   const totMin = T.com.reduce((s, x) => s + x.min, 0), totKm = T.com.reduce((s, x) => s + x.km, 0);
   return { tit: "Destaques", sub: "a retrospectiva de cada comissão e de cada deputado, com os números que mais marcaram o período. Toque num cartão.",
-    topo: kpiHtml([[nf(Math.round(totMin / 60)), "Horas de reunião", "estimadas pela duração média de cada comissão"], [nf(T.com.filter((x) => x.r.reun).length), "Comissões", "com reuniões no período"], EMB ? [nf(T.dep.length), "Deputados", "com relatoria, presidência ou evento"] : [nf(T.com.reduce((s, x) => s + x.ev, 0)), "Eventos", "promovidos pelas comissões"], [nf(totKm), "Km em eventos", "ida e volta a partir da ALESC"]]),
-    seg: EMB ? [["com", "Comissões"], ["dep", "Deputados"]] : [["com", "Comissões"]], vis: VD, busca: VD === "com" ? "Comissão ou presidente" : "Deputado ou partido", lista, comp: "",
-    avia: `<b>Como os números são contados.</b> Os mesmos números das outras abas, no recorte de anos escolhido. <b>Horas de reunião</b>: reuniões × duração média estimada (Constituição e Justiça 1h45; Finanças e Tributação 1h; Trabalho, Administração e Serviço Público e Educação e Cultura 45 min; as demais 30 min). <b>Presidência</b>: composição atual da comissão. <b>Eventos requeridos</b>: o requerente registrado na planilha de eventos da ALESC. <b>Km</b>: distância estimada ida e volta da ALESC até a cidade do evento, com 30% a mais pelo traçado das estradas. <b>Temas</b>: classificação pela ementa da proposição. Uma tela só aparece quando o número existe. Os cartões dos deputados ficam só dentro do +LEGIS.${ADMIN ? " As horas de presença aparecem só para o administrador." : ""}` };
+    topo: kpiHtml([[nf(Math.round(totMin / 60)), "Horas de reunião", "estimadas pela duração média de cada comissão"], [nf(T.com.filter((x) => x.r.reun).length), "Comissões", "com reuniões no período"], DENTRO() ? [nf(T.dep.length), "Deputados", "com relatoria, presidência ou evento"] : [nf(T.com.reduce((s, x) => s + x.ev, 0)), "Eventos", "promovidos pelas comissões"], [nf(totKm), "Km em eventos", "ida e volta a partir da ALESC"]]),
+    seg: DENTRO() ? [["com", "Comissões"], ["dep", "Deputados"]] : [["com", "Comissões"]], vis: VD, busca: VD === "com" ? "Comissão ou presidente" : "Deputado ou partido", lista, comp: "",
+    avia: `<b>Como os números são contados.</b> Os mesmos números das outras abas, no recorte de anos escolhido. <b>Horas de reunião</b>: reuniões × duração média estimada (Constituição e Justiça 1h45; Finanças e Tributação 1h; Trabalho, Administração e Serviço Público e Educação e Cultura 45 min; as demais 30 min). <b>Presidência</b>: composição atual da comissão. <b>Eventos requeridos</b>: o requerente registrado na planilha de eventos da ALESC. <b>Km</b>: distância estimada ida e volta da ALESC até a cidade do evento, com 30% a mais pelo traçado das estradas. <b>Temas</b>: classificação pela ementa da proposição. Uma tela só aparece quando o número existe. Os cartões dos deputados aparecem só para quem está logado no +LEGIS (os links individuais de cada deputado abrem para qualquer pessoa).${ADMIN ? " As horas de presença aparecem só para o administrador." : ""}` };
 }
 // link aberto da retrospectiva de cada deputado no último biênio (06/12/2026): d/<nome>/ abre direto as telas dele;
 // o convite já vai pronto para o WhatsApp
