@@ -457,6 +457,10 @@
     [
       "06/12/2026",
       "Relatório do saneamento: emenda 2 (regra de transição da regulação) e os itens de 'O que falta' ligados às emendas; simulador de votações da Governança em etiquetas; textos justificados à esquerda neste e nos próximos documentos."
+    ],
+    [
+      "06/12/2026",
+      "Relatório do saneamento: minietiquetas dos títulos no topo (levam ao título) e impressão pelo ícone da impressora, com documento inteiro por padrão ou títulos escolhidos."
     ]
   ],
   "paginas": [
@@ -838,7 +842,7 @@
       "arquivo": "painel/saneamento-plc30.html",
       "ancora": "Pontos-chave",
       "dados": "dados/painel/sc-saneamento.json (146 KB), gerado à mão por ferramentas/saneamento/gerar_sc_saneamento.py a partir do SINISA 2023, do Anexo do PLC 30 e de dados/painel/sc-base.json. Coleta manual, fora de qualquer rotina; não usa o Supabase.",
-      "nota": "Página de topo, ao lado do Relatório das comissões. Abre SEM login para quem tiver o link (documento online, decisão de 05/12/2026 seguindo a de 04/12). Em construção até o usuário conferir. Leitura, nada é gravado. Acesso pelo card em Gabinete › Processo legislativo › Pareceres e relatórios (05/12/2026). Versões impressas em relatorios/ ('PLC 30-2026 Saneamento MIRAE-SC - relatorio 05-12-2026', .html e .pdf; fora do git). IMPRESSÃO (05/12/2026): títulos maiores; do item 1 em diante cada título começa em página nova; título nunca fica sozinho no pé da página. LINHA DO TEMPO (05/12/2026): vertical, agrupada por ano, cor por trilha (PLC 40/2023 cinza, PL 231/2025 do gabinete verde, governo federal azul, PLC 30/2026 escuro), selo 'agora' no momento atual e o prazo federal de 31/12/2027 tracejado no fim. TEXTO (06/12/2026): parágrafos, listas, quadros e células de texto justificados (última linha à esquerda).",
+      "nota": "Página de topo, ao lado do Relatório das comissões. Abre SEM login para quem tiver o link (documento online, decisão de 05/12/2026 seguindo a de 04/12). Em construção até o usuário conferir. Leitura, nada é gravado. Acesso pelo card em Gabinete › Processo legislativo › Pareceres e relatórios (05/12/2026). Versões impressas em relatorios/ ('PLC 30-2026 Saneamento MIRAE-SC - relatorio 05-12-2026', .html e .pdf; fora do git). IMPRESSÃO (05/12/2026): títulos maiores; do item 1 em diante cada título começa em página nova; título nunca fica sozinho no pé da página. LINHA DO TEMPO (05/12/2026): vertical, agrupada por ano, cor por trilha (PLC 40/2023 cinza, PL 231/2025 do gabinete verde, governo federal azul, PLC 30/2026 escuro), selo 'agora' no momento atual e o prazo federal de 31/12/2027 tracejado no fim. TEXTO (06/12/2026): parágrafos, listas, quadros e células de texto justificados (última linha à esquerda). TOPO (06/12/2026): no lugar do subtítulo, minietiquetas com os títulos (tocar leva ao título); o botão de imprimir virou o ícone da impressora, com menu 'Documento inteiro' (padrão) ou 'Escolher títulos' e confirmação ✓/✕.",
       "filhos": [
         {
           "nome": "Mapa do saneamento em SC",
