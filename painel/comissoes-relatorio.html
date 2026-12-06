@@ -96,7 +96,10 @@ html{background:#E9ECEE}body{font-family:Inter,system-ui,sans-serif;color:#111;m
 .rx{position:absolute;top:24px;right:12px;border:0;background:rgba(0,0,0,.2);color:#fff;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:14px;z-index:2}
 .rc{position:absolute;inset:60px 28px 70px;display:flex;flex-direction:column;justify-content:center;gap:12px}
 .rk{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;opacity:.85}.rb2{font-size:76px;line-height:.95;font-weight:800;letter-spacing:-.02em;word-break:break-word}.rb2.m{font-size:40px;line-height:1.05}
-.rq{font-size:38px;line-height:1.08;font-weight:800;letter-spacing:-.01em}
+.rtg{display:flex;flex-wrap:wrap;gap:6px}.rtg span{font-size:13px;font-weight:700;background:rgba(255,255,255,.16);border-radius:999px;padding:6px 11px;line-height:1.2}.rtg em{font-style:normal;font-weight:600;opacity:.75;margin-left:6px;font-size:11px}
+.rdisc{width:120px;height:120px;border-radius:50%;background:repeating-radial-gradient(circle,#111 0 2px,#1d1d1d 2px 4px);position:relative;box-shadow:0 8px 24px rgba(0,0,0,.35);animation:gira 6s linear infinite}.rdisc i{position:absolute;inset:38%;border-radius:50%;background:linear-gradient(135deg,#BDF0C7,#1FA83A)}
+@keyframes gira{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.rdisc{animation:none}}
+.rq.m{font-size:29px!important}.rq{font-size:38px;line-height:1.08;font-weight:800;letter-spacing:-.01em}
 .rt{font-size:20px;line-height:1.3;font-weight:600}.rsub{font-size:14px;line-height:1.45;opacity:.88;border-top:1px solid rgba(255,255,255,.25);padding-top:12px}
 .rrk,.rtt{display:flex;flex-direction:column;gap:14px}.rrk>div{display:flex;align-items:center;gap:14px}.rrk .av{width:56px;height:56px}.rrk span{display:flex;flex-direction:column}.rrk b{font-size:20px}.rrk small{font-size:14px;opacity:.85}
 .rtt>div{font-size:22px;font-weight:800;line-height:1.25;background:rgba(255,255,255,.12);border-radius:14px;padding:12px 14px}
@@ -623,6 +626,33 @@ const COMF = { ccj: "a comissão que confere a constitucionalidade e a legalidad
   consumidor: "a comissão do consumidor e do contribuinte", turismo: "a comissão do turismo catarinense", pesca: "a comissão da pesca e da aquicultura", animal: "a comissão da proteção animal",
   defesacivil: "a comissão da defesa civil", drogas: "a comissão da prevenção às drogas", esportes: "a comissão do esporte e do lazer", relacoes: "a comissão das relações institucionais e internacionais", etica: "a comissão da ética parlamentar" };
 const cap1 = (t) => t ? t[0].toUpperCase() + t.slice(1) : t;
+// o assunto de cada comissão, para "você é autoridade quando o assunto é…" (07/12/2026, pedido do usuário)
+const AREA = { ccj: "a constitucionalidade das leis", financas: "orçamento e finanças públicas", trabalho: "serviço público", educacao: "educação e cultura", saude: "saúde",
+  seguranca: "segurança pública", agricultura: "agricultura e o campo", transportes: "transporte, rodovias e infraestrutura", economia: "inovação e desenvolvimento econômico",
+  ambiente: "meio ambiente", municipais: "os municípios", dh: "direitos humanos e família", crianca: "infância e adolescência", deficiencia: "inclusão da pessoa com deficiência",
+  idoso: "a pessoa idosa", consumidor: "direitos do consumidor e do contribuinte", turismo: "turismo", pesca: "pesca e aquicultura", animal: "proteção animal",
+  defesacivil: "defesa civil", drogas: "prevenção às drogas", esportes: "esporte e lazer", relacoes: "relações institucionais e internacionais", etica: "ética parlamentar" };
+// temas (o mesmo classificador das relatorias), para eventos e frentes; Utilidade pública não conta como destaque (07/12/2026)
+const TEMASJ = [["Patrimônio e datas", /patrim[ôo]nio cultural|calend[áa]rio|dia estadual|semana estadual|m[êe]s estadual|denomina/i], ["Saúde", /sa[úu]de|hospital|m[ée]dic|doen[çc]a|c[âa]ncer|vacina|\bsus\b|autis|mental/i],
+  ["Educação", /educa|escola|ensino|estudant|aluno|professor|universi/i], ["Segurança", /seguran[çc]a|pol[íi]cia|crime|viol[êe]ncia|penal|bombeir/i], ["Animais", /anima(l|is)|c[ãa]es|gatos|fauna|pet/i],
+  ["Tributos e finanças", /tribut|imposto|icms|ipva|fiscal|or[çc]ament|cr[ée]dito|combust/i], ["Servidores", /servidor|carreira|remunera/i], ["Meio ambiente", /ambient|clim|res[íi]duo|[áa]gua|florest|recicl|sustent|el ni/i],
+  ["Pessoas com deficiência", /defici[êe]ncia|autis|\btea\b|inclus/i], ["Mulheres e família", /mulher|fam[íi]lia|g[êe]nero|gestant|m[ãa]es?\b|feminin/i], ["Trânsito e transporte", /tr[âa]nsito|rodovi|transporte|ve[íi]culo|ferrovi|porto|aeroporto/i],
+  ["Agricultura", /agr[íi]col|agro|rural|campo|leite|agricult|cooperativ/i], ["Esporte", /esport|futebol|atleta/i], ["Turismo", /turis/i], ["Juventude", /jovens?|juventude|crian[çc]a|adolescent/i]];
+const temaTxt = (t) => (TEMASJ.find(([, re]) => re.test(t || "")) || [null])[0];
+const DO = (t) => /^(Saúde|Educação|Segurança|Agricultura|Juventude)$/.test(t) ? "da " + t : /^(Turismo|Esporte|Meio ambiente|Trânsito e transporte)$/.test(t) ? "do " + t : /^(Animais|Servidores|Tributos e finanças|Pessoas com deficiência|Mulheres e família)$/.test(t) ? "dos " + t : "de " + t;
+// trilha sonora: uma música para o ponto mais forte de cada deputado (só o nome; o botão abre a busca no YouTube)
+const MUS = { frente: ["Tocando em Frente", "Almir Sater e Renato Teixeira", "para quem toca as causas em frente"], rel: ["Trabalhador", "Seu Jorge", "para quem fez do trabalho nas comissões a sua marca"],
+  ev: ["Gente", "Caetano Veloso", "para quem levou a Assembleia até as pessoas"], km: ["Estrada da Vida", "Milionário e José Rico", "para quem pegou a estrada por Santa Catarina"],
+  horas: ["Tempo Rei", "Gilberto Gil", "para quem dedicou tantas horas às comissões"], pres: ["Andar com Fé", "Gilberto Gil", "para quem conduziu os trabalhos de uma comissão"],
+  var: ["Metamorfose Ambulante", "Raul Seixas", "para quem passou por tantos temas"], memb: ["Aquele Abraço", "Gilberto Gil", "para quem está em tantas comissões"],
+  "Saúde": ["Saúde", "Rita Lee", "para quem cuida da saúde dos catarinenses"], "Educação": ["Aquarela", "Toquinho", "para quem aposta na educação"],
+  "Segurança": ["A Paz", "Gilberto Gil e João Donato", "para quem trabalha pela segurança"], "Meio ambiente": ["Planeta Água", "Guilherme Arantes", "para quem cuida do meio ambiente"],
+  "Animais": ["Bicharia", "Os Saltimbancos", "para quem defende os animais"], "Trânsito e transporte": ["Estrada da Vida", "Milionário e José Rico", "para quem pensa nas estradas de Santa Catarina"],
+  "Mulheres e família": ["Maria, Maria", "Milton Nascimento", "para quem trabalha pelas mulheres e pelas famílias"], "Pessoas com deficiência": ["Diversidade", "Lenine", "para quem trabalha pela inclusão"],
+  "Patrimônio e datas": ["Aquarela do Brasil", "Ary Barroso", "para quem cuida da memória e da cultura"], "Agricultura": ["O Cio da Terra", "Milton Nascimento e Chico Buarque", "para quem trabalha pelo campo"],
+  "Turismo": ["Aquarela do Brasil", "Ary Barroso", "para quem mostra as belezas do estado"], "Esporte": ["Aquele Abraço", "Gilberto Gil", "para quem trabalha pelo esporte"], "Servidores": ["Trabalhador", "Seu Jorge", "para quem cuida do serviço público"] };
+const COMTEMA = { saude: "Saúde", educacao: "Educação", seguranca: "Segurança", ambiente: "Meio ambiente", animal: "Animais", transportes: "Trânsito e transporte", agricultura: "Agricultura",
+  deficiencia: "Pessoas com deficiência", turismo: "Turismo", esportes: "Esporte", trabalho: "Servidores", dh: "Mulheres e família", crianca: "Educação", defesacivil: "Segurança" };
 const naCom = (c) => "na " + c.nome, daCom = (c) => "da " + c.nome, pl = (n, a, b) => `${nf(n)} ${n === 1 ? a : b}`;
 function dadosDest() {
   const anos = anosSel(), RE = D.relatorias_elegis || {}, RT = D.relatorias_temas || {}, PD = D.presenca?.por_deputado || {}, EVR = evReal();
@@ -633,45 +663,61 @@ function dadosDest() {
   const nomes = EX ? Object.keys(EX) : [...new Set([...Object.keys(RE), ...D.comissoes.flatMap((c) => [c.presidente, c.vice, ...(c.membros || [])])].filter((d) => d && d !== "—"))];
   const dep = nomes.map((d) => { const o = { d, p: EX?.[d] || "", rel: 0, relC: {}, tem: {}, P: 0, min: 0, L: 0 };
     for (const [k, Y] of Object.entries(RE[d] || {})) for (const a of anos) if (Y[a]) { o.rel += Y[a]; o.relC[k] = (o.relC[k] || 0) + Y[a]; }
-    for (const a of anos) for (const [t, n] of Object.entries(RT[d]?.[a] || {})) if (t !== "Outros") o.tem[t] = (o.tem[t] || 0) + n;
+    for (const a of anos) for (const [t, n] of Object.entries(RT[d]?.[a] || {})) if (t !== "Outros" && t !== "Utilidade pública") o.tem[t] = (o.tem[t] || 0) + n;
     o.nT = Object.keys(o.tem).length; o.temTop = Object.entries(o.tem).sort((a, b) => b[1] - a[1])[0] || null;
     o.relTop = Object.entries(o.relC).sort((a, b) => b[1] - a[1])[0] || null;
     o.pres = com.filter((x) => x.c.presidente === d); o.vice = com.filter((x) => x.c.vice === d);
     o.cargos = com.filter((x) => x.c.presidente === d || x.c.vice === d || (x.c.membros || []).includes(d)).map((x) => [x, x.c.presidente === d ? "presidente" : x.c.vice === d ? "vice-presidente" : "membro"]);
     o.ev = EVR.filter((x) => x.req && mesmo(x.req, d)).sort((a, b) => a.d.localeCompare(b.d)); o.aud = o.ev.filter(ehAud).length; o.km = o.ev.reduce((s, x) => s + (x.km || 0), 0);
     o.cid = new Set(o.ev.filter((x) => x.cidade && !x.sede).map((x) => x.cidade)).size;
-    o.fc = FF.filter((x) => x.coord && mesmo(x.coord, d)); o.fm = FF.filter((x) => !(x.coord && mesmo(x.coord, d)) && (x.membros || []).some((m) => mesmo(m, d)));
+    const uniq = (L) => { const v = new Set(); return L.filter((x) => { const k = nk(x.nome); if (v.has(k)) return false; v.add(k); return true; }); };   // a planilha repete algumas frentes
+    o.fc = uniq(FF.filter((x) => x.coord && mesmo(x.coord, d))); const fcK = new Set(o.fc.map((x) => nk(x.nome))); o.fm = uniq(FF.filter((x) => !fcK.has(nk(x.nome)) && !(x.coord && mesmo(x.coord, d)) && (x.membros || []).some((m) => mesmo(m, d))));
     for (const [k, Y] of Object.entries(PD[d] || {})) for (const a of anos) if (Y[a]) { o.P += Y[a].P; o.L += Y[a].P + Y[a].J + Y[a].A; o.min += Y[a].P * durDe(k); }
     o.presR = o.pres.reduce((s, x) => s + x.r.reun, 0);
+    const conta = (L, f) => { const c = {}; L.forEach((x) => { const t = f(x); if (t) c[t] = (c[t] || 0) + 1; }); return Object.entries(c).sort((a, b) => b[1] - a[1]); };
+    o.evTem = conta(o.ev, (x) => temaTxt(x.assunto + " " + x.tipo)); o.frTem = conta([...o.fc, ...o.fc, ...o.fc, ...o.fm], (x) => temaTxt(x.nome));
+    o.evCom = conta(o.ev.filter((x) => COMN[x.chave]), (x) => x.chave)[0]?.[0] || null;
     return o; });
+  const comKm = [...com].filter((x) => x.km).sort((a, b) => b.km - a.km);
   // posição de cada um em cada número (1 = quem mais fez; só conta quem tem o número)
   const N = dep.length, rk = (f) => { const v = new Map(dep.map((o) => [o, f(o)])); return (o) => v.get(o) > 0 ? 1 + dep.filter((y) => v.get(y) > v.get(o)).length : 0; };
-  const R = { rel: rk((o) => o.rel), ev: rk((o) => o.ev.length), km: rk((o) => o.km), memb: rk((o) => o.cargos.length), fr: rk((o) => o.fc.length * 3 + o.fm.length), fc: rk((o) => o.fc.length), nT: rk((o) => o.nT), presR: rk((o) => o.presR), min: rk((o) => ADMIN ? o.min : 0) };
+  const R = { rel: rk((o) => o.rel), ev: rk((o) => o.ev.length), km: rk((o) => o.km), memb: rk((o) => o.cargos.length), fr: rk((o) => o.fc.length * 3 + o.fm.length), fc: rk((o) => o.fc.length), nT: rk((o) => o.nT), presR: rk((o) => o.presR), min: rk((o) => o.min) };
   const TEM = {}; dep.forEach((o) => Object.entries(o.tem).forEach(([t, n]) => { if (!TEM[t] || n > TEM[t].n) TEM[t] = { d: o.d, n }; }));
   const COMR = {}; dep.forEach((o) => Object.entries(o.relC).forEach(([k, n]) => { if (!COMR[k] || n > COMR[k].n) COMR[k] = { d: o.d, n }; }));
   const per = rotulo();
-  // conquistas: frase de efeito (tela de abertura), selo curto (cartão) e peso (menor = mais forte)
+  // conquistas (reescritas em 07/12/2026): autoridade no tema e horas de trabalho, sem comparar com os outros membros;
+  // [peso (menor = mais forte), frase de efeito, explicação, selo curto, chave da trilha sonora]
+  const hrs = (o) => o.min >= 120 ? ` e ${horas(o.min)} de trabalho nas reuniões das comissões, o mesmo que ${umDec(o.min / 480)} expedientes de 8 horas` : "";
   dep.forEach((o) => { const C = [], r = (k) => R[k](o);
-    if (r("rel") === 1) C.push([1, "Ninguém relatou tanto quanto você.", `${nf(o.rel)} proposições relatadas em ${per}: o maior volume de trabalho entre os ${N} deputados da Assembleia.`, "Maior volume de relatorias"]);
-    else if (r("rel") && r("rel") <= 3) C.push([2, "Você está no pódio das relatorias.", `${nf(o.rel)} proposições relatadas em ${per}: o ${r("rel")}º maior volume de trabalho entre os ${N} deputados.`, `${r("rel")}º em relatorias`]);
-    else if (r("rel") && r("rel") <= 10) C.push([4, "Você está entre os que mais trabalham nas comissões.", `${nf(o.rel)} proposições relatadas em ${per}, no grupo dos 10 deputados que mais relataram.`, "Top 10 em relatorias"]);
-    if (o.relTop && COMR[o.relTop[0]]?.d === o.d && o.relTop[1] >= 5) { const c = COMN[o.relTop[0]]; C.push([1.5, `${cap1(naCom(c))}, o destaque é você.`, `${cap1(COMF[c.chave] || "uma comissão permanente da Assembleia")}. Foram ${nf(o.relTop[1])} proposições relatadas por você em ${per}, mais do que qualquer outro membro.`, `Quem mais relatou · ${curto(c.nome)}`]); }
-    Object.entries(TEM).forEach(([t, x]) => { if (x.d === o.d && x.n >= 3) C.push([2.5, `Em ${t}, a referência é você.`, `${nf(x.n)} proposições de ${t} relatadas em ${per}, mais do que qualquer outro deputado.`, `Referência em ${t}`]); });
-    o.pres.forEach((x) => { if (x.r.reun) C.push([x.r.reun < 5 ? 6.5 : R.presR(o) <= 3 ? 2 : 3, `Você conduziu os trabalhos ${naCom(x.c)}.`, `${pl(x.r.reun, "reunião presidida", "reuniões presididas")} em ${per}, cerca de ${horas(x.min)} à frente ${daCom(x.c)}${x.r.par ? `, com ${pl(x.r.par, "parecer votado", "pareceres votados")}` : ""}.`, `Presidência · ${curto(x.c.nome)}`]); });
-    if (r("ev") && r("ev") <= 3) C.push([r("ev") === 1 ? 1.2 : 2.2, "Você levou a Assembleia até as pessoas.", `${nf(o.ev.length)} eventos requeridos em ${per}${o.cid ? `, em ${nf(o.cid)} cidades fora da sede` : ""}: ${r("ev") === 1 ? "mais do que qualquer outro deputado" : `o ${r("ev")}º maior número da Casa`}.`, r("ev") === 1 ? "Mais eventos requeridos" : `${r("ev")}º em eventos requeridos`]);
-    else if (o.ev.length) C.push([5, "Você abriu as portas da Assembleia para a sociedade.", `${pl(o.ev.length, "evento requerido", "eventos requeridos")} em ${per}${o.aud ? `, ${o.aud === o.ev.length ? (o.aud > 1 ? "todos audiências públicas" : "uma audiência pública") : `${pl(o.aud, "deles audiência pública", "deles audiências públicas")}`}` : ""}.`, "Eventos com a sociedade"]);
-    if (r("km") === 1) C.push([2.4, "Você foi quem mais rodou o estado.", `${nf(o.km)} km de estrada em eventos que requereu, o mesmo que ${kmFrase(o.km)}.`, "Mais quilômetros em eventos"]);
-    if (r("fc") && r("fc") <= 3) C.push([2.6, "Você é de puxar causas.", `Coordena ${nf(o.fc.length)} ${o.fc.length > 1 ? "frentes e fóruns parlamentares" : "frente ou fórum parlamentar"} nesta legislatura: ${r("fc") === 1 ? "ninguém coordena mais" : `o ${r("fc")}º maior número da Casa`}.`, r("fc") === 1 ? "Quem mais coordena frentes" : "Coordenação de frentes"]);
-    else if (o.fc.length) C.push([5.5, "Você é de puxar causas.", `Coordena ${nf(o.fc.length)} frente${o.fc.length > 1 ? "s" : ""} parlamentar${o.fc.length > 1 ? "es" : ""} nesta legislatura${o.fm.length ? ` e integra outras ${nf(o.fm.length)}` : ""}.`, "Coordena frente parlamentar"]);
-    if (r("memb") && r("memb") <= 3) C.push([3.5, "Você está em toda parte.", `Integra ${nf(o.cargos.length)} comissões permanentes ao mesmo tempo, ${r("memb") === 1 ? "mais do que qualquer outro deputado" : "um dos maiores números da Casa"}.`, "Presente em mais comissões"]);
-    if (r("nT") && r("nT") <= 3 && o.nT >= 6) C.push([3.8, "Nenhum tema é estranho para você.", `Relatou proposições de ${nf(o.nT)} temas diferentes em ${per}, da ${Object.keys(o.tem)[0]} a ${Object.keys(o.tem).at(-1)}.`, "Maior variedade de temas"]);
-    if (ADMIN && r("min") && r("min") <= 3) C.push([2.8, "Você não perde reunião.", `${horas(o.min)} presente em reuniões de comissão em ${per}, o ${r("min")}º maior tempo da Casa (visível só para o administrador).`, `${r("min")}º em horas presentes`]);
-    // ninguém fica sem destaque: o que houver de positivo
-    if (o.rel >= 10) C.push([6, o.rel >= 50 ? "Muitas leis passaram pelas suas mãos." : "Seu nome está nos pareceres das comissões.", `${pl(o.rel, "proposição relatada", "proposições relatadas")} em ${per}${o.temTop ? `, com destaque para ${o.temTop[0]}` : ""}.`, `${nf(o.rel)} relatorias`]);
-    else if (!C.length && o.rel) C.push([6, "Seu nome está nos pareceres das comissões.", `${pl(o.rel, "proposição relatada", "proposições relatadas")} em ${per}${o.temTop ? `, com destaque para ${o.temTop[0]}` : ""}.`, "Relatorias no biênio"]);
-    if (!C.length && o.fm.length) C.push([7, "Você soma forças em várias causas.", `Integra ${o.fm.length > 1 ? `${nf(o.fm.length)} frentes e fóruns parlamentares` : "uma frente parlamentar"} nesta legislatura${R.fr(o) && R.fr(o) <= 5 ? ", entre os deputados que mais abraçam causas na Casa" : ""}.`, "Frentes parlamentares"]);
-    if (!C.length && o.cargos.length) C.push([8, "Você faz parte das comissões.", `Integra ${o.cargos.length > 1 ? `${nf(o.cargos.length)} comissões permanentes` : `a ${curto(o.cargos[0][0].c.nome)}`}.`, "Comissões permanentes"]);
-    C.sort((a, b) => a[0] - b[0]); o.C = C; o.tit = C.map((x) => x[3]); o.R = Object.fromEntries(Object.keys(R).map((k) => [k, r(k)])); });
+    if (r("rel") === 1) C.push([1, "Ninguém relatou tanto quanto você.", `${nf(o.rel)} proposições relatadas em ${per}: o maior volume de trabalho entre os ${N} deputados da Assembleia${hrs(o)}.`, "Maior volume de relatorias", "rel"]);
+    else if (r("rel") && r("rel") <= 3) C.push([2, "Você está no pódio das relatorias.", `${nf(o.rel)} proposições relatadas em ${per}: o ${r("rel")}º maior volume de trabalho entre os ${N} deputados${hrs(o)}.`, `${r("rel")}º em relatorias`, "rel"]);
+    else if (r("rel") && r("rel") <= 10) C.push([4, "Você está entre os que mais trabalham nas comissões.", `${nf(o.rel)} proposições relatadas em ${per}, no grupo dos 10 deputados que mais relataram${hrs(o)}.`, "Top 10 em relatorias", "rel"]);
+    // autoridade no assunto da comissão: preside, ou é quem mais relata nela
+    o.pres.forEach((x) => { if (x.r.reun) C.push([x.r.reun < 5 ? 6.5 : 1.8, `Quando o assunto é ${AREA[x.c.chave] || curto(x.c.nome).toLowerCase()}, você é autoridade em Santa Catarina.`,
+      `À frente ${daCom(x.c)}, você conduziu ${pl(x.r.reun, "reunião", "reuniões")} em ${per}${x.r.par ? ` e ${pl(x.r.par, "parecer votado", "pareceres votados")}` : ""}${o.min >= 60 ? `; somando as comissões, foram ${horas(Math.max(o.min, x.min))} de trabalho` : ""}, colaborando e trazendo para a mesa as principais pautas do setor.`, `Presidência · ${curto(x.c.nome)}`, COMTEMA[x.c.chave] || "pres"]); });
+    if (o.relTop && COMR[o.relTop[0]]?.d === o.d && o.relTop[1] >= 5 && !o.pres.some((x) => x.c.chave === o.relTop[0])) { const c = COMN[o.relTop[0]];
+      C.push([1.5, `Quando o assunto é ${AREA[c.chave] || curto(c.nome).toLowerCase()}, você é autoridade.`, `${cap1(COMF[c.chave] || "uma comissão permanente da Assembleia")}. Foram ${nf(o.relTop[1])} proposições ${daCom(c)} com o seu parecer em ${per}: o tema tem a sua assinatura.`, `Autoridade em ${curto(c.nome)}`, COMTEMA[c.chave] || "rel"]); }
+    Object.entries(TEM).forEach(([t, x]) => { if (x.d === o.d && x.n >= 3) C.push([2.5, `Em ${t}, a sua assinatura está nas leis.`, `${pl(x.n, `proposição ${DO(t)} relatada`, `proposições ${DO(t)} relatadas`)} por você em ${per}.`, `Referência em ${t}`, t]); });
+    // eventos: muitos, destaque pela quantidade; poucos, destaque pelo tema que puxou
+    if (r("ev") && r("ev") <= 3) C.push([r("ev") === 1 ? 1.2 : 2.2, "Você levou a Assembleia até as pessoas.", `${pl(o.ev.length, "evento requerido", "eventos requeridos")} em ${per}${o.cid ? `, em ${pl(o.cid, "cidade", "cidades")} fora da sede` : ""}${o.evTem[0] ? `, com destaque para ${o.evTem[0][0]}` : ""}.`, `${r("ev")}º em eventos requeridos`, "ev"]);
+    else if (o.ev.length && o.evTem[0]) C.push([5, `Você puxou o coro ${DO(o.evTem[0][0])}.`, `${pl(o.ev.length, "evento requerido", "eventos requeridos")} em ${per} para levar o tema à sociedade${o.aud ? `, ${o.aud === o.ev.length ? (o.aud > 1 ? "todos audiências públicas" : "uma audiência pública") : pl(o.aud, "deles audiência pública", "deles audiências públicas")}` : ""}.`, `Voz ${DO(o.evTem[0][0])}`, o.evTem[0][0]]);
+    else if (o.ev.length) C.push([5.2, "Você abriu as portas da Assembleia para a sociedade.", `${pl(o.ev.length, "evento requerido", "eventos requeridos")} em ${per}.`, "Eventos com a sociedade", "ev"]);
+    // estrada: a comissão que mais percorreu o estado
+    if (o.evCom && comKm[0]?.c.chave === o.evCom && o.km) { const x = comKm[0]; C.push([5.1, "Você esteve com a comissão que mais percorreu Santa Catarina.", `A ${x.c.nome} rodou ${nf(x.km)} km para levar os debates ao estado em ${per}, o mesmo que ${kmFrase(x.km)}; ${nf(o.km)} km vieram de eventos que você requereu.`, "Comissão que mais rodou o estado", "km"]); }
+    // frentes e fóruns: o tema das causas
+    const ft = o.frTem.slice(0, 2).map(([t]) => t), ftx = ft.length > 1 ? `${ft[0]} e ${ft[1]}` : ft[0];
+    if (o.fc.length && r("fc") <= 3) C.push([2.6, "Você é de puxar causas.", `Coordena ${o.fc.length > 1 ? `${nf(o.fc.length)} frentes e fóruns parlamentares` : "uma frente parlamentar"} nesta legislatura${ftx ? `, com destaque para ${ftx}` : ""}.`, "Quem puxa causas", "frente"]);
+    else if (o.fc.length) C.push([5.5, ftx ? `Você puxa a causa ${DO(ft[0])}.` : "Você é de puxar causas.", `Coordena ${o.fc.length > 1 ? `${nf(o.fc.length)} frentes parlamentares` : "uma frente parlamentar"} nesta legislatura${o.fm.length ? ` e integra outras ${nf(o.fm.length)}` : ""}.`, "Coordena frente parlamentar", "frente"]);
+    // horas de trabalho nas comissões (pela presença registrada; sem fração nem faltas)
+    if (r("min") && r("min") <= 3) C.push([2.8, "Você fez das comissões a sua casa.", `${horas(o.min)} de trabalho nas reuniões das comissões em ${per}, o mesmo que ${umDec(o.min / 480)} expedientes de 8 horas.`, `${r("min")}º em horas de trabalho`, "horas"]);
+    if (r("memb") && r("memb") <= 3) C.push([3.5, "Você está em toda parte.", `Integra ${nf(o.cargos.length)} comissões permanentes ao mesmo tempo.`, "Presente em mais comissões", "memb"]);
+    if (r("nT") && r("nT") <= 3 && o.nT >= 6) C.push([3.8, "Nenhum tema é estranho para você.", `Relatou proposições de ${nf(o.nT)} temas diferentes em ${per}.`, "Maior variedade de temas", "var"]);
+    if (o.rel >= 10) C.push([6, o.rel >= 50 ? "Muitas leis passaram pelas suas mãos." : "Seu nome está nos pareceres das comissões.", `${pl(o.rel, "proposição relatada", "proposições relatadas")} em ${per}${o.temTop ? `, com destaque para ${o.temTop[0]}` : ""}${hrs(o)}.`, `${nf(o.rel)} relatorias`, o.temTop?.[0] || "rel"]);
+    else if (!C.length && o.rel) C.push([6, "Seu nome está nos pareceres das comissões.", `${pl(o.rel, "proposição relatada", "proposições relatadas")} em ${per}${o.temTop ? `, com destaque para ${o.temTop[0]}` : ""}.`, "Relatorias no biênio", o.temTop?.[0] || "rel"]);
+    if (!C.length && o.fm.length) C.push([7, ftx ? `Você soma forças nas causas ${DO(ft[0])}.` : "Você soma forças em várias causas.", `Integra ${o.fm.length > 1 ? `${nf(o.fm.length)} frentes e fóruns parlamentares` : "uma frente parlamentar"} nesta legislatura.`, "Frentes parlamentares", "frente"]);
+    if (!C.length && o.cargos.length) C.push([8, "Você faz parte das comissões.", `Integra ${o.cargos.length > 1 ? `${nf(o.cargos.length)} comissões permanentes` : `a ${curto(o.cargos[0][0].c.nome)}`}.`, "Comissões permanentes", "memb"]);
+    C.sort((a, b) => a[0] - b[0]); o.C = C; o.tit = C.map((x) => x[3]); o.R = Object.fromEntries(Object.keys(R).map((k) => [k, r(k)]));
+    o.mus = MUS[C[0]?.[4]] || MUS.frente; });
   dep.forEach((o) => { o.pt = (o.C[0] ? 20 - o.C[0][0] : 0) * 10 + o.rel / 10 + o.ev.length; });
   return { com, dep: dep.sort((a, b) => b.pt - a.pt), TEM, COMR, N };
 }
@@ -688,26 +734,31 @@ function telasCom(x, T) { const { c, r } = x, nm = c.nome, S = [], per = rotulo(
   const ord = T.com.filter((y) => y.r.reun).sort((a, b) => b.r.reun - a.r.reun), pos = ord.findIndex((y) => y.c.chave === c.chave) + 1;
   S.push(["fim", "Resumo", "", curto(nm), `${pos && pos <= 5 ? `${pos}ª comissão em número de reuniões · ` : ""}${nf(r.reun)} reuniões · ${nf(r.par)} pareceres · ${nf(x.ev)} eventos`, c.presidente]);
   return S; }
-function telasDep(o, T) { const S = [], per = rotulo(), ncom = Object.keys(o.relC).length, N = T.N;
+function telasDep(o, T) { const S = [], per = rotulo(), ncom = Object.keys(o.relC).length;
   S.push(["capa", `Seus destaques nas comissões · ${per}`, o.d, o.p ? `${o.p} · Assembleia Legislativa de Santa Catarina` : "Assembleia Legislativa de Santa Catarina", o.tit[0] || "", o.d]);
   if (o.C[0]) S.push(["frase", "Em destaque", o.C[0][1], o.C[0][2]]);
+  // horas de trabalho nas comissões (sem fração de presença)
+  if (o.min >= 60) S.push(["n", "Horas de trabalho", horas(o.min), `dedicadas às reuniões das comissões em ${per}`, `o mesmo que ${umDec(o.min / 480)} expedientes de 8 horas${o.R.min && o.R.min <= 5 ? ` · o ${o.R.min}º maior tempo da Casa` : ""}`]);
   if (o.rel) { const r = o.R.rel; S.push(["n", "Relatorias", nf(o.rel), r === 1 ? "proposições relatadas: o maior volume de trabalho da Assembleia" : r && r <= 5 ? "proposições relatadas: um dos 5 maiores volumes de trabalho da Assembleia" : r && r <= 10 ? "proposições relatadas: entre os 10 deputados que mais relataram" : "proposições passaram pelas suas mãos como relator",
     `${ncom > 1 ? `em ${nf(ncom)} comissões · ` : ""}${UTEIS() / o.rel >= 1 ? `uma a cada ${umDec(UTEIS() / o.rel)} dias úteis` : `${umDec(o.rel / UTEIS())} por dia útil`}`]); }
-  if (o.relTop && o.relTop[1] >= 3) { const c = COMN[o.relTop[0]], lid = T.COMR[o.relTop[0]]?.d === o.d;
-    S.push(["n", "Onde você mais relatou", curto(c.nome), cap1(COMF[c.chave] || "comissão permanente da Assembleia") + ".", `${nf(o.relTop[1])} proposições relatadas por você${lid ? ", mais do que qualquer outro membro" : ""}`]); }
-  if (o.temTop && o.temTop[1] >= 3) { const lid = T.TEM[o.temTop[0]]?.d === o.d;
-    S.push(["n", "Sua causa", o.temTop[0], lid ? "ninguém relatou mais matérias desse tema" : "foi o tema que mais passou pelas suas mãos", `${nf(o.temTop[1])} proposições${o.nT > 1 ? ` · ${nf(o.nT)} temas diferentes no total` : ""}`]); }
-  o.pres.forEach((x) => { if (x.r.reun) S.push(["n", "Presidência", nf(x.r.reun), `${x.r.reun === 1 ? "reunião conduzida" : "reuniões conduzidas"} por você ${naCom(x.c)}`, `cerca de ${horas(x.min)} à frente dos trabalhos${x.r.par ? ` · ${nf(x.r.par)} pareceres votados` : ""}${x.r.des ? ` · ${nf(x.r.des)} proposições distribuídas` : ""}`]); });
-  if (o.cargos.length) S.push(["n", "Sua presença nas comissões", nf(o.cargos.length), o.cargos.length > 1 ? "comissões permanentes em que você atua" : "comissão permanente em que você atua",
-    o.cargos.map(([x, cg]) => `${curto(x.c.nome)}${cg !== "membro" ? ` (${cg})` : ""}`).join(" · ")]);
-  if (o.ev.length) S.push(["n", "Com a sociedade", nf(o.ev.length), o.R.ev === 1 ? "eventos requeridos: ninguém levou a Assembleia a mais lugares" : `evento${o.ev.length > 1 ? "s" : ""} requerido${o.ev.length > 1 ? "s" : ""} por você`,
-    [o.aud && `${nf(o.aud)} audiência${o.aud > 1 ? "s" : ""} pública${o.aud > 1 ? "s" : ""}`, o.cid && `em ${nf(o.cid)} cidade${o.cid > 1 ? "s" : ""} fora da sede`].filter(Boolean).join(" · ")]);
-  if (o.km) S.push(["n", "Pé na estrada", `${nf(o.km)} km`, o.R.km === 1 ? "rodados nos eventos que você requereu: ninguém rodou mais" : "rodados nos eventos que você requereu (ida e volta)", `o mesmo que ${kmFrase(o.km)}`]);
-  if (o.fc.length || o.fm.length) S.push(["n", "Frentes e fóruns parlamentares", nf(o.fc.length + o.fm.length), o.fc.length ? `causas que você abraçou nesta legislatura, ${nf(o.fc.length)} sob a sua coordenação` : "causas que você abraçou nesta legislatura",
-    o.fc.slice(0, 3).map((x) => x.nome.replace(/^(Frente|Fórum) Parlamentar (da |de |do |dos |das |em |pela |pelo |para )?/i, "")).join(" · ")]);
-  if (ADMIN && o.P) S.push(["n", "Presença", horas(o.min), `em ${nf(o.P)} reuniões de comissão`, `${Math.round(100 * o.P / Math.max(1, o.L))}% de presença${expedientes(o.min) ? ` · ${expedientes(o.min)}` : ""} · visível só para o administrador`]);
+  if (o.relTop && o.relTop[1] >= 3) { const c = COMN[o.relTop[0]];
+    S.push(["n", "Sua autoridade", cap1(AREA[c.chave] || curto(c.nome)), `${cap1(COMF[c.chave] || "comissão permanente da Assembleia")}.`, `${nf(o.relTop[1])} proposições ${daCom(c)} com o seu parecer`]); }
+  if (o.temTop && o.temTop[1] >= 3) S.push(["n", "Sua causa", o.temTop[0], T.TEM[o.temTop[0]]?.d === o.d ? "o tema que tem a sua assinatura nas leis" : "foi o tema que mais passou pelas suas mãos", `${nf(o.temTop[1])} proposições${o.nT > 1 ? ` · ${nf(o.nT)} temas diferentes no total` : ""}`]);
+  o.pres.forEach((x) => { if (x.r.reun) S.push(["n", "Presidência", nf(x.r.reun), `${x.r.reun === 1 ? "reunião conduzida" : "reuniões conduzidas"} por você à frente ${daCom(x.c)}`, `${x.r.par ? `${pl(x.r.par, "parecer votado", "pareceres votados")} · ` : ""}trazendo para a mesa as pautas de ${AREA[x.c.chave] || "seu setor"}`]); });
+  if (o.cargos.length) S.push(["tags", "Sua presença nas comissões", nf(o.cargos.length), o.cargos.length > 1 ? "comissões permanentes em que você atua" : "comissão permanente em que você atua", "", o.cargos.map(([x, cg]) => [curto(x.c.nome), cg !== "membro" ? cg : ""])]);
+  // eventos: poucos → o tema em destaque; muitos → a quantidade
+  if (o.ev.length) { const t = o.evTem[0]?.[0];
+    if (o.R.ev && o.R.ev <= 3 || !t) S.push(["n", "Com a sociedade", nf(o.ev.length), `evento${o.ev.length > 1 ? "s" : ""} requerido${o.ev.length > 1 ? "s" : ""} por você${t ? `, com destaque para ${t}` : ""}`, [o.aud && pl(o.aud, "audiência pública", "audiências públicas"), o.cid && `em ${pl(o.cid, "cidade", "cidades")} fora da sede`].filter(Boolean).join(" · ")]);
+    else S.push(["n", "Você puxou o coro", t, `${pl(o.ev.length, "evento requerido", "eventos requeridos")} por você para levar o tema à sociedade`, o.evTem.slice(1, 3).map(([x]) => x).join(" · ")]); }
+  if (o.km) { const x = T.com.find((y) => y.c.chave === o.evCom), top = [...T.com].sort((a, b) => b.km - a.km)[0];
+    S.push(["n", "Pé na estrada", `${nf(o.km)} km`, x && top && top.c.chave === x.c.chave ? `com a ${x.c.nome}, a que mais percorreu Santa Catarina` : "rodados nos eventos que você requereu (ida e volta)", `o mesmo que ${kmFrase(o.km)}`]); }
+  // frentes e fóruns: os temas das causas em destaque
+  if (o.fc.length || o.fm.length) { const ft = o.frTem.slice(0, 2).map(([t]) => t);
+    S.push(["tags", "Causas que você abraçou", ft.length ? ft.join(" e ") : nf(o.fc.length + o.fm.length), `${pl(o.fc.length + o.fm.length, "frente ou fórum parlamentar", "frentes e fóruns parlamentares")} nesta legislatura${o.fc.length ? `, ${nf(o.fc.length)} sob a sua coordenação` : ""}`, "",
+      o.fc.slice(0, 6).map((x) => [x.nome.replace(/^(Frente|Fórum) Parlamentar (da |de |do |dos |das |em |pela |pelo |para |a |o |às |aos )?/i, ""), "coordenação"])]); }
   if (o.tit.length > 1) S.push(["tit", "Suas conquistas", "", "", "", o.tit.slice(0, 5)]);
-  S.push(["fim", "Resumo", "", "Um biênio de trabalho nas comissões.", [o.rel && `${nf(o.rel)} relatorias`, o.pres.length && `presidência ${o.pres.map((x) => daCom(x.c)).join(" e ")}`, o.cargos.length && `${nf(o.cargos.length)} comissões`, o.ev.length && `${nf(o.ev.length)} eventos`].filter(Boolean).join(" · "), o.d]);
+  if (o.mus) S.push(["mus", "A trilha do seu biênio", o.mus[0], o.mus[1], o.mus[2]]);
+  S.push(["fim", "Resumo", "", "Um biênio de trabalho nas comissões.", [o.min >= 60 && `${horas(o.min)} de trabalho`, o.rel && `${nf(o.rel)} relatorias`, o.pres.length && `presidência ${o.pres.map((x) => daCom(x.c)).join(" e ")}`, o.ev.length && `${nf(o.ev.length)} eventos`].filter(Boolean).join(" · "), o.d]);
   return S; }
 // cartões dos deputados só dentro do sistema (embutido no Gabinete, com login; decisão do usuário, 06/12/2026)
 function abaDst(qn) { const T = dadosDest(); if (!EMB) VD = "com";
@@ -834,7 +885,9 @@ function retro() { let ov = document.getElementById("retro"); if (!RETRO) { ov &
   if (RETRO.y != null) { ov.classList.add("emb"); ov.style.top = Math.max(0, RETRO.y) + "px"; }
   const S = RETRO.S, t = S[RI], [a, b] = RCOR[RI % RCOR.length], [tp, kick, big, txt, sub, extra] = t;
   const corpoT = tp === "capa" ? `${fotoDe(extra, "xl")}${tipoTit(kick, big, "cl")}<div class="rt">${e(txt)}</div>${sub ? `<div class="rsub">★ ${e(sub)}</div>` : ""}`
-    : tp === "frase" ? `<div class="rk">${e(kick)}</div><div class="rq">${e(big)}</div><div class="rt">${e(txt)}</div>`
+    : tp === "frase" ? `<div class="rk">${e(kick)}</div><div class="rq${String(big).length > 60 ? " m" : ""}">${e(big)}</div><div class="rt">${e(txt)}</div>`
+    : tp === "tags" ? `<div class="rk">${e(kick)}</div><div class="rb2${String(big).length > 9 ? " m" : ""}">${e(big)}</div><div class="rt">${e(txt)}</div><div class="rtg">${extra.map(([n, c]) => `<span>${e(n)}${c ? `<em>${e(c)}</em>` : ""}</span>`).join("")}</div>`
+    : tp === "mus" ? `<div class="rk">${e(kick)}</div><div class="rdisc"><i></i></div><div class="rb2 m">${e(big)}</div><div class="rt">${e(txt)}</div><div class="rsub">${e(sub)}</div><a class="rdl" href="https://www.youtube.com/results?search_query=${encodeURIComponent(big + " " + txt)}" target="_blank" rel="noopener">▶ Ouvir</a>`
     : tp === "rank" ? `<div class="rk">${e(kick)}</div><div class="rrk">${extra.map(([n, v], i) => `<div>${fotoDe(n)}<span><b>${i + 1}. ${e(n)}</b><small>${e(v)}</small></span></div>`).join("")}</div>`
     : tp === "tit" ? `<div class="rk">${e(kick)}</div><div class="rtt">${extra.map((x) => `<div>★ ${e(x)}</div>`).join("")}</div>`
     : tp === "fim" ? `${fotoDe(extra, "xl")}<div class="rk">${e(kick)} · ${e(rotulo())}</div><div class="rb2 m">${e(txt)}</div><div class="rt">${e(sub)}</div>${RETRO.doc ? `<a class="rdl" href="${e(RETRO.doc)}" target="_blank" rel="noopener">Baixar o relatório completo ›</a>` : ""}<div class="rsub">+LEGIS · Painel das comissões da ALESC</div>`
@@ -940,7 +993,9 @@ document.addEventListener("keydown", (ev) => { if (RETRO) { if (ev.key === "Esca
       // linha repetida na planilha (06/12/2026): mesmo dia, horário, assunto, comissão, cidade e situação conta uma vez só
       const k = [v.d, v.h, v.assunto, v.chave, v.org, v.cidade, v.st].join("|"); if (vk.has(k)) return false; vk.add(k); return true; }); })()).catch(() => []), js("../dados/painel/frentes-foruns.json").then((x) => x.itens || []).catch(() => [])]);
     js("../dados/painel/alesc-fotos.json").then((x) => { FOTOS = x; desenhar(); if (RETRO && !RETRO.foto && RETRO.S) { /* foto chega depois */ } }).catch(() => {});
-    js("../dados/painel/deputados-emendas.json").then((x) => { FOTO = {}; for (const [n, i] of Object.entries(x.nomes || {})) { const f = x.dp?.[i]?.[2]; if (f) FOTO[nk(n)] = f; } (x.dp || []).forEach(([n, , f]) => { if (f) FOTO[nk(n)] = f; }); desenhar(); if (RETRO) retro(); }).catch(() => {});
+    js("../dados/painel/deputados-emendas.json").then((x) => { FOTO = {}; for (const [n, i] of Object.entries(x.nomes || {})) { const f = x.dp?.[i]?.[2]; if (f) FOTO[nk(n)] = f; } (x.dp || []).forEach(([n, , f]) => { if (f) FOTO[nk(n)] = f; });
+      // correções feitas à mão (foto errada ou que faltava) vencem a lista automática
+      return js("../dados/painel/fotos-correcoes.json").then((c) => { for (const [n, f] of Object.entries(c)) if (!n.startsWith("_")) FOTO[nk(n)] = f; }).catch(() => {}); }).then(() => { desenhar(); if (RETRO) retro(); }).catch(() => {});
     js("../dados/painel/sc-base.json").then((x) => { SCB = x; if (SEC === "eve") desenhar(); }).catch(() => {}); }
   catch (x) { document.getElementById("doc").innerHTML = `<div class="vz">Não foi possível carregar os dados das comissões.</div>`; return; }
   D.comissoes.forEach((c) => { COMN[c.chave] = c; });

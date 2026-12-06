@@ -173,6 +173,7 @@ writeFileSync(join(RAIZ, "dados/painel/alesc-comissoes-anual.json"), JSON.string
 { const SITE = "https://maislegis.github.io/";
   const slug = (n) => String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim().replace(/ /g, "-");
   let FT = {}; try { const J = JSON.parse(readFileSync(join(RAIZ, "dados/painel/deputados-emendas.json"), "utf8")); for (const [n, i] of Object.entries(J.nomes || {})) if (J.dp?.[i]?.[2]) FT[slug(n)] = J.dp[i][2]; (J.dp || []).forEach(([n, , f]) => { if (f) FT[slug(n)] = f; }); } catch {}
+  try { const C = JSON.parse(readFileSync(join(RAIZ, "dados/painel/fotos-correcoes.json"), "utf8")); for (const [n, f] of Object.entries(C)) if (!n.startsWith("_")) FT[slug(n)] = f; } catch {}
   const bi = anos.slice(-2).join("–"), esc = (x) => String(x).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
   const nomesD = new Set(Object.keys(PART)), sls = new Set([...nomesD].map(slug));   // um link para cada deputado em exercício
   for (const f of existsSync(join(RAIZ, "d")) ? readdirSync(join(RAIZ, "d")) : []) if (!sls.has(f)) rmSync(join(RAIZ, "d", f), { recursive: true, force: true });
