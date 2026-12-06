@@ -79,6 +79,8 @@ p,li,.dst>div,.cx,.cit,.t td:not(.n):not(.c):not(.num),.gsv p{text-align:justify
 .gbar .gt{position:relative;height:26px;border-radius:6px;overflow:hidden;display:flex;background:#F1F3F4}.gbar .gt i{display:block;height:100%;border-right:1px solid rgba(255,255,255,.7)}
 .gbar .gt i.es{background:#2F6FDB}.gbar .gt i.es.no{background:#C9D8F3}.gbar .gt i.si{background:#3FB25D}.gbar .gt i.na{background:#DCDFE2}
 .gbar .gq{position:absolute;top:-3px;bottom:-3px;width:2px;background:#E8432A}.gbar .gql{position:relative;height:14px;font-size:9.5px;font-weight:800;color:#E8432A}.gbar .gql span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.gdots{width:100%;height:auto;display:block}.gdots circle.es{fill:#2F6FDB}.gdots circle.es.no{fill:#C9D8F3}.gdots circle.si{fill:#3FB25D}.gdots circle.si.b{fill:#2E9A4B}.gdots circle.na{fill:#DCDFE2}.gdots circle.na.b{fill:#CDD1D4}
+.gdots .gq{stroke:#E8432A;stroke-width:2}.gdots .gqt{font:800 9.5px Inter,system-ui,sans-serif;fill:#E8432A;text-anchor:middle}
 .gres{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}.gres>div{border:1px solid #DCDFE2;border-radius:10px;padding:9px 11px;background:#fff;font-size:11.8px;line-height:1.45;color:#3F454B}
 .gres>div>span{display:block;font-size:8.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#6B7178;margin-bottom:3px}.gres>div>b{display:block;font-size:14px;color:#111;margin-bottom:2px}.gres .rd b{color:#C0392B}.gres .ok b{color:#157A2B}
 .gleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11px;color:#3F454B;margin:8px 0 0}.gleg span{display:inline-flex;align-items:center;gap:5px}.gleg i{width:12px;height:12px;border-radius:3px;display:block}
@@ -506,8 +508,12 @@ let GK = "iso", GEM = false;
 const gnf = (x, d = 0) => x.toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d });
 function gMembros(i) {
   if (i === "col") return { est: 300, tot: 750, M: SAN.mun.map((m) => ({ n: m.n, w: m.votos, pop: m.pop || 0 })) };
-  const L = SAN.mun.filter((m) => m.cam === i), P = L.reduce((s, m) => s + (m.pop || 0), 0), est = i === "CAMUI" ? 0 : 40, mw = 100 - est;
-  return { est, tot: 100, M: L.map((m) => ({ n: m.n, w: mw * (m.pop || 0) / P, pop: m.pop || 0 })), pct: 1 };
+  // câmaras: o PLC deixa a ponderação ao regimento; aqui, a mesma regra do art. 6º (emenda 5): 450 votos municipais,
+  // 1 garantido por município e o resto pelo quociente populacional inteiro e maiores restos; o Estado com 300 (40%)
+  const Lm = SAN.mun.filter((m) => m.cam === i), P = Lm.reduce((s, m) => s + (m.pop || 0), 0), R = 450 - Lm.length;
+  const X = Lm.map((m) => { const q = R * (m.pop || 0) / P; return { n: m.n, pop: m.pop || 0, w: 1 + Math.floor(q), r: q - Math.floor(q) }; });
+  let sobra = 450 - X.reduce((s, x) => s + x.w, 0); [...X].sort((a, b) => b.r - a.r).slice(0, sobra).forEach((x) => x.w++);
+  const est = i === "CAMUI" ? 0 : 300; return { est, tot: est + 450, M: X };
 }
 function gMin(L, need, estrito) { let s = 0; for (let k = 0; k < L.length; k++) { s += L[k].w; if (estrito ? s > need + 1e-9 : s >= need - 1e-9) return k + 1; } return null; }
 function govSim() {
@@ -515,7 +521,7 @@ function govSim() {
   const c = GCASOS.find((x) => x.k === GK), G = gMembros(c.i), M = [...G.M].sort((a, b) => b.w - a.w), mt = M.reduce((s, m) => s + m.w, 0), popT = M.reduce((s, m) => s + m.pop, 0);
   const tem = G.est > 0, semEst = GEM && c.rg && c.cs, dupla = GEM && c.cs && !semEst;   // emenda 3: regulador da CASAN só com municípios; emenda 4: dupla maioria
   const est = semEst ? 0 : G.est, tot = semEst ? mt : G.tot, q35 = c.q === "35", T = q35 ? tot * 0.6 : tot / 2, estrito = !q35;
-  const u = (x) => G.pct ? gnf(x / tot * 100, 1) + "%" : gnf(x) + " votos";
+  const u = (x) => gnf(x) + " votos";
   // com o Estado: Estado + N maiores (com dupla maioria, também > metade dos votos municipais)
   let nCom = est ? gMin(M, Math.max(T - est, 0), estrito) : null; if (est && dupla) nCom = Math.max(nCom || 0, gMin(M, mt / 2, true));
   const nSem = gMin(M, T, estrito), unan = nSem === M.length;
@@ -524,14 +530,18 @@ function govSim() {
   // barrar: menor grupo que impede a aprovação
   const bn = (q35 ? tot * 0.4 : tot / 2) - est, bloq = est ? (bn < -1e-9 || (bn < 1e-9 && !q35) ? 0 : gMin(M, Math.max(bn, 0), q35)) : null;
   const nomes = (k) => M.slice(0, Math.min(k, 6)).map((m) => m.n).join(", ") + (k > 6 ? ` e mais ${k - 6}` : "");
-  const barra = (titulo, comEst, n, cor) => { const seg = (comEst && est ? `<i class="es" style="width:${est / tot * 100}%" title="Estado"></i>` : est ? `<i class="es no" style="width:${est / tot * 100}%" title="Estado (contra)"></i>` : "")
-      + M.map((m, k) => `<i class="${n && k < n ? "si" : "na"}" style="width:${m.w / tot * 100}%" title="${m.n}"></i>`).join("");
-    const pos = (q35 ? 60 : 50); return `<div class="gbar"><div class="gl"><span>${titulo}</span><b>${cor}</b></div><div class="gt">${seg}<div class="gq" style="left:${pos}%"></div></div><div class="gql"><span style="left:${pos}%">${q35 ? "3/5" : "maioria"} · ${G.pct ? (q35 ? "60%" : "mais de 50%") : (q35 ? "450 votos" : "376 votos")}</span></div></div>`; };
+  // micropontos: cada ponto é um voto; colunas de 10, da esquerda para a direita (Estado, depois os municípios do maior para o menor)
+  const QV = q35 ? Math.ceil(tot * 0.6) : Math.floor(tot / 2) + 1;
+  const barra = (titulo, comEst, n, cor) => { const V = []; for (let k = 0; k < est; k++) V.push([comEst ? "es" : "es no", "Estado · " + gnf(est) + " votos"]);
+      M.forEach((m, k) => { for (let j = 0; j < m.w; j++) V.push([(n && k < n ? "si" : "na") + (k % 2 ? " b" : ""), `${m.n} · ${m.w} ${m.w === 1 ? "voto" : "votos"}`]); });
+      const D = 12, cols = Math.ceil(V.length / 10), W = cols * D, xq = (QV - 1) / 10 * D;
+      const pts = V.map(([c, t], k) => `<circle class="${c}" cx="${Math.floor(k / 10) * D + D / 2}" cy="${(k % 10) * D + D / 2}" r="4.3"><title>${t}</title></circle>`).join("");
+      return `<div class="gbar"><div class="gl"><span>${titulo}</span><b>${cor}</b></div><svg class="gdots" viewBox="0 0 ${W} ${10 * D + 16}" style="max-width:${W}px">${pts}<line x1="${Math.floor((QV - 1) / 10) * D + D}" x2="${Math.floor((QV - 1) / 10) * D + D}" y1="-2" y2="${10 * D + 2}" class="gq"/><text x="${Math.floor((QV - 1) / 10) * D + D}" y="${10 * D + 13}" class="gqt">${q35 ? "3/5" : "maioria"} · ${gnf(QV)}º voto</text></svg></div>`; };
   const pres = c.i === "col" ? "Preside: o Governador (ou o Secretário da Casa Civil) · art. 6º, § 4º" : c.i === "CAMUI" ? "Só municípios; presidência pelo regimento" : "Estado representado por agente designado pelo Governador (art. 8º, § 7º); presidência pelo regimento provisório, editado por decreto";
   R.innerHTML = `<div class="gtop"><b>Casos de exemplo</b>${GCASOS.map((x) => `<button class="pl${x.k === GK ? " on" : ""}" data-gk="${x.k}">${x.t}</button>`).join("")}
       <button class="pl em${GEM ? " on" : ""}" data-gem="1">${GEM ? "✓ " : ""}Com as emendas do gabinete</button></div>
     <div class="ghd"><h4>${c.t}</h4><span>${c.art}</span></div>
-    <div class="gtags"><span>${GINST[c.i][0]}</span><span>${semEst ? GINST[c.i][1].replace("Estado e ", "") + " · sem o Estado (emenda 3)" : GINST[c.i][1]}</span><span class="pr">${pres}</span><span class="qr">Quórum: ${q35 ? "3/5" : "maioria"}${dupla ? " + maioria dos municípios (emenda 4)" : ""}</span>${est ? `<span>Estado: ${G.pct ? "40%" : "300 votos"}</span>` : ""}</div>
+    <div class="gtags"><span>${GINST[c.i][0]}</span><span>${semEst ? GINST[c.i][1].replace("Estado e ", "") + " · sem o Estado (emenda 3)" : GINST[c.i][1]}</span><span class="pr">${pres}</span><span class="qr">Quórum: ${q35 ? "3/5" : "maioria"}${dupla ? " + maioria dos municípios (emenda 4)" : ""}</span>${est ? `<span>Estado: 300 votos</span>` : ""}</div>
     ${est ? barra("Caminho com o Estado", true, nCom, `Estado + ${nCom} ${nCom === 1 ? "município" : "maiores municípios"}`) : ""}
     ${barra(est ? "Caminho sem o Estado (Estado contra)" : "Caminho para aprovar", false, nSem, nSem == null ? "impossível" : unan ? `só com os ${M.length} municípios (unanimidade)` : `${nSem} maiores municípios`)}
     <div class="gres">
@@ -540,7 +550,7 @@ function govSim() {
       <div class="${est && bloq <= 1 ? "rd" : ""}"><span>Para barrar</span><b>${!est ? `${gMin(M, q35 ? mt * 0.4 : mt / 2, q35)} municípios` : bloq === 0 ? "O Estado sozinho" : `Estado + ${bloq} ${bloq === 1 ? "município" : "municípios"}${q35 && bloq === 1 ? " qualquer" : ""}`}</b>${!est ? "Sem o Estado, o bloqueio depende só dos municípios." : bloq === 0 ? "O Estado impede sozinho." : q35 && bloq === 1 ? "Com 40% dos votos, basta o Estado e um único município, qualquer um, para impedir. Contra o Estado, só a unanimidade aprova: é o veto prático." : `Faltam ao Estado ${u(bn)} municipais para impedir; os ${bloq} maiores municípios bastam.`}</div>
     </div>
     <div class="gleg"><span><i style="background:#2F6FDB"></i>Estado</span><span><i style="background:#C9D8F3"></i>Estado votando contra</span><span><i style="background:#3FB25D"></i>municípios que formam o quórum (dos maiores para os menores)</span><span><i style="background:#DCDFE2"></i>demais municípios</span><span><i style="background:#E8432A"></i>linha do quórum</span></div>
-    <p class="gnota">Simulação. No Colegiado, os votos seguem o art. 6º com a população do SINISA 2023 (a lei manda usar o último censo). Nas câmaras, o projeto deixa a divisão dos 60% municipais para o regimento; aqui ela segue a população, como propõe a emenda 5. Com as emendas do gabinete: na troca de regulador da CAMOC, a decisão fica só com os municípios (emenda 3); nos demais casos da CASAN, vale a dupla maioria (emenda 4).</p>`;
+    <p class="gnota">Simulação. No Colegiado, os votos seguem o art. 6º com a população do SINISA 2023 (a lei manda usar o último censo). Nas câmaras, o projeto deixa a divisão dos votos municipais para o regimento; aqui cada câmara tem 750 votos (300 do Estado e 450 dos municípios, 1 garantido e o resto pela população), a regra que a emenda 5 propõe. Cada ponto é um voto; passe o mouse para ver de quem é. Com as emendas do gabinete: na troca de regulador da CAMOC, a decisão fica só com os municípios (emenda 3); nos demais casos da CASAN, vale a dupla maioria (emenda 4).</p>`;
 }
 document.addEventListener("click", (ev) => { const b = ev.target.closest("[data-gk],[data-gem]"); if (!b || !b.closest("#gsv")) return; if (b.dataset.gk) GK = b.dataset.gk; else GEM = !GEM; govSim(); });
 
