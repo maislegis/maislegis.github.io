@@ -453,6 +453,10 @@
     [
       "06/12/2026",
       "Relatório do saneamento: novo item 2 · Governança (peso do Governo do Estado), 9 · Conclusão e 10 · Sugestões de encaminhamento (13 emendas por tema e requerimento de diligência, com as minutas em Word na pasta Saneamento); o antigo 8 · Caminhos de emenda sai."
+    ],
+    [
+      "06/12/2026",
+      "Relatório do saneamento: emenda 2 (regra de transição da regulação) e os itens de 'O que falta' ligados às emendas; simulador de votações da Governança em etiquetas; textos justificados à esquerda neste e nos próximos documentos."
     ]
   ],
   "paginas": [
@@ -834,7 +838,7 @@
       "arquivo": "painel/saneamento-plc30.html",
       "ancora": "Pontos-chave para o gabinete",
       "dados": "dados/painel/sc-saneamento.json (146 KB), gerado à mão por ferramentas/saneamento/gerar_sc_saneamento.py a partir do SINISA 2023, do Anexo do PLC 30 e de dados/painel/sc-base.json. Coleta manual, fora de qualquer rotina; não usa o Supabase.",
-      "nota": "Página de topo, ao lado do Relatório das comissões. Abre SEM login para quem tiver o link (documento online, decisão de 05/12/2026 seguindo a de 04/12). Em construção até o usuário conferir. Leitura, nada é gravado. Acesso pelo card em Gabinete › Processo legislativo › Pareceres e relatórios (05/12/2026). Versões impressas em relatorios/ ('PLC 30-2026 Saneamento MIRAE-SC - relatorio 05-12-2026', .html e .pdf; fora do git). IMPRESSÃO (05/12/2026): títulos maiores; do item 1 em diante cada título começa em página nova; título nunca fica sozinho no pé da página. LINHA DO TEMPO (05/12/2026): vertical, agrupada por ano, cor por trilha (PLC 40/2023 cinza, PL 231/2025 do gabinete verde, governo federal azul, PLC 30/2026 escuro), selo 'agora' no momento atual e o prazo federal de 31/12/2027 tracejado no fim.",
+      "nota": "Página de topo, ao lado do Relatório das comissões. Abre SEM login para quem tiver o link (documento online, decisão de 05/12/2026 seguindo a de 04/12). Em construção até o usuário conferir. Leitura, nada é gravado. Acesso pelo card em Gabinete › Processo legislativo › Pareceres e relatórios (05/12/2026). Versões impressas em relatorios/ ('PLC 30-2026 Saneamento MIRAE-SC - relatorio 05-12-2026', .html e .pdf; fora do git). IMPRESSÃO (05/12/2026): títulos maiores; do item 1 em diante cada título começa em página nova; título nunca fica sozinho no pé da página. LINHA DO TEMPO (05/12/2026): vertical, agrupada por ano, cor por trilha (PLC 40/2023 cinza, PL 231/2025 do gabinete verde, governo federal azul, PLC 30/2026 escuro), selo 'agora' no momento atual e o prazo federal de 31/12/2027 tracejado no fim. TEXTO (06/12/2026): parágrafos, listas, quadros e células de texto justificados (última linha à esquerda).",
       "filhos": [
         {
           "nome": "Mapa do saneamento em SC",
@@ -866,7 +870,7 @@
           "quem": "visitante",
           "arquivo": "painel/saneamento-plc30.html",
           "ancora": "2 · Governança: o peso do Governo do Estado",
-          "nota": "Criado em 06/12/2026 a pedido do usuário: as seis instâncias e onde está o Governo em cada uma, a aritmética do controle (maioria, 3/5, recurso, câmara da CASAN), outros pontos de influência (regimento por decreto, apoio da Casa Civil/PGE, regulação, CONESAN) e as citações da FACISC sobre governança, CONESAN, drenagem e recursos federais."
+          "nota": "Criado em 06/12/2026 a pedido do usuário: as seis instâncias e onde está o Governo em cada uma, a aritmética do controle (maioria, 3/5, recurso, câmara da CASAN), outros pontos de influência (regimento por decreto, apoio da Casa Civil/PGE, regulação, CONESAN) e as citações da FACISC sobre governança, CONESAN, drenagem e recursos federais. SIMULADOR (06/12/2026): 'Simule uma votação' com 9 casos de exemplo em etiquetas (norma geral, Secretário-Geral, troca de regulador na CAMOC/CAMOP/CAMUI, prestação isolada, concessão, extinção de contrato da CASAN, recurso), mostrando instância, presidência, quórum, barras do caminho com e sem o Estado e quem barra; botão 'Com as emendas do gabinete' aplica as emendas 3 e 4. Câmaras: 60% municipais divididos pela população (simulação)."
         },
         {
           "nome": "3 · Compatibilidade com o Marco Legal",
@@ -930,7 +934,7 @@
           "quem": "visitante",
           "arquivo": "painel/saneamento-plc30.html",
           "ancora": "10 · Sugestões de encaminhamento",
-          "nota": "Criada em 06/12/2026 no lugar de Caminhos de emenda: 13 emendas por tema (minutas em Word na pasta ~/Desktop/Saneamento/Emendas PLC 30-2026, fora do git; gerador em scratchpad), requerimento de diligência à CCJ (CONESAN, subsídio cruzado, audiência pública) e outras providências."
+          "nota": "Criada em 06/12/2026 no lugar de Caminhos de emenda: 14 emendas (a 2, regra de transição da regulação, incluída em 06/12) por tema (minutas em Word na pasta ~/Desktop/Saneamento/Emendas PLC 30-2026, fora do git; gerador em scratchpad), requerimento de diligência à CCJ (CONESAN, subsídio cruzado, audiência pública) e outras providências."
         }
       ]
     },
