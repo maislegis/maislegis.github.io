@@ -81,8 +81,9 @@ html{background:#E9ECEE}body{font-family:Inter,system-ui,sans-serif;color:#111;m
   background:radial-gradient(120% 90% at 100% 0%,var(--b),var(--a));box-shadow:0 6px 18px rgba(0,0,0,.12);transition:transform .15s}
 .dcard.br{background:#fff;color:#111;box-shadow:inset 0 0 0 1px #DCDFE2;padding:0;gap:0;min-height:0}.dcard.br .dt{background:#F1F3F4;color:#1D2226}
 .dca{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:6px;padding:18px 18px 10px;flex:1}.dca .av{margin-bottom:6px;box-shadow:0 0 0 2px #E4E7E9}.dca:focus-visible{outline:2px solid #2F6FDB;border-radius:18px}
-.dcv{display:flex;gap:6px;padding:0 14px 14px}.dcv button{flex:1;white-space:nowrap;font:700 12px Inter,system-ui,sans-serif;border:0;border-radius:999px;padding:8px 10px;cursor:pointer;background:#fff;color:#111;box-shadow:inset 0 0 0 1px #DCDFE2}
-.dcv button[data-wa]{background:#1D2226;color:#fff;box-shadow:none}
+.dcv{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 14px 14px}.dcv [data-cv2]{grid-column:1/-1}.dcv button{flex:1;white-space:nowrap;font:700 12px Inter,system-ui,sans-serif;border:0;border-radius:999px;padding:8px 10px;cursor:pointer;background:#fff;color:#111;box-shadow:inset 0 0 0 1px #DCDFE2}
+.dcv a{flex:1;text-align:center;text-decoration:none;font:700 12px Inter,system-ui,sans-serif;border-radius:999px;padding:8px 8px;background:#fff;color:#111;box-shadow:inset 0 0 0 1px #DCDFE2;white-space:nowrap}
+.dcv button[data-cv2]{background:#1D2226;color:#fff;box-shadow:none;flex:1.4}
 .dcard:hover{transform:translateY(-2px)}.dcard .av{margin-bottom:6px}
 .dcard .dk{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;opacity:.8}.dcard b{font-size:18px;line-height:1.2;font-weight:800}
 .dcard .dt{font-size:12px;font-weight:700;background:rgba(255,255,255,.16);border-radius:999px;padding:4px 10px;width:max-content;max-width:100%}
@@ -97,10 +98,10 @@ html{background:#E9ECEE}body{font-family:Inter,system-ui,sans-serif;color:#111;m
 .rc{position:absolute;inset:60px 28px 70px;display:flex;flex-direction:column;justify-content:center;gap:12px}
 .rk{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;opacity:.85}.rb2{font-size:76px;line-height:.95;font-weight:800;letter-spacing:-.02em;word-break:break-word}.rb2.m{font-size:40px;line-height:1.05}
 /* trilha no tocador oficial e página do vídeo (07/12/2026) */
-#retro.ctrilha{flex-direction:column;gap:10px}#retro.ctrilha .rbox{height:min(740px,calc(100vh - 270px))}
-#rdock{width:min(420px,calc(100vw - 32px));display:flex;flex-direction:column;align-items:center;gap:6px}#rdock iframe{width:100%;height:210px;border:0;border-radius:14px;background:#000}
+#retro.ctrilha{flex-direction:column;gap:10px}#retro.ctrilha .rbox{height:min(740px,calc(100vh - 220px))}
+#rdock{width:min(420px,calc(100vw - 32px));display:flex;flex-direction:column;align-items:center;gap:6px}#rdock iframe{width:100%;height:152px;border:0;border-radius:14px;background:#000}
 #rdock button{border:0;background:rgba(255,255,255,.16);color:#fff;font:700 12px Inter,system-ui,sans-serif;border-radius:999px;padding:6px 12px;cursor:pointer}
-#retro.emb.ctrilha{height:1090px}
+#retro.emb.ctrilha{height:1030px}
 button.rcap-mus{border:0;color:#fff;font:inherit;text-align:left;cursor:pointer;position:relative;z-index:3}button.rcap-mus em{font-style:normal;margin-left:6px;font-weight:800;background:#fff;color:#111;border-radius:50%;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;font-size:11px}
 button.rdl{border:0;font-family:inherit;cursor:pointer}
 .vd .tt{margin:8px 0 6px}.dr-p.c,.dr-nt.c{text-align:center;text-align-last:center}.vd-prev{display:flex;justify-content:center;margin:14px 0}.vd-prev canvas{width:min(300px,70vw);height:auto;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
@@ -136,7 +137,7 @@ button.rdl{border:0;font-family:inherit;cursor:pointer}
 .tt-n{font-weight:800;font-size:38px;line-height:1.04;text-transform:uppercase;color:#3F454B;letter-spacing:.005em}.tt-n.l{font-size:30px}
 .tt.cl .tt-k{color:rgba(255,255,255,.88);font-size:16px}.tt.cl .tt-r{background:linear-gradient(90deg,rgba(255,255,255,.5),#BDF0C7);width:70%}.tt.cl .tt-n{color:#fff;font-size:34px}.tt.cl .tt-n.l{font-size:26px}
 .rbox .tt{text-align:left}.rbox .tt-r{margin-left:0}
-.predio{display:block;width:100%;height:auto}
+.predio{display:block;width:100%;aspect-ratio:1638/972;background:currentColor;-webkit-mask:url(../marca/predio-alesc-linhas.png) center/contain no-repeat;mask:url(../marca/predio-alesc-linhas.png) center/contain no-repeat}
 .rpr{position:absolute;left:0;right:0;bottom:56px;color:rgba(255,255,255,.2);pointer-events:none}
 .rft{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.2;filter:grayscale(.35);-webkit-mask-image:linear-gradient(to bottom,#000 0%,rgba(0,0,0,.6) 45%,transparent 85%);mask-image:linear-gradient(to bottom,#000 0%,rgba(0,0,0,.6) 45%,transparent 85%)}
 .rcr{position:absolute;right:14px;bottom:62px;font-size:9.5px;opacity:.7;z-index:2}
@@ -657,7 +658,7 @@ const AREA = { ccj: "a constitucionalidade das leis", financas: "orçamento e fi
   idoso: "a pessoa idosa", consumidor: "direitos do consumidor e do contribuinte", turismo: "turismo", pesca: "pesca e aquicultura", animal: "proteção animal",
   defesacivil: "defesa civil", drogas: "prevenção às drogas", esportes: "esporte e lazer", relacoes: "relações institucionais e internacionais", etica: "ética parlamentar" };
 // temas (o mesmo classificador das relatorias), para eventos e frentes; Utilidade pública não conta como destaque (07/12/2026)
-const TEMASJ = [["Patrimônio e datas", /patrim[ôo]nio cultural|calend[áa]rio|dia estadual|semana estadual|m[êe]s estadual|denomina/i], ["Saúde", /sa[úu]de|hospital|m[ée]dic|doen[çc]a|c[âa]ncer|vacina|\bsus\b|autis|mental/i],
+const TEMASJ = [["Saúde", /sa[úu]de|hospital|m[ée]dic|doen[çc]a|c[âa]ncer|vacina|\bsus\b|autis|mental/i],
   ["Educação", /educa|escola|ensino|estudant|aluno|professor|universi/i], ["Segurança", /seguran[çc]a|pol[íi]cia|crime|viol[êe]ncia|penal|bombeir/i], ["Animais", /anima(l|is)|c[ãa]es|gatos|fauna|pet/i],
   ["Tributos e finanças", /tribut|imposto|icms|ipva|fiscal|or[çc]ament|cr[ée]dito|combust/i], ["Servidores", /servidor|carreira|remunera/i], ["Meio ambiente", /ambient|clim|res[íi]duo|[áa]gua|florest|recicl|sustent|el ni/i],
   ["Pessoas com deficiência", /defici[êe]ncia|autis|\btea\b|inclus/i], ["Mulheres e família", /mulher|fam[íi]lia|g[êe]nero|gestant|m[ãa]es?\b|feminin/i], ["Trânsito e transporte", /tr[âa]nsito|rodovi|transporte|ve[íi]culo|ferrovi|porto|aeroporto/i],
@@ -665,8 +666,9 @@ const TEMASJ = [["Patrimônio e datas", /patrim[ôo]nio cultural|calend[áa]rio|
 const temaTxt = (t) => (TEMASJ.find(([, re]) => re.test(t || "")) || [null])[0];
 const DO = (t) => /^(Saúde|Educação|Segurança|Agricultura|Juventude)$/.test(t) ? "da " + t : /^(Turismo|Esporte|Meio ambiente|Trânsito e transporte)$/.test(t) ? "do " + t : /^(Animais|Servidores|Tributos e finanças|Pessoas com deficiência|Mulheres e família)$/.test(t) ? "dos " + t : "de " + t;
 // trilha sonora: uma música para o ponto mais forte de cada deputado (só o nome; o botão abre a busca no YouTube)
-// vídeo oficial de cada música no YouTube (canal do artista ou "Topic"; incorporação permitida, conferido em 07/12/2026)
-const YT = {"Tocando em Frente": "KxDofVDFu5k", "Trabalhador": "eDUaVbVZQ8A", "Gente": "uJEgtD_0tgE", "Estrada da Vida": "vG3S6lQMg50", "Tempo Rei": "kiCeHMnDoA4", "Andar com Fé": "q4mZYSqLZTo", "Metamorfose Ambulante": "CmB4sfoZkwo", "Aquele Abraço": "HB8vbB5ILUU", "Saúde": "WxCVApD6JYk", "Aquarela": "tpOcAaNVWNY", "A Paz": "Hpo49PNa8L0", "Planeta Água": "30z-NXzWQU4", "Bicharia": "7k54GWA93MM", "Maria, Maria": "87k6eyF2vow", "Diversidade": "MZb6Eu-oxGE", "Aquarela do Brasil": "r3Zjp1AO9lI", "O Cio da Terra": "B4MQoPmgXfk"};
+// faixa de cada música no Spotify (07/12/2026): o tocador oficial do Spotify toca dentro da página (o YouTube bloqueia
+// a reprodução das músicas fora do site dele); sem conta, o Spotify toca um trecho; com conta, a música inteira
+const YT = {"Tocando em Frente": "3ZRRIlSvOctKY5NqlRESgA", "Trabalhador": "1fnFYtdBkP46NwHepF4Y2B", "Gente": "6s6rL7P25jz0DVMdWGwkBM", "Estrada da Vida": "1G9eX3GMC8mECBXzCWoREw", "Tempo Rei": "4GaulhiIcgaAnwxJOot9xw", "Andar com Fé": "2BvDFQOl4JieEGK2cgKOey", "Metamorfose Ambulante": "2Yk0HvfTaijA47aM0Fj88u", "Aquele Abraço": "7CjSjWTdVPD0ov82Qz55Xb", "Saúde": "0G0cO66KEB81ZAZW4rqqUY", "Aquarela": "4LhxdvP3lfgH3ciOyO1BX1", "A Paz": "2bF1eYgOw5Y0CqRCXTCKbf", "Planeta Água": "3vQtokhbqoedXxjK4oaFzf", "Bicharia": "0kRbGyIft3DnMFw5XFohnN", "Maria, Maria": "1nl13AcSpiCKdbkhtvJoo7", "Diversidade": "26HngHqxluHRGjYOw6Qzzd", "Aquarela do Brasil": "15CKbJwxAhzEcqFlhQ9PFp", "O Cio da Terra": "7C0JAgbhRr2ANXVAmjFaMV"};
 const MUS = { mesa: ["Andar com Fé", "Gilberto Gil", "para quem conduz a Casa do povo catarinense"], frente: ["Tocando em Frente", "Almir Sater e Renato Teixeira", "para quem toca as causas em frente"], rel: ["Trabalhador", "Seu Jorge", "para quem fez do trabalho nas comissões a sua marca"],
   ev: ["Gente", "Caetano Veloso", "para quem levou a Assembleia até as pessoas"], km: ["Estrada da Vida", "Milionário e José Rico", "para quem pegou a estrada por Santa Catarina"],
   horas: ["Tempo Rei", "Gilberto Gil", "para quem dedicou tantas horas às comissões"], pres: ["Andar com Fé", "Gilberto Gil", "para quem conduziu os trabalhos de uma comissão"],
@@ -689,7 +691,7 @@ function dadosDest() {
   const nomes = EX ? Object.keys(EX) : [...new Set([...Object.keys(RE), ...D.comissoes.flatMap((c) => [c.presidente, c.vice, ...(c.membros || [])])].filter((d) => d && d !== "—"))];
   const dep = nomes.map((d) => { const o = { d, p: EX?.[d] || "", rel: 0, relC: {}, tem: {}, P: 0, min: 0, L: 0 };
     for (const [k, Y] of Object.entries(RE[d] || {})) for (const a of anos) if (Y[a]) { o.rel += Y[a]; o.relC[k] = (o.relC[k] || 0) + Y[a]; }
-    for (const a of anos) for (const [t, n] of Object.entries(RT[d]?.[a] || {})) if (t !== "Outros" && t !== "Utilidade pública") o.tem[t] = (o.tem[t] || 0) + n;
+    for (const a of anos) for (const [t, n] of Object.entries(RT[d]?.[a] || {})) if (!["Outros", "Utilidade pública", "Patrimônio e datas"].includes(t)) o.tem[t] = (o.tem[t] || 0) + n;
     o.nT = Object.keys(o.tem).length; o.temTop = Object.entries(o.tem).sort((a, b) => b[1] - a[1])[0] || null;
     o.relTop = Object.entries(o.relC).sort((a, b) => b[1] - a[1])[0] || null;
     o.pres = com.filter((x) => x.c.presidente === d); o.vice = com.filter((x) => x.c.vice === d);
@@ -800,7 +802,7 @@ function abaDst(qn) { const T = dadosDest(); if (!EMB) VD = "com";
         <span class="dn"><em>${nf(x.r.reun)}</em> reuniões${x.r.par ? ` · <em>${nf(x.r.par)}</em> pareceres` : ""}${x.ev ? ` · <em>${nf(x.ev)}</em> eventos` : ""}</span><span class="dv">Ver retrospectiva ›</span></button>`; }).join("")
     : cardD.map((o) => `<div class="dcard br"><button class="dca" data-rt="d:${e(o.d)}">${fotoDe(o.d, "g")}<span class="dk">${e(o.p || "Deputado(a)")}</span><b>${e(o.d)}</b>
         ${o.tit[0] ? `<span class="dt">★ ${e(o.tit[0])}</span>` : ""}<span class="dn">${[o.rel && `<em>${nf(o.rel)}</em> relatorias`, o.pres.length && `presidente`, o.ev.length && `<em>${nf(o.ev.length)}</em> eventos`].filter(Boolean).join(" · ")}</span><span class="dv">Ver retrospectiva ›</span></button>
-        <div class="dcv"><button data-wa="${e(o.d)}" title="Abrir o WhatsApp com o convite pronto">WhatsApp</button><button data-cv2="${e(o.d)}" title="Copiar o convite com o link">Copiar convite</button></div></div>`).join("")}</div>
+        <div class="dcv"><button data-cv2="${e(o.d)}" title="Copia a mensagem personalizada com os links, para colar no WhatsApp">Copiar mensagem</button><a href="${e(linkRel(o.d))}" target="_blank" rel="noopener" title="Relatório completo deste parlamentar">Relatório</a><a href="${e(linkVid(o.d))}" target="_blank" rel="noopener" title="Vídeo vertical para postar">Vídeo</a></div></div>`).join("")}</div>
     ${(VD === "com" ? cardC : cardD).length ? "" : `<div class="vz">Nenhum cartão com esse nome.</div>`}`;
   const totMin = T.com.reduce((s, x) => s + x.min, 0), totKm = T.com.reduce((s, x) => s + x.km, 0);
   return { tit: "Destaques", sub: "a retrospectiva de cada comissão e de cada deputado, com os números que mais marcaram o período. Toque num cartão.",
@@ -814,20 +816,21 @@ const slug = (n) => nk(n).replace(/ /g, "-");
 const BIENIO = () => D.anos.slice(-2);
 const linkDep = (n) => new URL(`../d/${slug(n)}/${ehBienio() ? "" : "?ano=" + anoParam()}`, location.href).href;
 // arquivo PDF do relatório completo (gerado por ferramentas/comissoes/pdfs-deputados.sh); a versão em página fica em d/<nome>/relatorio/
-const linkRel = (n) => new URL(ehBienio() ? `../d/${slug(n)}/relatorio-comissoes-${BIENIO().join("-")}.pdf` : `../d/${slug(n)}/relatorio/?ano=${anoParam()}`, location.href).href;
+// relatório completo em página (o deputado lê, compartilha e imprime/salva em PDF dali)
+const linkRel = (n) => new URL(`../d/${slug(n)}/relatorio/${ehBienio() ? "" : "?ano=" + anoParam()}`, location.href).href;
 const linkVid = (n) => new URL(`../d/${slug(n)}/video/${ehBienio() ? "" : "?ano=" + anoParam()}`, location.href).href;
 const linkRelCom = (k) => new URL(`comissoes-relatorio.html?doc=c-${k}&ano=${anoParam()}`, location.href).href;
 // convite (06/12/2026): mensagem + link da retrospectiva (dinâmica) + link do relatório completo do biênio
-const convite = (n) => `Olá, ${n}!\n\nPreparamos os seus destaques nas comissões da Assembleia Legislativa de Santa Catarina ${perFrase()}: relatorias, temas, presidência, eventos e frentes parlamentares.\n\n✨ Sua retrospectiva, em poucas telas:\n${linkDep(n)}\n\n📄 Seu relatório completo nas comissões${ehBienio() ? " (arquivo PDF)" : " (para ler ou salvar em PDF)"}:\n${linkRel(n)}\n\n🎬 Sua retrospectiva em vídeo, para postar (sem som, no formato de story):\n${linkVid(n)}`;
+let TRAT = {};   // tratamento na mensagem (dados/painel/tratamento.json): Deputado ou Deputada
+const perMsg = () => ehBienio() || (anosSel().length === 2 && +anosSel()[1] === +anosSel()[0] + 1) ? `no biênio ${anosSel()[0]}/${anosSel()[1].slice(2)}` : perFrase();
+// mensagem para copiar e colar na conversa com o parlamentar (texto combinado com o usuário em 07/12/2026)
+const convite = (n) => `Olá, ${TRAT[n] || "Deputado"} ${n}!\n\nPreparei uma dinâmica de retrospectiva para retratar a sua jornada nas Comissões ${perMsg()}:\n\n${linkDep(n)}\n\nTambém separei o relatório executivo, caso seja pertinente:\n\n${linkRel(n)}\n\nEspero que goste.\n\nObrigado por toda a parceria e confiança.`;
 
 // ── identidade dos destaques e relatórios (06/12/2026): estrutura tipográfica (rótulo fino, régua, nome em caixa alta
 // pesada, em Montserrat) e o prédio da Assembleia em linhas — desenho próprio, sem a marca oficial da ALESC ──
-const PREDIO = (() => { const L = ["M0 296H640", "M38 296V112M64 296V92", "M38 114q12-7 24 1t24-1v16q-12 8-24-1t-24 1z", "M64 94q12-7 24 1t24-1v16q-12 8-24-1t-24 1z",
-    "M18 296V214H300", "M18 238H300M18 262H300", "M150 236L600 40L640 150L150 256Z", "M300 262H640M300 274H640", "M248 296l30-22h70l30 22"];
-  for (let x = 38; x < 300; x += 20) L.push(`M${x} 214V296`);
-  for (let i = 1; i < 30; i++) { const t = i / 30; L.push(`M${(150 + 450 * t).toFixed(1)} ${(236 - 196 * t).toFixed(1)}L${(150 + 490 * t).toFixed(1)} ${(256 - 106 * t).toFixed(1)}`); }
-  [340, 420, 500, 580].forEach((x) => { const t = (x - 150) / 490; L.push(`M${x} ${(256 - 106 * t).toFixed(1)}V296`); });
-  return `<svg class="predio" viewBox="0 0 640 300" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${L.join("")}"/></svg>`; })();
+// ilustração do prédio da Assembleia em linhas (07/12/2026): cópia fiel da arte enviada pelo usuário
+// (marca/predio-alesc-linhas.png, só as linhas, fundo transparente); a cor vem do lugar onde ela entra
+const PREDIO = `<span class="predio" aria-hidden="true"></span>`, PREDIO_PNG = "../marca/predio-alesc-linhas.png";
 // título no estilo das peças da Assembleia: "COMISSÃO DE" fino, régua, nome em caixa alta pesada
 const prepCom = (nome) => (String(nome).match(/^Comissão (de|da|do|dos|das)\b/) || ["Comissão"])[0];
 const restoCom = (nome) => String(nome).replace(/^Comissão (de |da |do |dos |das )?/, "");
@@ -837,7 +840,9 @@ const tipoTit = (kick, nome, cls = "") => `<div class="tt ${cls}"><div class="tt
 let FOTOS = null, MESA = null;
 // Mesa Diretora (dados/painel/mesa-diretora.json, 07/12/2026): cargo de cada membro no biênio
 const cargoMesa = (d) => { if (!MESA || !anosSel().some((a) => MESA.bienio.includes(a))) return null; const m = MESA.membros.find(([, n]) => mesmo(n, d)); return m ? m[0] : null; };
-const fotoCom = (k) => (FOTOS?.com?.[k] || [])[0] || null;
+// 07/12/2026: o usuário pediu para tirar as referências à Agência Alesc; como o acervo só permite o uso com o crédito,
+// as fotos saem junto (o arquivo alesc-fotos.json fica guardado, caso voltem com crédito)
+const fotoCom = (k) => null;
 const credFoto = (f) => f ? `Foto: ${e(f.cred || "Agência Alesc")}` : "";
 // período escolhido (exercício, biênio ou legislatura), para links, convites e relatórios
 const anoParam = () => TODOS() ? "leg" : anosSel().join(",");
@@ -874,7 +879,7 @@ function docDep() { const T = dadosDest(), o = T.dep.find((x) => slug(x.d) === D
   <div class="dr-rod"><b>Como os números são contados.</b> Relatorias e pareceres: e-Legis (Comissões Permanentes), proposições em tramitação e arquivadas desde 2023. Reuniões: lista de presença das comissões no e-Legis; horas estimadas pela duração média de cada comissão. Eventos: planilha de eventos da ALESC, pelo requerente registrado. Frentes e fóruns: planilha de frentes e fóruns parlamentares da ALESC.${fotoDocDep(o) ? ` Foto da capa: ${e(fotoDocDep(o).cred)}, acervo da Agência Alesc.` : ""}</div>
   <div class="dr-fpr">${PREDIO}</div>
   <div class="dr-pe"><span>+LEGIS · Relatório de atuação nas comissões · ${e(o.d)}</span><span>gerado em ${new Date().toLocaleDateString("pt-BR")}</span></div>
-  <div class="dr-acao"><button onclick="window.print()">Baixar em PDF</button><a href="${e(linkDep(o.d))}">Ver a retrospectiva ›</a></div>
+  <div class="dr-acao"><button onclick="window.print()">Baixar em PDF</button><a href="${e(linkDep(o.d))}">Ver a retrospectiva ›</a><a href="${e(linkVid(o.d))}">🎬 Vídeo para postar</a></div>
 </div>`; }
 // capa dos relatórios: foto da Agência Alesc bem clara ao fundo (com crédito), título tipográfico e o prédio em linhas
 const capaDoc = (f, kick, nome, sub, av = "") => `<div class="dr-capa">${f ? `<div class="dr-cf" style="background-image:url('${e(f.img)}')"></div>` : ""}
@@ -920,13 +925,13 @@ function retro() { let ov = document.getElementById("retro"); if (!RETRO) { ov &
   if (RETRO.y != null) { ov.classList.add("emb"); ov.style.top = Math.max(0, RETRO.y) + "px"; }
   const S = RETRO.S, t = S[RI], [a, b] = RCOR[RI % RCOR.length], [tp, kick, big, txt, sub, extra] = t;
   const mus = t[6];
-  const corpoT = tp === "capa" ? `${fotoDe(extra, "xl")}${tipoTit(kick, big, "cl")}<div class="rt">${e(txt)}</div>${sub ? `<div class="rsub">★ ${e(sub)}</div>` : ""}${mus ? `<button class="rcap-mus" data-rtoca="1"><i class="rmini"></i><span><small>${RETRO.yt ? "Tocando agora" : "Toque para ouvir a trilha do seu biênio"}</small><b>${e(mus[0])}</b> · ${e(mus[1])}</span>${RETRO.yt ? "" : "<em>▶</em>"}</button>` : ""}`
+  const corpoT = tp === "capa" ? `${fotoDe(extra, "xl")}${tipoTit(kick, big, "cl")}<div class="rt">${e(txt)}</div>${sub ? `<div class="rsub">★ ${e(sub)}</div>` : ""}${mus ? `<button class="rcap-mus" data-rtoca="1"><i class="rmini"></i><span><small>${RETRO.yt ? "Aperte o play no Spotify, logo abaixo" : "Toque para ouvir a trilha do seu biênio"}</small><b>${e(mus[0])}</b> · ${e(mus[1])}</span>${RETRO.yt ? "" : "<em>▶</em>"}</button>` : ""}`
     : tp === "frase" ? `<div class="rk">${e(kick)}</div><div class="rq${String(big).length > 60 ? " m" : ""}">${e(big)}</div><div class="rt">${e(txt)}</div>`
     : tp === "tags" ? `<div class="rk">${e(kick)}</div><div class="rb2${String(big).length > 9 ? " m" : ""}">${e(big)}</div><div class="rt">${e(txt)}</div><div class="rtg">${extra.map(([n, c]) => `<span>${e(n)}${c ? `<em>${e(c)}</em>` : ""}</span>`).join("")}</div>`
-    : tp === "mus" ? `<div class="rk">${e(kick)}</div><div class="rdisc"><i></i></div><div class="rb2 m">${e(big)}</div><div class="rt">${e(txt)}</div><div class="rsub">${e(sub)}</div>${YT[big] ? (RETRO.yt ? `<span class="rdl">♪ Tocando agora</span>` : `<button class="rdl" data-rtoca="1">▶ Ouvir agora</button>`) : `<a class="rdl" href="https://www.youtube.com/results?search_query=${encodeURIComponent(big + " " + txt)}" target="_blank" rel="noopener">▶ Ouvir</a>`}`
+    : tp === "mus" ? `<div class="rk">${e(kick)}</div><div class="rdisc"><i></i></div><div class="rb2 m">${e(big)}</div><div class="rt">${e(txt)}</div><div class="rsub">${e(sub)}</div>${YT[big] ? (RETRO.yt ? `<span class="rdl">♪ Aperte o play no Spotify, logo abaixo</span>` : `<button class="rdl" data-rtoca="1">▶ Ouvir agora</button>`) : `<a class="rdl" href="https://www.youtube.com/results?search_query=${encodeURIComponent(big + " " + txt)}" target="_blank" rel="noopener">▶ Ouvir</a>`}`
     : tp === "rank" ? `<div class="rk">${e(kick)}</div><div class="rrk">${extra.map(([n, v], i) => `<div>${fotoDe(n)}<span><b>${i + 1}. ${e(n)}</b><small>${e(v)}</small></span></div>`).join("")}</div>`
     : tp === "tit" ? `<div class="rk">${e(kick)}</div><div class="rtt">${extra.map((x) => `<div>★ ${e(x)}</div>`).join("")}</div>`
-    : tp === "fim" ? `${fotoDe(extra, "xl")}<div class="rk">${e(kick)} · ${e(rotulo())}</div><div class="rb2 m">${e(txt)}</div><div class="rt">${e(sub)}</div>${RETRO.doc ? `<a class="rdl" href="${e(RETRO.doc)}" target="_blank" rel="noopener">Baixar o relatório completo ›</a>` : ""}${RETRO.vid ? `<a class="rdl" href="${e(RETRO.vid)}" target="_blank" rel="noopener">🎬 Baixar em vídeo para postar ›</a>` : ""}<div class="rsub">+LEGIS · Painel das comissões da ALESC</div>`
+    : tp === "fim" ? `${fotoDe(extra, "xl")}<div class="rk">${e(kick)} · ${e(rotulo())}</div><div class="rb2 m">${e(txt)}</div><div class="rt">${e(sub)}</div><div class="rsub">+LEGIS · Painel das comissões da ALESC</div>`
     : `<div class="rk">${e(kick)}</div><div class="rb2${String(big).length > 9 ? " m" : ""}">${e(big)}</div><div class="rt">${e(txt)}</div>${sub ? `<div class="rsub">${e(sub)}</div>` : ""}`;
   const leve = tp === "capa" || tp === "fim", F = RETRO.foto;
   const dock = document.getElementById("rdock");
@@ -943,7 +948,9 @@ function retro() { let ov = document.getElementById("retro"); if (!RETRO) { ov &
 // próprio aparelho de quem pede, sem servidor; as mesmas telas, com os números contando e passagem suave. Leva ~3 s
 // por tela, em tempo real. MP4 onde o navegador grava MP4 (Safari e Chrome recentes); senão WebM ──
 const VW = 1080, VH = 1920, VT = 3200, VFADE = 450;
-const PREDIO_D = (PREDIO.match(/ d="([^"]+)"/) || [])[1] || "";
+let PRED_IMG = null;
+const predioBranco = () => PRED_IMG ? Promise.resolve(PRED_IMG) : new Promise((ok) => { const im = new Image(); im.onload = () => { const c = document.createElement("canvas"); c.width = im.width; c.height = im.height; const x = c.getContext("2d");
+  x.drawImage(im, 0, 0); x.globalCompositeOperation = "source-in"; x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); PRED_IMG = c; ok(c); }; im.onerror = () => ok(null); im.src = PREDIO_PNG; });
 function vQuebra(cx, txt, max) { const L = []; let ln = ""; for (const w of String(txt).split(/\s+/)) { const t = ln ? ln + " " + w : w; if (cx.measureText(t).width > max && ln) { L.push(ln); ln = w; } else ln = t; } if (ln) L.push(ln); return L; }
 function vTexto(cx, txt, x, y, max, font, lh, cor = "#fff") { cx.font = font; cx.fillStyle = cor; const L = vQuebra(cx, txt, max); L.forEach((l, i) => cx.fillText(l, x, y + i * lh)); return y + L.length * lh; }
 function vFoto(cx, img, x, y, r) { cx.save(); cx.beginPath(); cx.arc(x, y, r + 8, 0, 7); cx.fillStyle = "rgba(255,255,255,.9)"; cx.fill(); cx.beginPath(); cx.arc(x, y, r, 0, 7); cx.clip();
@@ -951,7 +958,7 @@ function vFoto(cx, img, x, y, r) { cx.save(); cx.beginPath(); cx.arc(x, y, r + 8
 function vTela(cx, t, i, n, k, img, nome) {   // k: 0→1 dentro da tela (para a contagem)
   const [tp, kick, big, txt, sub, extra] = t, [a, b] = RCOR[i % RCOR.length], X = 96, M = VW - 2 * X;
   const g = cx.createLinearGradient(VW, 0, 0, VH); g.addColorStop(0, b); g.addColorStop(.65, a); cx.fillStyle = g; cx.fillRect(0, 0, VW, VH);
-  if (PREDIO_D) { cx.save(); cx.translate(0, VH - 520); cx.scale(VW / 640, VW / 640); cx.strokeStyle = tp === "capa" || tp === "fim" ? "rgba(255,255,255,.2)" : "rgba(255,255,255,.09)"; cx.lineWidth = 1.3; cx.stroke(new Path2D(PREDIO_D)); cx.restore(); }
+  if (PRED_IMG) { const h = VW * PRED_IMG.height / PRED_IMG.width; cx.save(); cx.globalAlpha = tp === "capa" || tp === "fim" ? .22 : .09; cx.drawImage(PRED_IMG, 0, VH - h - 30, VW, h); cx.restore(); }
   for (let j = 0; j < n; j++) { cx.fillStyle = j <= i ? "rgba(255,255,255,.95)" : "rgba(255,255,255,.3)"; const w = (VW - 120 - (n - 1) * 8) / n; cx.fillRect(60 + j * (w + 8), 56, j === i ? w * Math.min(1, k) : w, 7); }
   cx.textBaseline = "alphabetic"; let y = 520;
   const rot = (s) => { cx.font = "800 30px Inter, sans-serif"; cx.fillStyle = "rgba(255,255,255,.85)"; cx.fillText(String(s).toUpperCase().split("").join(String.fromCharCode(8202)), X, y); y += 70; };
@@ -974,6 +981,7 @@ function vTela(cx, t, i, n, k, img, nome) {   // k: 0→1 dentro da tela (para a
 async function gravaVideo(o, aviso) {
   const T = dadosDest(), S = telasDep(o, T).map((t) => t[0] === "fim" ? t : t), cv = document.createElement("canvas"); cv.width = VW; cv.height = VH; const cx = cv.getContext("2d");
   try { await Promise.all(["800 92px Montserrat", "400 34px Montserrat", "800 80px Inter", "600 40px Inter"].map((f) => document.fonts.load(f))); } catch (x) {}
+  await predioBranco();
   const img = await new Promise((ok) => { const f = FOTO[nk(o.d)]; if (!f) return ok(null); const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = "../dados/fotos/" + f; });
   const tipos = ["video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm"], mime = tipos.find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
   if (!mime) throw new Error("este navegador não grava vídeo; tente no Chrome ou no Safari atualizados");
@@ -995,15 +1003,14 @@ function telaVideo() { const T = dadosDest(), o = T.dep.find((x) => slug(x.d) ==
   <div class="dr-acao"><button id="bVid">Gravar e baixar o vídeo</button><a href="${e(linkDep(o.d))}">Ver a retrospectiva ›</a></div><p class="dr-nt c" id="vst"></p>
   <div class="dr-fpr">${PREDIO}</div></div>`; }
 function prevVideo() { const cv = document.getElementById("vprev"); if (!cv) return; const T = dadosDest(), o = T.dep.find((x) => slug(x.d) === VIDD); if (!o) return; const S = telasDep(o, T);
-  const f = FOTO[nk(o.d)], go = (img) => vTela(cv.getContext("2d"), S[0], 0, S.length, 1, img, o.d); if (!f) return go(null); const im = new Image(); im.onload = () => go(im); im.onerror = () => go(null); im.src = "../dados/fotos/" + f; }
+  const f = FOTO[nk(o.d)], go = (img) => predioBranco().then(() => vTela(cv.getContext("2d"), S[0], 0, S.length, 1, img, o.d)); if (!f) return go(null); const im = new Image(); im.onload = () => go(im); im.onerror = () => go(null); im.src = "../dados/fotos/" + f; }
 
-// ── trilha (07/12/2026): a música escolhida toca no tocador oficial do YouTube, que fica visível logo abaixo da
-// história enquanto ela segue (o YouTube não permite tocar escondido nem menor que 200 px); a música composta pelo
-// navegador desliga para não misturar ──
+// ── trilha (07/12/2026): a música escolhida toca no tocador oficial do Spotify, visível logo abaixo da história enquanto
+// ela segue (tocador oficial, sem esconder); a música composta pelo navegador desliga para não misturar ──
 function tocaTrilha() { const mus = RETRO?.S?.[0]?.[6] || RETRO?.S?.find((t) => t[0] === "mus")?.slice(2, 4); const id = mus && YT[mus[0]]; if (!id) return;
   if (SOM.on) somDesligar(false); RETRO.yt = id; const ov = document.getElementById("retro"); ov.classList.add("ctrilha");
   let dk = document.getElementById("rdock"); if (!dk) { dk = document.createElement("div"); dk.id = "rdock"; ov.appendChild(dk); }
-  dk.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0" title="${e(mus[0])} · ${e(mus[1])}" allow="autoplay; encrypted-media" allowfullscreen></iframe><button data-rparar="1" title="Parar a trilha">✕ parar a trilha</button>`;
+  dk.innerHTML = `<iframe src="https://open.spotify.com/embed/track/${id}?utm_source=generator" title="${e(mus[0])} · ${e(mus[1])}" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe><button data-rparar="1" title="Parar a trilha">✕ parar a trilha</button>`;
   retro(); }
 function paraTrilha() { if (!RETRO) return; RETRO.yt = null; document.getElementById("rdock")?.remove(); document.getElementById("retro")?.classList.remove("ctrilha"); retro(); }
 
@@ -1093,7 +1100,7 @@ window.addEventListener("afterprint", () => { if (!PRN) return; PRN = null; docu
 
 document.addEventListener("click", (ev) => {
   const t = ev.target;
-  const ab = t.closest(".abas button"); if (ab) { SEC = ab.dataset.s; ABE.clear(); Q = ""; BUSCA = false; DDP = false; guarda(); desenhar(); return; }
+  const ab = t.closest(".abas button"); if (ab) { SEC = ab.dataset.s; if (SEC === "dst" && UM()) ANOS = new Set(BIENIO()); /* destaques e convites partem do biênio */ ABE.clear(); Q = ""; BUSCA = false; DDP = false; guarda(); desenhar(); return; }
   const y = t.closest(".anos button"); if (y) { const a = y.dataset.y;
     if (a === "leg") ANOS = new Set(D.anos); else if (ANOS.has(a)) { if (ANOS.size > 1) ANOS.delete(a); } else ANOS.add(a);
     ABE.clear(); guarda(); desenhar(); return; }
@@ -1104,7 +1111,7 @@ document.addEventListener("click", (ev) => {
   const sg = t.closest(".seg button"); if (sg) { const v = sg.dataset.v; if (SEC === "eve") VE = v; else if (SEC === "fre") VF = v; else if (SEC === "dst") VD = v; else VIS = v; ABE.clear(); Q = ""; guarda(); desenhar(); return; }
   const so = t.closest("button.cf[data-o]"); if (so) { const k = so.dataset.o, l = so.dataset.l, O = ORDS[l]; ORDS[l] = O.k === k ? { k, d: -O.d } : { k, d: k === "nome" || k === "sit" ? 1 : -1 }; desenhar(); return; }
   const wa = t.closest("[data-wa]"); if (wa) { window.open("https://wa.me/?text=" + encodeURIComponent(convite(wa.dataset.wa)), "_blank", "noopener"); return; }
-  const cv2 = t.closest("[data-cv2]"); if (cv2) { const tx = convite(cv2.dataset.cv2); navigator.clipboard.writeText(tx).then(() => { const o = cv2.textContent; cv2.textContent = "✓ Copiado"; setTimeout(() => { cv2.textContent = o; }, 1800); }).catch(() => prompt("Copie o convite:", tx)); return; }
+  const cv2 = t.closest("[data-cv2]"); if (cv2) { const tx = convite(cv2.dataset.cv2); navigator.clipboard.writeText(tx).then(() => { const o = cv2.textContent; cv2.textContent = "✓ Mensagem copiada"; setTimeout(() => { cv2.textContent = o; }, 2000); }).catch(() => prompt("Copie a mensagem:", tx)); return; }
   const rt = t.closest("[data-rt]"); if (rt) { abrirRetro(rt.dataset.rt, rt.closest(".dcard") || rt); return; }
   if (t.closest("#bVid")) { const b = t.closest("#bVid"), st = document.getElementById("vst"), o = dadosDest().dep.find((x) => slug(x.d) === VIDD); if (!o || b.disabled) return; b.disabled = true;
     gravaVideo(o, (i, n) => { b.textContent = `Gravando… tela ${i} de ${n}`; }).then((ext) => { b.textContent = "✓ Vídeo baixado"; st.textContent = ext === "mp4" ? "Pronto: o arquivo MP4 está nos seus downloads." : "Pronto: o arquivo está nos seus downloads (formato WebM; se a rede social não aceitar, grave pelo Safari ou pelo Chrome atualizado)."; })
@@ -1142,6 +1149,7 @@ document.addEventListener("keydown", (ev) => { if (RETRO) { if (ev.key === " ") 
   try { [D, EV, FF] = await Promise.all([js("../dados/painel/alesc-comissoes-anual.json"), js("../dados/painel/alesc-eventos.json").then((x) => (() => { const vk = new Set(); return (x.eventos || []).filter((v) => { if (/itinerante/i.test(v.tipo || "")) return false;
       // linha repetida na planilha (06/12/2026): mesmo dia, horário, assunto, comissão, cidade e situação conta uma vez só
       const k = [v.d, v.h, v.assunto, v.chave, v.org, v.cidade, v.st].join("|"); if (vk.has(k)) return false; vk.add(k); return true; }); })()).catch(() => []), js("../dados/painel/frentes-foruns.json").then((x) => x.itens || []).catch(() => [])]);
+    js("../dados/painel/tratamento.json").then((x) => { TRAT = x; }).catch(() => {});
     js("../dados/painel/mesa-diretora.json").then((x) => { MESA = x; desenhar(); }).catch(() => {});
     js("../dados/painel/alesc-fotos.json").then((x) => { FOTOS = x; desenhar(); if (RETRO && !RETRO.foto && RETRO.S) { /* foto chega depois */ } }).catch(() => {});
     js("../dados/painel/deputados-emendas.json").then((x) => { FOTO = {}; for (const [n, i] of Object.entries(x.nomes || {})) { const f = x.dp?.[i]?.[2]; if (f) FOTO[nk(n)] = f; } (x.dp || []).forEach(([n, , f]) => { if (f) FOTO[nk(n)] = f; });
