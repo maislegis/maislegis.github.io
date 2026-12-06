@@ -281,7 +281,8 @@ function abaCom(qn) {
 
 // ── aba Eventos ──
 const TIPOS = [["Audiências públicas", ehAud, "#2F6FDB"], ["Seminários, fóruns e palestras", ehSem, "#1FA83A"], ["Outros", (x) => !ehAud(x) && !ehSem(x), "#9AA0A4"]];
-const gkEv = (x) => x.chave && COMN[x.chave] ? x.chave : x.chave === "frente" ? "Frentes parlamentares" : x.chave === "forum" ? "Fóruns parlamentares" : (x.org || "Outros organizadores");
+// 06/12/2026 (pedido do usuário): todas as comissões mistas (Comissão Mista, Comissão Mista Resex…) num grupo só
+const gkEv = (x) => x.chave && COMN[x.chave] ? x.chave : x.chave === "frente" ? "Frentes parlamentares" : x.chave === "forum" ? "Fóruns parlamentares" : /mista/i.test(x.org || "") ? "Comissões mistas" : (x.org || "Outros organizadores");
 const nomeGk = (k) => COMN[k] ? curto(COMN[k].nome) : k;
 const evLinha = (x) => `<div class="evr"><div class="evd"><b>${br(x.d).slice(0, 5)}</b><small>${x.ate ? "a " + br(x.ate).slice(0, 5) : (x.h || "").toLowerCase().split(/\s+(?:às|as|a|-|e)\s+/)[0].replace(/min$/, "")}</small></div>
   <div><span class="evt" style="--c:${(ehFre(x) ? [, , "#D9A21B"] : TIPOS.find(([, f]) => f(x)) || TIPOS[2])[2]}">${e(x.tipo)}</span>${x.st === "previsto" ? ` <span class="evt" style="--c:#6B7178">previsto</span>` : ""}<div class="eva">${e(x.assunto)}</div>
@@ -531,7 +532,7 @@ document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && (DDP |
 
 (async () => {
   const h = "?h=" + Math.floor(Date.now() / 36e5), js = (u) => fetch(u + h).then((r) => r.json());
-  try { [D, EV, FF] = await Promise.all([js("../dados/painel/alesc-comissoes-anual.json"), js("../dados/painel/alesc-eventos.json").then((x) => x.eventos || []).catch(() => []), js("../dados/painel/frentes-foruns.json").then((x) => x.itens || []).catch(() => [])]);
+  try { [D, EV, FF] = await Promise.all([js("../dados/painel/alesc-comissoes-anual.json"), js("../dados/painel/alesc-eventos.json").then((x) => (x.eventos || []).filter((v) => !/itinerante/i.test(v.tipo || ""))).catch(() => []), js("../dados/painel/frentes-foruns.json").then((x) => x.itens || []).catch(() => [])]);
     js("../dados/painel/sc-base.json").then((x) => { SCB = x; if (SEC === "eve") desenhar(); }).catch(() => {}); }
   catch (x) { document.getElementById("doc").innerHTML = `<div class="vz">Não foi possível carregar os dados das comissões.</div>`; return; }
   D.comissoes.forEach((c) => { COMN[c.chave] = c; });
