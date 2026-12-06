@@ -2,7 +2,7 @@
 // Reuniões: registros da agenda das comissões desde 01/02/2023, sem os cancelados e sem reservas de sala; a reunião
 // conjunta conta para cada comissão participante. Relatorias: nas pautas, as matérias vêm agrupadas sob
 // "DEPUTADO <relator>"; cada matéria conta uma vez por relator e comissão (ela volta à pauta até ser votada).
-import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 const AQUI = dirname(fileURLToPath(import.meta.url)), RAIZ = join(AQUI, "../.."), CACHE = join(AQUI, "_cache");
@@ -164,6 +164,7 @@ try { const TR = JSON.parse(readFileSync(join(RAIZ, "dados/painel/alesc-tramitac
 } catch (e) { console.log("tramitação: " + e.message); }
 anual.audiencias_agenda = AUD;
 anual.presenca = PRES ? { fonte: "e-Legis › Comissões Permanentes › Presença", por_deputado: PRESD } : null;
+anual.deputados_exercicio = PART;   // os 40 deputados em exercício → partido (aba Destaques: um cartão para cada um)
 writeFileSync(join(RAIZ, "dados/painel/alesc-comissoes-anual.json"), JSON.stringify(anual));
 
 // links abertos das retrospectivas (06/12/2026): d/<nome>/index.html para cada deputado com relatoria, presidência ou
@@ -173,7 +174,8 @@ writeFileSync(join(RAIZ, "dados/painel/alesc-comissoes-anual.json"), JSON.string
   const slug = (n) => String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim().replace(/ /g, "-");
   let FT = {}; try { const J = JSON.parse(readFileSync(join(RAIZ, "dados/painel/deputados-emendas.json"), "utf8")); for (const [n, i] of Object.entries(J.nomes || {})) if (J.dp?.[i]?.[2]) FT[slug(n)] = J.dp[i][2]; (J.dp || []).forEach(([n, , f]) => { if (f) FT[slug(n)] = f; }); } catch {}
   const bi = anos.slice(-2).join("–"), esc = (x) => String(x).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
-  const nomesD = new Set([...Object.keys(anual.relatorias_elegis || {}), ...anual.comissoes.flatMap((c) => [c.presidente, c.vice, ...(c.membros || [])])].filter((d) => d && d !== "—" && slug(d)));
+  const nomesD = new Set(Object.keys(PART)), sls = new Set([...nomesD].map(slug));   // um link para cada deputado em exercício
+  for (const f of existsSync(join(RAIZ, "d")) ? readdirSync(join(RAIZ, "d")) : []) if (!sls.has(f)) rmSync(join(RAIZ, "d", f), { recursive: true, force: true });
   for (const d of nomesD) { const sl = slug(d), dir = join(RAIZ, "d", sl), alvo = `../../painel/comissoes-relatorio.html?retro=${sl}`; mkdirSync(dir, { recursive: true });
     writeFileSync(join(dir, "index.html"), `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(d)} · retrospectiva nas comissões ${bi}</title>
@@ -182,6 +184,16 @@ writeFileSync(join(RAIZ, "dados/painel/alesc-comissoes-anual.json"), JSON.string
 ${FT[sl] ? `<meta property="og:image" content="${SITE}dados/fotos/${esc(FT[sl])}">
 ` : ""}<meta http-equiv="refresh" content="0; url=${alvo}">
 <script>location.replace("${alvo}" + location.hash)</script></head><body><p><a href="${alvo}">Abrir a retrospectiva</a></p></body></html>
+`);
+    // relatório completo do biênio (para imprimir ou salvar em PDF): d/<nome>/relatorio/ → comissoes-relatorio.html?doc=<nome>
+    const rd = join(dir, "relatorio"), alvo2 = `../../../painel/comissoes-relatorio.html?doc=${sl}`; mkdirSync(rd, { recursive: true });
+    writeFileSync(join(rd, "index.html"), `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(d)} · relatório nas comissões ${bi}</title>
+<meta property="og:title" content="${esc(d)} · relatório completo nas comissões ${bi}">
+<meta property="og:description" content="Comissões, relatorias, temas, presidência, eventos e frentes parlamentares na Assembleia Legislativa de Santa Catarina.">
+${FT[sl] ? `<meta property="og:image" content="${SITE}dados/fotos/${esc(FT[sl])}">` : ""}
+<meta http-equiv="refresh" content="0; url=${alvo2}">
+<script>location.replace("${alvo2}")</script></head><body><p><a href="${alvo2}">Abrir o relatório</a></p></body></html>
 `); }
   console.log(`retrospectivas: ${nomesD.size} links em d/`); }
 console.log(`ok: ${comissoes.length} comissões, ${reun} reuniões, ${pautas} pautas lidas (${semRel} sem relator identificado), ${out.deputados.length} deputados`);
