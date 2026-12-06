@@ -2986,5 +2986,24 @@ const MIGRACOES_INDEX = [
     "rec_link_abrir"
    ]
   ]
+ },
+ {
+  "num": 141,
+  "arquivo": "migracao-141-retro-trilhas.sql",
+  "descricao": "Migração 141 (07/12/2026): trilha escolhida para a retrospectiva de cada deputado (Painel das comissões › Dest",
+  "objetos": [
+   [
+    "table",
+    "retro_trilhas"
+   ],
+   [
+    "policy",
+    "retro_trilhas_ler"
+   ],
+   [
+    "policy",
+    "retro_trilhas_gravar"
+   ]
+  ]
  }
 ];
