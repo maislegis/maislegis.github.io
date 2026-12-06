@@ -101,7 +101,8 @@ function painel(w, W, foco, dist) { const I = W.get(w) || [], D = new Map(); [1,
 
 function tela() { const W = semanas(), sem = [...W.keys()].sort(), cur = seg(hojeS);
   if (!sem.length) return `<div class="vz">Ainda não há reuniões de comissão na agenda das próximas semanas.</div>`;
-  if (!ST.foco || !W.has(ST.foco)) ST.foco = W.has(cur) ? cur : (sem.find((w) => w > cur) || sem[sem.length - 1]);
+  const dw = new Date(hojeS + "T12:00:00").getDay(), base = dw >= 4 || dw === 0 ? soma(cur, 7) : cur;   // de quinta em diante, foco na próxima semana
+  if (!ST.foco || !W.has(ST.foco)) ST.foco = W.has(base) ? base : (sem.find((w) => w >= base) || sem.find((w) => w > cur) || sem[sem.length - 1]);
   const iw = sem.indexOf(ST.foco), dist = (w) => Math.min(3, Math.abs(sem.indexOf(w) - iw)), viz = sem.filter((w) => dist(w) <= 1);
   const nR = R.filter((r) => ST.rs.has(chave(r))).length, nM = ST.ms.size;
   return `<div class="wrap"><div class="sel"><button class="ar" data-foco="${sem[iw - 1] || ST.foco}"${iw > 0 ? "" : " disabled"} title="Semana anterior">‹</button><div class="ws" id="ws">${sem.map((w) => `<button class="w${w === ST.foco ? " on" : ""} d${dist(w)}" data-foco="${w}"><b>${ddm(w)} a ${ddm(soma(w, 6))}</b><small>${w === cur ? "esta semana · " : ""}${W.get(w).length} reuniões</small></button>`).join("")}</div><button class="ar" data-foco="${sem[iw + 1] || ST.foco}"${iw < sem.length - 1 ? "" : " disabled"} title="Próxima semana">›</button></div>
