@@ -54,7 +54,8 @@ const conta1 = (k, tp, d) => { const ano = d.slice(0, 4), R = COM[k].reunioes; R
   const Y = anoDe(k, ano); Y.reun.total++; Y.reun[tp]++; Y.datas.push(d); const mes = d.slice(0, 7); (MES[mes] = MES[mes] || {})[k] = (MES[mes][k] || 0) + 1; };
 const PRESD = {};   // presença por deputado, comissão e ano (para o Desempenho)
 if (PRES) { const vp = new Set(), TP = { "ordinária": "ordinaria", "extraordinária": "extraordinaria", "conjunta": "conjunta", "preparatória": "instalacao" };
-  for (const r of PRES) { if (r.d > B.gerado.slice(0, 10)) continue;
+  // 06/12/2026 (pedido do usuário): a reunião de instalação (preparatória) não entra na contagem nem na presença
+  for (const r of PRES) { if (r.d > B.gerado.slice(0, 10) || r.tipo === "preparatória") continue;
     for (const k of chaveDe(r.com).filter((k) => COM[k])) { const id = k + r.d + r.h; if (vp.has(id)) continue; vp.add(id);   // a Pessoa Idosa e a Pessoa com Deficiência aparecem com dois nomes na mesma reunião
       conta1(k, TP[r.tipo] || "outra", r.d); if (!visto.has(r.d + r.h)) { visto.add(r.d + r.h); reun++; }
       const ano = r.d.slice(0, 4), comLista = r.m.some(([, st]) => st === "P");   // lista sem nenhum presente: presença não lançada, não entra no Desempenho

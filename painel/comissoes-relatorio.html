@@ -63,11 +63,17 @@ html{background:#E9ECEE}body{font-family:Inter,system-ui,sans-serif;color:#111;m
 .mb{font-size:12.5px;line-height:1.5;color:#222}.mb small{color:#6B7178}
 .kv{display:grid;grid-template-columns:1fr auto;gap:5px 10px;font-size:12.5px}.kv span{color:#6B7178}.kv b{font-variant-numeric:tabular-nums}
 .mm{display:flex;align-items:flex-end;gap:6px;height:124px;margin-top:10px;border-bottom:1.5px solid #A9AEB3}.mm div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.mm div.off{filter:blur(2px) grayscale(1);opacity:.32}.mm div.fo{background:linear-gradient(to top,rgba(31,168,58,.10),rgba(31,168,58,0));border-radius:10px 10px 0 0}
+.mml span.off{opacity:.35;font-weight:600}.mml span.fo{color:#111}
 .mm i{display:block;width:100%;max-width:44px;background:#1FA83A;border-radius:5px 5px 0 0}.mm b{font-size:13px;font-weight:800;color:#111;margin-bottom:3px}.mml{display:flex;gap:6px;margin-top:5px}.mml span{flex:1;text-align:center;font-size:11px;color:#3F454B;font-weight:800;text-transform:uppercase}
 .cpt{font-size:9.5px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:#6B7178;margin:14px 0 0}
 /* abas do painel (Comissões · Eventos · Frentes e fóruns), mesmo seletor em pílula */
 .abas{display:flex;flex-wrap:wrap;gap:4px;background:#EEF0F1;border-radius:999px;padding:4px;width:max-content;max-width:100%;margin:0 0 16px}
 .abas button{font:700 13.5px Inter,system-ui,sans-serif;border:0;background:none;border-radius:999px;padding:10px 18px;cursor:pointer;color:#3F454B}.abas button.on{background:#1D2226;color:#fff}
+.pmb{margin:12px 0}.pmb h4 small{font-weight:600;letter-spacing:0;text-transform:none;color:#8A9096;margin-left:6px}
+.pml{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px 22px}.pml>div{display:grid;grid-template-columns:minmax(0,1fr) 90px 38px 86px;gap:8px;align-items:center;font-size:12.5px}
+.pml .pms{grid-column:1/-1;display:block;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#8A9096;margin:8px 0 0}.pml>div.ps{opacity:.7}
+.pml .bar{display:flex;gap:2px;height:9px}.pml .bar i{display:block;height:100%;border-radius:3px}.pml b{text-align:right;font-variant-numeric:tabular-nums}.pml small{color:#6B7178;font-size:11px}
 .lst.des{--g:minmax(220px,1.6fr) minmax(130px,1.2fr) 86px 86px 86px 86px 26px}
 .kv4{display:grid;grid-template-columns:minmax(0,1fr) repeat(5,auto);gap:5px 14px;font-size:12.5px;align-items:baseline}.kv4 span{color:#3F454B}.kv4 small{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#6B7178;text-align:right}.kv4 b{font-variant-numeric:tabular-nums;text-align:right}
 body.emb{background:transparent}body.emb .doc{margin:0 auto;box-shadow:none}
@@ -150,7 +156,8 @@ const LEG = "leg";
 let D = null, EV = [], FF = [], SEC = "com", ANOS = new Set(), PRN = null, DDP = false, VIS = "com", VE = "com", VF = "fre", ORDS = { com: { k: "reun", d: -1 }, dep: { k: "n", d: -1 }, eve: { k: "tot", d: -1 }, fre: { k: "dt", d: -1 }, fdep: { k: "tot", d: -1 } }, ABE = new Set(), Q = "", BUSCA = false;
 // EMB (06/12/2026): aberto dentro do Gabinete (Processo legislativo › Comissões › Painel, ?embed=1): sem o cabeçalho
 // e com a aba Desempenho, que só existe dentro do sistema (o link aberto continua só com as três abas)
-const EMB = new URLSearchParams(location.search).has("embed"), SECS = EMB ? ["com", "eve", "fre", "des"] : ["com", "eve", "fre"];
+// ADMIN (06/12/2026): a presença dos membros só aparece para o administrador logado (o Gabinete manda &adm=1)
+const EMB = new URLSearchParams(location.search).has("embed"), ADMIN = EMB && new URLSearchParams(location.search).has("adm"), SECS = ADMIN ? ["com", "eve", "fre", "des"] : ["com", "eve", "fre"];
 ORDS.des = { k: "pct", d: -1 };
 const guarda = () => { try { localStorage.setItem("cp_estado", JSON.stringify({ ANOS: [...ANOS], VIS, SEC, VE, VF })); } catch (x) {} };
 const anosSel = () => [...ANOS].sort();
@@ -177,7 +184,7 @@ const ehAud = (x) => x.tipo === "Audiência pública", ehFre = (x) => /frente/i.
 const audAno = (a) => EV.filter((x) => x.st === "realizado" && ehAud(x) && x.d.startsWith(a)).length;
 
 // tipos de reunião na barra de cada comissão (06/12/2026: a barra mostra a composição das reuniões, não a comparação com a maior)
-const RTIP = [["ordinaria", "ordinárias", "#8FC79C"], ["extraordinaria", "extraordinárias", "#D3ECD8"], ["conjunta", "conjuntas", "#4E9A62"], ["instalacao", "instalação", "#C3C8CC"]];
+const RTIP = [["ordinaria", "ordinárias", "#8FC79C"], ["extraordinaria", "extraordinárias", "#D3ECD8"], ["conjunta", "conjuntas", "#4E9A62"]];   // a instalação não entra na contagem (06/12/2026)
 // números de uma comissão no recorte (um ano ou a legislatura)
 function rec(c) {
   const anos = anosSel(), T = D.tramitacao?.comissoes?.[c.chave] || {};
@@ -195,12 +202,15 @@ function rec(c) {
   const E = D.estoque?.comissoes?.[c.chave] || {}; r.fila = E.total || 0; r.vat = E.vistas_ativas || 0; r.dat = E.diligencias_ativas || 0; r.ana = anos.reduce((s, a) => s + (E.por_ano?.[a] || 0), 0);
   return r;
 }
-const mesesDe = (k) => !UM() ? anosSel().map((a) => [a, Object.entries(D.meses).filter(([m]) => m.startsWith(a)).reduce((s, [, o]) => s + (k ? o[k] || 0 : Object.values(o).reduce((x, y) => x + y, 0)), 0)])
+// por ano (06/12/2026): todos os anos da legislatura; os fora do recorte ficam apagados e desfocados, os escolhidos em foco
+const mesesDe = (k) => !UM() ? D.anos.map((a) => [a, Object.entries(D.meses).filter(([m]) => m.startsWith(a)).reduce((s, [, o]) => s + (k ? o[k] || 0 : Object.values(o).reduce((x, y) => x + y, 0)), 0), !ANOS.has(a)])
   : MESES.map((m, i) => { const o = D.meses[`${UM()}-${String(i + 1).padStart(2, "0")}`] || {}; return [m, k ? o[k] || 0 : Object.values(o).reduce((x, y) => x + y, 0)]; });
 const mesesEv = (L) => !UM() ? anosSel().map((a) => [a, L.filter((x) => x.d.startsWith(a)).length]) : MESES.map((m, i) => [m, L.filter((x) => x.d.slice(5, 7) === String(i + 1).padStart(2, "0")).length]);
 // gráfico de barras num cartão (como o cartão do topo), com os tipos em destaque à direita do título
 const grafico = (tit, b, tps) => `<div class="graf"><div class="grh"><span>${tit}</span>${tps && tps.length ? `<div class="tps">${tps.map(([n, t]) => `<div><b>${nf(n)}</b><small>${t}</small></div>`).join("")}</div>` : ""}</div>${mini(b)}</div>`;
-const mini = (b) => { const mx = Math.max(1, ...b.map((x) => x[1])); return `<div class="mm">${b.map(([, n]) => `<div>${n ? `<b>${n}</b>` : ""}<i style="height:${Math.round(96 * n / mx)}px"></i></div>`).join("")}</div><div class="mml">${b.map(([t]) => `<span>${t}</span>`).join("")}</div>`; };
+// 3º item de cada barra = fora do recorte: apagada e desfocada; as do recorte ganham uma faixa de foco atrás
+const mini = (b) => { const mx = Math.max(1, ...b.map((x) => x[1])), foco = b.some((x) => x[2]), cl = (o) => o ? ' class="off"' : foco ? ' class="fo"' : "";
+  return `<div class="mm">${b.map(([, n, o]) => `<div${cl(o)}>${n ? `<b>${n}</b>` : ""}<i style="height:${Math.round(96 * n / mx)}px"></i></div>`).join("")}</div><div class="mml">${b.map(([t, , o]) => `<span${cl(o)}>${t}</span>`).join("")}</div>`; };
 const dstHtml = (L, d2) => `<div class="sec"><span>Destaques</span></div><div class="dst${d2 ? " d2" : ""}">${L.filter(Boolean).slice(0, 8).map(([t, b, s]) => `<div><span>${t}</span><b>${e(b)}</b>${s}</div>`).join("")}</div>`;
 const prgHtml = (tit, txt, partes, nota) => { const tot = Math.max(1, partes.reduce((s, p) => s + p[1], 0));
   return `<div class="prg"><div class="prgh"><span>${tit}</span><div>${txt}</div></div><div class="trk">${partes.map(([, n, cor]) => `<i style="width:${100 * n / tot}%;background:${cor}"></i>`).join("")}</div>
@@ -249,7 +259,7 @@ function abaCom(qn) {
   const lstCom = `<div class="lst">
     <div class="colh">${cf("com", "nome", "Comissão")}${cf("com", "reun", "Reuniões", 0, "h1")}${cf("com", "mat", "Designadas", 1)}${cf("com", "par", "Pareceres", 1, "h2")}${cf("com", "aud", "Audiências", 1, "h3")}${cf("com", "fila", "Em análise", 1)}<span></span></div>
     ${LC.map(({ c, r }) => { const ab = ABE.has(c.chave);
-      const tps = Object.entries(r.tipos).filter(([, n]) => n).map(([t, n]) => [n, ({ ordinaria: "ordinárias", extraordinaria: "extraordinárias", conjunta: "conjuntas", audiencia: "audiências públicas", instalacao: "instalação", outra: "outras" })[t]]);
+      const tps = Object.entries(r.tipos).filter(([t, n]) => n && t !== "instalacao").map(([t, n]) => [n, ({ ordinaria: "ordinárias", extraordinaria: "extraordinárias", conjunta: "conjuntas", audiencia: "audiências públicas", instalacao: "instalação", outra: "outras" })[t]]);
       const mem = [c.presidente && `<b>${e(c.presidente)}</b> <small>pres.</small>`, c.vice && `${e(c.vice)} <small>vice</small>`, ...(c.membros || []).map(e)].filter(Boolean);
       const mr = Math.max(1, r.rels[0]?.n || 1);
       return `<div class="it${ab ? " ab" : ""}"><div class="gb" data-c="${c.chave}">
@@ -266,7 +276,7 @@ function abaCom(qn) {
           <div class="cc"><h4>Números ${UM() ? "de " + UM() : "do período"}</h4><div class="kv">
             <span>Reuniões</span><b>${nf(r.reun)}</b><span>Audiências públicas</span><b>${nf(r.tipos.audiencia)}</b><span>Eventos promovidos</span><b>${nf(r.eve)}</b><span>Designadas</span><b>${nf(r.des)}</b><span>Pareceres votados</span><b>${nf(r.par)}</b><span>Pareceres favoráveis</span><b>${nf(r.fav)}</b><span>Análises de veto</span><b>${nf(r.veto)}</b>
             <span>Em análise hoje</span><b>${nf(r.fila)}</b><span>Vistas (ativas)</span><b>${nf(r.vat)}</b><span>Diligências (ativas)</span><b>${nf(r.dat)}</b>${r.dias != null ? `<span>Dias até o parecer (x̄)</span><b>${nf(r.dias)}</b>` : ""}</div></div>
-        </div>${grafico(UM() ? "Reuniões por mês" : "Reuniões por ano", mesesDe(c.chave), tps)}</div>` : ""}</div>`; }).join("") || `<div class="vz">Nenhuma comissão com esse nome ou membro.</div>`}
+        </div>${ADMIN ? presMembros(c) : ""}${grafico(UM() ? "Reuniões por mês" : "Reuniões por ano", mesesDe(c.chave), tps)}</div>` : ""}</div>`; }).join("") || `<div class="vz">Nenhuma comissão com esse nome ou membro.</div>`}
     <div class="lgc"><span>barra: reuniões do período por tipo —</span>${RTIP.map(([, t, cor]) => `<span><i style="background:${cor}"></i>${t}</span>`).join("")}<span>toque numa comissão para abrir os detalhes</span></div></div>`;
 
   // lista de deputados
@@ -463,6 +473,15 @@ const PV = new Set(["frente", "parlamentar", "parlarmentar", "forum", "apoio", "
 const mesmaFrente = (assunto, nome) => { const w = [...new Set(nrm(nome).split(/\s+/).filter((x) => x.length > 4 && !PV.has(x)))]; const a = " " + nrm(assunto).replace(/\s+/g, " ") + " "; return w.length > 0 && w.filter((x) => a.includes(" " + x + " ")).length >= Math.min(2, w.length); };
 const compFre = () => compHtml(FANOS.map((a) => { const X = FF.filter((x) => fAno(x) === a); return [a, `${nf(X.length)} criadas<br>${nf(X.filter((x) => /frente/i.test(x.tipo)).length)} frentes · ${nf(X.filter((x) => !/frente/i.test(x.tipo)).length)} fóruns<br>${nf(X.filter((x) => x.status === "Vigente").length)} em andamento`]; }));
 
+// presença dos membros de uma comissão no recorte (só administrador): % de presença de cada um, pela lista do e-Legis
+function presMembros(c) { const PD = D.presenca?.por_deputado || {}, anos = anosSel();
+  const L = Object.entries(PD).map(([d, C]) => { const o = { d, P: 0, J: 0, A: 0 }; for (const a of anos) { const v = C[c.chave]?.[a]; if (v) { o.P += v.P; o.J += v.J; o.A += v.A; } } o.n = o.P + o.J + o.A; return o; })
+    .filter((o) => o.n), M = new Set([c.presidente, c.vice, ...(c.membros || [])]);
+  L.forEach((o) => { o.t = M.has(o.d); }); L.sort((a, b) => b.t - a.t || b.P / b.n - a.P / a.n || b.n - a.n);   // membros atuais primeiro; depois quem esteve na lista como suplente ou ex-membro
+  if (!L.length) return "";
+  return `<div class="cc pmb"><h4>Presença dos membros <small>visível só para o administrador</small></h4><div class="pml">${L.map((o, i) => `${!o.t && (!i || L[i - 1].t) ? `<div class="pms">Suplentes e ex-membros que constaram na lista</div>` : ""}<div${o.t ? "" : ' class="ps"'}><span>${e(o.d)}</span><div class="bar">${PCOR.map(([t, , cor]) => o[t] ? `<i style="width:${100 * o[t] / o.n}%;background:${cor}"></i>` : "").join("")}</div><b>${Math.round(100 * o.P / o.n)}%</b><small>${nf(o.P)}/${nf(o.n)}${o.J ? ` · ${nf(o.J)} just.` : ""}</small></div>`).join("")}</div>
+    <div class="lgc">${PCOR.map(([, t, cor]) => `<span><i style="background:${cor}"></i>${t}</span>`).join("")}</div></div>`; }
+
 // ── aba Desempenho (só dentro do sistema, 06/12/2026): presença nas reuniões e relatorias recebidas por deputado ──
 // presença: e-Legis › Comissões Permanentes › Presença (Presente / Ausência justificada / Ausente), só reuniões com a
 // lista preenchida; relatorias: proposições distribuídas ao deputado como relator (e-Legis, Comissões a tramitar)
@@ -501,7 +520,7 @@ function abaDes(qn) {
       + kpiHtml([[nf(L.filter((o) => o.L).length), "Deputados", "com reunião na lista de presença"], [nf(T.P), "Presenças", "registradas no período"], [pc(TL ? T.P / TL : null), "Presença média", "presentes ÷ reuniões na lista"], [nf(T.rel), "Relatorias", "proposições distribuídas a relator"]])
       + dstHtml(dst),
     seg: [["dep", "Deputados"]], vis: "dep", busca: "Deputado ou partido", lista, comp,
-    avia: `<b>Como os números são contados.</b> <b>Presença</b>: lista de presença das reuniões das comissões permanentes no e-Legis, desde 01/02/2023; cada reunião conta para os membros listados nela, como <b>presente</b>, <b>ausência justificada</b> ou <b>ausente</b>, e só entram reuniões com a lista preenchida. A reunião conjunta conta em cada comissão participante. <b>Presença</b> (%) = presenças ÷ reuniões em que o deputado constava na lista. <b>Relatorias</b>: proposições distribuídas ao deputado como relator, pela data da distribuição (e-Legis, aba Comissões a tramitar). Esta aba fica só dentro do +LEGIS; o link aberto do painel não a mostra.` };
+    avia: `<b>Como os números são contados.</b> <b>Presença</b>: lista de presença das reuniões das comissões permanentes no e-Legis, desde 01/02/2023; cada reunião conta para os membros listados nela, como <b>presente</b>, <b>ausência justificada</b> ou <b>ausente</b>, e só entram reuniões com a lista preenchida. A reunião conjunta conta em cada comissão participante. <b>Presença</b> (%) = presenças ÷ reuniões em que o deputado constava na lista. <b>Relatorias</b>: proposições distribuídas ao deputado como relator, pela data da distribuição (e-Legis, aba Comissões a tramitar). Esta aba e a presença dos membros nas comissões aparecem só para o administrador logado no +LEGIS; o link aberto do painel não as mostra.` };
 }
 
 // corpo de uma aba (título, resumo, ferramentas, lista, comparação, nota)
