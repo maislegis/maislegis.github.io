@@ -192,6 +192,26 @@ function ptrSemanas(L, caixa, op) { op = op || {}; const nm1 = op.nome || ["reun
     const dias = [...D.keys()].sort().map((d) => { const I = D.get(d).sort((a, b) => ((a.h || "99") < (b.h || "99") ? -1 : 1));
       return `<div class="ptrdia${d === ptrHoje() ? " hoje" : ""}"><b>${new Date(d + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "2-digit" })}</b><small>${d === ptrHoje() ? "hoje · " : ""}${I.length} ${I.length === 1 ? nm1[0] : nm1[1]}</small>${bts("dia|" + d, I)}</div><div class="${caixa}">${I.map((x) => x.html).join("")}</div>`; }).join("");
     return `<div class="ptsem${ab ? " ab" : ""}" data-sem="${wk}"><div class="ptsemh"><button class="ptsemt" data-semt="${wk}"><i>${ab ? "▾" : "▸"}</i><b>Semana de ${ptrDdm(wk)} a ${ptrDdm(fim.toLocaleDateString("sv-SE"))}</b><small>${wk === cur ? "esta semana · " : ""}${tot} ${tot === 1 ? nm1[0] : nm1[1]}</small></button>${bts("sem|" + wk, refs)}</div>${ab ? `<div class="ptsemc">${dias}</div>` : ""}</div>`; }).join(""); }
+// Capa das Pautas (06/12/2026; ideia combinada em 04/12): só na aba Pautas (comissões). Em vez das semanas em sanfona, um
+// seletor de semanas lado a lado com a "semana em foco" no centro, e a semana em colunas por dia (terça a quinta sempre;
+// outros dias se houver reunião). Cada dia e a semana têm os botões Zoom, Links e Montar. Ordem do Dia e Listas seguem em
+// sanfona (ptrSemanas). A semana escolhida fica só nesta visita (PTR.foco); ao abrir, vem a semana corrente.
+function ptrCapa(L) { const W = new Map(); L.forEach((x) => { const wk = ptrSeg(x.d); if (!W.has(wk)) W.set(wk, []); W.get(wk).push(x); });
+  const cur = ptrSeg(ptrHoje()), sem = [...W.keys()].sort(), soma = (d, n) => { const x = new Date(d + "T12:00:00"); x.setDate(x.getDate() + n); return x.toLocaleDateString("sv-SE"); };
+  if (!PTR.foco || !W.has(PTR.foco)) PTR.foco = W.has(cur) ? cur : (sem.find((w) => w > cur) || sem[sem.length - 1]);
+  const wk = PTR.foco, I = W.get(wk) || [], iw = sem.indexOf(wk); PTR.GRP = {};
+  const pend = (refs) => refs.filter((x) => x.r && x.r.pauta && (x.r.itens || []).length && !PTS.L.some((p) => p.fonte === x.r.pauta.u)).length;
+  const bts = (k, refs) => { PTR.GRP[k] = refs; if (!refs.length) return ""; const nm = pend(refs);
+    return `<span class="ptgb"><button data-grp="${k}" data-gac="zoom" title="Copiar os convites do Zoom de todas as reuniões">Zoom</button><button data-grp="${k}" data-gac="links" title="Copiar a mensagem com os links das pautas">🔗 Links</button>${nm ? `<button data-grp="${k}" data-gac="montar" title="Montar de uma vez as pautas que ainda não foram montadas">Montar ${nm === 1 ? "a pendente" : "as " + nm}</button>` : ""}</span>`; };
+  const chips = sem.map((w) => { const n = W.get(w).length; return `<button class="pcw${w === wk ? " on" : ""}${w === cur ? " cur" : ""}" data-pcfoco="${w}"><b>${ptrDdm(w)} a ${ptrDdm(soma(w, 6))}</b><small>${w === cur ? "esta semana · " : ""}${n} ${n === 1 ? "reunião" : "reuniões"}</small></button>`; }).join("");
+  const D = new Map(); [1, 2, 3].forEach((k) => D.set(soma(wk, k), [])); I.forEach((x) => { if (!D.has(x.d)) D.set(x.d, []); D.get(x.d).push(x); });
+  const dias = [...D.keys()].sort(), nMont = I.filter((x) => x.p).length, nPrev = I.length - nMont;
+  const cols = dias.map((d) => { const J = D.get(d).sort((a, b) => ((a.h || "99") < (b.h || "99") ? -1 : 1)), dt = new Date(d + "T12:00:00");
+    return `<div class="pccol${d === ptrHoje() ? " hoje" : ""}${J.length ? "" : " vazio"}"><div class="pcdh"><span><b>${dt.toLocaleDateString("pt-BR", { weekday: "long" }).replace("-feira", "")}</b><small>${ptrDdm(d)}${d === ptrHoje() ? " · hoje" : ""}${J.length ? ` · ${J.length} ${J.length === 1 ? "reunião" : "reuniões"}` : ""}</small></span>${bts("dia|" + d, J)}</div>
+      <div class="pcl">${J.length ? J.map((x) => x.html).join("") : `<p class="pcz">Sem reunião de comissão</p>`}</div></div>`; }).join("");
+  return `<div class="pcapa"><div class="pcsel"><button class="pcar" data-pcfoco="${sem[iw - 1] || wk}"${iw > 0 ? "" : " disabled"} title="Semana anterior">‹</button><div class="pcws" id="pcws">${chips}</div><button class="pcar" data-pcfoco="${sem[iw + 1] || wk}"${iw < sem.length - 1 ? "" : " disabled"} title="Próxima semana">›</button></div>
+    <div class="pchd"><div><b>Semana de ${ptrDdm(wk)} a ${ptrDdm(soma(wk, 6))}</b><small>${wk === cur ? "esta semana · " : wk > cur ? "próxima · " : ""}${I.length} ${I.length === 1 ? "reunião" : "reuniões"}${nMont ? ` · ${nMont} ${nMont === 1 ? "pauta montada" : "pautas montadas"}` : ""}${nPrev ? ` · ${nPrev} ${nPrev === 1 ? "prevista" : "previstas"}` : ""}</small></div>${bts("sem|" + wk, I)}</div>
+    <div class="pcgrid" style="--n:${dias.length}">${cols}</div></div>`; }
 // dados formais de cada reunião de um grupo (prevista ou montada) e o link da pauta, se já montada
 function ptrRefInfo(x) { if (x.p) return { R: zoomReuniao(ptrReu(x.p), x.p.titulo, x.p.data_reuniao), link: ptUrl(x.p.token) };
   const r = x.r, ja = r.pauta && PTS.L.find((p) => p.fonte === r.pauta.u); return { R: { t: r.t, local: r.local || "", d: r.d, h: r.h || "" }, link: ja ? ptUrl(ja.token) : null, pdf: r.pauta ? r.pauta.u : null }; }
@@ -244,7 +264,7 @@ function ptrDesenhar() { const R = document.getElementById("ptrC"); if (!R) retu
       <div class="ptf">${r.pauta && n ? `<button class="ok" data-ptrmonta="${ptEsc(r.pauta.u)}">Montar</button>` : ""}${r.pauta ? `<a class="ptfa" href="${ptEsc(r.pauta.u)}" target="_blank" rel="noopener">PDF</a>` : ""}${typeof ZOOM_IC !== "undefined" ? `<button data-ptrzp="${i}" title="Copiar o convite do Zoom da sala da reunião">Zoom</button>` : ""}</div></div>`; };
   const calendario = () => { const L = P.map((p) => ({ d: diaDe(p), h: quando(p).toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" }), p, html: card(p) }))
       .concat(PTR.PV.map((r, i) => ({ d: r.d, h: r.h || "99:99", r, html: cardPrev(r, i) })));
-    if (!L.length) return `<p class="rh-nt">Nenhuma pauta ainda.</p>`; return ptrSemanas(L, "ptsl");
+    if (!L.length) return `<p class="rh-nt">Nenhuma pauta ainda.</p>`; return ptrCapa(L);
     const G = new Map();
     return [...G.entries()].sort((a, b) => (a[0] < b[0] ? 1 : -1)).map(([d, L]) => { L.sort((a, b) => (a[0] < b[0] ? -1 : 1)); const nm = L.filter((x) => !x[1].includes("prvc")).length, np = L.length - nm;
       return `<div class="ptrdia"><b>${new Date(d + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" })}</b><small>${[nm ? `${nm} ${nm === 1 ? "montada" : "montadas"}` : "", np ? `${np} ${np === 1 ? "prevista" : "previstas"}` : ""].filter(Boolean).join(" · ")}</small></div><div class="ptsl">${L.map((x) => x[1]).join("")}</div>`; }).join(""); };
@@ -260,6 +280,7 @@ function ptrDesenhar() { const R = document.getElementById("ptrC"); if (!R) retu
       ${L.length ? ptrSemanas(L, "ptsl", { semBts: true, nome: ["documento", "documentos"] }) : `<p class="rh-nt">Nenhuma Ordem do Dia montada ainda.</p>`}
       <div class="odpr"><h3 data-odpr><i>${PTR.odPr ? "▾" : "▸"}</i><span>Prontas para o Plenário</span><small>${ptrOdBase().length} proposições aguardando discussão e votação ou a entrada na Ordem do Dia</small></h3><div>${PTR.odPr ? ptrOdHtml() : ""}</div></div>`;
     ptrOdSync(); }
+  setTimeout(() => { const ws = document.getElementById("pcws"), on = ws && ws.querySelector(".pcw.on"); if (on) ws.scrollLeft = on.offsetLeft - (ws.clientWidth - on.offsetWidth) / 2; }, 0);
   R.innerHTML = `<div class="cmp ptr"><div class="ptrab">${ab("pau", "Pautas (comissões)", P.length + (PTR.PV || []).length)}${ab("od", "Ordem do Dia", POD.length)}${ab("lis", "Listas", Li.length)}</div>${corpo}</div>${PTR.M ? ptrMontadorHtml() : ""}`; }
 // --- Ordem do Dia do Plenário (02/12/2026): sessões lidas do e-Legis (dados/painel/ordem-do-dia.json, ferramentas/pautas/ordem-do-dia.mjs)
 // viram documentos no padrão das pautas (estrutura "Plenário"). Ao abrir a aba, quem é da equipe monta as que faltam e aplica a
@@ -405,6 +426,7 @@ async function ptrAbrir() { const R = document.getElementById("ptrC"); if (!R ||
       const ok = typeof confirmaVX === "function" ? await confirmaVX("Apagar este documento?", `"${ptEsc(p.titulo)}" sai da lista e o link deixa de funcionar.`) : confirm("Apagar? O link deixa de funcionar.");
       if (!ok) return; const { error } = await supabaseClient.from("gab_pautas").delete().eq("id", p.id); if (error) { alert("Não foi possível apagar: " + error.message); return; } PTS.L = PTS.L.filter((q) => q !== p); ptrDesenhar(); return; }
     if (t.closest("[data-ptratu]")) { ptrAtualizar(); return; }
+    const pf = t.closest("[data-pcfoco]"); if (pf) { if (!pf.disabled) { PTR.foco = pf.dataset.pcfoco; ptrDesenhar(); } return; }
     const sm = t.closest("[data-semt]"); if (sm) { const wk = sm.dataset.semt; ptrSemGuardar(wk, !ptrSemAberta(wk)); ptrDesenhar(); return; }
     const gb = t.closest("[data-grp]"); if (gb) { ptrGrupo(gb.dataset.grp, gb.dataset.gac, gb); return; }
     const nv = t.closest("[data-ptrnova]"); if (nv) { ptrNovo(nv.dataset.ptrnova); return; }
@@ -464,6 +486,20 @@ async function ptrAbrir() { const R = document.getElementById("ptrC"); if (!R ||
 .ptr .ptb a,.ptr .ptb button{ font:600 11.5px Inter,system-ui,sans-serif; background:none; border:1px solid var(--linha2); color:var(--sec); border-radius:999px; padding:4px 10px; cursor:pointer; text-decoration:none; }
 .ptr .ptrdia{ display:flex; align-items:baseline; gap:10px; margin:16px 0 8px; padding-bottom:6px; border-bottom:1px solid var(--linha); } .ptr .ptrdia:first-of-type{ margin-top:4px; }
 .ptr .ptrdia b{ font-size:13px; font-weight:800; color:var(--texto); text-transform:capitalize; } .ptr .ptrdia small{ font-size:11.5px; color:var(--ter); }
+.ptr .pcapa{ margin-top:6px; } .ptr .pcsel{ display:flex; align-items:center; gap:6px; margin:4px 0 12px; }
+.ptr .pcws{ display:flex; gap:6px; overflow-x:auto; scroll-behavior:smooth; scrollbar-width:none; padding:2px; flex:1; -webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent); mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent); } .ptr .pcws::-webkit-scrollbar{ display:none; }
+.ptr .pcw{ flex:none; display:flex; flex-direction:column; align-items:flex-start; gap:1px; font:inherit; background:none; border:1px solid var(--linha2); color:var(--sec); border-radius:12px; padding:7px 14px; cursor:pointer; opacity:.7; transition:opacity .15s,transform .15s; }
+.ptr .pcw b{ font-size:12.5px; font-weight:800; color:var(--texto); white-space:nowrap; } .ptr .pcw small{ font-size:10.5px; color:var(--ter); white-space:nowrap; } .ptr .pcw:hover{ opacity:1; }
+.ptr .pcw.cur{ border-color:var(--sec); } .ptr .pcw.on{ opacity:1; background:var(--texto); border-color:var(--texto); transform:scale(1.04); } .ptr .pcw.on b{ color:#0B0F0D; } .ptr .pcw.on small{ color:#3F454B; }
+.ptr .pcar{ flex:none; width:34px; height:34px; border-radius:50%; border:1px solid var(--linha2); background:none; color:var(--texto); font-size:18px; cursor:pointer; } .ptr .pcar[disabled]{ opacity:.3; cursor:default; }
+.ptr .pchd{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:12px 14px; border:1px solid var(--linha); border-radius:14px 14px 0 0; background:rgba(255,255,255,.02); }
+.ptr .pchd b{ font-size:16px; font-weight:800; color:var(--texto); display:block; } .ptr .pchd small{ font-size:12px; color:var(--ter); }
+.ptr .pcgrid{ display:grid; grid-template-columns:repeat(var(--n),minmax(250px,1fr)); border:1px solid var(--linha); border-top:0; border-radius:0 0 14px 14px; overflow-x:auto; }
+.ptr .pccol{ border-right:1px solid var(--linha); min-width:0; } .ptr .pccol:last-child{ border-right:0; } .ptr .pccol.hoje{ background:rgba(52,232,74,.035); } .ptr .pccol.vazio{ opacity:.6; }
+.ptr .pcdh{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; padding:10px 12px; border-bottom:1px solid var(--linha); position:sticky; top:0; }
+.ptr .pcdh b{ font-size:13.5px; font-weight:800; color:var(--texto); text-transform:capitalize; display:block; } .ptr .pcdh small{ font-size:11px; color:var(--ter); } .ptr .pccol.hoje .pcdh b{ color:#5FE873; }
+.ptr .pcl{ display:flex; flex-direction:column; gap:8px; padding:10px; } .ptr .pcz{ font-size:12px; color:var(--ter); margin:6px 2px; }
+@media (max-width:760px){ .ptr .pcgrid{ grid-template-columns:1fr; } .ptr .pccol{ border-right:0; border-bottom:1px solid var(--linha); } .ptr .pccol.vazio{ display:none; } }
 .ptr .ptsem{ border:1px solid var(--linha); border-radius:12px; margin:0 0 10px; overflow:hidden; } .ptr .ptsem.ab{ background:rgba(255,255,255,.015); }
 .ptr .ptsemh{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px 8px 6px; }
 .ptr .ptsemt{ all:unset; cursor:pointer; display:flex; align-items:baseline; gap:8px; padding:4px 6px; } .ptr .ptsemt i{ font-style:normal; color:var(--ter); width:12px; } .ptr .ptsemt b{ font-size:14px; font-weight:800; color:var(--texto); } .ptr .ptsemt small{ font-size:11.5px; color:var(--ter); }
