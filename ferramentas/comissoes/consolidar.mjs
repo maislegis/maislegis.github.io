@@ -186,6 +186,16 @@ ${FT[sl] ? `<meta property="og:image" content="${SITE}dados/fotos/${esc(FT[sl])}
 ` : ""}<meta http-equiv="refresh" content="0; url=${alvo}">
 <script>location.replace("${alvo}" + (location.search ? "&" + location.search.slice(1) : "") + location.hash)</script></head><body><p><a href="${alvo}">Abrir a retrospectiva</a></p></body></html>
 `);
+    // vídeo mudo para postar (07/12/2026): d/<nome>/video/ → comissoes-relatorio.html?video=<nome> (gravado no aparelho de quem abre)
+    const vd = join(dir, "video"), alvo3 = `../../../painel/comissoes-relatorio.html?video=${sl}`; mkdirSync(vd, { recursive: true });
+    writeFileSync(join(vd, "index.html"), `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(d)} · retrospectiva em vídeo ${bi}</title>
+<meta property="og:title" content="${esc(d)} · retrospectiva nas comissões em vídeo">
+<meta property="og:description" content="Vídeo vertical, no formato de story, para postar nas redes sociais.">
+${FT[sl] ? `<meta property="og:image" content="${SITE}dados/fotos/${esc(FT[sl])}">` : ""}
+<meta http-equiv="refresh" content="0; url=${alvo3}">
+<script>location.replace("${alvo3}" + (location.search ? "&" + location.search.slice(1) : ""))</script></head><body><p><a href="${alvo3}">Abrir o vídeo</a></p></body></html>
+`);
     // relatório completo do biênio (para imprimir ou salvar em PDF): d/<nome>/relatorio/ → comissoes-relatorio.html?doc=<nome>
     const rd = join(dir, "relatorio"), alvo2 = `../../../painel/comissoes-relatorio.html?doc=${sl}`; mkdirSync(rd, { recursive: true });
     writeFileSync(join(rd, "index.html"), `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
