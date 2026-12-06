@@ -9,7 +9,7 @@ const fr = (v) => "R$ " + (v || 0).toLocaleString("pt-BR", { minimumFractionDigi
 const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase().replace(/[^A-Z0-9]+/g, " ").trim();
 const dtBR = (s) => s ? String(s).slice(0, 10).split("-").reverse().join("/") : "";
 const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-const PUB = LOCAL ? "../dados/gabinete/" : "https://raw.githubusercontent.com/netofloripabr/simulador-legislativo/dados-emendas/dados/gabinete/";
+const PUB = LOCAL ? "../dados/gabinete/" : "https://raw.githubusercontent.com/maislegis/maislegis.github.io/dados-emendas/dados/gabinete/";
 // gabinete do mandato que tem o controle privado (planilha) e o parlamentar aberto na página (?d=número)
 const DEP = { nome: "Napoleão Bernardes", n: "55777", partido: "PSD" };
 const DURL = new URLSearchParams(location.search).get("d"); // explorar outro gabinete sem mudar o vínculo

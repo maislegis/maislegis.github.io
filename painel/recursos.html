@@ -550,7 +550,7 @@ function top3() { const box = $("#top3"); box.hidden = !E.has("top3") || todosOn
 // 2027). Agrupadas por autor em ordem de quem mais indicou (subtítulo com posição, foto, emendas e soma), cada grupo na lista
 // padrão da Relação. Fonte pública, lida só quando o bloco abre: Portal da Transparência SC 2023-2026 (emendas ativas) e
 // parecer da LOA 2027 — arquivos estáticos do site, não passam pelo banco.
-const CID_BASE = location.protocol === "file:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? "../dados/gabinete/" : "https://raw.githubusercontent.com/netofloripabr/simulador-legislativo/dados-emendas/dados/gabinete/",
+const CID_BASE = location.protocol === "file:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? "../dados/gabinete/" : "https://raw.githubusercontent.com/maislegis/maislegis.github.io/dados-emendas/dados/gabinete/",
   CID_LOA = "../dados/painel/loa-2027-emendas.json?v=20261203", CID_NOMES = "../dados/painel/deputados-emendas.json?cb=1";
 const CID_TIPO = { "Emenda LOA": "EI-AN", "Emenda 0.55%": "EI-0,55", Excesso: "EI-EX", "Emenda Bancada": "EI-BC" };
 const cidMod = (m) => /especial/i.test(m) ? "TE" : /conv/i.test(m) ? "CO" : /direta/i.test(m) ? "ED" : "";

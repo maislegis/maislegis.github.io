@@ -10,8 +10,8 @@ secreta entra aqui, só onde cada coisa está guardada.
 
 | Parte | Onde | Observação |
 |---|---|---|
-| Código do site + dados públicos | GitHub `netofloripabr/simulador-legislativo`, ramo `main` | Fonte da verdade do código |
-| Site publicado | GitHub Pages — `netofloripabr.github.io/simulador-legislativo` | Publica sozinho a cada push no `main` |
+| Código do site + dados públicos | GitHub `maislegis/maislegis.github.io` (organização maislegis, desde 06/12/2026; antes `netofloripabr/simulador-legislativo`), ramo `main` | Fonte da verdade do código |
+| Site publicado | GitHub Pages — `maislegis.github.io` (o endereço antigo `netofloripabr.github.io/simulador-legislativo` redireciona: repositório `netofloripabr/simulador-legislativo` só com o 404.html de `ferramentas/redirecionamento-antigo/`) | Publica sozinho a cada push no `main` |
 | Emendas (dados públicos SC) | GitHub, ramo `dados-emendas` | Sobrescrito todo dia pela rotina (seção 6); localmente fica em `dados/gabinete/` (fora do git) |
 | Banco, contas de usuário, regras de acesso | Supabase, projeto `uxqxhvzeptuedyggwguh`, organização **SimulaLEGIS** (plano gratuito) | O endereço e a chave pública estão em `nuvem/config.js` |
 | Projeto Supabase antigo | `qgjfkpsjveatonziwkvj` | **Bloqueado** (egress e logs). Não usar; só referência histórica |
@@ -24,7 +24,7 @@ secreta entra aqui, só onde cada coisa está guardada.
 Cada uma é entregue **pelo dono da conta**, no próprio serviço — nunca por
 arquivo ou mensagem com senha.
 
-- [ ] **GitHub** — conta `netofloripabr`. Adicionar o novo responsável como
+- [ ] **GitHub** — organização `maislegis` (dona do repositório desde 06/12/2026; a conta pessoal `netofloripabr` é a dona da organização). Adicionar o novo responsável como
   colaborador do repositório (Settings → Collaborators) ou transferir o
   repositório. Atenção: transferir muda o endereço do GitHub Pages.
 - [ ] **Supabase** — organização SimulaLEGIS. Convidar o novo responsável
@@ -121,7 +121,7 @@ depois que estiver dentro do backup criptografado.
    `ssh -T git@github.com`.
 4. Clonar o repositório:
    ```bash
-   git clone git@github.com:netofloripabr/simulador-legislativo.git ~/Desktop/SEL
+   git clone git@github.com:maislegis/maislegis.github.io.git ~/Desktop/SEL
    ```
 5. Copiar por cima, do backup, as pastas da seção 3.
 6. Abrir localmente: dois cliques em `index.html`, ou o servidor do preview

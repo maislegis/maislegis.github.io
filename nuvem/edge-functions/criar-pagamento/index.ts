@@ -27,7 +27,7 @@ const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const MP_ACCESS_TOKEN = Deno.env.get("MERCADOPAGO_ACCESS_TOKEN")!;
 // URL pública do site — pra onde o Mercado Pago manda a pessoa de volta
 // depois de pagar (ou desistir). Ajuste se o domínio mudar.
-const SITE_URL = "https://netofloripabr.github.io/simulador-legislativo";
+const SITE_URL = "https://maislegis.github.io";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",

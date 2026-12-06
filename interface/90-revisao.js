@@ -264,7 +264,7 @@ function docRodape() {
         <div class="di-url">${DOC_APP_URL}</div>
       </div>
       <div class="di-qrbox">
-        <svg viewBox="0 0 33 33" width="54" height="54" shape-rendering="crispEdges"><path d="${DOC_QR_PATH}" fill="#111"></path></svg>
+        <svg viewBox="0 0 29 29" width="54" height="54" shape-rendering="crispEdges"><path d="${DOC_QR_PATH}" fill="#111"></path></svg>
         <div class="di-qrleg">aponte a câmera</div>
       </div>
     </div>

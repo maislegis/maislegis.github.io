@@ -170,7 +170,7 @@ writeFileSync(join(RAIZ, "dados/painel/alesc-comissoes-anual.json"), JSON.string
 // links abertos das retrospectivas (06/12/2026): d/<nome>/index.html para cada deputado com relatoria, presidência ou
 // vaga em comissão. Página mínima com a prévia do WhatsApp (título, descrição e foto) que abre o painel na retrospectiva
 // dele (comissoes-relatorio.html?retro=<nome>). SITE: endereço público do site — trocar aqui se o domínio mudar.
-{ const SITE = "https://netofloripabr.github.io/simulador-legislativo/";
+{ const SITE = "https://maislegis.github.io/";
   const slug = (n) => String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim().replace(/ /g, "-");
   let FT = {}; try { const J = JSON.parse(readFileSync(join(RAIZ, "dados/painel/deputados-emendas.json"), "utf8")); for (const [n, i] of Object.entries(J.nomes || {})) if (J.dp?.[i]?.[2]) FT[slug(n)] = J.dp[i][2]; (J.dp || []).forEach(([n, , f]) => { if (f) FT[slug(n)] = f; }); } catch {}
   const bi = anos.slice(-2).join("–"), esc = (x) => String(x).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
