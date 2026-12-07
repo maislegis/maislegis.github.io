@@ -249,7 +249,7 @@ span.pb{cursor:default}.pb.lkel{width:auto;height:auto;display:inline-flex;place
 .galvo{box-shadow:0 0 0 3px #fff,0 0 0 6px rgba(63,69,75,.55)!important;position:relative;z-index:2}
 @keyframes gin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 @media print{.gbal{display:none}}
-.vsem{display:inline-flex;align-items:center;gap:4px;margin:0 0 14px;font:600 12px Inter,system-ui,sans-serif;color:#3F454B;text-decoration:none;border:1px solid #D3D7DA;border-radius:999px;padding:5px 12px 5px 10px;background:#fff}.vsem:hover{background:#F3F5F6}
+.cabl{display:flex;align-items:center;gap:12px}.vsem{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;color:#1D2226;text-decoration:none;border:1px solid #D3D7DA;background:#fff}.vsem:hover{background:#F3F5F6}
 @media print{.vsem{display:none}}
 </style></head>
 <body>
@@ -480,8 +480,8 @@ function desenhar() { const C00 = todos(), C0 = C00.filter((c) => flPassa(c)), s
       return [...new Map(MEMB.filter((m) => !tem.has(nk(m.nome))).map((m) => [nk(m.nome), m])).values()].map((m) => { const au = ausente(m.nome), sb = substituto(m.nome), cg = cargoDe(m.nome);
         return `<div class="gr gvz${au && !sb ? " gaus" : ""}"><div class="grph gvz">${prsBtn(m.nome)}<span class="rl"><em>Relator${cg ? " · " + cg.toLowerCase() : ""}${au && !sb ? " · ausente" : sb ? " · substituído por " + e(sb) : ""}</em><b${au && !sb ? ' class="rau"' : ""}>Dep. ${e(m.nome.replace(/^Dep\.\s*/i, ""))}</b></span><small><span class="gpg" title="Sem matérias nesta pauta"><span class="pgb pgvz"></span><span class="gpn">0</span></span>${EDITA ? `<span class="alc" style="visibility:hidden">${IC_ALCA}</span>` : ""}</small></div></div>`; }).join(""); })());
   const sub0 = String(P.subtitulo || "").split(/(?<=\.)\s/)[0], sub = sub0.length <= 90 ? sub0 : ""; // só a identificação curta da reunião
-  document.getElementById("doc").innerHTML = `<div class="agua"><span>+LEGIS</span></div>${voltaSemana()}
-  <div class="cab"><div><div class="wm">${LOGO_ML}</div><div class="wms">Gabinete · Processo legislativo</div></div><div class="meta"><b>Gabinete do dep. ${e(P.parlamentar)}</b><br>gerado em ${br(P.gerado)} · fonte: e-Legis (ALESC)</div></div><div class="regra"></div>
+  document.getElementById("doc").innerHTML = `<div class="agua"><span>+LEGIS</span></div>
+  <div class="cab"><div class="cabl">${voltaSemana()}<div><div class="wm">${LOGO_ML}</div><div class="wms">Gabinete · Processo legislativo</div></div></div><div class="meta">gerado em ${br(P.gerado)} · fonte: e-Legis (ALESC)</div></div><div class="regra"></div>
   <div class="tit">${e(P.titulo)}</div>${sub ? `<div class="sub">${e(sub)}</div>` : ""}
   ${so ? `<div class="sec1">Resumo</div>` : `<div class="topo"><span class="tgl"></span></div>`}${so ? "" : progresso(C0, true)}<div id="acoes" class="acoes"></div>${so ? "" : colCab(C00)}${cards}${notasHtml()}${so ? "" : `<div class="legf"><b>Legenda das comissões</b><span><span class="cm ok">CCJ ✓</span> já deu parecer</span><span><span class="cm at">CCJ</span> está nesta comissão</span><span><span class="cm">CCJ</span> ainda vai</span></div>`}
   <div class="pagfoot"><span><b>+LEGIS</b> · documento gerado pelo app · fonte: e-Legis (ALESC), exposições de motivos e emendas apresentadas</span><span>${br(P.gerado)}</span></div>
@@ -518,9 +518,9 @@ function barra() { const x = document.getElementById("acoes"); if (!x) return; c
   const st = PODE ? `<span class="sv">✓ Salvo na pauta${ult ? " · " + hora(ult) : ""}</span>` : MINHA && !LOC ? `<span class="sv">✓ Sua versão salva na conta${MINHA.em ? " · " + hora(MINHA.em) : ""}</span>` : LIMPA ? `<span class="sv lc">Versão original (limpa)</span>` : VT ? `<span class="sv lc">Versão compartilhada</span>` : "";
   const ab = BOPEN || !!BUSCA, bs = so ? "" : b("buscar", ab ? "Fechar a busca" : "Buscar em tudo (número, ementa, autor, resumo)", IC.bus, ab ? "bon" : "");
   const md = MODOS.find((m) => m[0] === MODO) || MODOS[0], modoBt = so || !EDITA ? "" : `<button class="ab ztx modo${MODO !== "normal" ? " on" : ""}" data-acao="modo" title="Modo de ver a pauta: ${md[1]} · toque para trocar">${IC_V.modo}<span>${md[1]}</span></button>`;
-  const g1 = modoBt + b("imp", "Imprimir ou salvar em PDF", IC.imp, "imp") + `<button class="ab ztx lks" data-acao="links" title="Links: Zoom, YouTube e links do documento">${IC.lnk}<span>Links</span>▾</button>` +
-    b("salvar", PODE ? "Salvar: o que você marca já fica salvo na pauta" : SBC ? "Salvar a sua versão na sua conta" : "Salvar a sua versão (pede o login; cadastro gratuito)", IC.sal, PODE || (MINHA && !LOC) ? "on" : SBC ? "" : "lock") +
-      b("limpar", "Borracha: apagar todas as seleções", IC.bor) + b("reset", "Reset: voltar a pauta à versão original", IC.res, P.ordem ? "" : "lock") + bs;
+  const g1 = bs + modoBt + b("imp", "Imprimir ou salvar em PDF", IC.imp) + `<button class="ab ztx lks" data-acao="links" title="Links: Zoom, YouTube e links do documento" aria-label="Links">${IC.lnk}▾</button>` +
+    b("salvar", PODE ? "Salvar: o que você marca já fica salvo na pauta" : SBC ? "Salvar a sua versão na sua conta" : "Salvar a sua versão (pede o login; cadastro gratuito)", IC.sal, PODE || (MINHA && !LOC) || SBC ? "" : "lock") +
+      b("limpar", "Borracha: apagar todas as seleções", IC.bor) + b("reset", "Reset: voltar a pauta à versão original", IC.res, P.ordem ? "" : "lock");
   x.innerHTML = `<span class="ag">${g1}</span>${so ? "" : `<span class="ag2"><button class="ab nvb" data-acao="nivel" title="Camada ${NIVEL + 1} de 3: ${NIVEIS[NIVEL]} · ${NDIR > 0 ? "toque para abrir mais" : "toque para fechar"}" aria-label="${NDIR > 0 ? "Abrir mais" : "Fechar"}">${NDIR > 0 ? IC.abr : IC.fec}<i class="nvd">${[0, 1, 2].map((i) => `<b${i <= NIVEL ? ' class="on"' : ""}></b>`).join("")}</i></button></span>`}${ab && !so ? `<div class="bsr"><input id="busca" class="bsi" type="search" placeholder="Buscar em tudo: número, ementa, autor, resumo…" value="${e(BUSCA)}"></div>` : ""}`; }
 // Salvar (depois do login): SÓ ACRESCENTA o que foi marcado no aparelho; nunca apaga o que já está na pauta
 // (01/12/2026: um aparelho sem marcações, ao salvar, zerava as 16 marcações da CCJ — corrigido)
@@ -762,7 +762,7 @@ function ligar() { const doc = document.getElementById("doc"), bar = doc;
 // Se veio da capa, volta pelo histórico (a capa reabre do jeito que estava); senão abre a capa na semana da reunião.
 function voltaSemana() { let sem = ""; try { const d = P.data_reuniao ? new Date(new Date(P.data_reuniao).toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" }) + "T12:00:00") : null;
     if (d) { d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); sem = d.toISOString().slice(0, 10); } } catch (_) {}
-  return `<a class="vsem" href="pautas-semana.html${sem ? "?sem=" + sem : ""}" data-vsem>‹ Pauta da semana</a>`; }
+  return `<a class="vsem" href="pautas-semana.html${sem ? "?sem=" + sem : ""}" data-vsem title="Voltar à Pauta da semana" aria-label="Voltar à Pauta da semana"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>`; }
 document.addEventListener("click", (e) => { const a = e.target.closest("[data-vsem]"); if (!a) return;
   if (/pautas-semana\.html/.test(document.referrer) && history.length > 1) { e.preventDefault(); history.back(); } });
 function guia() { try { if (localStorage.getItem("pautaGuia1")) return; } catch (_) { return; }
