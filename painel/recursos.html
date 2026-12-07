@@ -70,7 +70,7 @@ td small{display:block;font-size:10px;color:var(--ter);margin-top:1px}
 .pz{display:inline-grid;place-items:center;min-width:26px;height:19px;border-radius:999px;font-weight:800;font-size:10px;background:var(--chip);padding:0 6px}
 .pz.p1{background:var(--ouro)}.pz.p2{background:var(--prata)}.pz.p3{background:var(--bronze)}
 tr.hit td{cursor:pointer}tr.hit:hover td{background:var(--suave)}tr.on td{background:var(--verdec)}
-.rkt + .rkt{margin-top:18px}.rel{min-width:620px;table-layout:fixed}.rel td{overflow-wrap:anywhere}.rel .r,.rel .n{overflow-wrap:normal}
+.rkt + .rkt{margin-top:18px}th.t3,td.t3{padding-left:36px;border-left:1px solid var(--linha)}td.t3{line-height:1.55}.rel{min-width:620px;table-layout:fixed}.rel td{overflow-wrap:anywhere}.rel .r,.rel .n{overflow-wrap:normal}
 .rel .n{color:var(--ter);font-variant-numeric:tabular-nums;white-space:nowrap}
 .rel .mu{font-weight:700;white-space:normal;width:120px;max-width:150px;line-height:1.25}.rel .mu small{font-weight:500;font-size:10px;color:var(--ter);letter-spacing:.04em}.rel .ob{color:var(--sec);min-width:230px}.rel .au2{font-size:11.5px;color:var(--sec);white-space:nowrap}
 .eia{display:inline-grid;grid-template-columns:auto auto;border-radius:4px;overflow:hidden;font-size:10px;font-weight:700;line-height:1}
@@ -548,8 +548,8 @@ function top3() { const box = $("#top3"); box.hidden = !E.has("top3") || todosOn
   anos.forEach((a) => Object.entries(D.top[a] || {}).forEach(([i, t]) => linhas.push({ a, i: +i, pos: t[0], tot: t[1], nd: t[2], A: t[3] })));
   linhas.sort((x, y) => x.pos - y.pos || y.tot - x.tot);
   box.innerHTML = bkHead("top3", "Top 3 · " + anos.join(", "), "Onde o deputado mais destinou emendas", `${linhas.filter((x) => x.pos === 1).length} em 1º lugar · ${linhas.length} no top 3`) + `<div class="bkc">
-    ${linhas.length ? `<div class="tw"><table><thead><tr><th>Pos.</th><th>Município</th><th>Ano</th><th class="r">Total no município</th><th>Os três que mais destinaram</th></tr></thead><tbody>
-    ${linhas.map((x) => `<tr class="hit${F.mun === x.i ? " on" : ""}" data-tmi="${x.i}"><td><span class="pz p${x.pos}">${x.pos}º</span></td><td><b>${esc(D.mun[x.i][0])}</b><small>${esc(D.mun[x.i][1])} · ${x.nd} deputados</small></td><td>${x.a}</td><td class="r">${brl(x.tot)}</td><td style="font-size:11.5px">${x.A.map((d, k) => `${k + 1}º ${ehFoco(d[0]) ? `<b>${esc(d[0])}</b>` : esc(d[0])} <span style="color:var(--ter)">${brl(d[1])}</span>`).join("<br>")}</td></tr>`).join("")}</tbody></table></div>` : `<div class="vazio">Sem municípios no top 3 para ${anos.join(", ")}.</div>`}</div>`;
+    ${linhas.length ? `<div class="tw"><table><thead><tr><th>Pos.</th><th>Município</th><th>Ano</th><th class="r">Total no município</th><th class="t3">Os três que mais destinaram</th></tr></thead><tbody>
+    ${linhas.map((x) => `<tr class="hit${F.mun === x.i ? " on" : ""}" data-tmi="${x.i}"><td><span class="pz p${x.pos}">${x.pos}º</span></td><td><b>${esc(D.mun[x.i][0])}</b><small>${esc(D.mun[x.i][1])} · ${x.nd} deputados</small></td><td>${x.a}</td><td class="r">${brl(x.tot)}</td><td class="t3" style="font-size:11.5px">${x.A.map((d, k) => `${k + 1}º ${ehFoco(d[0]) ? `<b>${esc(d[0])}</b>` : esc(d[0])} <span style="color:var(--ter)">${brl(d[1])}</span>`).join("<br>")}</td></tr>`).join("")}</tbody></table></div>` : `<div class="vazio">Sem municípios no top 3 para ${anos.join(", ")}.</div>`}</div>`;
   box.querySelectorAll("[data-tmi]").forEach((t) => t.onclick = () => { const i = +t.dataset.tmi; F.mun = F.mun === i ? null : i; desenhar(); }); }
 
 // Cidades (etiqueta): todas as emendas indicadas para a cidade escolhida, de TODOS os autores, nos anos marcados (sem ano: 2023 a
