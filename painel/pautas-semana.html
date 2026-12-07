@@ -100,6 +100,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-u
 .pm .hr{color:var(--ink);font-weight:800}.pz{display:flex;align-items:center;justify-content:center;gap:6px}.pz svg{width:13px;height:13px;flex:none}
 .ctl{position:sticky;top:10px;z-index:15;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);border:1px solid var(--lin);border-radius:999px;padding:5px;margin:0 auto 16px;width:max-content;max-width:100%;box-shadow:0 6px 20px rgba(0,0,0,.06)}
 .cb{position:relative;display:inline-flex;align-items:center;gap:7px;font:700 12.5px Inter,sans-serif;border:0;background:none;color:var(--sec);border-radius:999px;padding:8px 13px;cursor:pointer;text-decoration:none;white-space:nowrap}.cb:hover{background:#F1F3F4;color:var(--ink)}.cb svg{width:17px;height:17px;flex:none}.cb.ic{padding:8px 10px}
+.cb.cadm{background:#2B3035;color:#fff;margin-left:2px}.cb.cadm:hover{background:#1D2226;color:#fff}.cb.cadm[disabled]{opacity:.6;cursor:wait}.cb.cadm[disabled] svg{animation:gira 1s linear infinite}@keyframes gira{to{transform:rotate(360deg)}}
 .csep{width:1px;height:22px;background:var(--lin);margin:0 2px}
 .cdep select{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer;font-size:16px}.cdep.on{background:#FFF1D2;color:#7A4E00}
 .cg{background:var(--ver);color:#fff}.cg:hover{background:#178A2F;color:#fff}.cg[disabled]{opacity:.45;cursor:default}.cg i{font-style:normal;background:rgba(255,255,255,.25);border-radius:999px;padding:1px 8px;font-size:11.5px}
@@ -254,7 +255,7 @@ function curtoRe(r) { const t = String(r.t || ""); if (r.plen) return "Ordem do 
 const extra = (r) => /extraordin/i.test(r.t || "");
 const salaDe = (r) => { const m = String(r.local || "").match(/sala n[ºo°]?\s*(\d+)/i); return m ? +m[1] : /plen[áa]rio/i.test(r.local || "") ? 0 : 9; };
 const localCurto = (r) => { const s = salaDe(r); return s === 0 ? "Plenário" : s === 9 ? String(r.local || "") : `Sala ${s}`; };
-const IC = { todas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M6.5 12.5l2.5 2.5 5-6"/><path d="M11.5 14.5l1 1 5-6"/></svg>',
+const IC = { atu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>', todas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M6.5 12.5l2.5 2.5 5-6"/><path d="M11.5 14.5l1 1 5-6"/></svg>',
   borracha: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20h13"/><path d="M14.5 4.5l5 5L10 19H6l-2.5-2.5a1.4 1.4 0 0 1 0-2z"/><path d="M9 10l5 5"/></svg>',
   pessoa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.2-4 4.3-6 8-6s6.8 2 8 6"/></svg>',
   cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
@@ -297,7 +298,7 @@ function acoes(W) { const nR = R.filter((r) => ST.rs.has(chave(r))).length, nM =
       <label class="gop"><input type="radio" name="gtipo" value="zoom"${gt === "zoom" ? " checked" : ""}><span><b>Zoom</b><small>Convites do Zoom das reuniões, um embaixo do outro</small></span></label>
       <label class="gop"><input type="radio" name="gtipo" value="conv"${gt === "conv" ? " checked" : ""}><span><b>Convite de avaliação</b><small>Apresenta a pauta digital, com os links da semana e o formulário de avaliação</small></span></label>
       <label class="gop${nR ? "" : " off"}"><input type="radio" name="gtipo" value="pauta"${gt === "pauta" ? " checked" : ""}${nR ? "" : " disabled"}><span><b>Pautas</b><small>Documento no padrão do +LEGIS, para baixar em PDF${nR ? "" : " (marque as reuniões)"}</small></span></label>
-      <button class="bt gok" data-gok="1">Gerar</button></div>`; })() : ""}</span></div>`; }
+      <button class="bt gok" data-gok="1">Gerar</button></div>`; })() : ""}</span>${ADM ? `<span class="csep"></span><button class="cb ic cadm" data-atualizar="1"${LENDO ? " disabled" : ""} title="${LENDO ? "Lendo a agenda da ALESC…" : "Atualizar agora (administrador): relê a agenda e as pautas da ALESC só nesta tela"}">${IC.atu}</button>` : ""}</div>`; }
 // mensagens (07/12/2026, no formato do Gabinete): das reuniões marcadas ou, sem marcação, da semana em foco
 function selGerar() { const W = semanas(), nR = R.filter((r) => ST.rs.has(chave(r))); return (nR.length ? nR : (W.get(ST.foco) || [])).slice().sort((a, b) => (a.d + (a.h || "")).localeCompare(b.d + (b.h || ""))); }
 function rotGerar(L) { const ds = [...new Set(L.map((r) => r.d))]; return ds.length === 1 ? new Date(ds[0] + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "2-digit" }) : "semana de " + ddm(seg(ds[0])); }
@@ -363,6 +364,7 @@ document.addEventListener("change", () => { const ws = document.getElementById("
 addEventListener("popstate", () => { const P = new URLSearchParams(location.search); ST.doc = P.get("ver") === "doc"; ST.um = P.get("um") || ""; ST.dia = P.get("dia") || ""; if (P.get("sem")) ST.foco = P.get("sem"); desenhar(); scrollTo(0, 0); });
 document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && (ST.od || ST.menu)) { ST.od = ""; ST.menu = false; desenhar(); } });
 document.addEventListener("click", async (ev) => { const t = ev.target;
+  if (t.closest("[data-atualizar]")) { atualizarAgora(); return; }
   if (ST.menu && !t.closest(".cmenu")) { ST.menu = false; desenhar(); if (!t.closest("button,a,input,label,select")) return; }
   if (t.closest("[data-cal]")) { const i = document.getElementById("irdata"); try { i.showPicker(); } catch (x) { i.focus(); i.click(); } return; }
   if (t.closest("[data-gmenu]")) { const b = t.closest("[data-gmenu]"); if (!b.disabled) { ST.menu = !ST.menu; desenhar(); } return; }
@@ -391,15 +393,33 @@ document.addEventListener("change", (ev) => { const t = ev.target;
   if (t.dataset.r) { const k = t.dataset.r, r = R.find((x) => chave(x) === k); if (t.checked) { ST.rs.add(k); (r.itens || []).filter((i) => i.id).forEach((i) => ST.ms.add(i.id)); } else { ST.rs.delete(k); (r.itens || []).filter((i) => i.id).forEach((i) => ST.ms.delete(i.id)); } desenhar(); return; }
   if (t.dataset.m) { const id = t.dataset.m, k = t.dataset.rk; if (t.checked) { ST.ms.add(id); ST.rs.add(k); } else { ST.ms.delete(id); const r = R.find((x) => chave(x) === k); if (r && !(r.itens || []).some((i) => i.id && ST.ms.has(i.id))) ST.rs.delete(k); } desenhar(); } });
 
-let ATU = "";
+let ATU = "", ADM = false, LENDO = false, SBC = null, ODG = { S: [] };
+// Botão do administrador (07/12/2026, escolha do usuário: "Simples"): relê na hora a agenda e as pautas da ALESC pela mesma
+// função do Gabinete (pautas-atualizar, ~20 KB por toque, guardada 60 s) e mostra o resultado só nesta tela; não grava nada
+// e não muda a página de quem mais estiver vendo. Só aparece para administrador logado (sou_admin); a biblioteca do Supabase
+// só é baixada quando há sessão guardada neste navegador.
+async function verAdmin() { try { if (!Object.keys(localStorage).some((k) => /^sb-.*-auth-token$/.test(k))) return;
+    await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+    SBC = window.supabase.createClient(SB, KEY); const { data: ss } = await SBC.auth.getSession(); if (!ss || !ss.session) return;
+    const { data } = await SBC.rpc("sou_admin"); if (data === true) { ADM = true; desenhar(); } } catch (x) {} }
+async function atualizarAgora() { if (LENDO || !SBC) return; LENDO = true; desenhar();
+  try { const { data, error } = await SBC.functions.invoke("pautas-atualizar", { body: { parlamentar: "admin" } });
+    if (error || !data || data.erro) { let m = (data && data.erro) || (error && error.message) || "sem resposta"; try { const c = error && error.context && (await error.context.json()); if (c && c.erro) m = c.erro; } catch (_) {} throw new Error(m); }
+    const idx = new Map([...T.values()].map((x) => [`${x.tipo}|${+x.num}|${x.ano}`, x.id]));
+    (data.R || []).forEach((r) => (r.itens || []).forEach((x) => { const m = String(x.n).match(/^(\S+)\s+0*(\d+)\/(\d{4})/) || []; x.id = idx.get(`${m[1]}|${+m[2]}|${m[3]}`) || null; if (x.id) { delete x.autor; delete x.ementa; } }));
+    R = (data.R || []).filter((r) => r.d).concat(montaPlenario(ODG)); ATU = data.gerado || new Date().toISOString();
+    const F = [...new Set(R.filter((r) => r.pauta && r.pauta.u && !LK[r.pauta.u]).map((r) => r.pauta.u))].slice(0, 200);
+    if (F.length) { try { const { data: lk } = await SBC.rpc("pautas_links", { p_fontes: F }); Object.assign(LK, lk || {}); } catch (_) {} }
+    const n = R.filter((r) => !r.plen && (r.itens || []).length).length; LENDO = false; desenhar(); aviso(`Agenda atualizada: ${n} ${n === 1 ? "reunião" : "reuniões"} com pauta divulgada`); }
+  catch (e) { LENDO = false; desenhar(); alert("Não foi possível atualizar agora: " + (e.message || e)); } }
 (async () => { const h = "?h=" + Math.floor(Date.now() / 36e5), js = (u) => fetch(u + h).then((r) => r.json());
   try { const [P, TR, A, OD] = await Promise.all([js("../dados/painel/pautas-previstas.json"), js("../dados/painel/alesc-comissoes-tram.json").catch(() => ({ L: [] })), js("../dados/painel/alesc-comissoes-anual.json").catch(() => ({})), js("../dados/painel/ordem-do-dia.json").catch(() => ({ S: [] }))]);
-    R = (P.R || []).filter((r) => r.d); ATU = P.gerado || ""; R = R.concat(montaPlenario(OD)); (TR.L || []).concat(TR.F || []).forEach((x) => T.set(x.id, x));
+    R = (P.R || []).filter((r) => r.d); ATU = P.gerado || ""; ODG = OD; R = R.concat(montaPlenario(OD)); (TR.L || []).concat(TR.F || []).forEach((x) => T.set(x.id, x));
     DEPS = Object.keys(A.deputados_exercicio || {}).sort((a, b) => a.localeCompare(b, "pt-BR"));
     const F = [...new Set(R.filter((r) => r.pauta && r.pauta.u).map((r) => r.pauta.u))].slice(0, 200);
     try { const q = await fetch(SB + "/rest/v1/rpc/pautas_links", { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_fontes: F }) }); if (q.ok) LK = (await q.json()) || {}; } catch (x) {} }
   catch (x) { document.getElementById("app").innerHTML = `<div class="vz">Não foi possível carregar a agenda das comissões.</div>`; return; }
-  lerUrl(); desenhar(); })();
+  lerUrl(); desenhar(); verAdmin(); })();
 }
 </script>
 </body></html>
