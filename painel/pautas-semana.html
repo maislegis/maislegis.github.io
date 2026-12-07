@@ -211,9 +211,15 @@ const doDep = (inf) => papeis(inf).join(" · ");
 function marcaDep() { if (!ST.dep) return; R.forEach((r) => { if ((r.itens || []).some((i) => i.id && doDep(itemInfo(i)))) ST.ab.add(chave(r)); }); }   // abre as reuniões com matérias dele
 
 function lerUrl() { const P = new URLSearchParams(location.search); ST.foco = P.get("sem"); ST.doc = P.get("ver") === "doc"; ST.dia = P.get("dia") || ""; ST.papel = P.get("pap") || "todos"; ST.um = P.get("um") || "";
-  const d = P.get("dep"); if (d) ST.dep = (DEPS.find((n) => slug(n) === d) || "");
+  let d = P.get("dep"); if (!d) { try { const v = (sessionStorage.getItem("psDep") || "").split("|"); if (v[0]) { d = v[0]; if (!P.get("pap") && v[1]) ST.papel = v[1]; } } catch (x) {} }
+  if (d) ST.dep = (DEPS.find((n) => slug(n) === d) || "");
+  if (P.get("dep") || P.get("pap")) { const u = new URL(location.href); u.searchParams.delete("dep"); u.searchParams.delete("pap"); history.replaceState(history.state, "", u.href); }
   if (P.get("r") || P.get("m")) { (P.get("r") || "").split(".").filter(Boolean).forEach((k) => ST.rs.add(k)); (P.get("m") || "").split(".").filter(Boolean).forEach((k) => ST.ms.add(k)); } else aplicaDep(); }
-function urlAtual(doc) { const u = new URL(location.pathname, location.href); if (ST.foco && ST.foco !== FOCO0()) u.searchParams.set("sem", ST.foco); if (ST.dep) u.searchParams.set("dep", slug(ST.dep)); if (ST.dep && ST.papel !== "todos") u.searchParams.set("pap", ST.papel);
+// parlamentar (07/12/2026): por padrão nenhum; só vale o que a pessoa escolhe. Fica na aba (sessionStorage) para o vai e
+// volta das pautas, e só entra no link quando ela COPIA o link (para quem recebe ver o mesmo destaque) — a barra de endereço
+// não guarda, para a capa não reabrir com um parlamentar de outra vez.
+function urlAtual(doc, compartilhar) { const u = new URL(location.pathname, location.href); if (ST.foco && ST.foco !== FOCO0()) u.searchParams.set("sem", ST.foco); try { ST.dep ? sessionStorage.setItem("psDep", slug(ST.dep) + "|" + ST.papel) : sessionStorage.removeItem("psDep"); } catch (x) {}
+  if (compartilhar && ST.dep) u.searchParams.set("dep", slug(ST.dep)); if (compartilhar && ST.dep && ST.papel !== "todos") u.searchParams.set("pap", ST.papel);
   if (ST.rs.size && !(doc && ST.um)) u.searchParams.set("r", [...ST.rs].join(".")); if (ST.ms.size && !(doc && ST.um)) u.searchParams.set("m", [...ST.ms].join(".")); if (doc) u.searchParams.set("ver", "doc"); if (doc && ST.dia) u.searchParams.set("dia", ST.dia); if (doc && ST.um) u.searchParams.set("um", ST.um); return u.href; }
 const aviso = (t) => { document.querySelector(".toast")?.remove(); const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2200); };
 
@@ -311,7 +317,7 @@ function documento() { let I = R.filter((r) => ST.rs.has(chave(r))), todos = fal
     <div class="dpe"><span>+LEGIS · ${titulo} · dados da agenda e das pautas da ALESC</span><span>gerado em ${new Date().toLocaleDateString("pt-BR")}</span></div>
     <div class="noprint" style="display:flex;gap:8px;justify-content:center;margin-top:20px"><button class="bt k" onclick="window.print()">Baixar em PDF</button><button class="bt" data-link="2">🔗 Copiar o link desta pauta</button><button class="bt" data-editar="1">‹ Voltar e editar</button></div></div>`; }
 
-function desenhar() { const app = document.getElementById("app"); GL = document.getElementById("gl2")?.scrollTop || 0;
+function desenhar() { urlAtual(false); const app = document.getElementById("app"); GL = document.getElementById("gl2")?.scrollTop || 0;
   app.innerHTML = `<div class="top"><div><div class="wm">+<span>LEGIS</span></div><div class="wms">Pautas das comissões · ALESC</div></div>
 </div>
     ${ST.doc ? documento() : `<div class="tt"><div class="tt-k">Monte a sua</div><i class="tt-r"></i><div class="tt-n">Pauta da semana</div></div>${tela()}`}`;
@@ -343,7 +349,7 @@ document.addEventListener("click", async (ev) => { const t = ev.target;
   if (ST.menu && !t.closest(".cmenu")) { ST.menu = false; desenhar(); if (!t.closest("button,a,input,label,select")) return; }
   if (t.closest("[data-cal]")) { const i = document.getElementById("irdata"); try { i.showPicker(); } catch (x) { i.focus(); i.click(); } return; }
   if (t.closest("[data-gmenu]")) { const b = t.closest("[data-gmenu]"); if (!b.disabled) { ST.menu = !ST.menu; desenhar(); } return; }
-  if (t.closest("[data-gok]")) { ST.menu = false; if (ST.gtipo === "link") { desenhar(); const u = urlAtual(false); try { await navigator.clipboard.writeText(u); aviso("✓ Link copiado · abre sem login"); } catch (x) { prompt("Copie o link:", u); } return; }
+  if (t.closest("[data-gok]")) { ST.menu = false; if (ST.gtipo === "link") { desenhar(); const u = urlAtual(false, true); try { await navigator.clipboard.writeText(u); aviso("✓ Link copiado · abre sem login"); } catch (x) { prompt("Copie o link:", u); } return; }
     ST.dia = ""; ST.um = ""; ST.od = ""; ST.doc = true; history.pushState({ doc: 1 }, "", urlAtual(true)); desenhar(); scrollTo(0, 0); return; }
   const pp = t.closest("[data-pap]"); if (pp) { ST.papel = pp.dataset.pap; aplicaDep(); desenhar(); return; }
   const od = t.closest("[data-od]"); if (od) { ST.od = od.dataset.od; GL = 0; desenhar(); const g = document.getElementById("gl2"); if (g) g.scrollTop = 0; return; }
@@ -357,7 +363,7 @@ document.addEventListener("click", async (ev) => { const t = ev.target;
   const cu = t.closest("[data-um]"); if (cu && !t.closest("input,button,a,label")) { const x = R.find((y) => chave(y) === cu.dataset.um); if (!x || !x.pauta || !(x.itens || []).some((i) => i.id)) { aviso(x && x.pauta ? "As matérias desta pauta ainda não foram lidas" : "Pauta ainda não publicada pela ALESC"); return; }
     ST.um = cu.dataset.um; ST.dia = ""; ST.od = ""; ST.doc = true; history.pushState({ doc: 1 }, "", urlAtual(true)); desenhar(); scrollTo(0, 0); return; }
   if (t.closest("[data-editar]")) { if (history.state && history.state.doc) { history.back(); return; } ST.doc = false; ST.dia = ""; ST.um = ""; history.replaceState(null, "", urlAtual(false)); desenhar(); scrollTo(0, 0); return; }
-  if (t.closest("[data-link]")) { const u = urlAtual(ST.doc); try { await navigator.clipboard.writeText(u); aviso("✓ Link copiado · abre sem login"); } catch (x) { prompt("Copie o link:", u); } return; } });
+  if (t.closest("[data-link]")) { const u = urlAtual(ST.doc, true); try { await navigator.clipboard.writeText(u); aviso("✓ Link copiado · abre sem login"); } catch (x) { prompt("Copie o link:", u); } return; } });
 document.addEventListener("change", (ev) => { const t = ev.target;
   if (t.id === "irdata" && t.value) { const w = seg(t.value); if (!calendario(semanas()).some((c) => c.w === w)) { aviso("Essa data está fora do ano legislativo"); return; } ST.foco = w; desenhar(); document.querySelector(".tr")?.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
   if (t.dataset.dia || t.dataset.sem) { R.filter((r) => temPauta(r) && (t.dataset.dia ? r.d === t.dataset.dia : seg(r.d) === t.dataset.sem)).forEach((r) => { const k = chave(r); (r.itens || []).filter((i) => i.id).forEach((i) => t.checked ? ST.ms.add(i.id) : ST.ms.delete(i.id)); t.checked ? ST.rs.add(k) : ST.rs.delete(k); }); desenhar(); return; }
