@@ -615,7 +615,7 @@ function ligar() { const doc = document.getElementById("doc"), bar = doc;
     else if (a === "whats") {   // 07/12/2026: pauta em texto curto para o WhatsApp — título, data e sala; por item, número e mini resumo
       const r = P.reuniao || {}, num = (n) => String(n || "").replace(/\b0+(\d)/, "$1");
       const tx = [`*${(r.t || P.titulo || "").trim()}*`, [r.d ? "🗓️ " + zoomData(r.d) : "", r.h ? "🕔 " + zoomHora(r.h) : "", r.local ? "📍 " + r.local : ""].filter(Boolean).join(" · "), "",
-        ...todos().map((c) => `• *${num(c.n)}* “${(c.tema || c.ementa || "").trim()}”`)].join("\n");
+        todos().map((c) => `• *${num(c.n)}* “${(c.tema || c.ementa || "").trim()}”`).join("\n\n")].join("\n");
       try { await navigator.clipboard.writeText(tx); aviso("Copiado: mini resumo da pauta para o WhatsApp"); } catch (_) { prompt("Copie:", tx); } }
     else if (a === "yt") window.open(YT_ALESC, "_blank", "noopener");
     else if (a === "zoom") zoomCopiar(b, REU(), (m) => { aviso(m); b.classList.add("ok"); setTimeout(() => b.classList.remove("ok"), 1600); }); });
