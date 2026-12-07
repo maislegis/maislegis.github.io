@@ -1208,8 +1208,8 @@
        "quem": "cadastrado",
        "arquivo": "painel/gabinete-agenda.js",
        "ancora": "corpoAgenda",
-       "dados": "banco: gab_agenda (migração 101); JSON: dados/painel/prazos-casa.json, agenda-alesc.json, sc-aniversarios.json",
-       "nota": "Segundo bloco do Administrativo, depois do Controle de Recursos. Calendário do mês e lista dos próximos 30 dias (ou do dia clicado). Etiquetas: Prazos, Comissões, Plenário, Bases, Equipe, Feriados e datas, Eventos da Casa (desligada por padrão). Prazos das emendas impositivas vêm das Cotas; prazos da Casa do Ato da Mesa 428/2026; feriados calculados. Aniversários das cidades: parcial, 33 de 295 (a Wikipédia limitou as consultas). A equipe cadastra eventos próprios; os dados públicos são só leitura."
+       "dados": "banco: gab_agenda (migração 101); JSON: dados/painel/prazos-casa.json, agenda-alesc.json, sc-aniversarios.json, programacao-semanal.json (visão Agenda do parlamentar; sem banco)",
+       "nota": "Segundo bloco do Administrativo, depois do Controle de Recursos. Calendário do mês e lista dos próximos 30 dias (ou do dia clicado). Etiquetas: Prazos, Comissões, Plenário, Bases, Equipe, Feriados e datas, Eventos da Casa (desligada por padrão). Prazos das emendas impositivas vêm das Cotas; prazos da Casa do Ato da Mesa 428/2026; feriados calculados. Aniversários das cidades: parcial, 33 de 295 (a Wikipédia limitou as consultas). A equipe cadastra eventos próprios; os dados públicos são só leitura. Desde 06/12/2026 tem uma segunda visão em pílula, 'Agenda <primeiro nome do parlamentar>', ao lado de 'Calendário': a Programação semanal legislativa (comissões de que é titular, Ordem do Dia terça e quarta 16h, sessão de quinta) em texto editável, com botão 'Copiar para o WhatsApp'. As edições ficam só no navegador, por semana; sem banco. Regras do texto em painel/gabinete-programacao.js (usado pela tela e pela rotina); dados em dados/painel/programacao-semanal.json."
       },
       {
        "nome": "RH do gabinete",
@@ -1376,6 +1376,15 @@
      "arquivo": "ferramentas/agenda/agenda.mjs",
      "ancora": "agenda",
      "dados": "gera dados/painel/agenda-alesc.json; roda dentro da tarefa alesc-diario-servidores"
+    },
+    {
+     "nome": "Programação semanal do parlamentar: sábado 22h30",
+     "status": "pronto",
+     "quem": "admin",
+     "arquivo": "ferramentas/agenda/programacao.mjs",
+     "ancora": "programacao",
+     "dados": "gera dados/painel/programacao-semanal.json; chamada pelo agenda.mjs na tarefa diária das 22h30, mas só roda no sábado ou se a semana do arquivo estiver errada; regras do texto em painel/gabinete-programacao.js",
+     "nota": "Alimenta a visão 'Agenda <parlamentar>' do bloco Agenda do Gabinete."
     }
    ]
   },

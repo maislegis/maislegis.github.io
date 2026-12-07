@@ -89,3 +89,8 @@ if (!process.argv.includes("--sem-publicar") && (!igual || mudouAniv)) {
   g(["add", ...arqs]); g(["commit", "-m", `Agenda da ALESC: ${eventos.length} itens até ${novo.ate.split("-").reverse().join("/")}${mudouAniv ? " · aniversários das cidades" : ""} (rotina diária)`, "--", ...arqs]);
   try { g(["push", "-q", "origin", "HEAD:main"]); log("publicada"); } catch (e) { log("commit feito, push falhou (" + String(e.message).slice(0, 120) + ")"); }
 }
+// Programação semanal legislativa (07/12/2026): no sábado congela o texto da semana seguinte; em outro dia, só refaz se
+// o arquivo estiver com a semana errada (ex.: o Mac ficou fechado no sábado). Ver ferramentas/agenda/programacao.mjs.
+{ let precisa = true; try { const P = JSON.parse(fs.readFileSync(path.join(RAIZ, "dados/painel/programacao-semanal.json"), "utf8")), w = new Date().getDay(), seg = new Date(); seg.setDate(seg.getDate() + (w === 0 ? 1 : w === 6 ? 2 : 1 - w));
+  precisa = w === 6 || P.semana !== `${seg.getFullYear()}-${String(seg.getMonth() + 1).padStart(2, "0")}-${String(seg.getDate()).padStart(2, "0")}`; } catch (e) {}
+  if (precisa) try { execFileSync("node", [path.join(DIR, "programacao.mjs"), ...process.argv.slice(2).filter((a) => a === "--sem-publicar")], { cwd: RAIZ, stdio: "inherit" }); } catch (x) { log("programação semanal falhou: " + String(x.message).slice(0, 160)); } }

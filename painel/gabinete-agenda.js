@@ -4,7 +4,7 @@
 // Casa (dados/painel/agenda-alesc.json, rotina diária ferramentas/agenda/agenda.mjs), aniversário dos 5 municípios com
 // mais votos (dados/painel/sc-aniversarios.json) e eventos que a equipe cadastra (gab_agenda, migração 101).
 // Usa os globais de gabinete.js (PARL, BASE, SESS, LOCAL, PAPEL, EDITA, esc). Sem build: script global.
-let AG = { alesc: null, aniv: null, casa: null, eq: [], mes: null, dia: null, form: null, carregado: false, erro: "" };
+let AG = { alesc: null, aniv: null, casa: null, prog: null, vista: "cal", eq: [], mes: null, dia: null, form: null, carregado: false, erro: "" };
 const AG_TIPOS = [["prazo", "Prazos"], ["comissao", "Comissões"], ["plenario", "Plenário"], ["base", "Bases"], ["equipe", "Equipe"], ["data", "Feriados e datas"], ["casa", "Eventos da Casa"]];
 const AG_PADRAO = ["prazo", "comissao", "plenario", "base", "equipe", "data"];
 const agFiltro = () => { try { const v = JSON.parse(localStorage.getItem("gab_ag_filtro") || "null"); return new Set(Array.isArray(v) ? v : AG_PADRAO); } catch (e) { return new Set(AG_PADRAO); } };
@@ -58,7 +58,7 @@ function agItens(de, ate) { const L = [], anos = new Set([agDt(de).getFullYear()
 // ---------- carga ----------
 async function agCarregar() {
   const j = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  try { const [a, n, c] = await Promise.all([AG.alesc || j("../dados/painel/agenda-alesc.json?v=" + new Date().toISOString().slice(0, 10)), AG.aniv || j("../dados/painel/sc-aniversarios.json?v=1"), AG.casa || j("../dados/painel/prazos-casa.json?v=1")]); AG.alesc = a; AG.aniv = n; AG.casa = c;
+  try { const [a, n, c, p] = await Promise.all([AG.alesc || j("../dados/painel/agenda-alesc.json?v=" + new Date().toISOString().slice(0, 10)), AG.aniv || j("../dados/painel/sc-aniversarios.json?v=1"), AG.casa || j("../dados/painel/prazos-casa.json?v=1"), AG.prog || j("../dados/painel/programacao-semanal.json?v=" + new Date().toISOString().slice(0, 10))]); AG.alesc = a; AG.aniv = n; AG.casa = c; AG.prog = p;
     if (LOCAL && !SESS) { try { AG.eq = JSON.parse(localStorage.getItem("gab_agenda_" + PARL.n) || "[]"); } catch (e) { AG.eq = []; } }
     else if (SESS && (PAPEL || (typeof ADM !== "undefined" && ADM))) { const r = await supabaseClient.from("gab_agenda").select("*").eq("parlamentar", PARL.n).order("data"); if (r.error) throw r.error; AG.eq = r.data || []; }
     AG.carregado = true; AG.erro = ""; } catch (e) { AG.erro = e.message || String(e); }
@@ -92,12 +92,34 @@ function agDesenhar() { const el = document.getElementById("agC"); if (!el) retu
   const de = AG.dia || hoje, ate = AG.dia ? AG.dia : agMais(hoje, 30), prox = agItens(hoje, agMais(hoje, 6)).filter((x) => F.has(x.tipo)).length;
   const sub = document.querySelector("#agB > h3 small"); if (sub) sub.textContent = prox ? `${prox} ${prox > 1 ? "itens" : "item"} nos próximos 7 dias` : "";
   const BS = agBases(), MC = Object.values(agComissoes()), gerado = (AG.alesc || {}).gerado;
-  el.innerHTML = `<div class="ag-tps">${AG_TIPOS.map(([k, t]) => `<button class="tp${F.has(k) ? " on" : ""}" data-agt="${k}"><i class="ag-c-${k}"></i>${t}</button>`).join("")}</div>
+  const vis = `<div class="ag-vis"><button class="tp${AG.vista === "cal" ? " on" : ""}" data-agv="cal">Calendário</button><button class="tp${AG.vista === "prog" ? " on" : ""}" data-agv="prog">Agenda ${esc(agApelido())}</button></div>`;
+  if (AG.vista === "prog") { el.innerHTML = vis + agProgHtml(); return; }
+  el.innerHTML = vis + `<div class="ag-tps">${AG_TIPOS.map(([k, t]) => `<button class="tp${F.has(k) ? " on" : ""}" data-agt="${k}"><i class="ag-c-${k}"></i>${t}</button>`).join("")}</div>
     <div class="ag-gr"><div><div class="ag-nav"><button data-agm="-1" aria-label="Mês anterior">‹</button><b>${AG_MES[mes]} ${ano}</b><button data-agm="1" aria-label="Próximo mês">›</button>${AG.dia ? `<button class="rh-lk" data-agdx>ver os próximos 30 dias</button>` : ""}</div>${agMesHtml(ano, mes, F)}
       <div class="ag-ref"><b>Bases</b> ${BS.map((b) => esc(b.n)).join(" · ") || "—"}<br><b>Comissões</b> ${MC.map((m) => esc(m.nome.replace(/^Comissão (de |da |do |dos |das )?/, "")) + (m.papel !== "membro" ? ` (${m.papel})` : "")).join(" · ") || "—"}</div></div>
       <div><h4 class="ag-lt">${AG.dia ? agDt(AG.dia).toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long" }) : "Próximos 30 dias"}</h4>${agLista(de, ate, F)}</div></div>
     ${agPodeEditar() ? `<div class="rh-add">${AG.form ? agForm() : `<button class="rh-bt" data-agadd>+ Adicionar à agenda</button>`}</div>` : ""}
     <p class="rh-nt">Fontes: agenda das comissões e do Plenário (e-Legis) e agenda da Casa (alesc.sc.gov.br), lidas todo dia${gerado ? `, última leitura em ${new Date(gerado).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}` : ""}; prazos das emendas (Cotas) e da Casa (Diário); feriados nacionais e Data Magna de SC (Lei 18.531/2022); aniversário das cidades pela Wikipédia (data do aniversário ou, sem ela, da fundação).</p>`; }
+
+// ---------- "Agenda <parlamentar>": programação semanal legislativa para o WhatsApp (07/12/2026) ----------
+// Texto congelado no sábado (dados/painel/programacao-semanal.json, rotina ferramentas/agenda/programacao.mjs) ou, se
+// ainda não houver o da semana, montado agora pela agenda da ALESC — regras em gabinete-programacao.js. A equipe pode
+// acrescentar linhas (ex.: "Pode ser convocada CCJ…") antes de copiar; a edição fica guardada neste navegador, por semana.
+const agApelido = () => String((PARL && PARL.u) || "").split(" ")[0];
+function agProg() { const hoje = agIso(new Date()), vivo = pgProgramacao(AG.alesc, PARL.u, hoje), P = AG.prog || {}, sab = P.semana === vivo.semana && P.parlamentares && P.parlamentares[PARL.u];
+  return { semana: vivo.semana, gerado: sab ? P.gerado : null, texto: sab || vivo.texto, hoje: vivo.texto, mudou: !!sab && sab !== vivo.texto }; }
+const agProgChave = (sem) => `gab_prog_${PARL.n}_${sem}`;
+const agProgLe = (sem) => { try { return localStorage.getItem(agProgChave(sem)); } catch (e) { return null; } };
+function agProgHtml() { const p = agProg(), ed = agProgLe(p.semana), tx = ed != null ? ed : p.texto, linhas = tx.split("\n").length;
+  const quando = p.gerado ? `Gerada pela rotina de sábado em ${new Date(p.gerado).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).replace(",", " às")}` : "Montada agora com a agenda da ALESC (a do sábado ainda não saiu)";
+  return `<div class="ag-pg"><p class="ag-pgt">Programação semanal legislativa de ${esc(PARL.u)}: comissões de que é titular, Ordem do Dia (terça e quarta) e sessão de quinta. Acrescente ou corrija linhas direto no texto e depois copie para o WhatsApp.</p>
+    <textarea id="agPgTx" spellcheck="false" rows="${Math.max(10, linhas + 2)}" aria-label="Texto da programação semanal">${esc(tx)}</textarea>
+    <div class="ag-pgb"><button class="rh-bt on" data-agpc>Copiar para o WhatsApp</button>${ed != null && ed !== p.texto ? `<button class="rh-lk" data-agpr>voltar ao texto gerado</button>` : ""}${p.mudou ? `<button class="rh-lk" data-agph>usar a agenda de hoje</button>` : ""}<span class="ag-pgok" hidden>Copiado ✓</span></div>
+    ${p.mudou ? `<p class="rh-nt"><b>A agenda da ALESC mudou depois de sábado.</b> “Usar a agenda de hoje” troca o texto pela versão atualizada (as linhas acrescentadas à mão se perdem).</p>` : ""}
+    <p class="rh-nt">${quando}. As linhas acrescentadas à mão ficam guardadas neste navegador até a semana acabar. Fonte: agenda das comissões e do Plenário (e-Legis), composição das comissões no portal da ALESC (só titulares: presidente, vice e membros).</p></div>`; }
+function agProgCopia(box) { const ta = box.querySelector("#agPgTx"), ok = box.querySelector(".ag-pgok"), fim = () => { if (ok) { ok.hidden = false; setTimeout(() => (ok.hidden = true), 2000); } };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(ta.value).then(fim, () => { ta.select(); document.execCommand("copy"); fim(); }); else { ta.select(); document.execCommand("copy"); fim(); } }
+document.addEventListener("input", (e) => { if (e.target.id !== "agPgTx") return; const p = agProg(); try { if (e.target.value === p.texto) localStorage.removeItem(agProgChave(p.semana)); else localStorage.setItem(agProgChave(p.semana), e.target.value); } catch (x) {} });
 
 // chamado ao desenhar o Administrativo
 function corpoAgenda() { setTimeout(() => { if (!AG.carregado) agCarregar(); else agDesenhar(); }, 0);
@@ -105,6 +127,10 @@ function corpoAgenda() { setTimeout(() => { if (!AG.carregado) agCarregar(); els
 
 document.addEventListener("click", async (e) => { const box = e.target.closest("#agB"); if (!box) return; const t = e.target.closest("button,[data-gcota]"); if (!t) return;
   if (t.dataset.gcota) { e.preventDefault(); const [ano, tp] = t.dataset.gcota.split("|"); if (typeof abrirInd === "function") { IND.ano = +ano; IND.tag = "cota:" + tp; IND.det = null; abrirInd(); } return; }
+  if (t.dataset.agv) { AG.vista = t.dataset.agv; agDesenhar(); return; }
+  if (t.dataset.agpc != null) { agProgCopia(box); return; }
+  if (t.dataset.agpr != null || t.dataset.agph != null) { const p = agProg(); if (t.dataset.agph != null && !confirm("Trocar o texto pela agenda de hoje? As linhas acrescentadas à mão se perdem.")) return;
+    try { if (t.dataset.agph != null) localStorage.setItem(agProgChave(p.semana), p.hoje); else localStorage.removeItem(agProgChave(p.semana)); } catch (x) {} agDesenhar(); return; }
   if (t.dataset.agt) { const F = agFiltro(); F.has(t.dataset.agt) ? F.delete(t.dataset.agt) : F.add(t.dataset.agt); agGravaFiltro(F); agDesenhar(); return; }
   if (t.dataset.agm) { let [a, m] = AG.mes; m += +t.dataset.agm; if (m < 0) { m = 11; a--; } if (m > 11) { m = 0; a++; } AG.mes = [a, m]; agDesenhar(); return; }
   if (t.dataset.agd) { AG.dia = AG.dia === t.dataset.agd ? null : t.dataset.agd; agDesenhar(); return; }
