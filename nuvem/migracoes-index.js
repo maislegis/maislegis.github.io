@@ -3005,5 +3005,16 @@ const MIGRACOES_INDEX = [
     "retro_trilhas_gravar"
    ]
   ]
+ },
+ {
+  "num": 142,
+  "arquivo": "migracao-142-pautas-links-capa.sql",
+  "descricao": "Migração 142 (06/12/2026): Capa das Pautas (painel/pautas-semana.html, aberta sem login).",
+  "objetos": [
+   [
+    "function",
+    "pautas_links"
+   ]
+  ]
  }
 ];
