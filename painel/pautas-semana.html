@@ -18,14 +18,15 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-u
 .tt-r{display:block;height:2px;width:240px;margin:6px 0 8px;background:linear-gradient(90deg,#A9AEB3,var(--ver))}.tt-n{font-weight:800;font-size:clamp(26px,4vw,38px);line-height:1.05;text-transform:uppercase;color:#3F454B}
 .dep{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--sec)}.dep select{font:600 14px Inter,sans-serif;border:1px solid var(--lin);border-radius:999px;padding:8px 12px;background:#fff}
 .wrap{max-width:1240px;margin:0 auto;padding:10px max(4vw,16px) 120px}
-.sel{display:flex;align-items:center;gap:6px;margin:8px 0 14px}.ws{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1;padding:3px;scroll-behavior:smooth;-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+.sel{display:flex;align-items:center;gap:6px;margin:8px 0 14px}.ws{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1;padding:6px 3px;align-items:center;-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
 /* agenda da semana (07/12/2026): régua de horários, salas, dia sem reunião estreito */
 .busca{display:flex;justify-content:flex-end;margin:0 0 4px}.busca label{position:relative;cursor:pointer}.busca svg{width:16px;height:16px}.busca input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .wm2{flex:none;align-self:center;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--ter);padding:0 2px 0 8px}
-.w{min-width:74px;padding:6px 10px;border-radius:10px}.w b{font-size:12.5px}.w small{font-size:10.5px}.w.tem{border-color:#B9C2BD}.w.tem small{color:#16722F;font-weight:700}.w.rec{background:#F3F1EA}.w.pas b{color:var(--ter)}.w.cur{box-shadow:inset 0 -3px 0 var(--ver)}.w.on small{color:#C9CDD1!important}
+/* tamanho progressivo (07/12/2026): a semana em foco 50% maior, as das pontas no tamanho normal, as do meio em degraus */
+.w{--k:1;min-width:calc(74px*var(--k));padding:calc(6px*var(--k)) calc(10px*var(--k));border-radius:calc(10px*var(--k))}.w b{font-size:calc(12.5px*var(--k))}.w small{font-size:calc(10.5px*var(--k))}.w.d0{--k:1.5}.w.d1{--k:1.36}.w.d2{--k:1.23}.w.d3{--k:1.11}.w.tem{border-color:#B9C2BD}.w.tem small{color:#16722F;font-weight:700}.w.rec{background:#F3F1EA}.w.pas b{color:var(--ter)}.w.cur{box-shadow:inset 0 -3px 0 var(--ver)}.w.on small{color:#C9CDD1!important}
 .w.d4{filter:blur(2px);opacity:.22}
 .ph{padding:16px 18px;align-items:center}.phd{display:flex;align-items:center;gap:14px}.phn{font:800 20px/1 Montserrat,Inter,sans-serif;background:#1D2226;color:#fff;border-radius:12px;padding:10px 12px;letter-spacing:-.01em}.phn i{font-style:normal;font-weight:400;font-size:12px;opacity:.7;margin:0 5px}
-.phd b{font-size:16px}.phs{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.phc{font-size:12.5px;color:var(--sec);background:var(--verc);border-radius:999px;padding:6px 12px}.phc b{color:#16722F}
+.phd b{font-size:16px}.phs{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.phc{white-space:nowrap;font-size:12.5px;color:var(--sec);background:var(--verc);border-radius:999px;padding:6px 12px}.phc b{color:#16722F}
 .seg2{display:inline-flex;background:#F1F3F4;border-radius:999px;padding:3px}.seg2 button{font:700 12.5px Inter,sans-serif;border:0;background:none;border-radius:999px;padding:7px 14px;cursor:pointer;color:var(--sec)}.seg2 button:hover{background:#fff;color:var(--ink)}
 .ag{display:grid;grid-auto-rows:auto;position:relative}.gh0{grid-row:1;grid-column:1;border-bottom:1px solid var(--lin2)}
 .gd{grid-row:1;padding:10px 12px;border-bottom:1px solid var(--lin2);border-left:1px solid var(--lin2)}.gd b{font-size:14px;text-transform:capitalize;display:block}.gd small{font-size:11.5px;color:var(--ter)}.gd.hoje b{color:#16722F}.gd.vz3{background:#FAFBFA}
@@ -36,7 +37,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-u
 .rt b{font-size:14px}.rt small{font-size:11.5px}.rf{margin-top:8px;gap:6px}.lk{font:700 11.5px Inter,sans-serif;border:1px solid var(--lin);background:#fff;color:var(--ink);border-radius:999px;padding:4px 10px;cursor:pointer;text-decoration:none}.mu{font-size:11.5px;color:var(--ter)}
 @media (max-width:760px){.ag{grid-template-columns:44px minmax(0,1fr)!important}.gd,.gc{grid-column:2!important}.gd.vz3,.gc.vz3{display:none}.gc{grid-row:auto!important}.gh{grid-row:auto!important}}
 .ws::-webkit-scrollbar{display:none}.ws{position:relative}.ws::before,.ws::after{content:"";flex:0 0 calc(50% - 100px)}.w{flex:none;display:flex;flex-direction:column;align-items:flex-start;font:inherit;background:#fff;border:1px solid var(--lin);border-radius:12px;padding:7px 14px;cursor:pointer;transition:.2s}
-.w b{font-size:13px;white-space:nowrap}.w small{font-size:11px;color:var(--ter);white-space:nowrap}.w.on{background:#1D2226;border-color:#1D2226;color:#fff;transform:scale(1.05)}.w.on small{color:#C9CDD1}
+.w b{font-size:13px;white-space:nowrap}.w small{font-size:11px;color:var(--ter);white-space:nowrap}.w.on{background:#1D2226;border-color:#1D2226;color:#fff}.w.on small{color:#C9CDD1}
 .w.d1{filter:blur(.4px);opacity:.65}.w.d2{filter:blur(1px);opacity:.45}.w.d3{filter:blur(1.6px);opacity:.3}.w:hover{filter:none;opacity:1}
 .ar{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--lin);background:#fff;font-size:20px;cursor:pointer}.ar[disabled]{opacity:.3;cursor:default}
 .tr{display:grid;grid-template-columns:minmax(0,1fr)}.tr.a{padding-left:7%}.tr.p{padding-right:7%}
@@ -148,7 +149,7 @@ function tela() { const W = semanas(), cur = seg(hojeS), CAL = calendario(W), se
   const iw = sem.indexOf(ST.foco), dist = (w) => Math.min(4, Math.abs(sem.indexOf(w) - iw)), viz = sem.filter((w) => dist(w) <= 1);
   const nR = R.filter((r) => ST.rs.has(chave(r))).length, nM = ST.ms.size, mes = (w) => new Date(w + "T12:00:00").toLocaleDateString("pt-BR", { month: "short" }).replace(".", "");
   return `<div class="wrap"><div class="busca"><label class="bt" title="Ir para uma data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Ir para a data<input type="date" id="irdata" value="${ST.foco}"></label></div>
-    <div class="sel"><button class="ar" data-foco="${sem[iw - 1] || ST.foco}"${iw > 0 ? "" : " disabled"} title="Semana anterior">‹</button><div class="ws" id="ws">${CAL.map((c, i) => `${i === 0 || mes(c.w) !== mes(CAL[i - 1].w) ? `<span class="wm2">${mes(c.w)}</span>` : ""}<button class="w${c.w === ST.foco ? " on" : ""}${c.cur ? " cur" : ""}${c.rec ? " rec" : ""}${c.passada ? " pas" : ""}${c.n ? " tem" : ""} d${dist(c.w)}" data-foco="${c.w}"><b>${ddm(c.w)}</b><small>${c.rec ? "recesso" : c.n ? `${c.n} reun.` : c.cur ? "esta semana" : c.passada ? "—" : "a publicar"}</small></button>`).join("")}</div><button class="ar" data-foco="${sem[iw + 1] || ST.foco}"${iw < sem.length - 1 ? "" : " disabled"} title="Próxima semana">›</button></div>
+    <div class="sel"><button class="ar" data-foco="${sem[iw - 1] || ST.foco}"${iw > 0 ? "" : " disabled"} title="Semana anterior">‹</button><div class="ws" id="ws">${CAL.map((c) => `<button class="w${c.w === ST.foco ? " on" : ""}${c.cur ? " cur" : ""}${c.rec ? " rec" : ""}${c.passada ? " pas" : ""}${c.n ? " tem" : ""} d${dist(c.w)}" data-foco="${c.w}"><b>${ddm(c.w)}</b><small>${c.rec ? "recesso" : c.n ? `${c.n} reun.` : c.cur ? "esta semana" : c.passada ? "—" : "a publicar"}</small></button>`).join("")}</div><button class="ar" data-foco="${sem[iw + 1] || ST.foco}"${iw < sem.length - 1 ? "" : " disabled"} title="Próxima semana">›</button></div>
     <div class="tr${iw > 0 ? " a" : ""}${iw < sem.length - 1 ? " p" : ""}">${viz.map((w) => painel(w, W, w === ST.foco)).join("")}</div></div>
     <div class="barra"><div><div><b>${nR ? `${nR} ${nR === 1 ? "reunião" : "reuniões"} · ${nM} ${nM === 1 ? "matéria" : "matérias"} na sua pauta` : "Escolha as reuniões e as matérias da semana"}</b><small>${ST.dep ? `Em destaque: as matérias de ${e(ST.dep)} (relator, autor ou vista).` : "Marque as reuniões; em cada uma dá para abrir e desmarcar matérias."}</small></div>
       <span><button class="bt" data-link="1">🔗 Copiar link</button> <button class="bt k" data-gerar="1"${nR ? "" : " disabled"}>Gerar a pauta da semana</button></span></div></div>`; }
@@ -169,7 +170,14 @@ function desenhar() { const app = document.getElementById("app");
   app.innerHTML = `<div class="top"><div><div class="wm">+<span>LEGIS</span></div><div class="wms">Pautas das comissões · ALESC</div></div>
       <span class="dep"><label class="pil${ST.dep ? " on" : ""}"><select id="dep" aria-label="Destacar as matérias de um parlamentar"><option value="">Parlamentar ▾</option>${DEPS.map((n) => `<option value="${e(n)}"${n === ST.dep ? " selected" : ""}>${e(n)}</option>`).join("")}</select></label>${ST.dep ? `<button class="bt" data-semdep="1" title="Tirar o destaque">✕</button>` : ""}</span></div>
     ${ST.doc ? documento() : `<div class="tt"><div class="tt-k">Monte a sua</div><i class="tt-r"></i><div class="tt-n">Pauta da semana</div></div>${tela()}`}`;
-  const ws = document.getElementById("ws"), on = ws && ws.querySelector(".w.on"); if (on) ws.scrollLeft = on.offsetLeft - (ws.clientWidth - on.offsetWidth) / 2; }
+  // rolagem do seletor (07/12/2026): cada clique redesenha a tela; antes o seletor voltava ao início e girava até a semana
+  // em foco. Agora ele começa de onde estava e só desliza o quanto a semana em foco andou (nada, se ela não mudou)
+  const ws = document.getElementById("ws"), on = ws && ws.querySelector(".w.on"); if (!on) return;
+  const alvo = on.offsetLeft - (ws.clientWidth - on.offsetWidth) / 2;
+  if (ROL == null) ws.scrollLeft = alvo; else { ws.scrollLeft = ROL; if (Math.abs(ROL - alvo) > 1) ws.scrollTo({ left: alvo, behavior: "smooth" }); } }
+let ROL = null;
+document.addEventListener("click", () => { const ws = document.getElementById("ws"); if (ws) ROL = ws.scrollLeft; }, true);
+document.addEventListener("change", () => { const ws = document.getElementById("ws"); if (ws) ROL = ws.scrollLeft; }, true);
 
 document.addEventListener("click", async (ev) => { const t = ev.target;
   const f = t.closest("[data-foco]"); if (f && !f.disabled && !t.closest(".pn.on")) { ST.foco = f.dataset.foco; desenhar(); return; }
