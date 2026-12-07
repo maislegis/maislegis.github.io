@@ -164,6 +164,7 @@ span.pb{cursor:default}.pb.lkel{width:auto;height:auto;display:inline-flex;place
 .xadd{margin:8px 0 14px 30px}.xadd>button{font:600 11px Inter,system-ui,sans-serif;border:1px dashed #A9AEB3;background:#fff;color:#3F454B;border-radius:8px;padding:7px 14px;cursor:pointer}.xadd>button:hover{background:#F3F5F6}
 .xf{display:grid;grid-template-columns:110px 90px 70px 1fr;gap:8px;align-items:end;padding:12px;border:1px solid #DCDFE2;border-radius:10px;background:#FAFBFB}.xf label{display:flex;flex-direction:column;gap:4px;font-size:8.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#6B7178}.xf select,.xf input,.xf textarea{font:400 12px Inter,system-ui,sans-serif;border:1px solid #C9CDD1;border-radius:6px;padding:6px 8px;background:#fff;color:#111}.xf .xe{grid-column:1/-1}.xf textarea{resize:vertical;min-height:52px}.xf .xb{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end}.xf .xb button{font:600 11px Inter,system-ui,sans-serif;border-radius:7px;padding:6px 14px;cursor:pointer;border:1px solid #C9CDD1;background:#fff}.xf .xb .ok{background:#1D2226;color:#fff;border-color:#1D2226}
 .xtag{display:inline-block;font:800 8px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;border:1px solid #A9AEB3;color:#5B6168;border-radius:4px;padding:2px 5px}.xdel{font:500 11px Inter,system-ui,sans-serif;border:0;background:none;color:#C5221F;cursor:pointer;padding:0}
+.xf.xs{grid-template-columns:1fr}.xl{max-height:340px;overflow:auto;border:1px solid #E3E6E8;border-radius:8px;background:#fff}.xi{display:grid;grid-template-columns:118px 1fr;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid #EEF0F1;background:#fff;padding:9px 10px;cursor:pointer;font:400 12px Inter,system-ui,sans-serif;color:#111}.xi:hover{background:#F3F5F6}.xi b{font-weight:700;white-space:nowrap}.xi small{display:block;color:#6B7178;font-size:10.5px;margin-top:2px}.xv{padding:10px;font-size:11.5px;color:#6B7178}
 .gr.gfx>.xadd{display:none}@media print{.xadd,.xdel,.vtg{display:none!important}}
 @media screen and (max-width:900px){.xf{grid-template-columns:1fr 1fr 1fr}.xadd{margin-left:8px}}
 .ith{grid-template-columns:62px 1fr auto}@media print{.ith{grid-template-columns:62px 1fr}}
@@ -431,11 +432,36 @@ const autorCurto = (a) => { a = String(a || "").trim(); if (!a || a === "Extrapa
   if (/minist[ée]rio p[úu]blico|procuradori?a?-? ?geral de justi/i.test(a)) return "MP"; if (/defensoria/i.test(a)) return "DPE"; if (/^mesa\b/i.test(a)) return "Mesa";
   if (/^comiss[ãa]o/i.test(a)) { const g = a.replace(/^comiss[ãa]o (de |da |do )?/i, "").split(/\s+/).filter((x) => x.length > 2).map((x) => x[0].toUpperCase()).join(""); return "Comissão " + (g || a); }
   return a.replace(/^(dep\.?|deputad[oa])\s+/i, ""); };
-const extraCartao = (x) => ({ id: x.k, n: `${x.tipo} ${String(x.num).padStart(4, "0")}/${x.ano}`, ementa: x.ementa, grupo: x.g || "", autor: "Extrapauta", extra: true });
+// 07/12/2026: o "+ Extrapauta" abre a lista de proposições em tramitação (painel de Comissões); escolhida uma, o item
+// entra com ementa, autor e resumo. No banco fica só {k, g, tipo, num, ano, ementa}; o resto vem desta base ao abrir.
+let BASE = null, BASEP = null, XMAN = false;
+const X_MUDA = { "+": "Cria ou inclui", "-": "O que deixa de valer", "x": "Proíbe", "ok": "Permite", "~": "Altera", "$": "Dinheiro e tributos", "t": "Prazo", "p": "Penalidade" }, X_SIG = { CTA: "CTASP", CTu: "CT" };
+const xChave = (t, n, a) => `${t}|${+n}|${a}`;
+function carregarBase() { if (BASEP) return BASEP; const v = new Date().toISOString().slice(0, 13);
+  BASEP = Promise.all([fetch("../dados/painel/alesc-comissoes-tram.json?v=" + v).then((r) => r.json()), fetch("../dados/painel/alesc-comissoes-resumos.json?v=" + v).then((r) => r.json())])
+    .then(([t, r]) => { BASE = { L: t.L || [], idx: new Map((t.L || []).map((x) => [xChave(x.tipo, x.num, x.ano), x])), R: r.R || {} }; desenhar(); }).catch(() => { BASEP = null; });
+  return BASEP; }
+const extraCartao = (x) => { const c0 = { id: x.k, n: `${x.tipo} ${String(x.num).padStart(4, "0")}/${x.ano}`, ementa: x.ementa, grupo: x.g || "", autor: "Extrapauta", extra: true };
+  const b = BASE && BASE.idx.get(xChave(x.tipo, x.num, x.ano)); if (!b) return c0; const Z = BASE.R[b.id], D = [];
+  if (Z && Z.f) D.push(["O que faz", Z.f]);
+  if (Z && Z.muda) { const G = {}; Z.muda.forEach(([k, a, q]) => { const r = X_MUDA[k] || "Muda"; (G[r] = G[r] || []).push(a + (q ? " (" + q + ")" : "")); }); Object.entries(G).forEach(([r, v]) => D.push([r, v.join("; ") + "."])); }
+  if (Z && Z.pq) D.push(["Por quê", Z.pq]); if (Z && Z.fis) D.push(["Custo", Z.fis.filter(Boolean).join(" · ")]);
+  return { ...c0, pid: b.id, ementa: b.ementa || x.ementa, autor: b.autor || "", tema: Z ? Z.m : (b.resumo || ""), D: D.length ? D : [["Situação", b.sit || "—"]],
+    com: (b.fluxo || []).map((f) => X_SIG[f.s] || f.s).join(" "), fluxo: (b.fluxo || []).map((f) => [X_SIG[f.s] || f.s, f.st]) }; };
+// lista do seletor: sem busca, primeiro as que estão com este relator nesta comissão, depois as da comissão; com busca, número ou termos em tudo
+function xLista(g, q) { if (!BASE) return `<div class="xv">Carregando as proposições em tramitação…</div>`;
+  const rel = sem(String(g || "").replace(/^relator:\s*/i, "").replace(/^dep(utad[oa])?\.?\s+/i, "")), est = sem(P.estrutura || (P.reuniao && P.reuniao.t) || P.titulo || ""),
+    ja = new Set(todos().map((c) => String(c.n).replace(/\s+0*/, " "))), Q = sem(q).trim(), num = (Q.match(/\d+/) || [])[0], ws = Q.replace(/\d+(\/\d{4})?/g, " ").split(/\s+/).filter((w) => w.length > 1 && !X_TIPOS.includes(w.toUpperCase()));
+  let L = BASE.L.filter((x) => !ja.has(`${x.tipo} ${+x.num}/${x.ano}`));
+  if (Q) L = L.filter((x) => (!num || +x.num === +num || (x.ano === num && ws.length)) && (!ws.length || ws.every((w) => sem([x.tipo, x.ementa, x.resumo, x.autor].join(" ")).includes(w))) && (num || ws.length));
+  else { const naCom = (x) => x.com && est.includes(sem(x.com)); L = L.filter(naCom).sort((a, b) => (sem(b.rel) === rel) - (sem(a.rel) === rel) || (b.dias || 0) - (a.dias || 0)); }
+  const T = L.slice(0, 40); if (!T.length) return `<div class="xv">${Q ? "Nada encontrado. Tente o número ou outra palavra da ementa — ou digite à mão." : "Nenhuma proposição aguardando nesta comissão. Busque pelo número ou pela ementa."}</div>`;
+  return T.map((x) => { const Z = BASE.R[x.id]; return `<button class="xi" data-xpick="${e(x.id)}"><b>${e(x.tipo)} ${e(String(x.num).padStart(4, "0"))}/${e(x.ano)}</b><span>${e(Z && Z.m ? Z.m : x.resumo || x.ementa)}<small>${e(x.autor || "")}${x.rel ? " · relator: " + e(x.rel) : ""}${x.com ? " · " + e(x.csig || x.com) : ""}</small></span></button>`; }).join("") + (L.length > T.length ? `<div class="xv">Mostrando ${T.length} de ${L.length}. Refine a busca.</div>` : ""); }
 function todos() { const C = ordenados(), X = (P.extras || []).map(extraCartao);
   X.forEach((x) => { let i = -1; C.forEach((c, j) => { if ((c.grupo || "") === x.grupo) i = j; }); if (i < 0) C.push(x); else C.splice(i + 1, 0, x); }); return C; }
 function xaddHtml(g) { if (!EDITA) return "";
   if (XFORM !== g) return `<div class="xadd" data-xg="${e(g)}"><button data-xadd>+ Extrapauta</button></div>`;
+  if (!XMAN) return `<div class="xadd" data-xg="${e(g)}"><div class="xf xs"><label class="xe">Incluir na reunião: proposição em tramitação<input data-xq placeholder="Número (ex.: 2061) ou palavra da ementa" autocomplete="off"></label><div class="xl">${xLista(g, "")}</div><div class="xb"><button data-xman>Digitar à mão</button><button data-xcan>Cancelar</button></div></div></div>`;
   return `<div class="xadd" data-xg="${e(g)}"><div class="xf"><label>Tipo<select data-xt>${X_TIPOS.map((t) => `<option>${t}</option>`).join("")}</select></label><label>Número<input data-xn inputmode="numeric" maxlength="6"></label><label>Ano<input data-xa inputmode="numeric" maxlength="4" value="${new Date().getFullYear()}"></label><span></span><label class="xe">Ementa<textarea data-xm maxlength="1500" rows="2" placeholder="Ementa ou assunto da proposição"></textarea></label><div class="xb"><button data-xcan>Cancelar</button><button class="ok" data-xok>Incluir</button></div></div></div>`; }
 // barra de andamento: total de itens e a parte já encaminhada, proporcional a cada situação
 const ST_COR = { aprovado: "#7FA48C", rejeitado: "#C08A84", diligencia: "#7F9CC0", vista: "#DCC78A", retirado: "#A9AEB3", apensado: "#B9A48C", veto_mantido: "#A795BF", veto_derrubado: "#6FA7A6", veto_parcial: "#A3C4C3" };
@@ -623,7 +649,7 @@ function ligar() { const doc = document.getElementById("doc"), bar = doc;
       const r = P.reuniao || {}, num = (n) => String(n || "").replace(/\b0+(\d)/, "$1");
       const gera = async () => { let RS = {}; try { RS = (await (await fetch("../dados/painel/alesc-comissoes-resumos.json?v=" + new Date().toISOString().slice(0, 13))).json()).R || {}; } catch (_) {}
         return [`*${(r.t || P.titulo || "").trim()}*`, [r.d ? "🗓️ " + zoomData(r.d) : "", r.h ? "🕔 " + zoomHora(r.h) : "", r.local ? "📍 " + r.local : ""].filter(Boolean).join(" · "), "",
-          todos().map((c) => { const z = RS[c.id] || {}, au = autorCurto(c.autor); return `• *${num(c.n)}*${au ? ` (${au})` : ""} “${(z.w || z.m || c.tema || c.ementa || "").trim()}”`; }).join("\n\n")].join("\n"); };
+          todos().map((c) => { const z = RS[c.pid || c.id] || {}, au = autorCurto(c.autor); return `• *${num(c.n)}*${au ? ` (${au})` : ""} “${(z.w || z.m || c.tema || c.ementa || "").trim()}”`; }).join("\n\n")].join("\n"); };
       const pr = gera();
       try { await navigator.clipboard.write([new ClipboardItem({ "text/plain": pr.then((t) => new Blob([t], { type: "text/plain" })) })]); aviso("Copiado: mini resumo da pauta para o WhatsApp"); }
       catch (_) { const tx = await pr; try { await navigator.clipboard.writeText(tx); aviso("Copiado: mini resumo da pauta para o WhatsApp"); } catch (_) { prompt("Copie:", tx); } } }
@@ -684,8 +710,13 @@ function ligar() { const doc = document.getElementById("doc"), bar = doc;
       fv.classList.toggle("on", novo); pj.classList.toggle("fav", novo); fv.title = novo ? "Tirar dos favoritos" : "Favoritar: destaca a etiqueta";
       try { ENC = (await rpc("pauta_favoritar", { p_token: TOKEN, p_item: k, p_fav: novo })) || {}; } catch (_) {} desenhar(); return; }
     const vg = ev.target.closest("[data-vetos]"); if (vg) { const k = vg.closest(".pj").dataset.k; VABERTO.has(k) ? VABERTO.delete(k) : VABERTO.add(k); desenhar(); return; }
-    const xa = ev.target.closest("[data-xadd]"); if (xa) { XFORM = xa.closest(".xadd").dataset.xg; desenhar(); document.querySelector(".xf [data-xn]")?.focus(); return; }
-    if (ev.target.closest("[data-xcan]")) { XFORM = null; desenhar(); return; }
+    const xa = ev.target.closest("[data-xadd]"); if (xa) { XFORM = xa.closest(".xadd").dataset.xg; XMAN = false; desenhar(); document.querySelector(".xf [data-xq]")?.focus(); carregarBase(); return; }
+    if (ev.target.closest("[data-xcan]")) { XFORM = null; XMAN = false; desenhar(); return; }
+    if (ev.target.closest("[data-xman]")) { XMAN = true; desenhar(); document.querySelector(".xf [data-xn]")?.focus(); return; }
+    const xp = ev.target.closest("[data-xpick]"); if (xp && BASE) { const b = BASE.L.find((y) => y.id === xp.dataset.xpick); if (!b) return;
+      const x = { k: "x" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), g: xp.closest(".xadd").dataset.xg, tipo: b.tipo, num: String(+b.num), ano: b.ano, ementa: (b.ementa || "").slice(0, 1500) };
+      const antes = P.extras; P.extras = (P.extras || []).concat([x]); XFORM = null; ABERTOS.add(x.k); desenhar();
+      try { await rpc("pauta_extras", { p_token: TOKEN, p_extras: P.extras }); } catch (_) { P.extras = antes; desenhar(); } return; }
     const xo = ev.target.closest("[data-xok]"); if (xo) { const f = xo.closest(".xadd"), num = f.querySelector("[data-xn]").value.replace(/\D/g, ""), ano = f.querySelector("[data-xa]").value.replace(/\D/g, ""), ementa = f.querySelector("[data-xm]").value.trim();
       if (!num || ano.length !== 4) { alert("Informe o número e o ano da proposição."); return; }
       const x = { k: "x" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), g: f.dataset.xg, tipo: f.querySelector("[data-xt]").value, num, ano, ementa };
@@ -734,6 +765,7 @@ function ligar() { const doc = document.getElementById("doc"), bar = doc;
   let tb = null; const buscar = (inp) => { clearTimeout(tb); tb = setTimeout(() => { if (BUSCA === inp.value) return; const a = inp.selectionStart, b = inp.selectionEnd; BUSCA = inp.value; desenhar();
     const novo = document.getElementById("busca"); if (novo && novo !== inp) novo.replaceWith(inp); inp.focus(); try { inp.setSelectionRange(a, b); } catch (_) {} }, 350); };
   doc.addEventListener("input", (ev) => { if (ev.target.id !== "busca" || ev.isComposing) return; buscar(ev.target); });
+  doc.addEventListener("input", (ev) => { const q = ev.target.closest("[data-xq]"); if (!q) return; const f = q.closest(".xadd"); f.querySelector(".xl").innerHTML = xLista(f.dataset.xg, q.value); });
   doc.addEventListener("compositionend", (ev) => { if (ev.target.id === "busca") buscar(ev.target); });
   doc.addEventListener("keydown", (ev) => { if (ev.target.id === "busca" && ev.key === "Enter") { ev.preventDefault(); clearTimeout(tb); tb = null; buscar(ev.target); } });
   // anotações finais em linhas: ao usar a última, abre uma nova embaixo; salva sozinho
@@ -774,7 +806,7 @@ function ligar() { const doc = document.getElementById("doc"), bar = doc;
   if (PODE && LOC && !LIMPA && !VT) { if (pedir || confirm("Há anotações feitas sem login neste aparelho. Salvar na pauta?")) { try { await subirLocal(); } catch (_) {} } else { try { localStorage.removeItem(LK); } catch (_) {} LOC = null; } }
   else if (LOC) { base(LOC); if (SBC && !PODE && pedir) { await salvarCopia(); setTimeout(() => alert("Sua versão foi salva na sua conta. Use o botão de link para compartilhar."), 300); } }
   else if (SBC && !PODE && pedir) { try { localStorage.removeItem(SUBIR); } catch (_) {} }
-  if (!TODOS) aplicarNivel(); barra(); desenhar(); ligar(); carregarMembros(); setTimeout(guia, 700);
+  if (!TODOS) aplicarNivel(); barra(); desenhar(); ligar(); carregarMembros(); setTimeout(guia, 700); if ((P.extras || []).length) carregarBase();
 })();
 // mini instrução do primeiro acesso (07/12/2026, pedido do usuário): balões em sequência apontando para a camada, o modo e os
 // links. Aparece uma vez por aparelho (localStorage pautaGuia1); "Pular" ou o último "Entendi" encerram. Tocar no próprio
