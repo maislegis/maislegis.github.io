@@ -132,6 +132,16 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-u
 .re.esc[data-um]:hover{box-shadow:inset 0 0 0 1px var(--ver),0 6px 18px rgba(0,0,0,.08)}
 /* pauta publicada (08/12/2026): cartão em outro tom de cinza e clicável, abre a pauta no padrão do +LEGIS */
 .re.plen{background:#fff}.re.pub{background:#EEF1F0;border-color:#D5DAD8}.re.pub.esc{background:#E6F2E8}
+/* cabeçalho da semana numa linha só (08/12/2026): nada quebra; o texto da semana encolhe com reticências, o nome do
+   parlamentar também, e em telas estreitas some a linha de detalhe */
+.ph{flex-wrap:nowrap!important;gap:12px}.phd{flex:1 1 auto;min-width:0;gap:10px}.phd>div{min-width:0}.phd b,.phd small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctl{flex:0 1 auto;flex-wrap:nowrap!important;min-width:0}.cdep>span{max-width:150px;overflow:hidden;text-overflow:ellipsis}.cpap button{padding:6px 9px}
+@media (max-width:1100px){.phn{font-size:16px;padding:8px 10px}.phd small{display:none}.cdep>span{max-width:90px}.cb{padding:7px 10px}}
+@media (max-width:760px){.ph{flex-wrap:wrap!important}.ctl{flex-wrap:wrap!important}}
+.phn,.ctl>*,.cpap button,.phd>.ck{flex:none;white-space:nowrap}.cdep{flex:0 1 auto!important;min-width:0}
+.pk{flex-wrap:wrap}.pk em{margin-left:auto;white-space:normal!important;text-align:right}
+.cdep{flex:none!important}
+@media (max-width:1000px){.phd>div{display:none}.ctl .csep{display:none}.ph{padding:12px 14px}}
 </style></head><body>
 <div id="app"><div class="vz">Carregando a pauta da semana…</div></div>
 <script>
