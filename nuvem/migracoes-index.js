@@ -3016,5 +3016,36 @@ const MIGRACOES_INDEX = [
     "pautas_links"
    ]
   ]
+ },
+ {
+  "num": 143,
+  "arquivo": "migracao-143-pauta-limpa-padrao-anotada-copia.sql",
+  "descricao": "Migração 143 (07/12/2026): Pautas › o link é LIMPO para quem é de fora; a versão anotada vai como cópia indepe",
+  "objetos": [
+   [
+    "index",
+    "gab_pauta_copias_pessoal"
+   ],
+   [
+    "function",
+    "pauta_copia_salvar"
+   ],
+   [
+    "function",
+    "pauta_copia_minha"
+   ],
+   [
+    "function",
+    "pauta_enviar_anotada"
+   ],
+   [
+    "function",
+    "pauta_abrir"
+   ],
+   [
+    "column",
+    "gab_pauta_copias.enviada"
+   ]
+  ]
  }
 ];
