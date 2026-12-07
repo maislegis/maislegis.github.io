@@ -331,7 +331,7 @@ async function compPublico() { await cidCarregar([2023, 2024, 2025, 2026, 2027])
   const idx = (n) => { if (n in nomes) return nomes[n]; if (/^bancada/i.test(na(n))) return (nomes[n] = -1); let k = dp.findIndex((x) => na(x[0]) === na(n)); if (k < 0) { dp.push([n, "", null]); k = dp.length - 1; } return (nomes[n] = k); };
   const tot = {}, md = {};
   [2023, 2024, 2025, 2026, 2027].forEach((a) => { const T = new Map(), Mm = new Map();
-    (CID.anos[a] || []).forEach((x) => { const d = idx(x.dep); if (d < 0) return; const t = T.get(d) || [0, 0, new Set()]; t[0] += x.v; t[1]++; t[2].add(x.mi); T.set(d, t); const m = Mm.get(x.mi) || new Map(); m.set(d, (m.get(d) || 0) + x.v); Mm.set(x.mi, m); });
+    (CID.anos[a] || []).forEach((x) => { const d = idx(x.dep); if (d < 0) return; const t = T.get(d) || [0, 0, new Set()]; t[0] += x.v; t[1]++; if (x.mi < 0) { T.set(d, t); return; } t[2].add(x.mi); T.set(d, t); const m = Mm.get(x.mi) || new Map(); m.set(d, (m.get(d) || 0) + x.v); Mm.set(x.mi, m); });
     tot[a] = [...T].map(([d, t]) => [d, Math.round(t[0]), t[1], t[2].size]).sort((p, q) => q[1] - p[1]);
     md[a] = {}; Mm.forEach((m, mi) => { md[a][mi] = [...m].sort((p, q) => q[1] - p[1]).flatMap(([d, v]) => [d, Math.round(v)]); }); });
   CID.nomes = nomes; return { dp, eu: -1, tot, md }; }
@@ -344,7 +344,7 @@ async function focoAplicar() { const nome = FOCO, d = nome && nome !== TODOS ? C
   if (FOCO !== nome) return;
   const tudo = nome === TODOS, EXT = new Map(((P0 && P0.L) || []).filter((x) => x.n).map((x) => [x.ano + "-" + x.n, x])); L = [];
   [2023, 2024, 2025, 2026, 2027].forEach((a) => (CID.anos[a] || []).forEach((x) => { const au = cidAutor(x.dep); if (!tudo && au !== d) return;
-    L.push({ ano: x.ano, n: x.n, mi: x.mi, mun: D.mun[x.mi][0], reg: D.mun[x.mi][1] || "—", obj: x.obj, fun: x.fun, mod: x.mod, v: x.v, ori: x.ori, st: x.sg, sg: x.sg, ben: (EXT.get(x.ano + "-" + x.n) || {}).ben || x.ben || "", doc: x.doc || (EXT.get(x.ano + "-" + x.n) || {}).doc || "", lid: [], aut: typeof au === "number" ? C.dp[au][0] : x.dep }); }));
+    L.push({ ano: x.ano, n: x.n, mi: x.mi, mun: x.mi < 0 ? x.mun || "Estado" : D.mun[x.mi][0], reg: x.mi < 0 ? (/,/.test(x.mun || "") ? "Vários municípios" : "Estadual") : D.mun[x.mi][1] || "—", obj: x.obj, fun: x.fun, mod: x.mod, v: x.v, ori: x.ori, st: x.sg, sg: x.sg, ben: (EXT.get(x.ano + "-" + x.n) || {}).ben || x.ben || "", doc: x.doc || (EXT.get(x.ano + "-" + x.n) || {}).doc || "", lid: [], aut: typeof au === "number" ? C.dp[au][0] : x.dep }); }));
   if (tudo) { D.top = {}; D.dep = { u: "Todos os deputados", p: "" }; D.v26 = []; D.v22 = []; C.eu = -1; FOCO_AT = TODOS; if (lente !== "v") lente = "v"; E.delete("selos"); desenhar(); return; }
   const nf = String(C.dp[d][2] || "").match(/estadual\/(\d+)\.jpg/), c = EST && EST.c.find((x) => nf ? x.n === nf[1] : na(x.u) === na(nome));
   D.top = topsDe(d); D.dep = { u: C.dp[d][0], p: C.dp[d][1] || (c ? c.p : "") }; D.v26 = c ? c.v : []; D.v22 = c ? c.v22 || [] : []; C.eu = d; FOCO_AT = nome; desenhar(); }
@@ -559,7 +559,7 @@ const funObj = (t) => (FUN.find((x) => x[1].test(t || "")) || ["—"])[0];
 CID = { anos: {}, nomes: null, ix: null };
 async function cidCarregar(anos) { if (!CID.ix) { CID.ix = new Map(D.mun.map((m, i) => [na(m[0]), i])); try { CID.nomes = (await (await fetch(CID_NOMES)).json()).nomes; } catch (e) { CID.nomes = {}; } }
   await Promise.all(anos.filter((a) => !CID.anos[a]).map(async (a) => { const L = [];
-    if (a === 2027) { const j = await (await fetch(CID_LOA)).json(); j.linhas.forEach((l) => { const mi = l[3] ? CID.ix.get(na(l[2])) : null; if (mi != null) L.push({ ano: a, n: l[0], dep: l[1], mi, ori: "EI-AN", mod: "", obj: l[6], fun: funDe(j.fun[l[4]]), v: +l[7] || 0, sg: "Indicada" }); }); }
+    if (a === 2027) { const j = await (await fetch(CID_LOA)).json(); j.linhas.forEach((l) => { const mi = l[3] ? CID.ix.get(na(l[2])) : l[2] ? -1 : null; if (mi != null) L.push({ ano: a, n: l[0], dep: l[1], mi, mun: mi < 0 ? l[2] : undefined, ori: "EI-AN", mod: "", obj: l[6], fun: funDe(j.fun[l[4]]), v: +l[7] || 0, sg: "Indicada" }); }); }
     else { const j = await (await fetch(CID_BASE + `emendas-${a}.json`)).json(), I = {}; j.campos.forEach((k, i) => { I[k] = i; });
       j.linhas.forEach((l) => { if (l[I.sit] !== "Ativo") return; const mi = CID.ix.get(na(l[I.mun])); if (mi == null) return; const e = { v: +l[I.v] || 0, vp: l[I.vp], vl: l[I.vl], ve: l[I.ve], imped: l[I.imped] };
         L.push({ ano: a, n: +String(l[I.k]).slice(5), dep: l[I.dep], mi, ori: CID_TIPO[l[I.tipo]] || "OUT", mod: cidMod(l[I.mod]), obj: l[I.obj], fun: funObj(l[I.obj]), v: e.v, sg: cidEt(e), ben: l[I.benef], doc: String(l[I.doc] || "") }); }); }
@@ -574,7 +574,7 @@ function cidades() { const box = $("#cidbk"); box.hidden = !E.has("cid"); if (bo
   let corpo, info = "";
   if (mi == null && !rg) corpo = `<div class="vazio">Escolha uma região ou um município no título acima (ou toque no mapa) para ver todas as emendas indicadas para o local, de todos os autores, em ordem de quem mais indicou.</div>`;
   else if (falta.length) { corpo = `<div class="vazio">Carregando as emendas de ${anosTxt(falta)}…</div>`; cidCarregar(falta).then(() => cidades()).catch(() => { $("#cidbk .bkc").innerHTML = `<div class="vazio">Não foi possível carregar as emendas agora.</div>`; }); }
-  else { const G = new Map(); anos.forEach((a) => CID.anos[a].forEach((x) => { if (mi != null ? x.mi !== mi : (D.mun[x.mi][1] || "") !== rg) return; const k = cidAutor(x.dep), g = G.get(k) || { k, v: 0, L: [] }; g.v += x.v; g.L.push(x); G.set(k, g); }));
+  else { const G = new Map(); anos.forEach((a) => CID.anos[a].forEach((x) => { if (x.mi < 0 || (mi != null ? x.mi !== mi : (D.mun[x.mi][1] || "") !== rg)) return; const k = cidAutor(x.dep), g = G.get(k) || { k, v: 0, L: [] }; g.v += x.v; g.L.push(x); G.set(k, g); }));
     const A = [...G.values()].sort((a, b) => b.v - a.v), tot = A.reduce((s, g) => s + g.v, 0), n = A.reduce((s, g) => s + g.L.length, 0);
     info = `${ni(n)} emendas · ${A.length} autores · ${brl(tot)}`;
     const sc = { Paga: "pg", "Em andamento": "an", Verificar: "vf" }, th = [["ano", "Ano"], ["ori", "Origem"], ["obj", "Objeto"], ["fun", "Função"], ["v", "Valor"], ["sg", "Situação"]];
