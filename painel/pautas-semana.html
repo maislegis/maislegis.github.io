@@ -181,8 +181,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-u
 .tt2 .tt-k{font-size:11.5px}.tt2 .tt-r{width:180px;margin:4px 0 5px auto;background:linear-gradient(90deg,var(--ver),#A9AEB3)}.tt2 .tt-n{font-size:clamp(20px,2.6vw,28px)}
 @media (max-width:560px){.tt2{text-align:left}.tt2 .tt-r{margin-left:0}}
 .w.on.pas b,.w.on b{color:#fff!important}
+.gop.off{opacity:.45}
 </style></head><body>
 <div id="app"><div class="vz">Carregando a pauta da semana…</div></div>
+<script src="zoom-salas.js?cb=5"></script>
 <script>
 {
 const e = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -200,7 +202,7 @@ const nomeRe = (r) => r.plen ? r.t : r.com && r.com.length ? r.com.join(" e ") :
 const chave = (r) => `${r.d}_${(r.h || "").replace(":", "")}_${slug(nomeRe(r)).slice(0, 24)}`;
 const mesmo = (a, b) => { const x = nk(a), y = nk(b); return !!x && !!y && (x === y || (Math.min(x.length, y.length) >= 6 && (x.startsWith(y + " ") || y.startsWith(x + " ") || x.endsWith(" " + y) || y.endsWith(" " + x)))); };
 const SB = "https://uxqxhvzeptuedyggwguh.supabase.co", KEY = "sb_publishable_51xruPXb33u2lkXFuw1jjQ_fK4N-wph"; let LK = {};
-let PLEN = [], R = [], DEPS = [], T = new Map(), ST = { foco: null, dep: "", rs: new Set(), ms: new Set(), ab: new Set(), doc: false, dia: "", od: "", menu: false, papel: "todos", um: "", gtipo: "pauta" };
+let PLEN = [], R = [], DEPS = [], T = new Map(), ST = { foco: null, dep: "", rs: new Set(), ms: new Set(), ab: new Set(), doc: false, dia: "", od: "", menu: false, papel: "todos", um: "", gtipo: "msg" };
 
 function itemInfo(i) { const x = i.id ? T.get(i.id) : null; return { n: i.n, id: i.id, rel: i.g || "", autor: (x && x.autor) || i.autor || "", txt: (x && (x.resumo || x.ementa)) || i.ementa || "", ementa: (x && x.ementa) || i.ementa || "" }; }
 // destaque do parlamentar escolhido (07/12/2026): não marca nada sozinho; só sinaliza na pauta as matérias em que ele é
@@ -289,10 +291,18 @@ function painel(w, W, foco) { const I = W.get(w) || [], dias = [...new Set(I.map
 // painel de ações (08/12/2026): marcar todas, limpar, parlamentar, ir para a data, copiar link e gerar (das marcadas ou de um dia)
 function acoes(W) { const nR = R.filter((r) => ST.rs.has(chave(r))).length, nM = ST.ms.size, I = W.get(ST.foco) || [], dias = [...new Set(I.map((r) => r.d))].sort();
   return `<div class="ctl"><label class="cb cdep${ST.dep ? " on" : ""}" title="Destacar as matérias de um parlamentar (relator, autor ou vista)">${IC.pessoa}<span>${ST.dep ? e(ST.dep) : "Nenhum"}</span> ▾<select id="dep" aria-label="Parlamentar"><option value="">Nenhum</option>${DEPS.map((n) => `<option value="${e(n)}"${n === ST.dep ? " selected" : ""}>${e(n)}</option>`).join("")}</select></label>${ST.dep ? `<span class="cpap">${[["relator", "Relator"], ["autor", "Autor"], ["vista", "Vista"], ["todos", "Todos"]].map(([k, t]) => `<button data-pap="${k}"${ST.papel === k ? ' class="on"' : ""}>${t}</button>`).join("")}</span><button class="cb ic" data-semdep="1" title="Tirar o destaque">✕</button>` : ""}<span class="csep"></span>
-    <button class="cb ic" data-link="1" title="Copiar o link com o que foi marcado">${IC.link}</button><span class="cmenu"><button class="cb cg" data-gmenu="1"${nR ? "" : " disabled"} title="${nR ? "" : "Marque reuniões para gerar"}">Gerar${nR ? ` <i>${nR}</i>` : ""}</button>${ST.menu && nR ? `<div class="cpop gpop"><div class="ct">Gere o que está selecionado</div><div class="gsub">${nR} ${nR === 1 ? "reunião" : "reuniões"} · ${nM} ${nM === 1 ? "matéria" : "matérias"}</div>
-      <label class="gop"><input type="radio" name="gtipo" value="pauta"${ST.gtipo !== "link" ? " checked" : ""}><span><b>Pautas</b><small>Documento no padrão do +LEGIS, para baixar em PDF</small></span></label>
-      <label class="gop"><input type="radio" name="gtipo" value="link"${ST.gtipo === "link" ? " checked" : ""}><span><b>Link</b><small>Copia o link que abre esta seleção, sem login</small></span></label>
-      <button class="bt gok" data-gok="1">Gerar</button></div>` : ""}</span></div>`; }
+    <button class="cb ic" data-link="1" title="Copiar o link com o que foi marcado">${IC.link}</button><span class="cmenu"><button class="cb cg" data-gmenu="1"${I.length ? "" : " disabled"}>Gerar${nR ? ` <i>${nR}</i>` : ""}</button>${ST.menu && I.length ? (() => { const gt = !nR && ST.gtipo === "pauta" ? "msg" : ST.gtipo;
+      return `<div class="cpop gpop"><div class="ct">${nR ? "Gere o que está selecionado" : "Gere a semana inteira"}</div><div class="gsub">${nR ? `${nR} ${nR === 1 ? "reunião" : "reuniões"} · ${nM} ${nM === 1 ? "matéria" : "matérias"}` : `${I.length} ${I.length === 1 ? "reunião" : "reuniões"} · marque reuniões para escolher`}</div>
+      <label class="gop"><input type="radio" name="gtipo" value="msg"${gt === "msg" ? " checked" : ""}><span><b>Links</b><small>Mensagem para o WhatsApp: cada reunião com data, hora, local e o link da pauta</small></span></label>
+      <label class="gop"><input type="radio" name="gtipo" value="zoom"${gt === "zoom" ? " checked" : ""}><span><b>Zoom</b><small>Convites do Zoom das reuniões, um embaixo do outro</small></span></label>
+      <label class="gop${nR ? "" : " off"}"><input type="radio" name="gtipo" value="pauta"${gt === "pauta" ? " checked" : ""}${nR ? "" : " disabled"}><span><b>Pautas</b><small>Documento no padrão do +LEGIS, para baixar em PDF${nR ? "" : " (marque as reuniões)"}</small></span></label>
+      <button class="bt gok" data-gok="1">Gerar</button></div>`; })() : ""}</span></div>`; }
+// mensagens (07/12/2026, no formato do Gabinete): das reuniões marcadas ou, sem marcação, da semana em foco
+function selGerar() { const W = semanas(), nR = R.filter((r) => ST.rs.has(chave(r))); return (nR.length ? nR : (W.get(ST.foco) || [])).slice().sort((a, b) => (a.d + (a.h || "")).localeCompare(b.d + (b.h || ""))); }
+function rotGerar(L) { const ds = [...new Set(L.map((r) => r.d))]; return ds.length === 1 ? new Date(ds[0] + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "2-digit" }) : "semana de " + ddm(seg(ds[0])); }
+function msgLinks(L) { return [`Pautas das comissões · ${rotGerar(L)}`, ""].concat(L.map((r) => { const tk = r.pauta && LK[r.pauta.u];
+    return [r.t, "", `🗓️ ${zoomData(r.d)} · 🕔 ${zoomHora(r.h)}${r.local ? " · 📍 " + r.local : ""}`, tk ? "Pauta: " + new URL("pauta.html?c=" + encodeURIComponent(tk), location.href).href : r.pauta && r.pauta.u ? (r.plen ? "Ordem do Dia (e-Legis): " : "Pauta (PDF da ALESC): ") + r.pauta.u : "Pauta ainda não divulgada", ""].join("\n"); })).join("\n").trim(); }
+function msgZoom(L) { return L.filter((r) => !r.plen).map((r) => { const sl = zoomSala(r.local); return sl ? zoomTexto({ t: r.t, local: r.local, d: r.d, h: r.h }, sl) : null; }).filter(Boolean).join("\n\n— — —\n\n"); }
 
 function tela() { const W = semanas(), cur = seg(hojeS), CAL = calendario(W), sem = CAL.map((c) => c.w);
   if (!sem.length) return `<div class="vz">Ainda não há reuniões de comissão na agenda das próximas semanas.</div>`;
@@ -353,7 +363,9 @@ document.addEventListener("click", async (ev) => { const t = ev.target;
   if (ST.menu && !t.closest(".cmenu")) { ST.menu = false; desenhar(); if (!t.closest("button,a,input,label,select")) return; }
   if (t.closest("[data-cal]")) { const i = document.getElementById("irdata"); try { i.showPicker(); } catch (x) { i.focus(); i.click(); } return; }
   if (t.closest("[data-gmenu]")) { const b = t.closest("[data-gmenu]"); if (!b.disabled) { ST.menu = !ST.menu; desenhar(); } return; }
-  if (t.closest("[data-gok]")) { ST.menu = false; if (ST.gtipo === "link") { desenhar(); const u = urlAtual(false, true); try { await navigator.clipboard.writeText(u); aviso("✓ Link copiado · abre sem login"); } catch (x) { prompt("Copie o link:", u); } return; }
+  if (t.closest("[data-gok]")) { ST.menu = false; if (ST.gtipo !== "pauta" || !R.some((r) => ST.rs.has(chave(r)))) { desenhar(); const L = selGerar(), zo = ST.gtipo === "zoom", tx = zo ? msgZoom(L) : msgLinks(L);
+      if (!tx) { aviso("Nenhuma dessas reuniões tem sala do Zoom conhecida"); return; }
+      try { await navigator.clipboard.writeText(tx); aviso(zo ? "✓ Convites do Zoom copiados" : "✓ Mensagem com os links copiada"); } catch (x) { prompt("Copie:", tx); } return; }
     ST.dia = ""; ST.um = ""; ST.od = ""; ST.doc = true; history.pushState({ doc: 1 }, "", urlAtual(true)); desenhar(); scrollTo(0, 0); return; }
   const pp = t.closest("[data-pap]"); if (pp) { ST.papel = pp.dataset.pap; aplicaDep(); desenhar(); return; }
   const od = t.closest("[data-od]"); if (od) { ST.od = od.dataset.od; GL = 0; desenhar(); const g = document.getElementById("gl2"); if (g) g.scrollTop = 0; return; }
