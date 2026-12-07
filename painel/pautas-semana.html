@@ -74,7 +74,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-u
 .dt td{padding:7px 6px;border-bottom:.5px solid var(--lin);vertical-align:top}.dt td:first-child{white-space:nowrap;font-weight:700}.dt td.e{text-align:justify;text-align-last:left;hyphens:auto}.dt tr{break-inside:avoid}
 .dpe{display:flex;justify-content:space-between;font-size:9px;color:#9AA0A4;border-top:.5px solid var(--lin);margin-top:18px;padding-top:6px}
 @media (max-width:760px){.grid{grid-template-columns:1fr}.col{border-right:0;border-bottom:1px solid var(--lin2)}.col.vz2{display:none}.tr{padding:0!important}.pn:not(.on){display:none}.doc{padding:22px 18px}}
-@media print{body{background:#fff}.top,.tt,.wrap,.barra,.noprint{display:none!important}.doc{box-shadow:none;margin:0;max-width:none;padding:0 6px}@page{size:A4;margin:14mm 12mm}}
+.atu{font-size:11px;color:#8A9095;margin-top:4px;letter-spacing:.02em}@media print{body{background:#fff}.top,.tt,.wrap,.barra,.noprint{display:none!important}.doc{box-shadow:none;margin:0;max-width:none;padding:0 6px}@page{size:A4;margin:14mm 12mm}}
 /* cartão no estilo da pauta da ALESC (07/12/2026): nome da comissão em versalete com a régua, nº da reunião, as três partes
    da pauta (discussão e votação, expediente, ordem do dia) e, aberta, a ordem do dia agrupada por relator como no PDF */
 .pc{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start}
@@ -335,7 +335,7 @@ function documento() { let I = R.filter((r) => ST.rs.has(chave(r))), todos = fal
     <div class="noprint" style="display:flex;gap:8px;justify-content:center;margin-top:20px"><button class="bt k" onclick="window.print()">Baixar em PDF</button><button class="bt" data-link="2">🔗 Copiar o link desta pauta</button><button class="bt" data-editar="1">‹ Voltar e editar</button></div></div>`; }
 
 function desenhar() { urlAtual(false); const app = document.getElementById("app"); GL = document.getElementById("gl2")?.scrollTop || 0;
-  app.innerHTML = `<div class="top"><div><div class="wm">+<span>LEGIS</span></div><div class="wms">Pautas das comissões · ALESC</div></div>
+  app.innerHTML = `<div class="top"><div><div class="wm">+<span>LEGIS</span></div><div class="wms">Pautas das comissões · ALESC</div>${ATU ? `<div class="atu">Atualizada em ${new Date(ATU).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).replace(",", " às")}</div>` : ""}</div>
 ${ST.doc ? "" : `<div class="tt tt2"><div class="tt-k">Monte a sua</div><i class="tt-r"></i><div class="tt-n">Pauta da semana</div></div>`}</div>
     ${ST.doc ? documento() : tela()}`;
   // rolagem do seletor (07/12/2026): cada clique redesenha a tela; antes o seletor voltava ao início e girava até a semana
@@ -391,9 +391,10 @@ document.addEventListener("change", (ev) => { const t = ev.target;
   if (t.dataset.r) { const k = t.dataset.r, r = R.find((x) => chave(x) === k); if (t.checked) { ST.rs.add(k); (r.itens || []).filter((i) => i.id).forEach((i) => ST.ms.add(i.id)); } else { ST.rs.delete(k); (r.itens || []).filter((i) => i.id).forEach((i) => ST.ms.delete(i.id)); } desenhar(); return; }
   if (t.dataset.m) { const id = t.dataset.m, k = t.dataset.rk; if (t.checked) { ST.ms.add(id); ST.rs.add(k); } else { ST.ms.delete(id); const r = R.find((x) => chave(x) === k); if (r && !(r.itens || []).some((i) => i.id && ST.ms.has(i.id))) ST.rs.delete(k); } desenhar(); } });
 
+let ATU = "";
 (async () => { const h = "?h=" + Math.floor(Date.now() / 36e5), js = (u) => fetch(u + h).then((r) => r.json());
   try { const [P, TR, A, OD] = await Promise.all([js("../dados/painel/pautas-previstas.json"), js("../dados/painel/alesc-comissoes-tram.json").catch(() => ({ L: [] })), js("../dados/painel/alesc-comissoes-anual.json").catch(() => ({})), js("../dados/painel/ordem-do-dia.json").catch(() => ({ S: [] }))]);
-    R = (P.R || []).filter((r) => r.d); R = R.concat(montaPlenario(OD)); (TR.L || []).concat(TR.F || []).forEach((x) => T.set(x.id, x));
+    R = (P.R || []).filter((r) => r.d); ATU = P.gerado || ""; R = R.concat(montaPlenario(OD)); (TR.L || []).concat(TR.F || []).forEach((x) => T.set(x.id, x));
     DEPS = Object.keys(A.deputados_exercicio || {}).sort((a, b) => a.localeCompare(b, "pt-BR"));
     const F = [...new Set(R.filter((r) => r.pauta && r.pauta.u).map((r) => r.pauta.u))].slice(0, 200);
     try { const q = await fetch(SB + "/rest/v1/rpc/pautas_links", { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_fontes: F }) }); if (q.ok) LK = (await q.json()) || {}; } catch (x) {} }
