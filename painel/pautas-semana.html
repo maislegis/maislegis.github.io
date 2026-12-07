@@ -142,6 +142,18 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-u
 .pk{flex-wrap:wrap}.pk em{margin-left:auto;white-space:normal!important;text-align:right}
 .cdep{flex:none!important}
 @media (max-width:1000px){.phd>div{display:none}.ctl .csep{display:none}.ph{padding:12px 14px}}
+/* cartão minimalista e caixinhas sutis (08/12/2026) */
+.re{padding:10px 12px!important;border-radius:12px!important;border:1px solid #E3E6E8!important;box-shadow:none!important;background:#fff!important}
+.re.pub{background:#F4F6F5!important}.re.esc{background:#F5FAF6!important;border-color:#CFE3D4!important}
+.re[data-um]:hover{box-shadow:0 4px 14px rgba(0,0,0,.06)!important}
+.pc{gap:10px!important;align-items:start}.pk{flex-wrap:nowrap!important;align-items:center!important;font-size:10px!important}.pk>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pm{font-size:11.5px!important;margin-top:3px}.pm .hr{font-weight:700}
+.st{flex:none;margin-left:auto;display:inline-flex;align-items:center;gap:4px;font:600 10.5px Inter,sans-serif;letter-spacing:0;text-transform:none;color:#9AA0A5}.st svg{width:11px;height:11px}.st.ok{color:#3E7A4C}.st.ok i{width:6px;height:6px;border-radius:50%;background:#4DAE60}
+.rq{margin-top:6px;font-size:11.5px;color:var(--ter)}.rq b{color:#7A4E00;font-weight:700}
+.ck{appearance:none;-webkit-appearance:none;width:16px!important;height:16px!important;margin:1px 0 0!important;border:1.5px solid #CDD2D6;border-radius:4px;background:#fff;cursor:pointer;display:inline-grid;place-content:center;flex:none;transition:.15s}
+.ck:hover{border-color:#AEB5BA}.ck:checked{background:#E4E7EA;border-color:#C2C8CD}.ck:checked::after{content:"";width:8px;height:4px;border-left:2px solid #5F666C;border-bottom:2px solid #5F666C;transform:translateY(-1px) rotate(-45deg)}
+.ck:indeterminate{background:#E4E7EA;border-color:#C2C8CD}.ck:indeterminate::after{content:"";width:8px;height:2px;background:#5F666C;border-radius:1px}
+.dh2{padding-left:13px!important}
 </style></head><body>
 <div id="app"><div class="vz">Carregando a pauta da semana…</div></div>
 <script>
@@ -210,12 +222,13 @@ const autoria = (a) => /^(governador|tribunal|minist|poder|procurador|tce|tj)/i.
 const dispoe = (t) => { t = String(t || "").trim().replace(/\.$/, ""); return /^(disp|alter|instit|declar|denomin|autoriz|revog|cria|concede|acrescent|estabelec|reconhec|modific|acresc)/i.test(t) ? "que " + t.charAt(0).toLowerCase() + t.slice(1) : "que dispõe sobre “" + t + "”"; };
 const deputada = (g) => /^(Paulinha|Ana Campagnolo|Luciane Carminatti)$/.test(g) ? "Deputada" : "Deputado";
 const tipoRe = (r) => r.reuniao ? r.reuniao.charAt(0) + r.reuniao.slice(1).toLowerCase() : extra(r) ? "Reunião extraordinária" : "Reunião ordinária";
-function cartao(r) { const k = chave(r), sel = ST.rs.has(k), A = r.itens || [], I = A.filter((i) => i.id), s = salaDe(r);
+// cartão minimalista (08/12/2026): acesso à pauta (clique) e organizador para gerar em bloco; situação no canto
+// (disponível / aguardando) e, embaixo, a quantidade de matérias e as do parlamentar
+function cartao(r) { const k = chave(r), sel = ST.rs.has(k), I = (r.itens || []).filter((i) => i.id), pub = !!(r.pauta && I.length);
   const meus = I.filter((i) => doDep(itemInfo(i))).length, nm = I.filter((i) => ST.ms.has(i.id)).length;
-  const qt = I.length ? `<em${meus ? ' class="d"' : ""}>${meus ? `${meus} de ${e(ST.dep.split(" ")[0])} · ` : ""}${sel && nm < I.length ? `${nm} de ` : ""}${I.length} ${I.length === 1 ? "matéria" : "matérias"}</em>` : "";
-  const corpo = !r.pauta ? `<div class="pz">${IC.relogio}Aguardando pauta</div>` : !A.length ? `<div class="pz">Pauta publicada · matérias ainda não lidas</div>` : "";
-  return `<div class="re${sel ? " esc" : ""}${meus ? " dpz" : ""}${r.pauta && I.length ? " pub" : ""} s${s}"${r.pauta && I.length ? ` data-um="${e(k)}" title="Abrir a pauta desta reunião"` : ""}><div class="pc"><input type="checkbox" class="ck" data-r="${e(k)}"${sel ? " checked" : ""} aria-label="Incluir na pauta"><div><div class="pk"><span>${e(curtoRe(r))}</span>${qt}</div><i class="pr"></i><div class="pm"><b class="hr">${hora(r.h)}</b> · ${e(tipoRe(r))}${r.plen ? "" : ` · <b>${e(localCurto(r))}</b>`}</div></div></div>${corpo}
-    ${r.pauta ? `<div class="rf"><a class="lk" href="${e(r.pauta.u)}" target="_blank" rel="noopener" title="${r.plen ? "Ordem do Dia no e-Legis" : "Pauta completa (PDF da ALESC)"}">${r.plen ? "e-Legis" : "PDF"}</a></div>` : ""}</div>`; }
+  const st = pub ? `<span class="st ok"><i></i>disponível</span>` : r.pauta ? `<span class="st">publicada</span>` : `<span class="st">${IC.relogio}aguardando</span>`;
+  const rod = pub ? `<div class="rq">${sel && nm < I.length ? `${nm} de ` : ""}${I.length} ${I.length === 1 ? "matéria" : "matérias"}${meus ? ` · <b>${meus} de ${e(ST.dep.split(" ")[0])}</b>` : ""}</div>` : "";
+  return `<div class="re${sel ? " esc" : ""}${meus ? " dpz" : ""}${pub ? " pub" : ""}"${pub ? ` data-um="${e(k)}" title="Abrir a pauta desta reunião"` : ""}><div class="pc"><input type="checkbox" class="ck" data-r="${e(k)}"${sel ? " checked" : ""} aria-label="Incluir na pauta"><div><div class="pk"><span>${e(curtoRe(r))}</span>${st}</div><div class="pm"><b class="hr">${hora(r.h)}</b> · ${e(tipoRe(r))}${r.plen ? "" : ` · ${e(localCurto(r))}`}</div>${rod}</div></div></div>`; }
 // ordem do dia numa gaveta lateral, agrupada por relator como no PDF da ALESC; marcar/desmarcar matérias aqui
 function gaveta() { const r = R.find((x) => chave(x) === ST.od); if (!r) return ""; const k = ST.od, sel = ST.rs.has(k), I = (r.itens || []).filter((i) => i.id), rel = [...new Set(I.map((i) => i.g).filter(Boolean))];
   const ord = [...(r.grupos || []).filter((g) => rel.includes(g)), ...rel.filter((g) => !(r.grupos || []).includes(g))], semRel = I.filter((i) => !i.g), nm = I.filter((i) => ST.ms.has(i.id)).length;
