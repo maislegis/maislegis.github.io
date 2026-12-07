@@ -75,6 +75,32 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-u
 .dpe{display:flex;justify-content:space-between;font-size:9px;color:#9AA0A4;border-top:.5px solid var(--lin);margin-top:18px;padding-top:6px}
 @media (max-width:760px){.grid{grid-template-columns:1fr}.col{border-right:0;border-bottom:1px solid var(--lin2)}.col.vz2{display:none}.tr{padding:0!important}.pn:not(.on){display:none}.doc{padding:22px 18px}}
 @media print{body{background:#fff}.top,.tt,.wrap,.barra,.noprint{display:none!important}.doc{box-shadow:none;margin:0;max-width:none;padding:0 6px}@page{size:A4;margin:14mm 12mm}}
+/* agenda sem tabela (07/12/2026): cartões soltos; à esquerda um trilho pontilhado (pontos de relógio) com uma mini agulha
+   na altura média dos cartões de cada horário */
+.ag{row-gap:16px;column-gap:16px;padding:4px 18px 20px 8px}
+.gh0,.gd{border:0!important}.gd{padding:14px 2px 4px}.gd.vz3{background:none;opacity:.5}
+.gh{border:0;padding:0;display:flex;align-items:center;justify-content:flex-end;text-align:right}
+.gc{border:0;padding:0;background:none!important;position:relative;z-index:1}.ag>.gh:nth-of-type(2),.ag .gc{min-height:0}.gvz{border:0}
+.mk b{font:700 11px Inter,sans-serif;color:#8A9096;font-variant-numeric:tabular-nums}
+.ag{position:relative}.ag::before{content:"";position:absolute;left:60px;top:58px;bottom:14px;width:2px;background:radial-gradient(circle,#C4C9CD 1px,transparent 1.4px) 0 0/2px 8px repeat-y}
+.ag .gh{padding-right:7px}.ag .mk{display:flex;align-items:center;gap:7px}.ag .pv{position:relative;width:8px;height:8px;border-radius:50%;border:1.6px solid #1D2226;background:#fff;z-index:2}
+.ag .pv::after{content:"";position:absolute;left:100%;top:50%;width:17px;height:1.6px;margin-top:-.8px;background:#1D2226;border-radius:2px}
+
+/* cartão no estilo da pauta da ALESC (07/12/2026): nome da comissão em versalete com a régua, nº da reunião, as três partes
+   da pauta (discussão e votação, expediente, ordem do dia) e, aberta, a ordem do dia agrupada por relator como no PDF */
+.pc{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start}
+.pk{font:800 10.5px/1.35 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#2B3035}
+.pr{display:block;height:2px;width:56px;margin:7px 0 6px;background:linear-gradient(90deg,#A9AEB3,var(--ver))}
+.pm{font-size:12px;color:var(--ter)}.pm b{color:var(--ink);font-weight:700}
+.ps{list-style:none;margin:10px 0 0;padding:8px 0 0;border-top:1px dashed var(--lin);display:flex;flex-direction:column;gap:2px}
+.ps li{display:flex;flex-wrap:wrap;column-gap:4px;white-space:nowrap;font-size:12px;font-weight:700;color:var(--ink)}.ps li span{flex:0 0 22px;color:var(--ter);font-weight:800}.ps li em{font-style:normal;font-weight:500;color:var(--ter);font-size:11.5px;text-align:right}
+.ps li.d em{color:#7A4E00;font-weight:700}
+.pz{margin-top:10px;border:1px dashed var(--lin);border-radius:8px;padding:7px 10px;font-size:11.5px;color:var(--ter);text-align:center}
+.pod{margin-top:8px;border-top:1px dashed var(--lin)}
+.pg{font:800 10px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;text-decoration:underline;text-underline-offset:3px;margin:12px 4px 2px;color:#111}.pg.dpz{color:#7A4E00;text-decoration-color:#E8A317}
+.pi{display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px;padding:6px 4px;border-radius:8px;font-size:12.5px;line-height:1.5;color:#3F454B;cursor:pointer;text-align:justify;text-align-last:left;hyphens:auto}.pi:hover{background:#F6F8F7}
+.pi input{width:17px;height:17px;accent-color:var(--ver);margin:2px 0 0}.pi .nm{color:#1F4FD8;font-weight:800;text-decoration:underline;text-underline-offset:2px}.pi b{color:#111}.pi.dpz{background:#FFF8E6;box-shadow:inset 3px 0 0 #E8A317}
+@media (max-width:760px){.ag::before{display:none}.ag .pv{display:none}}
 </style></head><body>
 <div id="app"><div class="vz">Carregando a pauta da semana…</div></div>
 <script>
@@ -124,23 +150,32 @@ function curtoRe(r) { const t = String(r.t || "");
 const extra = (r) => /extraordin/i.test(r.t || "");
 const salaDe = (r) => { const m = String(r.local || "").match(/sala n[ºo°]?\s*(\d+)/i); return m ? +m[1] : /plen[áa]rio/i.test(r.local || "") ? 0 : 9; };
 const localCurto = (r) => { const s = salaDe(r); return s === 0 ? "Plenário" : s === 9 ? String(r.local || "") : `Sala ${s}`; };
-function cartao(r) { const k = chave(r), sel = ST.rs.has(k), I = (r.itens || []).filter((i) => i.id || !i.outro), ab = ST.ab.has(k), meus = I.filter((i) => doDep(itemInfo(i))).length, s = salaDe(r);
-  return `<div class="re${sel ? " esc" : ""}${meus ? " dpz" : ""} s${s}"><div class="rh"><input type="checkbox" class="ck" data-r="${e(k)}"${sel ? " checked" : ""} aria-label="Incluir esta reunião"><div class="rt"><b>${e(curtoRe(r))}</b><small>${e(localCurto(r))}${extra(r) ? " · extraordinária" : ""}</small></div></div>
-    <div class="rf">${r.pauta ? (I.length ? `<button class="lk" data-ab="${e(k)}">${I.length} ${I.length === 1 ? "matéria" : "matérias"} ${ab ? "▴" : "▾"}</button>` : `<span class="mu">pauta sem matérias lidas</span>`) : `<span class="mu">pauta a divulgar</span>`}${r.pauta ? `<a class="lk" href="${e(r.pauta.u)}" target="_blank" rel="noopener" title="Pauta completa (PDF da ALESC)">PDF</a>` : ""}</div>
-    ${ab && I.length ? `<div class="it">${I.map((i) => { const inf = itemInfo(i), dp = doDep(inf); return `<label class="ir${dp ? " dpz" : ""}"><input type="checkbox" data-m="${e(i.id || "")}" data-rk="${e(k)}"${i.id && ST.ms.has(i.id) ? " checked" : ""}${i.id ? "" : " disabled"}><div><b>${e(inf.n)}</b>${papeis(inf).map((p) => `<span class="tag d">${p}</span>`).join("")}<span>${e(inf.txt.length > 220 ? inf.txt.slice(0, 218) + "…" : inf.txt)}</span><em>${inf.rel ? "Relator: " + e(inf.rel) : ""}${inf.autor ? (inf.rel ? " · " : "") + "Autor: " + e(inf.autor) : ""}</em></div></label>`; }).join("")}</div>` : ""}</div>`; }
-// a semana como agenda: régua de horários à esquerda (uma linha por horário em que há reunião na semana), colunas por dia;
+// cartão no estilo da pauta da ALESC
+const autoria = (a) => /^(governador|tribunal|minist|poder|procurador|tce|tj)/i.test(a) ? "do" : /^(deputada|defensoria|mesa|comiss)/i.test(a) ? "da" : "de";
+const dispoe = (t) => { t = String(t || "").trim().replace(/\.$/, ""); return /^(disp|alter|instit|declar|denomin|autoriz|revog|cria|concede|acrescent|estabelec|reconhec|modific|acresc)/i.test(t) ? "que " + t.charAt(0).toLowerCase() + t.slice(1) : "que dispõe sobre “" + t + "”"; };
+function cartao(r) { const k = chave(r), sel = ST.rs.has(k), A = r.itens || [], I = A.filter((i) => i.id), O = A.filter((i) => !i.id), ab = ST.ab.has(k), s = salaDe(r);
+  const meus = I.filter((i) => doDep(itemInfo(i))).length, rel = [...new Set(I.map((i) => i.g).filter(Boolean))], ata = O.filter((i) => /^ata/i.test(i.n + " " + (i.ementa || ""))), exp = O.filter((i) => !ata.includes(i));
+  const tipo = r.reuniao ? r.reuniao.charAt(0) + r.reuniao.slice(1).toLowerCase() : extra(r) ? "Reunião extraordinária" : "Reunião ordinária";
+  const ord = [...(r.grupos || []).filter((g) => rel.includes(g)), ...rel.filter((g) => !(r.grupos || []).includes(g))], semRel = I.filter((i) => !i.g);
+  const item = (i) => { const inf = itemInfo(i), P = papeis(inf), a = inf.autor; return `<label class="pi${P.length ? " dpz" : ""}"><input type="checkbox" data-m="${e(i.id)}" data-rk="${e(k)}"${ST.ms.has(i.id) ? " checked" : ""}><div><span class="nm">${e(inf.n.replace(/\s+/, "/"))}</span>${a ? `, de autoria ${autoria(a)} <b>${e(a)}</b>` : ""}, ${e(dispoe((inf.ementa || inf.txt).slice(0, 320)))}.${P.map((p) => ` <span class="tag d">${p}</span>`).join("")}</div></label>`; };
+  const corpo = !r.pauta ? `<div class="pz">Pauta a divulgar pela ALESC</div>` : !A.length ? `<div class="pz">Pauta publicada · matérias ainda não lidas</div>` :
+    `<ol class="ps">${ata.length ? `<li><span>I.</span>Discussão e votação<em>ata</em></li>` : ""}${exp.length ? `<li><span>${ata.length ? "II." : "I."}</span>Expediente<em>${exp.length} ${exp.length === 1 ? "documento" : "documentos"}</em></li>` : ""}<li${meus ? ' class="d"' : ""}><span>${["I.", "II.", "III."][(ata.length ? 1 : 0) + (exp.length ? 1 : 0)]}</span>Ordem do dia<em>${meus ? `${meus} de ${e(ST.dep.split(" ")[0])} · ` : ""}${I.length} ${I.length === 1 ? "matéria" : "matérias"}${rel.length ? ` · ${rel.length} ${rel.length === 1 ? "relator" : "relatores"}` : ""}</em></li></ol>`;
+  return `<div class="re${sel ? " esc" : ""}${meus ? " dpz" : ""} s${s}"><div class="pc"><input type="checkbox" class="ck" data-r="${e(k)}"${sel ? " checked" : ""} aria-label="Incluir esta reunião"><div><div class="pk">${e(curtoRe(r))}</div><i class="pr"></i><div class="pm">${e(tipo)} · <b>${e(localCurto(r))}</b></div></div></div>${corpo}
+    ${r.pauta ? `<div class="rf">${I.length ? `<button class="lk" data-ab="${e(k)}">${ab ? "Fechar a ordem do dia ▴" : "Ver a ordem do dia ▾"}</button>` : ""}<a class="lk" href="${e(r.pauta.u)}" target="_blank" rel="noopener" title="Pauta completa (PDF da ALESC)">PDF</a></div>` : ""}
+    ${ab && I.length ? `<div class="pod">${ord.map((g) => `<div class="pg${ST.dep && mesmo(g, ST.dep) ? " dpz" : ""}">${/^(Paulinha|Ana Campagnolo|Luciane Carminatti)$/.test(g) ? "Deputada" : "Deputado"} ${e(g)}</div>${I.filter((i) => i.g === g).map(item).join("")}`).join("")}${semRel.length ? `${ord.length ? `<div class="pg">Outras matérias</div>` : ""}${semRel.map(item).join("")}` : ""}</div>` : ""}</div>`; }
+// a semana como agenda: trilho de horários à esquerda (uma linha por horário em que há reunião na semana), colunas por dia;
 // sala 2 levemente recuada em relação à sala 1; dia sem reunião fica estreito
 function painel(w, W, foco) { const I = W.get(w) || [], dias = [1, 2, 3].map((k) => soma(w, k)); I.forEach((r) => { if (!dias.includes(r.d)) dias.push(r.d); }); dias.sort();
   const horas = [...new Set(I.map((r) => r.h || "—"))].sort(), nSel = I.filter((r) => ST.rs.has(chave(r))).length, nM = I.reduce((s, r) => s + (r.itens || []).filter((i) => i.id && ST.ms.has(i.id)).length, 0);
   const cols = dias.map((d) => (I.some((r) => r.d === d) ? "minmax(220px,1fr)" : "minmax(110px,.42fr)")).join(" ");
   const cab = dias.map((d, j) => { const n = I.filter((r) => r.d === d).length, dt = new Date(d + "T12:00:00");
     return `<div class="gd${d === hojeS ? " hoje" : ""}${n ? "" : " vz3"}" style="grid-column:${j + 2}"><b>${dt.toLocaleDateString("pt-BR", { weekday: "long" }).replace("-feira", "")}</b><small>${ddm(d)}${n ? ` · ${n} ${n === 1 ? "reunião" : "reuniões"}` : ""}</small></div>`; }).join("");
-  const linhas = horas.map((h, i) => `<div class="gh" style="grid-row:${i + 2}"><span>${h === "—" ? "" : hora(h)}</span></div>` + dias.map((d, j) => { const J = I.filter((r) => r.d === d && (r.h || "—") === h).sort((a, b) => salaDe(a) - salaDe(b));
+  const linhas = horas.map((h, i) => `<div class="gh" style="grid-row:${i + 2}">${h === "—" ? "" : `<span class="mk"><b>${hora(h)}</b><i class="pv"></i></span>`}</div>` + dias.map((d, j) => { const J = I.filter((r) => r.d === d && (r.h || "—") === h).sort((a, b) => salaDe(a) - salaDe(b));
       return `<div class="gc${I.some((r) => r.d === d) ? "" : " vz3"}" style="grid-row:${i + 2};grid-column:${j + 2}">${J.map(cartao).join("")}</div>`; }).join("")).join("");
   const vazio = !I.length ? `<div class="gvz" style="grid-row:2;grid-column:2/-1">${w < seg(hojeS) ? "Sem pautas previstas nesta semana" : "A agenda desta semana ainda não foi publicada pela ALESC"}</div>` : "";
   return `<div class="pn${foco ? " on" : ""}"${foco ? "" : ` data-foco="${w}"`}><div class="ph"><div class="phd"><span class="phn">${ddm(w)}<i>a</i>${ddm(soma(w, 6))}</span><div><b>${w === seg(hojeS) ? "Esta semana" : w > seg(hojeS) ? (w === soma(seg(hojeS), 7) ? "Próxima semana" : "Semana futura") : "Semana passada"}</b><small>${I.length ? `${I.length} ${I.length === 1 ? "reunião" : "reuniões"} de comissão em ${dias.filter((d) => I.some((r) => r.d === d)).length} dias` : "sem reuniões na agenda"}</small></div></div>
       ${foco && I.length ? `<div class="phs">${nSel ? `<span class="phc"><b>${nSel}</b> ${nSel === 1 ? "reunião" : "reuniões"} · <b>${nM}</b> ${nM === 1 ? "matéria" : "matérias"}</span>` : ""}<span class="seg2"><button data-todas="1">Marcar todas</button><button data-nenhuma="1">Limpar</button></span></div>` : ""}</div>
-    <div class="ag" style="grid-template-columns:58px ${cols}"><div class="gh0"></div>${cab}${linhas}${vazio}</div></div>`; }
+    <div class="ag" style="grid-template-columns:64px ${cols}"><div class="gh0"></div>${cab}${linhas}${vazio}</div></div>`; }
 
 function tela() { const W = semanas(), cur = seg(hojeS), CAL = calendario(W), sem = CAL.map((c) => c.w);
   if (!sem.length) return `<div class="vz">Ainda não há reuniões de comissão na agenda das próximas semanas.</div>`;
