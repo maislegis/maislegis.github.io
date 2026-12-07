@@ -17,21 +17,26 @@ const log = (s) => { const l = `[${new Date().toLocaleString("pt-BR")}] pautas p
 async function pegar(u, bin) { for (let t = 1; t <= 3; t++) { try { const r = await fetch(u, { headers: UA }); if (r.ok) return bin ? Buffer.from(await r.arrayBuffer()) : await r.text(); if (r.status < 500 && r.status !== 429) throw new Error(`${r.status} em ${u}`); } catch (e) { if (t === 3) throw e; } await espera(1500 * t); } }
 const limpa = (s) => String(s || "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/\s+/g, " ").trim();
 const iso = (br) => { const m = String(br).match(/(\d{2})\/(\d{2})\/(\d{4})/); return m ? `${m[3]}-${m[2]}-${m[1]}` : null; };
-const dia = (d) => d.toISOString().slice(0, 10), hoje = new Date(), ate = new Date(hoje.getTime() + 14 * 864e5);
+// janela (07/12/2026, pedido do usuário "vamos montar as pautas de pelo menos as duas últimas semanas"): das 2 semanas
+// passadas às 2 próximas. As já lidas ficam no _cache (o PDF de cada pauta é baixado uma vez só).
+const dia = (d) => d.toISOString().slice(0, 10), hoje = new Date(), ate = new Date(hoje.getTime() + 14 * 864e5), desde = new Date(hoje.getTime() - 15 * 864e5);
 vm.runInThisContext(fs.readFileSync(path.join(RAIZ, "painel/pauta-leitor.js"), "utf8"));
 const ler = (f) => { try { return JSON.parse(fs.readFileSync(path.join(RAIZ, f), "utf8")); } catch (e) { return null; } };
 
 // 1) reuniões das comissões nas próximas 2 semanas (mesma página que a rotina da agenda lê)
 const R = [];
 for (let pg = 1; pg <= 6; pg++) {
-  const h = await pegar(`${EL}/comissoes-permanentes/agenda/pesquisar?q=&inicio=${dia(hoje)}&fim=${dia(ate)}&page=${pg}`);
+  const h = await pegar(`${EL}/comissoes-permanentes/agenda/pesquisar?q=&inicio=${dia(desde)}&fim=${dia(ate)}&page=${pg}`);
   const cards = h.split('<div class="card card-alesc mb-3">').slice(1).filter((c) => /<h6 class="mb-1">/.test(c)); if (!cards.length) break;
   for (const c of cards) { const hs = [...c.matchAll(/(\d{2}:\d{2})/g)].map((x) => x[1]), d = iso((c.match(/\d{2}\/\d{2}\/\d{4}/) || [])[0]), t = limpa((c.match(/<h6 class="mb-1">([\s\S]*?)<\/h6>/) || [])[1]);
     const pa = c.match(/href="(\/comissoes-permanentes\/agenda\/anexo\/[^"]+)"[^>]*><strong>([^<]+)/);
     const coms = [...t.matchAll(/Comiss[ãa]o (?:de |da |do |dos |das )[A-ZÁÉÍÓÚÂÊÔÃÕÇ][^,]*?(?=,| e Comiss|$)/g)].map((x) => x[0].trim());
     if (d) R.push({ d, h: hs[0] || null, t, local: limpa((c.match(/Local:\s*([\s\S]*?)<\/p>/) || [])[1]) || null, com: coms, pauta: pa ? { t: limpa(pa[2]), u: EL + pa[1] } : null }); }
   if (cards.length < 10) break; await espera(700); }
-log(`${R.length} reuniões nas próximas 2 semanas, ${R.filter((r) => r.pauta).length} com pauta divulgada`);
+log(`${R.length} reuniões (2 semanas passadas e 2 próximas), ${R.filter((r) => r.pauta).length} com pauta divulgada`);
+// trava (07/12/2026): a agenda da ALESC às vezes volta vazia (site fora do ar ou atualizando, visto à 0h de 07/12). Nesse
+// caso NÃO grava nem publica: mantém o arquivo anterior, para a capa e o Gabinete não ficarem sem as reuniões.
+if (!R.length) { log("agenda da ALESC veio vazia: arquivo anterior mantido, nada publicado"); process.exit(0); }
 
 // 2) cada pauta: PDF → texto → relatores e matérias → ligação com o banco do painel
 const T = ler("dados/painel/alesc-comissoes-tram.json") || { L: [] }, IDX = new Map(T.L.map((x) => [`${x.tipo}|${+x.num}|${x.ano}`, x.id]));
@@ -60,7 +65,7 @@ if (semResumo.size && !process.argv.includes("--sem-ia")) {
   catch (e) { log("IA local: " + String(e.message).slice(0, 120)); } }
 
 // 4) grava e publica se mudou (ignora a hora)
-const D = { fonte: "ALESC — agenda das comissões permanentes (portalelegis.alesc.sc.gov.br) e PDF de cada pauta", gerado: new Date().toISOString(), de: dia(hoje), ate: dia(ate), R };
+const D = { fonte: "ALESC — agenda das comissões permanentes (portalelegis.alesc.sc.gov.br) e PDF de cada pauta", gerado: new Date().toISOString(), de: dia(desde), ate: dia(ate), R };
 const antes = (() => { const a = ler(SAIDA); return a ? JSON.stringify({ ...a, gerado: 0, de: 0 }) : ""; })();
 fs.writeFileSync(path.join(RAIZ, SAIDA), JSON.stringify(D));
 const mudou = JSON.stringify({ ...D, gerado: 0, de: 0 }) !== antes;
