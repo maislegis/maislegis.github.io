@@ -301,7 +301,7 @@ function acoes(W) { const nR = R.filter((r) => ST.rs.has(chave(r))).length, nM =
 function selGerar() { const W = semanas(), nR = R.filter((r) => ST.rs.has(chave(r))); return (nR.length ? nR : (W.get(ST.foco) || [])).slice().sort((a, b) => (a.d + (a.h || "")).localeCompare(b.d + (b.h || ""))); }
 function rotGerar(L) { const ds = [...new Set(L.map((r) => r.d))]; return ds.length === 1 ? new Date(ds[0] + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "2-digit" }) : "semana de " + ddm(seg(ds[0])); }
 function msgLinks(L) { return [`Pautas das comissões · ${rotGerar(L)}`, ""].concat(L.map((r) => { const tk = r.pauta && LK[r.pauta.u];
-    return [r.t, "", `🗓️ ${zoomData(r.d)} · 🕔 ${zoomHora(r.h)}${r.local ? " · 📍 " + r.local : ""}`, tk ? "Pauta: " + new URL("pauta.html?c=" + encodeURIComponent(tk), location.href).href : r.pauta && r.pauta.u ? (r.plen ? "Ordem do Dia (e-Legis): " : "Pauta (PDF da ALESC): ") + r.pauta.u : "Pauta ainda não divulgada", ""].join("\n"); })).join("\n").trim(); }
+    return ["*" + r.t.trim() + "*", "", `🗓️ ${zoomData(r.d)} · 🕔 ${zoomHora(r.h)}${r.local ? " · 📍 " + r.local : ""}`, tk ? "Pauta: " + new URL("pauta.html?c=" + encodeURIComponent(tk), location.href).href : r.pauta && r.pauta.u ? (r.plen ? "Ordem do Dia (e-Legis): " : "Pauta (PDF da ALESC): ") + r.pauta.u : "Pauta ainda não divulgada", ""].join("\n"); })).join("\n").trim(); }
 function msgZoom(L) { return L.filter((r) => !r.plen).map((r) => { const sl = zoomSala(r.local); return sl ? zoomTexto({ t: r.t, local: r.local, d: r.d, h: r.h }, sl) : null; }).filter(Boolean).join("\n\n— — —\n\n"); }
 
 function tela() { const W = semanas(), cur = seg(hojeS), CAL = calendario(W), sem = CAL.map((c) => c.w);
