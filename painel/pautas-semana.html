@@ -128,6 +128,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-u
 .re.plen{background:#F7F9F8}
 
 .w{transition:background .2s,filter .2s,opacity .2s,border-color .2s!important}
+.re[data-um]{cursor:pointer;transition:box-shadow .15s,transform .15s}.re[data-um]:hover{box-shadow:0 6px 18px rgba(0,0,0,.08);transform:translateY(-1px)}
+.re.esc[data-um]:hover{box-shadow:inset 0 0 0 1px var(--ver),0 6px 18px rgba(0,0,0,.08)}
+/* pauta publicada (08/12/2026): cartão em outro tom de cinza e clicável, abre a pauta no padrão do +LEGIS */
+.re.plen{background:#fff}.re.pub{background:#EEF1F0;border-color:#D5DAD8}.re.pub.esc{background:#E6F2E8}
 </style></head><body>
 <div id="app"><div class="vz">Carregando a pauta da semana…</div></div>
 <script>
@@ -143,7 +147,7 @@ const hora = (h) => h ? h.replace(/^0/, "").replace(/:00$/, "h").replace(":", "h
 const nomeRe = (r) => r.plen ? r.t : r.com && r.com.length ? r.com.join(" e ") : String(r.t || "").replace(/^Reuni[ãa]o (Ordin[áa]ria|Extraordin[áa]ria)( Presencial\/Virtual)? (da|das|do) /i, "");
 const chave = (r) => `${r.d}_${(r.h || "").replace(":", "")}_${slug(nomeRe(r)).slice(0, 24)}`;
 const mesmo = (a, b) => { const x = nk(a), y = nk(b); return !!x && !!y && (x === y || (Math.min(x.length, y.length) >= 6 && (x.startsWith(y + " ") || y.startsWith(x + " ") || x.endsWith(" " + y) || y.endsWith(" " + x)))); };
-let PLEN = [], R = [], DEPS = [], T = new Map(), ST = { foco: null, dep: "", rs: new Set(), ms: new Set(), ab: new Set(), doc: false, dia: "", od: "", menu: false, papel: "todos" };
+let PLEN = [], R = [], DEPS = [], T = new Map(), ST = { foco: null, dep: "", rs: new Set(), ms: new Set(), ab: new Set(), doc: false, dia: "", od: "", menu: false, papel: "todos", um: "" };
 
 function itemInfo(i) { const x = i.id ? T.get(i.id) : null; return { n: i.n, id: i.id, rel: i.g || "", autor: (x && x.autor) || i.autor || "", txt: (x && (x.resumo || x.ementa)) || i.ementa || "", ementa: (x && x.ementa) || i.ementa || "" }; }
 // destaque do parlamentar escolhido (07/12/2026): não marca nada sozinho; só sinaliza na pauta as matérias em que ele é
@@ -157,11 +161,11 @@ const doDep = (inf) => papeis(inf).join(" · ");
 // as do deputado já marcadas: a reunião entra e só as matérias dele ficam marcadas
 function marcaDep() { if (!ST.dep) return; R.forEach((r) => { if ((r.itens || []).some((i) => i.id && doDep(itemInfo(i)))) ST.ab.add(chave(r)); }); }   // abre as reuniões com matérias dele
 
-function lerUrl() { const P = new URLSearchParams(location.search); ST.foco = P.get("sem"); ST.doc = P.get("ver") === "doc"; ST.dia = P.get("dia") || ""; ST.papel = P.get("pap") || "todos";
+function lerUrl() { const P = new URLSearchParams(location.search); ST.foco = P.get("sem"); ST.doc = P.get("ver") === "doc"; ST.dia = P.get("dia") || ""; ST.papel = P.get("pap") || "todos"; ST.um = P.get("um") || "";
   const d = P.get("dep"); if (d) ST.dep = (DEPS.find((n) => slug(n) === d) || "");
   if (P.get("r") || P.get("m")) { (P.get("r") || "").split(".").filter(Boolean).forEach((k) => ST.rs.add(k)); (P.get("m") || "").split(".").filter(Boolean).forEach((k) => ST.ms.add(k)); } else aplicaDep(); }
 function urlAtual(doc) { const u = new URL(location.pathname, location.href); if (ST.foco) u.searchParams.set("sem", ST.foco); if (ST.dep) u.searchParams.set("dep", slug(ST.dep)); if (ST.dep && ST.papel !== "todos") u.searchParams.set("pap", ST.papel);
-  if (ST.rs.size) u.searchParams.set("r", [...ST.rs].join(".")); if (ST.ms.size) u.searchParams.set("m", [...ST.ms].join(".")); if (doc) u.searchParams.set("ver", "doc"); if (doc && ST.dia) u.searchParams.set("dia", ST.dia); return u.href; }
+  if (ST.rs.size && !(doc && ST.um)) u.searchParams.set("r", [...ST.rs].join(".")); if (ST.ms.size && !(doc && ST.um)) u.searchParams.set("m", [...ST.ms].join(".")); if (doc) u.searchParams.set("ver", "doc"); if (doc && ST.dia) u.searchParams.set("dia", ST.dia); if (doc && ST.um) u.searchParams.set("um", ST.um); return u.href; }
 const aviso = (t) => { document.querySelector(".toast")?.remove(); const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2200); };
 
 // Ordem do Dia do Plenário (pauta do plenário): as sessões lidas em dados/painel/ordem-do-dia.json viram cartões; nas
@@ -200,8 +204,8 @@ function cartao(r) { const k = chave(r), sel = ST.rs.has(k), A = r.itens || [], 
   const meus = I.filter((i) => doDep(itemInfo(i))).length, nm = I.filter((i) => ST.ms.has(i.id)).length;
   const qt = I.length ? `<em${meus ? ' class="d"' : ""}>${meus ? `${meus} de ${e(ST.dep.split(" ")[0])} · ` : ""}${sel && nm < I.length ? `${nm} de ` : ""}${I.length} ${I.length === 1 ? "matéria" : "matérias"}</em>` : "";
   const corpo = !r.pauta ? `<div class="pz">${IC.relogio}Aguardando pauta</div>` : !A.length ? `<div class="pz">Pauta publicada · matérias ainda não lidas</div>` : "";
-  return `<div class="re${sel ? " esc" : ""}${meus ? " dpz" : ""}${r.plen ? " plen" : ""} s${s}"><div class="pc"><input type="checkbox" class="ck" data-r="${e(k)}"${sel ? " checked" : ""} aria-label="Incluir na pauta"><div><div class="pk"><span>${e(curtoRe(r))}</span>${qt}</div><i class="pr"></i><div class="pm"><b class="hr">${hora(r.h)}</b> · ${e(tipoRe(r))}${r.plen ? "" : ` · <b>${e(localCurto(r))}</b>`}</div></div></div>${corpo}
-    ${r.pauta ? `<div class="rf">${I.length ? `<button class="lk" data-od="${e(k)}">Matérias ▸</button>` : ""}<a class="lk" href="${e(r.pauta.u)}" target="_blank" rel="noopener" title="${r.plen ? "Ordem do Dia no e-Legis" : "Pauta completa (PDF da ALESC)"}">${r.plen ? "e-Legis" : "PDF"}</a></div>` : ""}</div>`; }
+  return `<div class="re${sel ? " esc" : ""}${meus ? " dpz" : ""}${r.pauta && I.length ? " pub" : ""} s${s}"${r.pauta && I.length ? ` data-um="${e(k)}" title="Abrir a pauta desta reunião"` : ""}><div class="pc"><input type="checkbox" class="ck" data-r="${e(k)}"${sel ? " checked" : ""} aria-label="Incluir na pauta"><div><div class="pk"><span>${e(curtoRe(r))}</span>${qt}</div><i class="pr"></i><div class="pm"><b class="hr">${hora(r.h)}</b> · ${e(tipoRe(r))}${r.plen ? "" : ` · <b>${e(localCurto(r))}</b>`}</div></div></div>${corpo}
+    ${r.pauta ? `<div class="rf"><a class="lk" href="${e(r.pauta.u)}" target="_blank" rel="noopener" title="${r.plen ? "Ordem do Dia no e-Legis" : "Pauta completa (PDF da ALESC)"}">${r.plen ? "e-Legis" : "PDF"}</a></div>` : ""}</div>`; }
 // ordem do dia numa gaveta lateral, agrupada por relator como no PDF da ALESC; marcar/desmarcar matérias aqui
 function gaveta() { const r = R.find((x) => chave(x) === ST.od); if (!r) return ""; const k = ST.od, sel = ST.rs.has(k), I = (r.itens || []).filter((i) => i.id), rel = [...new Set(I.map((i) => i.g).filter(Boolean))];
   const ord = [...(r.grupos || []).filter((g) => rel.includes(g)), ...rel.filter((g) => !(r.grupos || []).includes(g))], semRel = I.filter((i) => !i.g), nm = I.filter((i) => ST.ms.has(i.id)).length;
@@ -233,13 +237,14 @@ function tela() { const W = semanas(), cur = seg(hojeS), CAL = calendario(W), se
 ${ST.od ? gaveta() : ""}`; }
 
 // documento (08/12/2026): das reuniões marcadas (de qualquer semana) ou só de um dia (?dia=); dia sem nada marcado sai inteiro
-function documento() { let I = R.filter((r) => ST.rs.has(chave(r))), todos = false; if (ST.dia) { I = I.filter((r) => r.d === ST.dia); if (!I.length) { I = R.filter((r) => r.d === ST.dia); todos = true; } }
+// clicar no cartão (08/12/2026) abre a pauta daquela reunião no padrão do +LEGIS, com todas as matérias (?um=)
+function documento() { let I = R.filter((r) => ST.rs.has(chave(r))), todos = false; if (ST.um) { I = R.filter((r) => chave(r) === ST.um); todos = true; } else if (ST.dia) { I = I.filter((r) => r.d === ST.dia); if (!I.length) { I = R.filter((r) => r.d === ST.dia); todos = true; } }
   I.sort((a, b) => (a.d + a.h < b.d + b.h ? -1 : 1)); const doR = (r) => (r.itens || []).filter((i) => i.id && (todos || ST.ms.has(i.id))).map(itemInfo);
   const dias = [...new Set(I.map((r) => r.d))], tot = I.reduce((s, r) => s + doR(r).length, 0), ini = dias[0] || ST.foco, fim = dias[dias.length - 1] || ini, umaSem = seg(ini) === seg(fim);
-  const titulo = ST.dia ? "Pauta do dia" : umaSem ? "Pauta da semana" : "Pauta das comissões", per = ST.dia ? new Date(ST.dia + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long", year: "numeric" }) : umaSem ? `semana de ${dmy(seg(ini))} a ${dmy(soma(seg(ini), 6))}` : `de ${dmy(ini)} a ${dmy(fim)}`;
+  const um = ST.um && I[0], titulo = um ? (um.plen ? "Ordem do Dia" : "Pauta da reunião") : ST.dia ? "Pauta do dia" : umaSem ? "Pauta da semana" : "Pauta das comissões", per = um ? new Date(um.d + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long", year: "numeric" }) + " · " + hora(um.h) : ST.dia ? new Date(ST.dia + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long", year: "numeric" }) : umaSem ? `semana de ${dmy(seg(ini))} a ${dmy(soma(seg(ini), 6))}` : `de ${dmy(ini)} a ${dmy(fim)}`;
   return `<div class="doc"><div class="dcab"><div><div class="wm">+<span>LEGIS</span></div><div class="wms">${titulo} · comissões</div></div><div class="dmeta"><b>Assembleia Legislativa de Santa Catarina</b><br>${per}</div></div><div class="regra"></div>
-    <div class="tt" style="padding:0"><div class="tt-k">${titulo}</div><i class="tt-r"></i><div class="tt-n">${ST.dep ? e(ST.dep) : ST.dia ? ddm(ST.dia) : umaSem ? `${ddm(seg(ini))} a ${ddm(soma(seg(ini), 6))}` : `${ddm(ini)} a ${ddm(fim)}`}</div></div>
-    <div class="dtot"><div><b>${I.length}</b><span>Reuniões</span></div><div><b>${tot}</b><span>${todos ? "Matérias" : "Matérias escolhidas"}</span></div><div><b>${dias.length}</b><span>${dias.length === 1 ? "Dia" : "Dias"}</span></div></div>
+    <div class="tt" style="padding:0"><div class="tt-k">${titulo}</div><i class="tt-r"></i><div class="tt-n">${um ? e(curtoRe(um)) : ST.dep ? e(ST.dep) : ST.dia ? ddm(ST.dia) : umaSem ? `${ddm(seg(ini))} a ${ddm(soma(seg(ini), 6))}` : `${ddm(ini)} a ${ddm(fim)}`}</div></div>
+    <div class="dtot">${um ? `<div><b>${hora(um.h)}</b><span>Horário</span></div><div><b>${tot}</b><span>Matérias</span></div><div><b>${new Set((um.itens || []).map((i) => i.g).filter(Boolean)).size || "—"}</b><span>Relatores</span></div></div>` : `<div><b>${I.length}</b><span>Reuniões</span></div><div><b>${tot}</b><span>${todos ? "Matérias" : "Matérias escolhidas"}</span></div><div><b>${dias.length}</b><span>${dias.length === 1 ? "Dia" : "Dias"}</span></div></div>`}
     ${dias.map((d) => `<div class="ddia">${new Date(d + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" })}</div>
       ${I.filter((r) => r.d === d).map((r) => { const M = doR(r);
         return `<div class="dre"><h3>${e(nomeRe(r))}</h3><div class="dq">${hora(r.h)}${r.local ? " · " + e(r.local) : ""}${r.pauta ? ` · <a href="${e(r.pauta.u)}">${r.plen ? "Ordem do Dia no e-Legis" : "pauta completa (PDF da ALESC)"}</a>` : " · pauta ainda não divulgada"}</div>
@@ -274,8 +279,10 @@ document.addEventListener("click", async (ev) => { const t = ev.target;
   const ab = t.closest("[data-ab]"); if (ab) { const k = ab.dataset.ab; ST.ab.has(k) ? ST.ab.delete(k) : ST.ab.add(k); desenhar(); return; }
   if (t.closest("[data-todas]") || t.closest("[data-nenhuma]")) { const marca = !!t.closest("[data-todas]"); R.filter((r) => seg(r.d) === ST.foco).forEach((r) => { const k = chave(r); (r.itens || []).filter((i) => i.id).forEach((i) => marca ? ST.ms.add(i.id) : ST.ms.delete(i.id)); marca ? ST.rs.add(k) : ST.rs.delete(k); }); desenhar(); return; }
   if (t.closest("[data-semdep]")) { ST.dep = ""; ST.papel = "todos"; desenhar(); return; }
-  const gg = t.closest("[data-gerar]"); if (gg && !gg.disabled) { ST.dia = gg.dataset.gerar === "sel" ? "" : gg.dataset.gerar; ST.menu = false; ST.od = ""; ST.doc = true; history.replaceState(null, "", urlAtual(true)); desenhar(); scrollTo(0, 0); return; }
-  if (t.closest("[data-editar]")) { ST.doc = false; ST.dia = ""; history.replaceState(null, "", urlAtual(false)); desenhar(); return; }
+  const gg = t.closest("[data-gerar]"); if (gg && !gg.disabled) { ST.dia = gg.dataset.gerar === "sel" ? "" : gg.dataset.gerar; ST.um = ""; ST.menu = false; ST.od = ""; ST.doc = true; history.replaceState(null, "", urlAtual(true)); desenhar(); scrollTo(0, 0); return; }
+  const cu = t.closest("[data-um]"); if (cu && !t.closest("input,button,a,label")) { const x = R.find((y) => chave(y) === cu.dataset.um); if (!x || !x.pauta || !(x.itens || []).some((i) => i.id)) { aviso(x && x.pauta ? "As matérias desta pauta ainda não foram lidas" : "Pauta ainda não publicada pela ALESC"); return; }
+    ST.um = cu.dataset.um; ST.dia = ""; ST.od = ""; ST.doc = true; history.replaceState(null, "", urlAtual(true)); desenhar(); scrollTo(0, 0); return; }
+  if (t.closest("[data-editar]")) { ST.doc = false; ST.dia = ""; ST.um = ""; history.replaceState(null, "", urlAtual(false)); desenhar(); return; }
   if (t.closest("[data-link]")) { const u = urlAtual(ST.doc); try { await navigator.clipboard.writeText(u); aviso("✓ Link copiado · abre sem login"); } catch (x) { prompt("Copie o link:", u); } return; } });
 document.addEventListener("change", (ev) => { const t = ev.target;
   if (t.id === "irdata" && t.value) { const w = seg(t.value); if (!calendario(semanas()).some((c) => c.w === w)) { aviso("Essa data está fora do ano legislativo"); return; } ST.foco = w; desenhar(); document.querySelector(".tr")?.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
