@@ -243,6 +243,7 @@ span.pb{cursor:default}.pb.lkel{width:auto;height:auto;display:inline-flex;place
 @media screen and (max-width:900px){.atl{width:24px;height:24px}}
 .ab.ztx{width:auto;padding:0 11px;border-radius:999px}
 .vazio{font:15px Inter,system-ui,sans-serif;color:#3F454B;text-align:center;padding:80px 20px}
+.agp{font-family:Inter,system-ui,sans-serif;padding:56px 8px 72px;text-align:center;color:#111}.agpk{font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#8A9095}.agp h1{font-size:26px;letter-spacing:-.02em;margin:10px 0 6px}.agpd{margin:0;color:#3F454B;font-size:14px}.agpr{margin:4px 0 0;color:#8A9095;font-size:12px}.agpm{margin:30px auto 0;max-width:460px;border:1px dashed #C9CDD1;border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:6px;background:#FAFBFB}.agpm b{font-size:16px}.agpm span{font-size:13px;color:#6B7178;line-height:1.5}
 .gbal{position:fixed;z-index:60;width:250px;background:#3F454B;color:#fff;border-radius:12px;padding:12px 14px 10px;box-shadow:0 10px 30px rgba(0,0,0,.22);font:500 13px/1.45 Inter,system-ui,sans-serif;animation:gin .25s ease}
 .gbal::before{content:"";position:absolute;top:-6px;left:calc(var(--sx,50%) - 6px);width:12px;height:12px;background:#3F454B;transform:rotate(45deg);border-radius:2px}
 .gbal p{margin:0 0 9px}.gbr{display:flex;align-items:center;gap:6px}.gbr small{margin-right:auto;color:#B9BFC4;font-size:11px}
@@ -786,7 +787,20 @@ function ligar() { const doc = document.getElementById("doc"), bar = doc;
   doc.addEventListener("focusout", (ev) => { const t = ev.target.closest("[data-obs]"); if (t) { clearTimeout(tm.get(t)); salvarObs(t); } });
   // impressão sai como quem recebe o link vê (anotações em texto, sem botões nem campos)
   let ed0 = false; addEventListener("beforeprint", () => { ed0 = EDITA; if (EDITA) { EDITA = false; desenhar(); } }); addEventListener("afterprint", () => { if (ed0) { EDITA = true; desenhar(); } }); }
+// link fixo da reunião (07/12/2026): pauta.html?r=DATA-HORA-COMISSÃO existe antes da pauta ser publicada; abre a pauta
+// montada quando ela existir e, até lá, mostra "Aguardando a publicação da pauta" com os dados da reunião
+const reuChave = (r) => [r.d, String(r.h || "").replace(":", ""), String((r.com && r.com.length ? r.com.join(" ") : r.t) || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60)].join("-");
+async function porReuniao(k) { const doc = document.getElementById("doc");
+  let R = []; try { R = (await (await fetch("../dados/painel/pautas-previstas.json?h=" + Math.floor(Date.now() / 6e5))).json()).R || []; } catch (_) {}
+  const sl = k.replace(/^\d{4}-\d{2}-\d{2}-\d*-/, ""), d = k.slice(0, 10), r = R.find((x) => reuChave(x) === k) || R.filter((x) => x.d === d && reuChave(x).endsWith("-" + sl)).sort((a, b) => (a.h || "") < (b.h || "") ? -1 : 1)[0];
+  if (r && r.pauta && r.pauta.u) { try { const q = await fetch(`${SB}/rest/v1/rpc/pautas_links`, { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_fontes: [r.pauta.u] }) });
+      const tk = q.ok && (await q.json() || {})[r.pauta.u]; if (tk) { location.replace(location.pathname + "?c=" + encodeURIComponent(tk)); return; } } catch (_) {} }
+  const dt = r ? new Date(r.d + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" }) : "", hr = r && r.h ? r.h.replace(":", "h").replace(/h00$/, "h") : "";
+  document.title = (r ? (r.com && r.com.length ? r.com.join(" e ") : r.t) + " · " : "") + "Aguardando a pauta · +LEGIS";
+  doc.innerHTML = `<div class="agp"><div class="agpk">Pautas das comissões · ALESC</div>${r ? `<h1>${e(r.com && r.com.length ? r.com.join(" e ") : r.t)}</h1><p class="agpd">${e(dt)}${hr ? ", " + e(hr) : ""}${r.local ? " · " + e(r.local) : ""}</p>${r.reuniao ? `<p class="agpr">${e(r.reuniao)}</p>` : ""}` : `<h1>Reunião de comissão</h1>`}
+    <div class="agpm"><b>Aguardando a publicação da pauta</b><span>Este link continua valendo: assim que a ALESC publicar a pauta, ele abre a pauta completa, com o resumo de cada matéria.</span></div></div>`; }
 (async () => {
+  if (!TOKEN && Q.get("r")) return porReuniao(Q.get("r"));
   if (!TOKEN) { document.getElementById("doc").innerHTML = '<div class="vazio">Link incompleto.</div>'; return; }
   let logado = false; try { for (let i = 0; i < localStorage.length; i++) if (/^sb-.*-auth-token$/.test(localStorage.key(i))) logado = true; } catch (_) {}
   try {
