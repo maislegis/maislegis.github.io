@@ -295,6 +295,7 @@ function acoes(W) { const nR = R.filter((r) => ST.rs.has(chave(r))).length, nM =
       return `<div class="cpop gpop"><div class="ct">${nR ? "Gere o que está selecionado" : "Gere a semana inteira"}</div><div class="gsub">${nR ? `${nR} ${nR === 1 ? "reunião" : "reuniões"} · ${nM} ${nM === 1 ? "matéria" : "matérias"}` : `${I.length} ${I.length === 1 ? "reunião" : "reuniões"} · marque reuniões para escolher`}</div>
       <label class="gop"><input type="radio" name="gtipo" value="msg"${gt === "msg" ? " checked" : ""}><span><b>Links</b><small>Mensagem para o WhatsApp: cada reunião com data, hora, local e o link da pauta</small></span></label>
       <label class="gop"><input type="radio" name="gtipo" value="zoom"${gt === "zoom" ? " checked" : ""}><span><b>Zoom</b><small>Convites do Zoom das reuniões, um embaixo do outro</small></span></label>
+      <label class="gop"><input type="radio" name="gtipo" value="conv"${gt === "conv" ? " checked" : ""}><span><b>Convite de avaliação</b><small>Apresenta a pauta digital, com os links da semana e o formulário de avaliação</small></span></label>
       <label class="gop${nR ? "" : " off"}"><input type="radio" name="gtipo" value="pauta"${gt === "pauta" ? " checked" : ""}${nR ? "" : " disabled"}><span><b>Pautas</b><small>Documento no padrão do +LEGIS, para baixar em PDF${nR ? "" : " (marque as reuniões)"}</small></span></label>
       <button class="bt gok" data-gok="1">Gerar</button></div>`; })() : ""}</span></div>`; }
 // mensagens (07/12/2026, no formato do Gabinete): das reuniões marcadas ou, sem marcação, da semana em foco
@@ -302,6 +303,8 @@ function selGerar() { const W = semanas(), nR = R.filter((r) => ST.rs.has(chave(
 function rotGerar(L) { const ds = [...new Set(L.map((r) => r.d))]; return ds.length === 1 ? new Date(ds[0] + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "2-digit" }) : "semana de " + ddm(seg(ds[0])); }
 function msgLinks(L) { return [`Pautas das comissões · ${rotGerar(L)}`, ""].concat(L.map((r) => { const tk = r.pauta && LK[r.pauta.u];
     return ["*" + r.t.trim() + "*", "", `🗓️ ${zoomData(r.d)} · 🕔 ${zoomHora(r.h)}${r.local ? " · 📍 " + r.local : ""}`, tk ? "Pauta: " + new URL("pauta.html?c=" + encodeURIComponent(tk), location.href).href : r.pauta && r.pauta.u ? (r.plen ? "Ordem do Dia (e-Legis): " : "Pauta (PDF da ALESC): ") + r.pauta.u : "Pauta ainda não divulgada", ""].join("\n"); })).join("\n").trim(); }
+const FORM_AVAL = ""; // link do formulário de avaliação (quando existir)
+function msgConvite(L) { return ["Oi, tudo bem?", "", "Estamos testando a *pauta digital das comissões da ALESC*.", "", "• resumo de cada matéria e tramitação;", "• links dinâmicos: PDF, YouTube e Zoom;", "• anotações e marcadores que você pode compartilhar;", "• pautas atualizadas automaticamente;", "• sem login.", "", "*1. Pautas desta semana*", "", msgLinks(L).split("\n").slice(2).join("\n"), "", "*2. Faça parte dessa conquista*", "Responda apenas 5 perguntas rápidas (2 minutos):", FORM_AVAL || "[link do formulário]", "", "Sua avaliação vai ajudar muito. Obrigado!"].join("\n"); }
 function msgZoom(L) { return L.filter((r) => !r.plen).map((r) => { const sl = zoomSala(r.local); return sl ? zoomTexto({ t: r.t, local: r.local, d: r.d, h: r.h }, sl) : null; }).filter(Boolean).join("\n\n— — —\n\n"); }
 
 function tela() { const W = semanas(), cur = seg(hojeS), CAL = calendario(W), sem = CAL.map((c) => c.w);
@@ -363,9 +366,9 @@ document.addEventListener("click", async (ev) => { const t = ev.target;
   if (ST.menu && !t.closest(".cmenu")) { ST.menu = false; desenhar(); if (!t.closest("button,a,input,label,select")) return; }
   if (t.closest("[data-cal]")) { const i = document.getElementById("irdata"); try { i.showPicker(); } catch (x) { i.focus(); i.click(); } return; }
   if (t.closest("[data-gmenu]")) { const b = t.closest("[data-gmenu]"); if (!b.disabled) { ST.menu = !ST.menu; desenhar(); } return; }
-  if (t.closest("[data-gok]")) { ST.menu = false; if (ST.gtipo !== "pauta" || !R.some((r) => ST.rs.has(chave(r)))) { desenhar(); const L = selGerar(), zo = ST.gtipo === "zoom", tx = zo ? msgZoom(L) : msgLinks(L);
+  if (t.closest("[data-gok]")) { ST.menu = false; if (ST.gtipo !== "pauta" || !R.some((r) => ST.rs.has(chave(r)))) { desenhar(); const L = selGerar(), zo = ST.gtipo === "zoom", cv = ST.gtipo === "conv", tx = zo ? msgZoom(L) : cv ? msgConvite(L) : msgLinks(L);
       if (!tx) { aviso("Nenhuma dessas reuniões tem sala do Zoom conhecida"); return; }
-      try { await navigator.clipboard.writeText(tx); aviso(zo ? "✓ Convites do Zoom copiados" : "✓ Mensagem com os links copiada"); } catch (x) { prompt("Copie:", tx); } return; }
+      try { await navigator.clipboard.writeText(tx); aviso(zo ? "✓ Convites do Zoom copiados" : cv ? "✓ Convite de avaliação copiado" : "✓ Mensagem com os links copiada"); } catch (x) { prompt("Copie:", tx); } return; }
     ST.dia = ""; ST.um = ""; ST.od = ""; ST.doc = true; history.pushState({ doc: 1 }, "", urlAtual(true)); desenhar(); scrollTo(0, 0); return; }
   const pp = t.closest("[data-pap]"); if (pp) { ST.papel = pp.dataset.pap; aplicaDep(); desenhar(); return; }
   const od = t.closest("[data-od]"); if (od) { ST.od = od.dataset.od; GL = 0; desenhar(); const g = document.getElementById("gl2"); if (g) g.scrollTop = 0; return; }
