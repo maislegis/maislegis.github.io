@@ -243,6 +243,11 @@ span.pb{cursor:default}.pb.lkel{width:auto;height:auto;display:inline-flex;place
 @media screen and (max-width:900px){.atl{width:24px;height:24px}}
 .ab.ztx{width:auto;padding:0 11px;border-radius:999px}
 .vazio{font:15px Inter,system-ui,sans-serif;color:#3F454B;text-align:center;padding:80px 20px}
+#doc.espera{position:relative}#doc.espera>*:not(.espm){opacity:.38;filter:grayscale(1);pointer-events:none;user-select:none}#doc.espera .agua{opacity:.06}
+.espm{position:sticky;top:18px;z-index:5;margin:6px auto 22px;max-width:480px;background:#fff;border:1px solid #DCDFE2;border-radius:16px;box-shadow:0 18px 48px rgba(17,17,17,.14);padding:20px 22px;display:flex;flex-direction:column;gap:7px;text-align:center;font-family:Inter,system-ui,sans-serif}.espk{font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#8A9095}.espm>b{font-size:18px;letter-spacing:-.01em}.espm>span{font-size:13px;color:#6B7178;line-height:1.5}
+.espt{margin-top:8px;border-top:1px solid #E9ECEE;padding-top:12px;display:flex;flex-direction:column;gap:8px}.espt small{font-size:11px;font-weight:700;color:#8A9095;text-transform:uppercase;letter-spacing:.08em}.espc{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:4px 12px;font-size:13px}.espc b{width:100%;font-size:12.5px;color:#3F454B}.espc a{color:#111;font-weight:700;text-decoration:none;border-bottom:1px solid #DCDFE2}.espc a[href^="mailto"]{font-weight:500;color:#3F454B}
+.espg{margin:18px 0 28px;display:flex;flex-direction:column;gap:8px}.espl{display:flex;gap:10px;padding:14px;border:1px solid #E9ECEE;border-radius:12px}.espl i{display:block;height:10px;border-radius:6px;background:#E9ECEE;flex:1}.espl i:first-child{flex:.3}
+@media print{.espm{position:static;box-shadow:none}}
 .agp{font-family:Inter,system-ui,sans-serif;padding:56px 8px 72px;text-align:center;color:#111}.agpk{font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#8A9095}.agp h1{font-size:26px;letter-spacing:-.02em;margin:10px 0 6px}.agpd{margin:0;color:#3F454B;font-size:14px}.agpr{margin:4px 0 0;color:#8A9095;font-size:12px}.agpm{margin:30px auto 0;max-width:460px;border:1px dashed #C9CDD1;border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:6px;background:#FAFBFB}.agpm b{font-size:16px}.agpm span{font-size:13px;color:#6B7178;line-height:1.5}
 .gbal{position:fixed;z-index:60;width:250px;background:#3F454B;color:#fff;border-radius:12px;padding:12px 14px 10px;box-shadow:0 10px 30px rgba(0,0,0,.22);font:500 13px/1.45 Inter,system-ui,sans-serif;animation:gin .25s ease}
 .gbal::before{content:"";position:absolute;top:-6px;left:calc(var(--sx,50%) - 6px);width:12px;height:12px;background:#3F454B;transform:rotate(45deg);border-radius:2px}
@@ -522,7 +527,7 @@ function desenhar() { const C00 = todos(), C0 = C00.filter((c) => flPassa(c)), s
   ${so ? `<div class="sec1">Resumo</div>` : `<div class="topo"><span class="tgl"></span></div>`}${so ? "" : progresso(C0, true)}<div id="acoes" class="acoes"></div>${so ? "" : colCab(C00)}${cards}${notasHtml()}${so ? "" : `<div class="legf"><b>Legenda das comissões</b><span><span class="cm ok">CCJ ✓</span> já deu parecer</span><span><span class="cm at">CCJ</span> está nesta comissão</span><span><span class="cm">CCJ</span> ainda vai</span></div>`}
   <div class="pagfoot"><span><b>+LEGIS</b> · documento gerado pelo app · fonte: e-Legis (ALESC), exposições de motivos e emendas apresentadas</span><span>${br(P.gerado)}</span></div>
   <p class="avia"><b>Aviso legal.</b> Os resumos e as análises deste documento foram elaborados com o auxílio de inteligência artificial, a partir de informações públicas da Assembleia Legislativa, e têm caráter exclusivamente informativo e auxiliar. Não substituem a leitura dos textos oficiais, não constituem parecer técnico ou jurídico e podem conter imprecisões. A conferência, a revisão e o uso das informações são de inteira responsabilidade de quem utilizar este documento, não cabendo ao +LEGIS nem ao Gabinete responsabilidade por decisões ou atos praticados com base em seu conteúdo.</p>`;
-  encResumo(); barra(); document.body.dataset.pronto = "1"; }
+  encResumo(); barra(); if (ESPERA) decorarEspera(); document.body.dataset.pronto = "1"; }
 // Quem abre o link mexe à vontade sem entrar (marca, anota, reordena, favorita): fica guardado só neste aparelho.
 // "Salvar" pede o login; se a pessoa for da equipe do gabinete, as anotações sobem para a pauta (e quem abre o link vê).
 const LK = "pauta-local:" + TOKEN + (LIMPA ? ":limpa" : VT ? ":v:" + VT : ""), SUBIR = "pauta-subir:" + TOKEN;
@@ -790,15 +795,38 @@ function ligar() { const doc = document.getElementById("doc"), bar = doc;
 // link fixo da reunião (07/12/2026): pauta.html?r=DATA-HORA-COMISSÃO existe antes da pauta ser publicada; abre a pauta
 // montada quando ela existir e, até lá, mostra "Aguardando a publicação da pauta" com os dados da reunião
 const reuChave = (r) => [r.d, String(r.h || "").replace(":", ""), String((r.com && r.com.length ? r.com.join(" ") : r.t) || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60)].join("-");
+// Página de espera (07/12/2026, pedido do usuário): a pauta da reunião montada no padrão normal (cabeçalho, título, relatores
+// da comissão), em tom claro, com um comunicado na frente "Aguardando a publicação da pauta" e o telefone e o e-mail da
+// comissão (dados/painel/comissoes-contatos.json, tirado de "Ramais e Telefones" da ALESC). Assim que a pauta é montada,
+// o mesmo link abre a pauta de verdade.
+let ESPERA = null;
 async function porReuniao(k) { const doc = document.getElementById("doc");
   let R = []; try { R = (await (await fetch("../dados/painel/pautas-previstas.json?h=" + Math.floor(Date.now() / 6e5))).json()).R || []; } catch (_) {}
   const sl = k.replace(/^\d{4}-\d{2}-\d{2}-\d*-/, ""), d = k.slice(0, 10), r = R.find((x) => reuChave(x) === k) || R.filter((x) => x.d === d && reuChave(x).endsWith("-" + sl)).sort((a, b) => (a.h || "") < (b.h || "") ? -1 : 1)[0];
   if (r && r.pauta && r.pauta.u) { try { const q = await fetch(`${SB}/rest/v1/rpc/pautas_links`, { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_fontes: [r.pauta.u] }) });
       const tk = q.ok && (await q.json() || {})[r.pauta.u]; if (tk) { location.replace(location.pathname + "?c=" + encodeURIComponent(tk)); return; } } catch (_) {} }
-  const dt = r ? new Date(r.d + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" }) : "", hr = r && r.h ? r.h.replace(":", "h").replace(/h00$/, "h") : "";
-  document.title = (r ? (r.com && r.com.length ? r.com.join(" e ") : r.t) + " · " : "") + "Aguardando a pauta · +LEGIS";
-  doc.innerHTML = `<div class="agp"><div class="agpk">Pautas das comissões · ALESC</div>${r ? `<h1>${e(r.com && r.com.length ? r.com.join(" e ") : r.t)}</h1><p class="agpd">${e(dt)}${hr ? ", " + e(hr) : ""}${r.local ? " · " + e(r.local) : ""}</p>${r.reuniao ? `<p class="agpr">${e(r.reuniao)}</p>` : ""}` : `<h1>Reunião de comissão</h1>`}
-    <div class="agpm"><b>Aguardando a publicação da pauta</b><span>Este link continua valendo: assim que a ALESC publicar a pauta, ele abre a pauta completa, com o resumo de cada matéria.</span></div></div>`; }
+  if (!r) { doc.innerHTML = `<div class="agp"><div class="agpk">Pautas das comissões · ALESC</div><h1>Reunião de comissão</h1><div class="agpm"><b>Aguardando a publicação da pauta</b><span>Este link continua valendo: assim que a ALESC publicar a pauta, ele abre a pauta completa.</span></div></div>`; return; }
+  const coms = r.com && r.com.length ? r.com : [r.t], nome = coms.join(" e "), hr = r.h ? r.h.replace(":", "h").replace(/h00$/, "h") : "";
+  const dt = new Date(r.d + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" });
+  let CT = []; try { CT = (await (await fetch("../dados/painel/comissoes-contatos.json?v=" + d)).json()).C || []; } catch (_) {}
+  const nz = (x) => sem(String(x || "")).replace(/^comissao (de |da |do |dos |das )?/, "").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+  const contatos = coms.map((c) => { const k2 = nz(c), y = CT.find((z) => nz(z[0]) === k2) || CT.find((z) => k2 && (nz(z[0]).startsWith(k2) || k2.startsWith(nz(z[0])))); return y ? { n: c, tel: y[1], mail: y[2] } : null; }).filter(Boolean);
+  ESPERA = { r, contatos };
+  P = { titulo: (r.reuniao ? r.reuniao.replace(/^./, (c) => c.toUpperCase()) + " · " : "Pauta · ") + nome, subtitulo: "", gerado: new Date().toISOString(), cartoes: [], tipo: "pauta", reuniao: { t: r.t, local: r.local || "", d: r.d, h: r.h || "" }, data_reuniao: r.d + "T12:00:00-03:00" };
+  document.title = nome + " · Aguardando a pauta · +LEGIS";
+  desenhar(); carregarMembros(); }
+// decora a pauta vazia: tom claro, relatores da comissão sem matérias e o comunicado na frente
+function decorarEspera() { const doc = document.getElementById("doc"), { r, contatos } = ESPERA; if (!doc) return; doc.classList.add("espera");
+  const hr = r.h ? r.h.replace(":", "h").replace(/h00$/, "h") : "", dt = new Date(r.d + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" });
+  doc.querySelectorAll(".acoes,.xadd,.topo,.legf,.avia").forEach((x) => x.remove());
+  const sub = doc.querySelector(".sub") || (() => { const t = doc.querySelector(".tit"), x = document.createElement("div"); x.className = "sub"; t && t.after(x); return x; })();
+  sub.textContent = dt.replace(/^./, (c) => c.toUpperCase()) + (hr ? ", " + hr : "") + (r.local ? " · " + r.local : "");
+  const M = [...new Map((MEMB || []).map((m) => [sem(m.nome), m])).values()];
+  const fant = M.length ? `<div class="espg">${M.map((m) => `<div class="gr gvz"><div class="grph gvz"><span class="rl"><em>Relator${m.cargo ? " · " + e(m.cargo.toLowerCase()) : ""}</em><b>Dep. ${e(m.nome.replace(/^Dep\.\s*/i, ""))}</b></span><small><span class="gpg"><span class="pgb pgvz"></span><span class="gpn">—</span></span></small></div></div>`).join("")}</div>`
+    : `<div class="espg">${[0, 1, 2].map(() => `<div class="espl"><i></i><i></i></div>`).join("")}</div>`;
+  const tel = contatos.map((c) => `<div class="espc"><b>${e(c.n)}</b>${c.tel ? `<a href="tel:${c.tel.replace(/\D/g, "")}">${e(c.tel)}</a>` : ""}${c.mail ? `<a href="mailto:${e(c.mail)}">${e(c.mail)}</a>` : ""}</div>`).join("");
+  const reg = doc.querySelector(".pagfoot"); if (reg) reg.insertAdjacentHTML("beforebegin", fant);
+  doc.insertAdjacentHTML("afterbegin", `<div class="espm"><div class="espk">Pauta da reunião</div><b>Aguardando a publicação da pauta</b><span>Este link continua valendo: assim que a ALESC publicar a pauta, ele abre a pauta completa, com o resumo de cada matéria.</span>${tel ? `<div class="espt"><small>Dúvidas, fale com a comissão</small>${tel}</div>` : ""}</div>`); }
 (async () => {
   if (!TOKEN && Q.get("r")) return porReuniao(Q.get("r"));
   if (!TOKEN) { document.getElementById("doc").innerHTML = '<div class="vazio">Link incompleto.</div>'; return; }
