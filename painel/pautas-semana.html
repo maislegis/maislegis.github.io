@@ -177,6 +177,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-u
 .pm{display:flex;align-items:center;flex-wrap:wrap;gap:0 4px}.pm .hr{margin-right:1px}
 .nmt{display:inline-flex;align-items:center;gap:3px;margin-left:auto;font-weight:700;color:#3F454B;font-size:11.5px}.nmt svg{width:13px;height:13px;color:#8A9096}
 .rq{margin-top:5px}
+.top{align-items:center!important;padding-bottom:2px!important}.tt2{margin:0!important;padding:0!important;text-align:right;max-width:none}
+.tt2 .tt-k{font-size:11.5px}.tt2 .tt-r{width:180px;margin:4px 0 5px auto;background:linear-gradient(90deg,var(--ver),#A9AEB3)}.tt2 .tt-n{font-size:clamp(20px,2.6vw,28px)}
+@media (max-width:560px){.tt2{text-align:left}.tt2 .tt-r{margin-left:0}}
+.w.on.pas b,.w.on b{color:#fff!important}
 </style></head><body>
 <div id="app"><div class="vz">Carregando a pauta da semana…</div></div>
 <script>
@@ -319,8 +323,8 @@ function documento() { let I = R.filter((r) => ST.rs.has(chave(r))), todos = fal
 
 function desenhar() { urlAtual(false); const app = document.getElementById("app"); GL = document.getElementById("gl2")?.scrollTop || 0;
   app.innerHTML = `<div class="top"><div><div class="wm">+<span>LEGIS</span></div><div class="wms">Pautas das comissões · ALESC</div></div>
-</div>
-    ${ST.doc ? documento() : `<div class="tt"><div class="tt-k">Monte a sua</div><i class="tt-r"></i><div class="tt-n">Pauta da semana</div></div>${tela()}`}`;
+${ST.doc ? "" : `<div class="tt tt2"><div class="tt-k">Monte a sua</div><i class="tt-r"></i><div class="tt-n">Pauta da semana</div></div>`}</div>
+    ${ST.doc ? documento() : tela()}`;
   // rolagem do seletor (07/12/2026): cada clique redesenha a tela; antes o seletor voltava ao início e girava até a semana
   // em foco. Agora ele começa de onde estava e só desliza o quanto a semana em foco andou (nada, se ela não mudou)
   const gl = document.getElementById("gl2"); if (gl && GL) gl.scrollTop = GL; document.querySelectorAll("[data-meio]").forEach((x) => { x.indeterminate = true; });
