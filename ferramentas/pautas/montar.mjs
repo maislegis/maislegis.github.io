@@ -16,7 +16,9 @@ const SB = "https://uxqxhvzeptuedyggwguh.supabase.co", KEY = "sb_publishable_51x
 const PARL = { n: "55777", u: "Napoleão Bernardes" };
 const ler = (f) => JSON.parse(fs.readFileSync(path.join(RAIZ, f), "utf8"));
 
-const prev = ler("dados/painel/pautas-previstas.json");
+// --arquivo=CAMINHO: monta a partir de outro arquivo no mesmo formato (ex.: pautas passadas juntadas do histórico do git)
+const ARQ = (process.argv.find((x) => x.startsWith("--arquivo=")) || "").slice(10);
+const prev = ARQ ? JSON.parse(fs.readFileSync(ARQ, "utf8")) : ler("dados/painel/pautas-previstas.json");
 const cand = (prev.R || []).filter((r) => r.pauta && r.pauta.u && (r.itens || []).length);
 const q = await fetch(SB + "/rest/v1/rpc/pautas_links", { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_fontes: cand.map((r) => r.pauta.u).slice(0, 200) }) });
 if (!q.ok) { console.error("montar: não consegui consultar as pautas já montadas (" + q.status + ")"); process.exit(1); }
