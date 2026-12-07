@@ -578,7 +578,8 @@ function ligar() { const doc = document.getElementById("doc"), bar = doc;
       const op = (k, t, d) => `<button data-lk="${k}" style="all:unset;cursor:pointer;padding:7px 10px;border-radius:8px">${t}<br><small style="font-weight:400;color:#A9AEB3">${d}</small></button>`;
       const so2 = P.tipo === "resumo" && (P.cartoes || []).length === 1;
       m.innerHTML = (so2 ? "" : tit("Reunião") + op("zoom", "Zoom", "copia o convite da sala da reunião") + op("yt", "YouTube", "assistir no canal da ALESC")) +
-        tit("Link do documento") + op("link0", "Original", "versão limpa, sem anotações") + op("link1", "Comentado", PODE ? "cópia com as anotações de agora" : MINHA ? "a sua versão, com as suas anotações" : "com as suas anotações (precisa salvar)");
+        tit("Link do documento") + op("link0", "Original", "versão limpa, sem anotações") + op("link1", "Comentado", PODE ? "cópia com as anotações de agora" : MINHA ? "a sua versão, com as suas anotações" : "com as suas anotações (precisa salvar)") +
+        (so2 ? "" : tit("Texto") + op("whats", "Mini resumo (WhatsApp)", "título, data e sala; cada item com o número e o resumo"));
       document.body.appendChild(m); const fora = (e2) => { if (!m.contains(e2.target)) { m.remove(); document.removeEventListener("mousedown", fora, true); } }; setTimeout(() => document.addEventListener("mousedown", fora, true), 0);
       m.onclick = (e2) => { const x = e2.target.closest("[data-lk]"); if (!x) return; m.remove(); document.removeEventListener("mousedown", fora, true); const f = document.createElement("button"); f.dataset.acao = x.dataset.lk; f.style.cssText = "position:absolute;width:1px;height:1px;opacity:0;pointer-events:none"; b.after(f); f.click(); setTimeout(() => f.remove(), 2000); }; return; }
     if (a === "imp") { document.getElementById("impMenu")?.remove(); const r = b.getBoundingClientRect(), m = document.createElement("div"); m.id = "impMenu";
@@ -611,6 +612,11 @@ function ligar() { const doc = document.getElementById("doc"), bar = doc;
         const u = base + "&ver=" + encodeURIComponent(tv); copiar(u, b, zoomCopiaLink(REU(), P.titulo, u, "Pauta com as anotações do gabinete")); aviso("Copiado: cópia com as anotações de agora (o que mudar depois não aparece nela)"); }
       else if (MINHA) { if (LOC && SBC) await salvarCopia(); copiar(linkMinha(), b, zoomCopiaLink(REU(), P.titulo, linkMinha(), "Pauta com as minhas anotações")); aviso("Copiado: link da sua versão, com as suas anotações"); }
       else if (confirm("Para compartilhar as suas alterações, salve a sua versão (é preciso entrar com uma conta; o cadastro é gratuito).\n\nEntrar agora?")) { try { localStorage.setItem(SUBIR, "1"); localStorage.setItem("sl_volta", location.href); localStorage.setItem("sl_volta_em", String(Date.now())); } catch (_) {} location.href = location.pathname.replace(/\/painel\/.*$/, "/") + "?entrar=1"; } }
+    else if (a === "whats") {   // 07/12/2026: pauta em texto curto para o WhatsApp — título, data e sala; por item, número e mini resumo
+      const r = P.reuniao || {}, num = (n) => String(n || "").replace(/\b0+(\d)/, "$1");
+      const tx = [`*${(r.t || P.titulo || "").trim()}*`, [r.d ? "🗓️ " + zoomData(r.d) : "", r.h ? "🕔 " + zoomHora(r.h) : "", r.local ? "📍 " + r.local : ""].filter(Boolean).join(" · "), "",
+        ...todos().map((c) => `• *${num(c.n)}* “${(c.tema || c.ementa || "").trim()}”`)].join("\n");
+      try { await navigator.clipboard.writeText(tx); aviso("Copiado: mini resumo da pauta para o WhatsApp"); } catch (_) { prompt("Copie:", tx); } }
     else if (a === "yt") window.open(YT_ALESC, "_blank", "noopener");
     else if (a === "zoom") zoomCopiar(b, REU(), (m) => { aviso(m); b.classList.add("ok"); setTimeout(() => b.classList.remove("ok"), 1600); }); });
   doc.addEventListener("click", async (ev) => {
