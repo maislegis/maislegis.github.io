@@ -40,7 +40,7 @@ const SYS = `Você escreve o resumo de UMA proposição legislativa da ALESC (Sa
 const limpa = (t) => t.replace(/Documento assinado[\s\S]{0,400}?\d{2}:\d{2}[.:]?\d*\.?/g, "").replace(/Pág\. \d+ de \d+ - Documento assinado digitalmente[^\n]*\n?/g, "").replace(/Assinaturas do documento[\s\S]*?realizar a conferência\./g, "").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n");
 const confere = (z) => { const e = []; if (!z || typeof z !== "object") return ["não é objeto"]; if (!z.m || !z.f) e.push("sem manchete/frase");
   if (!Array.isArray(z.t) || !z.t.length) e.push("sem tema"); else { z.t = z.t.filter((q) => Array.isArray(q) && TOP.includes(q[0])); if (!z.t.length) e.push("tema fora da lista"); }
-  if (z.muda && !Array.isArray(z.muda)) delete z.muda; if (z.m && z.m.length > 120) z.m = z.m.slice(0, 118).replace(/\s+\S*$/, "") + "…"; return e; };
+  if (z.muda && !Array.isArray(z.muda)) delete z.muda; if (z.w && z.w.length > 300) z.w = z.w.slice(0, 298).replace(/\s+\S*$/, "") + "…"; if (z.m && z.m.length > 120) z.m = z.m.slice(0, 118).replace(/\s+\S*$/, "") + "…"; return e; };
 async function resumir(x) { const t = JSON.parse(readFileSync(join(TX, x.id + ".json"), "utf8")), txt = limpa(t.texto || "").trim();
   const user = `${x.tipo} ${x.num}/${x.ano} · autor: ${x.autor}\nEmenta: ${x.ementa}\n\n${txt.length > 200 ? "Texto do projeto (PDF):\n" + txt.slice(0, 30000) : "O texto do PDF veio vazio: escreva só a partir da ementa e marque \"base\": \"ementa\"."}`;
   const ctx = Math.min(Math.max(CTX, Math.ceil(((SYS.length + user.length) / 2.8 + 2800) / 2048) * 2048), 16384);   // tokens ≈ caracteres ÷ 2,8 + resposta

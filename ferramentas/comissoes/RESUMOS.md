@@ -23,6 +23,7 @@ Gemma) em `prototipos/comissoes-tramitacao/comparacao-resumos.html`.
 ```json
 {
   "m": "Manchete: o que a proposição faz, verbo no presente, até ~80 caracteres",
+  "w": "Mini resumo (WhatsApp/pauta): 1 frase de 120 a 300 caracteres que revela a FINALIDADE (ver regras abaixo)",
   "f": "Uma ou duas frases com o efeito prático (até ~280 caracteres)",
   "t": [["Tema de 1º nível", "2º nível", "3º nível opcional"], ["outro tema, se houver"]],
   "muda": [["+", "o que muda (curto)", "detalhe opcional"]],
@@ -54,3 +55,23 @@ Gemma) em `prototipos/comissoes-tramitacao/comparacao-resumos.html`.
   Omitir se não houver.
 - Vetos (MSV): `m` = "Veto total/parcial a …(o que o projeto fazia)", `pq` = razões do veto.
 - Omitir campos vazios.
+
+## Mini resumo `w` (desde 07/12/2026)
+
+É o texto que vai no **Mini resumo (WhatsApp)** da pauta, depois de `• *PL 752/2026* (GOV)`. Quem lê é deputado ou
+assessor no celular, sem tempo de abrir o projeto: precisa entender **para que serve** em uma frase. Críticas do usuário
+que deram origem à regra (pauta de 08/12/2026): "nunca podemos entregar apenas resumo dispositivo, ele precisa revelar a
+intenção"; "como é hoje?"; "qual o valor, impacto financeiro, quantos servidores?"; "qual a vantagem?"; "qual era a anterior?".
+
+- **Intenção, não dispositivo.** Nunca "Altera o art. 3º da Lei X", "Altera a alínea c…", "Muda a regra de…". Diga o
+  problema que resolve ou o objetivo, com o verbo do efeito: "Dá mais prazo a Xanxerê para…", "Permite que…".
+- **Como é hoje → o que muda**, quando o texto disser: "Hoje só engenheiros e arquitetos efetivos recebem…; passa a valer
+  para…". Em troca de finalidade de doação, diga a anterior e a nova; se a anterior não estiver no texto, diga só a nova.
+- **Números do texto**: valor, quantas pessoas, área, prazo, quantos municípios. Se o leitor vai perguntar "quanto?" e o
+  texto não diz, escreva "o texto não informa o valor" (ou o número). Nunca inventar.
+- **Explique programas e siglas** em poucas palavras: "Sinal Bom (programa de antenas de celular em áreas sem sinal)".
+- **Ratificação, consórcio, convênio**: diga a vantagem concreta (mais consultas, recursos federais, escala).
+- **Doação, cessão, concessão de imóvel**: para quem, para quê (a finalidade), tamanho e prazo/reversão.
+- **Mensagem/ofício que pede autorização**: diga exatamente o que é pedido e a quem cabe decidir.
+- **PEC e lei geral**: o objetivo em linguagem comum e, se houver, o volume (percentual, quanto representa).
+- Sem número do projeto, sem autor (a linha já mostra), sem aspas, sem "Projeto que…". Termina com ponto.
