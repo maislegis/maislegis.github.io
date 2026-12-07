@@ -32,7 +32,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-u
 .grid{display:grid;grid-template-columns:repeat(var(--n),minmax(240px,1fr))}.col{border-right:1px solid var(--lin2)}.col:last-child{border-right:0}.col.hoje{background:#F4FBF5}
 .dh{padding:10px 14px;border-bottom:1px solid var(--lin2)}.dh b{font-size:14px;text-transform:capitalize}.dh small{display:block;font-size:11.5px;color:var(--ter)}
 .cl{display:flex;flex-direction:column;gap:10px;padding:12px}.z{font-size:12.5px;color:var(--ter);margin:4px}
-.re{border:1px solid var(--lin);border-radius:14px;padding:12px;background:#fff}.re.esc{border-color:var(--ver);box-shadow:inset 0 0 0 1px var(--ver);background:#FBFEFB}
+.re{border:1px solid var(--lin);border-radius:14px;padding:12px;background:#fff}.re.dpz{border-color:#E8A317;box-shadow:inset 4px 0 0 #E8A317}.re.esc.dpz{box-shadow:inset 0 0 0 1px var(--ver),inset 5px 0 0 #E8A317}.tag.d{background:#FFF1D2;color:#7A4E00}
+.ir.dpz{background:#FFF8E6;box-shadow:inset 3px 0 0 #E8A317}.dt tr.dd td{background:#FFF8E6}.dt .tag{display:inline-block;margin-top:3px;font-size:9.5px;padding:1px 7px}
+.pil{position:relative;display:inline-flex}.pil select{appearance:none;-webkit-appearance:none;font:700 13px Inter,sans-serif;border:1px solid var(--lin);border-radius:999px;padding:9px 16px;background:#fff;color:var(--ink);cursor:pointer}.pil.on select{background:#FFF1D2;border-color:#E8A317;color:#7A4E00}
+.re.esc{border-color:var(--ver);box-shadow:inset 0 0 0 1px var(--ver);background:#FBFEFB}
 .rh{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start}.ck{width:22px;height:22px;accent-color:var(--ver);margin:2px 0 0;cursor:pointer}
 .rt b{font-size:14.5px;line-height:1.25;display:block}.rt small{display:block;color:var(--ter);font-size:12px;margin-top:2px}.hr{font-weight:800;color:var(--ink)}
 .rf{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}.tag{font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px;background:#F1F3F4;color:var(--sec)}.tag.v{background:var(--verc);color:#16722F}
@@ -73,41 +76,45 @@ const mesmo = (a, b) => { const x = nk(a), y = nk(b); return !!x && !!y && (x ==
 let R = [], DEPS = [], T = new Map(), ST = { foco: null, dep: "", rs: new Set(), ms: new Set(), ab: new Set(), doc: false };
 
 function itemInfo(i) { const x = i.id ? T.get(i.id) : null; return { n: i.n, id: i.id, rel: i.g || "", autor: (x && x.autor) || i.autor || "", txt: (x && (x.resumo || x.ementa)) || i.ementa || "", ementa: (x && x.ementa) || i.ementa || "" }; }
-const doDep = (inf) => ST.dep && (mesmo(inf.rel, ST.dep) || nk(inf.autor).includes(nk(ST.dep))) ? (mesmo(inf.rel, ST.dep) ? "relator" : "autor") : "";
+// destaque do parlamentar escolhido (07/12/2026): não marca nada sozinho; só sinaliza na pauta as matérias em que ele é
+// relator, autor ou pediu vista (devolução de vista), com borda e etiqueta de outra cor
+const papeis = (inf) => { if (!ST.dep) return []; const x = inf.id ? T.get(inf.id) : null, P = [];
+  if (mesmo(inf.rel, ST.dep)) P.push("relator"); if (inf.autor && nk(inf.autor).includes(nk(ST.dep))) P.push("autor"); if (x && x.vista && x.vista.quem && mesmo(x.vista.quem, ST.dep)) P.push("vista"); return P; };
+const doDep = (inf) => papeis(inf).join(" · ");
 
 // as do deputado já marcadas: a reunião entra e só as matérias dele ficam marcadas
-function marcaDep() { ST.rs.clear(); ST.ms.clear(); if (!ST.dep) return;
-  R.forEach((r) => { const meus = (r.itens || []).filter((i) => i.id && doDep(itemInfo(i))); if (meus.length) { ST.rs.add(chave(r)); meus.forEach((i) => ST.ms.add(i.id)); ST.ab.add(chave(r)); } }); }
+function marcaDep() { if (!ST.dep) return; R.forEach((r) => { if ((r.itens || []).some((i) => i.id && doDep(itemInfo(i)))) ST.ab.add(chave(r)); }); }   // abre as reuniões com matérias dele
 
 function lerUrl() { const P = new URLSearchParams(location.search); ST.foco = P.get("sem"); ST.doc = P.get("ver") === "doc";
   const d = P.get("dep"); if (d) ST.dep = (DEPS.find((n) => slug(n) === d) || "");
-  if (P.get("r") || P.get("m")) { (P.get("r") || "").split(".").filter(Boolean).forEach((k) => ST.rs.add(k)); (P.get("m") || "").split(".").filter(Boolean).forEach((k) => ST.ms.add(k)); } else marcaDep(); }
+  if (P.get("r") || P.get("m")) { (P.get("r") || "").split(".").filter(Boolean).forEach((k) => ST.rs.add(k)); (P.get("m") || "").split(".").filter(Boolean).forEach((k) => ST.ms.add(k)); } marcaDep(); }
 function urlAtual(doc) { const u = new URL(location.pathname, location.href); if (ST.foco) u.searchParams.set("sem", ST.foco); if (ST.dep) u.searchParams.set("dep", slug(ST.dep));
   if (ST.rs.size) u.searchParams.set("r", [...ST.rs].join(".")); if (ST.ms.size) u.searchParams.set("m", [...ST.ms].join(".")); if (doc) u.searchParams.set("ver", "doc"); return u.href; }
 const aviso = (t) => { document.querySelector(".toast")?.remove(); const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2200); };
 
 function semanas() { const W = new Map(); R.forEach((r) => { const w = seg(r.d); if (!W.has(w)) W.set(w, []); W.get(w).push(r); }); return W; }
 function cartao(r) { const k = chave(r), sel = ST.rs.has(k), I = (r.itens || []).filter((i) => i.id || !i.outro), ab = ST.ab.has(k), nSel = I.filter((i) => i.id && ST.ms.has(i.id)).length, meus = I.filter((i) => doDep(itemInfo(i))).length;
-  return `<div class="re${sel ? " esc" : ""}"><div class="rh"><input type="checkbox" class="ck" data-r="${e(k)}"${sel ? " checked" : ""} aria-label="Incluir esta reunião"><div class="rt"><b>${e(nomeRe(r))}</b><small><span class="hr">${hora(r.h)}</span>${r.local ? " · " + e(r.local) : ""}</small></div></div>
-    <div class="rf">${r.pauta ? (I.length ? `<span class="tag">${I.length} ${I.length === 1 ? "matéria" : "matérias"}</span>` : `<span class="tag">pauta sem matérias lidas</span>`) : `<span class="tag">pauta ainda não divulgada</span>`}${meus ? `<span class="tag v">${meus} ${meus === 1 ? "do deputado" : "do deputado"}</span>` : ""}${sel && I.length ? `<span class="tag v">${nSel} de ${I.length} escolhidas</span>` : ""}
+  return `<div class="re${sel ? " esc" : ""}${meus ? " dpz" : ""}"><div class="rh"><input type="checkbox" class="ck" data-r="${e(k)}"${sel ? " checked" : ""} aria-label="Incluir esta reunião"><div class="rt"><b>${e(nomeRe(r))}</b><small><span class="hr">${hora(r.h)}</span>${r.local ? " · " + e(r.local) : ""}</small></div></div>
+    <div class="rf">${r.pauta ? (I.length ? `<span class="tag">${I.length} ${I.length === 1 ? "matéria" : "matérias"}</span>` : `<span class="tag">pauta sem matérias lidas</span>`) : `<span class="tag">pauta ainda não divulgada</span>`}
       ${I.length ? `<button class="bt" data-ab="${e(k)}">${ab ? "Fechar matérias ▴" : "Ver matérias ▾"}</button>` : ""}${r.pauta ? `<a class="bt" href="${e(r.pauta.u)}" target="_blank" rel="noopener">PDF da pauta</a>` : ""}</div>
-    ${ab && I.length ? `<div class="it">${I.map((i) => { const inf = itemInfo(i), dp = doDep(inf); return `<label class="ir"><input type="checkbox" data-m="${e(i.id || "")}" data-rk="${e(k)}"${i.id && ST.ms.has(i.id) ? " checked" : ""}${i.id ? "" : " disabled"}><div><b>${e(inf.n)}</b>${dp ? `<span class="tag v">${dp}</span>` : ""}<span>${e(inf.txt.length > 220 ? inf.txt.slice(0, 218) + "…" : inf.txt)}</span><em>${inf.rel ? "Relator: " + e(inf.rel) : ""}${inf.autor ? (inf.rel ? " · " : "") + "Autor: " + e(inf.autor) : ""}</em></div></label>`; }).join("")}</div>` : ""}</div>`; }
+    ${ab && I.length ? `<div class="it">${I.map((i) => { const inf = itemInfo(i), dp = doDep(inf); return `<label class="ir${dp ? " dpz" : ""}"><input type="checkbox" data-m="${e(i.id || "")}" data-rk="${e(k)}"${i.id && ST.ms.has(i.id) ? " checked" : ""}${i.id ? "" : " disabled"}><div><b>${e(inf.n)}</b>${papeis(inf).map((p) => `<span class="tag d">${p}</span>`).join("")}<span>${e(inf.txt.length > 220 ? inf.txt.slice(0, 218) + "…" : inf.txt)}</span><em>${inf.rel ? "Relator: " + e(inf.rel) : ""}${inf.autor ? (inf.rel ? " · " : "") + "Autor: " + e(inf.autor) : ""}</em></div></label>`; }).join("")}</div>` : ""}</div>`; }
 function painel(w, W, foco, dist) { const I = W.get(w) || [], D = new Map(); [1, 2, 3].forEach((k) => D.set(soma(w, k), [])); I.forEach((r) => { if (!D.has(r.d)) D.set(r.d, []); D.get(r.d).push(r); });
   const dias = [...D.keys()].sort(), nSel = I.filter((r) => ST.rs.has(chave(r))).length;
   return `<div class="pn${foco ? " on" : ""}"${foco ? "" : ` data-foco="${w}"`}><div class="ph"><div><b>Semana de ${ddm(w)} a ${ddm(soma(w, 6))}</b><small>${w === seg(hojeS) ? "esta semana · " : w > seg(hojeS) ? "próxima · " : ""}${I.length} ${I.length === 1 ? "reunião" : "reuniões"} de comissão${nSel ? ` · ${nSel} na sua pauta` : ""}</small></div>${foco ? `<span><button class="bt" data-todas="1">Marcar todas</button> <button class="bt" data-nenhuma="1">Desmarcar</button></span>` : ""}</div>
     <div class="grid" style="--n:${dias.length}">${dias.map((d) => { const J = D.get(d).sort((a, b) => ((a.h || "99") < (b.h || "99") ? -1 : 1)), dt = new Date(d + "T12:00:00");
       return `<div class="col${d === hojeS ? " hoje" : ""}${J.length ? "" : " vz2"}"><div class="dh"><b>${dt.toLocaleDateString("pt-BR", { weekday: "long" }).replace("-feira", "")}</b><small>${ddm(d)}${d === hojeS ? " · hoje" : ""}${J.length ? ` · ${J.length} ${J.length === 1 ? "reunião" : "reuniões"}` : ""}</small></div>
-        <div class="cl">${J.length ? J.map(cartao).join("") : `<p class="z">Sem reunião de comissão</p>`}</div></div>`; }).join("")}</div></div>`; }
+        <div class="cl">${J.length ? J.map(cartao).join("") : `<p class="z">${I.length ? "Sem reunião de comissão" : w <= seg(hojeS) ? "Sem pautas previstas" : "Agenda ainda não publicada"}</p>`}</div></div>`; }).join("")}</div></div>`; }
 
-function tela() { const W = semanas(), sem = [...W.keys()].sort(), cur = seg(hojeS);
+function tela() { const W = semanas(), cur = seg(hojeS); let sem = [...W.keys()].sort();
+  if (sem.length) { const ini = soma(sem[0] < cur ? sem[0] : cur, -7), fim = soma(sem[sem.length - 1], 7); sem = []; for (let w = ini; w <= fim; w = soma(w, 7)) { sem.push(w); if (!W.has(w)) W.set(w, []); } }
   if (!sem.length) return `<div class="vz">Ainda não há reuniões de comissão na agenda das próximas semanas.</div>`;
   const dw = new Date(hojeS + "T12:00:00").getDay(), base = dw >= 4 || dw === 0 ? soma(cur, 7) : cur;   // de quinta em diante, foco na próxima semana
   if (!ST.foco || !W.has(ST.foco)) ST.foco = W.has(base) ? base : (sem.find((w) => w >= base) || sem.find((w) => w > cur) || sem[sem.length - 1]);
   const iw = sem.indexOf(ST.foco), dist = (w) => Math.min(3, Math.abs(sem.indexOf(w) - iw)), viz = sem.filter((w) => dist(w) <= 1);
   const nR = R.filter((r) => ST.rs.has(chave(r))).length, nM = ST.ms.size;
-  return `<div class="wrap"><div class="sel"><button class="ar" data-foco="${sem[iw - 1] || ST.foco}"${iw > 0 ? "" : " disabled"} title="Semana anterior">‹</button><div class="ws" id="ws">${sem.map((w) => `<button class="w${w === ST.foco ? " on" : ""} d${dist(w)}" data-foco="${w}"><b>${ddm(w)} a ${ddm(soma(w, 6))}</b><small>${w === cur ? "esta semana · " : ""}${W.get(w).length} reuniões</small></button>`).join("")}</div><button class="ar" data-foco="${sem[iw + 1] || ST.foco}"${iw < sem.length - 1 ? "" : " disabled"} title="Próxima semana">›</button></div>
+  return `<div class="wrap"><div class="sel"><button class="ar" data-foco="${sem[iw - 1] || ST.foco}"${iw > 0 ? "" : " disabled"} title="Semana anterior">‹</button><div class="ws" id="ws">${sem.map((w) => `<button class="w${w === ST.foco ? " on" : ""} d${dist(w)}" data-foco="${w}"><b>${ddm(w)} a ${ddm(soma(w, 6))}</b><small>${w === cur ? "esta semana · " : ""}${W.get(w).length ? `${W.get(w).length} reuniões` : w <= cur ? "sem pautas previstas" : "agenda a publicar"}</small></button>`).join("")}</div><button class="ar" data-foco="${sem[iw + 1] || ST.foco}"${iw < sem.length - 1 ? "" : " disabled"} title="Próxima semana">›</button></div>
     <div class="tr${iw > 0 ? " a" : ""}${iw < sem.length - 1 ? " p" : ""}">${viz.map((w) => painel(w, W, w === ST.foco)).join("")}</div></div>
-    <div class="barra"><div><div><b>${nR ? `${nR} ${nR === 1 ? "reunião" : "reuniões"} · ${nM} ${nM === 1 ? "matéria" : "matérias"} na sua pauta` : "Escolha as reuniões e as matérias da semana"}</b><small>${ST.dep ? `As matérias de ${e(ST.dep)} (relator ou autor) já vêm marcadas.` : "Marque a reunião inteira ou abra e escolha matéria por matéria."}</small></div>
+    <div class="barra"><div><div><b>${nR ? `${nR} ${nR === 1 ? "reunião" : "reuniões"} · ${nM} ${nM === 1 ? "matéria" : "matérias"} na sua pauta` : "Escolha as reuniões e as matérias da semana"}</b><small>${ST.dep ? `Em destaque: as matérias de ${e(ST.dep)} (relator, autor ou vista).` : "Marque as reuniões; em cada uma dá para abrir e desmarcar matérias."}</small></div>
       <span><button class="bt" data-link="1">🔗 Copiar link</button> <button class="bt k" data-gerar="1"${nR ? "" : " disabled"}>Gerar a pauta da semana</button></span></div></div>`; }
 
 function documento() { const W = semanas(), w = ST.foco, I = (W.get(w) || []).filter((r) => ST.rs.has(chave(r))).sort((a, b) => (a.d + a.h < b.d + b.h ? -1 : 1));
@@ -118,13 +125,13 @@ function documento() { const W = semanas(), w = ST.foco, I = (W.get(w) || []).fi
     ${dias.map((d) => `<div class="ddia">${new Date(d + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" })}</div>
       ${I.filter((r) => r.d === d).map((r) => { const M = (r.itens || []).filter((i) => i.id && ST.ms.has(i.id)).map(itemInfo);
         return `<div class="dre"><h3>${e(nomeRe(r))}</h3><div class="dq">${hora(r.h)}${r.local ? " · " + e(r.local) : ""}${r.pauta ? ` · <a href="${e(r.pauta.u)}">pauta completa (PDF da ALESC)</a>` : " · pauta ainda não divulgada"}</div>
-          ${M.length ? `<table class="dt"><thead><tr><th>Matéria</th><th>Do que trata</th><th>Relator</th></tr></thead><tbody>${M.map((x) => `<tr><td>${e(x.n)}</td><td class="e">${e(x.txt)}${x.autor ? `<br><small style="color:#6B7178">Autor: ${e(x.autor)}</small>` : ""}</td><td>${e(x.rel || "—")}</td></tr>`).join("")}</tbody></table>` : `<div class="dq">Reunião acompanhada; nenhuma matéria escolhida.</div>`}</div>`; }).join("")}`).join("")}
+          ${M.length ? `<table class="dt"><thead><tr><th>Matéria</th><th>Do que trata</th><th>Relator</th></tr></thead><tbody>${M.map((x) => `<tr${doDep(x) ? ' class="dd"' : ""}><td>${e(x.n)}${papeis(x).map((p) => `<br><span class="tag d">${p}</span>`).join("")}</td><td class="e">${e(x.txt)}${x.autor ? `<br><small style="color:#6B7178">Autor: ${e(x.autor)}</small>` : ""}</td><td>${e(x.rel || "—")}</td></tr>`).join("")}</tbody></table>` : `<div class="dq">Reunião acompanhada; nenhuma matéria escolhida.</div>`}</div>`; }).join("")}`).join("")}
     <div class="dpe"><span>+LEGIS · Pauta da semana · dados da agenda e das pautas da ALESC</span><span>gerado em ${new Date().toLocaleDateString("pt-BR")}</span></div>
     <div class="noprint" style="display:flex;gap:8px;justify-content:center;margin-top:20px"><button class="bt k" onclick="window.print()">Baixar em PDF</button><button class="bt" data-link="2">🔗 Copiar o link desta pauta</button><button class="bt" data-editar="1">‹ Voltar e editar</button></div></div>`; }
 
 function desenhar() { const app = document.getElementById("app");
   app.innerHTML = `<div class="top"><div><div class="wm">+<span>LEGIS</span></div><div class="wms">Pautas das comissões · ALESC</div></div>
-      <label class="dep">Acompanhar <select id="dep"><option value="">todos os deputados</option>${DEPS.map((n) => `<option${n === ST.dep ? " selected" : ""}>${e(n)}</option>`).join("")}</select></label></div>
+      <span class="dep"><label class="pil${ST.dep ? " on" : ""}"><select id="dep" aria-label="Destacar as matérias de um parlamentar"><option value="">Parlamentar ▾</option>${DEPS.map((n) => `<option value="${e(n)}"${n === ST.dep ? " selected" : ""}>${e(n)}</option>`).join("")}</select></label>${ST.dep ? `<button class="bt" data-semdep="1" title="Tirar o destaque">✕</button>` : ""}</span></div>
     ${ST.doc ? documento() : `<div class="tt"><div class="tt-k">Monte a sua</div><i class="tt-r"></i><div class="tt-n">Pauta da semana</div></div>${tela()}`}`;
   const ws = document.getElementById("ws"), on = ws && ws.querySelector(".w.on"); if (on) ws.scrollLeft = on.offsetLeft - (ws.clientWidth - on.offsetWidth) / 2; }
 
@@ -132,6 +139,7 @@ document.addEventListener("click", async (ev) => { const t = ev.target;
   const f = t.closest("[data-foco]"); if (f && !f.disabled && !t.closest(".pn.on")) { ST.foco = f.dataset.foco; desenhar(); return; }
   const ab = t.closest("[data-ab]"); if (ab) { const k = ab.dataset.ab; ST.ab.has(k) ? ST.ab.delete(k) : ST.ab.add(k); desenhar(); return; }
   if (t.closest("[data-todas]") || t.closest("[data-nenhuma]")) { const marca = !!t.closest("[data-todas]"); R.filter((r) => seg(r.d) === ST.foco).forEach((r) => { const k = chave(r); (r.itens || []).filter((i) => i.id).forEach((i) => marca ? ST.ms.add(i.id) : ST.ms.delete(i.id)); marca ? ST.rs.add(k) : ST.rs.delete(k); }); desenhar(); return; }
+  if (t.closest("[data-semdep]")) { ST.dep = ""; desenhar(); return; }
   if (t.closest("[data-gerar]")) { ST.doc = true; history.replaceState(null, "", urlAtual(true)); desenhar(); scrollTo(0, 0); return; }
   if (t.closest("[data-editar]")) { ST.doc = false; history.replaceState(null, "", urlAtual(false)); desenhar(); return; }
   if (t.closest("[data-link]")) { const u = urlAtual(ST.doc); try { await navigator.clipboard.writeText(u); aviso("✓ Link copiado · abre sem login"); } catch (x) { prompt("Copie o link:", u); } return; } });
