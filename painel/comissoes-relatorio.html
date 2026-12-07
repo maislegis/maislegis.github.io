@@ -254,6 +254,7 @@ body.emb{background:transparent}body.emb .doc{margin:0 auto;box-shadow:none}
   .lst{--g:minmax(0,1fr) 58px 58px 18px}.lst .h1,.lst .h2,.lst .h3{display:none}.lst.dep{--g:minmax(0,1fr) 70px 18px}.lst.dep .h1,.lst.dep .h2{display:none}.bsc input{width:120px}.tit{font-size:20px}
   .lst.eve{--g:minmax(0,1fr) 58px 18px}.lst.eve .h1,.lst.eve .h2,.lst.eve .h3{display:none}.lst.fre{--g:minmax(0,1fr) 58px 18px}.lst.fre .h1,.lst.fre .h2{display:none}.lst.fdep{--g:minmax(0,1fr) 70px 18px}.lst.fdep .h1,.lst.fdep .h2{display:none}.cg2{grid-template-columns:1fr}.abas button{padding:9px 12px;font-size:12.5px}}
 @media print{html,body{background:#fff;padding:0}.abas,.anos{display:none!important}.quebra{border:0;margin:0;padding:0}.pr-sel .resumo,.pr-sel .comp,.pr-sel .avia,.pr-sel .lgc,.pr-sel .it:not(.ab){display:none!important}.doc{box-shadow:none;padding:0;max-width:none}.ferr,.hd{display:none!important}.gb{break-inside:avoid}.cp{break-inside:avoid}.it .cp{display:block!important}}
+@media print{.itc .gb{break-after:avoid-page}.itc.ab{break-inside:avoid-page}.itc.ab+.itc{break-before:page}}
 </style>
 <script src="../marca/logo.js?cb=2"></script>
 </head><body><script>if (new URLSearchParams(location.search).has("embed")) document.body.classList.add("emb");</script>
@@ -381,7 +382,7 @@ function abaCom(qn) {
       const tps = Object.entries(r.tipos).filter(([t, n]) => n && t !== "instalacao").map(([t, n]) => [n, ({ ordinaria: "ordinárias", extraordinaria: "extraordinárias", conjunta: "conjuntas", audiencia: "audiências públicas", instalacao: "instalação", outra: "outras" })[t]]);
       const mem = [c.presidente && `<b>${e(c.presidente)}</b> <small>pres.</small>`, c.vice && `${e(c.vice)} <small>vice</small>`, ...(c.membros || []).map(e)].filter(Boolean);
       const mr = Math.max(1, r.rels[0]?.n || 1);
-      return `<div class="it${ab ? " ab" : ""}"><div class="gb" data-c="${c.chave}">
+      return `<div class="it itc${ab ? " ab" : ""}"><div class="gb" data-c="${c.chave}">
         <div class="nm wf">${fotoDe(c.presidente)}<span><b>${e(ab ? c.nome : curto(c.nome))}</b><small>Pres. ${e(c.presidente || "—")}</small></span></div>
         <div class="h1 rb"><div class="bar">${r.reun ? RTIP.map(([t, , cor]) => r.tipos[t] ? `<i style="width:${100 * r.tipos[t] / Math.max(1, r.reun)}%;background:${cor}" title="${nf(r.tipos[t])} ${RTIP.find((x) => x[0] === t)[1]}"></i>` : "").join("") : ""}</div><span>${nf(r.reun)}<small> reun.</small></span></div>
         <div class="n">${nf(r.des)}<small>designadas</small></div>
