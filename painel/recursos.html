@@ -70,7 +70,7 @@ td small{display:block;font-size:10px;color:var(--ter);margin-top:1px}
 .pz{display:inline-grid;place-items:center;min-width:26px;height:19px;border-radius:999px;font-weight:800;font-size:10px;background:var(--chip);padding:0 6px}
 .pz.p1{background:var(--ouro)}.pz.p2{background:var(--prata)}.pz.p3{background:var(--bronze)}
 tr.hit td{cursor:pointer}tr.hit:hover td{background:var(--suave)}tr.on td{background:var(--verdec)}
-.rel{min-width:620px;table-layout:fixed}.rel td{overflow-wrap:anywhere}.rel .r,.rel .n{overflow-wrap:normal}
+.rkt + .rkt{margin-top:18px}.rel{min-width:620px;table-layout:fixed}.rel td{overflow-wrap:anywhere}.rel .r,.rel .n{overflow-wrap:normal}
 .rel .n{color:var(--ter);font-variant-numeric:tabular-nums;white-space:nowrap}
 .rel .mu{font-weight:700;white-space:normal;width:120px;max-width:150px;line-height:1.25}.rel .mu small{font-weight:500;font-size:10px;color:var(--ter);letter-spacing:.04em}.rel .ob{color:var(--sec);min-width:230px}.rel .au2{font-size:11.5px;color:var(--sec);white-space:nowrap}
 .eia{display:inline-grid;grid-template-columns:auto auto;border-radius:4px;overflow:hidden;font-size:10px;font-weight:700;line-height:1}
@@ -524,19 +524,23 @@ function ligarBlocos() { const box = $("#blocos");
   box.addEventListener("pointerup", fim); box.addEventListener("pointercancel", fim); }
 
 // ranking (etiqueta Ranking): por município, região, líder ou função; R$ × voto 2026/2022 entram como colunas quando marcados
-function ranking() { if (FOCO_AT && rkModo === "lid") rkModo = "mun"; const box = $("#rank"); box.hidden = !E.has("ranking"); if (box.hidden) return;
-  const R = filtrar(rkModo === "mun"), G = new Map(); R.forEach((x) => { const ks = rkModo === "mun" ? (x.mi >= 0 ? [x.mi] : []) : rkModo === "reg" ? [x.reg] : rkModo === "lid" ? (x.lid.length ? x.lid : ["Sem líder"]) : [x.fun];
-    ks.forEach((k) => { const o = G.get(k) || { v: 0, n: 0, m: new Set() }; o.v += x.v; o.n++; if (x.mi >= 0) o.m.add(x.mi); G.set(k, o); }); });
-  const votos = (k, o) => rkModo === "mun" ? D[k][o.key] || 0 : [...o.m].reduce((s, i) => s + (D[k][i] || 0), 0);
-  const A = [...G].map(([key, o]) => ({ key, ...o })).sort((a, b) => b.v - a.v), mx = A.length ? A[0].v : 1, c26 = rpvOn();
-  const nome = (o) => rkModo === "mun" ? D.mun[o.key][0] : o.key, on = (o) => rkModo === "mun" ? F.mun === o.key : rkModo === "reg" ? F.reg.has(o.key) : rkModo === "lid" ? F.lid.has(o.key) : F.fun.has(o.key);
-  box.innerHTML = bkHead("rank", "Ranking · por " + { mun: "município", reg: "região", lid: "líder", fun: "função" }[rkModo], "Quem recebeu mais no recorte", `${A.length} no ranking`, `<span class="gmv">${["mun", "reg", "lid", "fun"].filter((m) => !(m === "lid" && FOCO_AT)).map((m) => `<button class="${rkModo === m ? "on" : ""}" data-rk="${m}">${{ mun: "Município", reg: "Região", lid: "Líder", fun: "Função" }[m]}</button>`).join("")}</span>`) + `<div class="bkc">
-    <div class="tw"><table><thead><tr><th>#</th><th>${{ mun: "Município", reg: "Região", lid: "Líder", fun: "Função" }[rkModo]}</th><th class="c">Recursos</th><th></th><th class="r">Valor</th>${c26 ? `<th class="r">R$ × voto 2026</th><th class="r">Votos 22→26</th>` : ""}</tr></thead><tbody>
-    ${A.slice(0, rkTodos ? A.length : 10).map((o, i) => { const w26 = votos("v26", o), w22 = votos("v22", o); return `<tr class="hit${on(o) ? " on" : ""}" data-rkk="${esc(o.key)}"><td class="n" style="color:var(--ter)">${i + 1}</td><td><b>${esc(nome(o))}</b>${rkModo === "mun" ? `<small>${esc(D.mun[o.key][1])}</small>` : `<small>${o.m.size} municípios</small>`}</td><td class="c">${o.n}</td><td><span class="bar"><i style="width:${(o.v / mx * 100).toFixed(1)}%"></i></span></td><td class="r">${brl(o.v)}</td>${c26 ? `<td class="r">${w26 ? brl(o.v / w26) : "—"}</td><td class="r">${varTxt(varDe(w22, w26))}</td>` : ""}</tr>`; }).join("")}</tbody></table></div>${A.length > 10 ? `<p class="sub" style="margin-top:6px"><button class="bt" id="rkMais">${rkTodos ? "Mostrar os 10 primeiros" : `Ver todos os ${A.length}`}</button></p>` : ""}</div>`;
-  if ($("#rkMais")) $("#rkMais").onclick = () => { rkTodos = !rkTodos; ranking(); };
-  box.querySelectorAll("[data-rk]").forEach((b) => b.onclick = (ev) => { ev.stopPropagation(); rkModo = b.dataset.rk; ranking(); });
-  box.querySelectorAll("[data-rkk]").forEach((t) => t.onclick = () => { const k = t.dataset.rkk;
-    if (rkModo === "mun") F.mun = F.mun === +k ? null : +k; else { const c = { reg: "reg", lid: "lid", fun: "fun" }[rkModo]; if (rkModo === "lid" && k === "Sem líder") return; F[c].has(k) ? F[c].delete(k) : F[c].add(k); } desenhar(); }); }
+// 07/12/2026: as opções são marcáveis juntas (ex.: Município, Região e Função abertos ao mesmo tempo), uma tabela por opção
+const RK_NOME = { mun: "Município", reg: "Região", lid: "Líder", fun: "Função" }; let RKS = null; const RKT = new Set();
+function ranking() { if (!RKS) RKS = new Set([rkModo]); if (FOCO_AT) RKS.delete("lid"); if (!RKS.size) RKS.add("mun");
+  const box = $("#rank"); box.hidden = !E.has("ranking"); if (box.hidden) return; const c26 = rpvOn(), ordem = ["mun", "reg", "lid", "fun"], sel = ordem.filter((m) => RKS.has(m));
+  const tabela = (md) => { const R = filtrar(md === "mun"), G = new Map(); R.forEach((x) => { const ks = md === "mun" ? (x.mi >= 0 ? [x.mi] : []) : md === "reg" ? [x.reg] : md === "lid" ? (x.lid.length ? x.lid : ["Sem líder"]) : [x.fun];
+      ks.forEach((k) => { const o = G.get(k) || { v: 0, n: 0, m: new Set() }; o.v += x.v; o.n++; if (x.mi >= 0) o.m.add(x.mi); G.set(k, o); }); });
+    const votos = (k, o) => md === "mun" ? D[k][o.key] || 0 : [...o.m].reduce((s, i) => s + (D[k][i] || 0), 0);
+    const A = [...G].map(([key, o]) => ({ key, ...o })).sort((a, b) => b.v - a.v), mx = A.length ? A[0].v : 1, todos = RKT.has(md);
+    const nome = (o) => md === "mun" ? D.mun[o.key][0] : o.key, on = (o) => md === "mun" ? F.mun === o.key : md === "reg" ? F.reg.has(o.key) : md === "lid" ? F.lid.has(o.key) : F.fun.has(o.key);
+    return { n: A.length, html: `<div class="rkt" data-rkm="${md}">${sel.length > 1 ? `<div class="sec">Por ${RK_NOME[md].toLowerCase()}<span class="tg">${A.length} no ranking</span></div>` : ""}<div class="tw"><table><thead><tr><th>#</th><th>${RK_NOME[md]}</th><th class="c">Recursos</th><th></th><th class="r">Valor</th>${c26 ? `<th class="r">R$ × voto 2026</th><th class="r">Votos 22→26</th>` : ""}</tr></thead><tbody>
+    ${A.slice(0, todos ? A.length : 10).map((o, i) => { const w26 = votos("v26", o), w22 = votos("v22", o); return `<tr class="hit${on(o) ? " on" : ""}" data-rkk="${esc(o.key)}"><td class="n" style="color:var(--ter)">${i + 1}</td><td><b>${esc(nome(o))}</b>${md === "mun" ? `<small>${esc(D.mun[o.key][1])}</small>` : `<small>${o.m.size} municípios</small>`}</td><td class="c">${o.n}</td><td><span class="bar"><i style="width:${(o.v / mx * 100).toFixed(1)}%"></i></span></td><td class="r">${brl(o.v)}</td>${c26 ? `<td class="r">${w26 ? brl(o.v / w26) : "—"}</td><td class="r">${varTxt(varDe(w22, w26))}</td>` : ""}</tr>`; }).join("")}</tbody></table></div>${A.length > 10 ? `<p class="sub" style="margin-top:6px"><button class="bt" data-rkmais>${todos ? "Mostrar os 10 primeiros" : `Ver todos os ${A.length}`}</button></p>` : ""}</div>` }; };
+  const T = sel.map(tabela);
+  box.innerHTML = bkHead("rank", "Ranking · por " + sel.map((m) => RK_NOME[m].toLowerCase()).join(", "), "Quem recebeu mais no recorte", sel.length > 1 ? `${sel.length} rankings` : `${T[0].n} no ranking`, `<span class="gmv">${ordem.filter((m) => !(m === "lid" && FOCO_AT)).map((m) => `<button class="${RKS.has(m) ? "on" : ""}" data-rk="${m}" aria-pressed="${RKS.has(m)}">${RK_NOME[m]}</button>`).join("")}</span>`) + `<div class="bkc">${T.map((t) => t.html).join("")}</div>`;
+  box.querySelectorAll("[data-rkmais]").forEach((b) => b.onclick = () => { const m = b.closest("[data-rkm]").dataset.rkm; RKT.has(m) ? RKT.delete(m) : RKT.add(m); ranking(); });
+  box.querySelectorAll("[data-rk]").forEach((b) => b.onclick = (ev) => { ev.stopPropagation(); const m = b.dataset.rk; if (RKS.has(m)) { if (RKS.size > 1) RKS.delete(m); } else RKS.add(m); rkModo = sel[0]; ranking(); });
+  box.querySelectorAll("[data-rkk]").forEach((t) => t.onclick = () => { const k = t.dataset.rkk, md = t.closest("[data-rkm]").dataset.rkm;
+    if (md === "mun") F.mun = F.mun === +k ? null : +k; else { if (md === "lid" && k === "Sem líder") return; F[md].has(k) ? F[md].delete(k) : F[md].add(k); } desenhar(); }); }
 
 // top 3 (etiqueta): municípios em que o deputado é o 1º, 2º ou 3º que mais destinou emendas no ano, com quem vem junto
 function top3() { const box = $("#top3"); box.hidden = !E.has("top3") || todosOn(); if (box.hidden) return;
