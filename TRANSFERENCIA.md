@@ -161,6 +161,13 @@ com `copiar-supabase.command` / `restaurar-no-novo.command`. Essa cópia levou
   (código em `nuvem/funcoes/pautas-atualizar/`). É o botão "Atualizar agora" das
   Pautas e Relatórios: lê a agenda e os PDFs das pautas da ALESC sob demanda e
   não grava nada. Pede login e `gab_edita`. A saída fica em ~20 KB por toque.
+- **Edge Function `pautas-montar` (06/12/2026)** (código em `nuvem/funcoes/pautas-montar/`,
+  sem login): importa `dados/painel/pautas-montar.json` do GitHub Pages e grava em
+  `gab_pautas` só as pautas cuja fonte ainda não existe. Quem chama é
+  `ferramentas/pautas/montar.mjs`, no fim da rotina da meia-noite `alesc-pautas-previstas`
+  (montagem automática das pautas lançadas). Usa a chave de serviço do próprio Supabase.
+- **Função pública `pautas_links` (migração 142, 06/12/2026):** a Capa das Pautas
+  (sem login) pergunta quais reuniões já têm pauta montada e recebe só fonte → código do link.
 
 **Decisão do dono (29/10/2026): fica tudo desligado** — a apuração ao vivo
 não tem função por enquanto. Conferido no banco: `apuracao_ativa = false` e
