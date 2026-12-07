@@ -510,7 +510,8 @@ function colCab(C0) { const bt = (k) => { const [t] = FL_DEF[k], n = FL[k].size;
 function desenhar() { const C00 = todos(), C0 = C00.filter((c) => flPassa(c)), so = P.tipo === "resumo" && C00.length === 1;
   const T = TERMOS(), achou = T.length ? C0.filter((c) => { const x = texto(c); return T.every((t) => x.includes(t)); }) : null;
   const C = achou ? achou.concat(C0.filter((c) => !achou.includes(c))) : C0, num = new Map(C00.map((c, i) => [c, i + 1]));
-  document.title = (so ? C[0].n + " · " : "") + P.titulo + (LIMPA ? " (original)" : "") + " · +LEGIS";
+  const sg = so ? "" : siglasDe([(P.reuniao && P.reuniao.t) || "", P.titulo].join(" "));
+  document.title = sg ? sg + (LIMPA ? " (original)" : "") : (so ? C[0].n + " · " : "") + P.titulo + (LIMPA ? " (original)" : "") + " · +LEGIS";
   // grupos (relator) em blocos que abrem e fecham; cada bloco é uma sequência contínua de itens do mesmo grupo
   const blocos = []; if (achou) blocos.push({ g: "", L: C, busca: true }); else C.forEach((c) => { const g = c.grupo || ""; if (!blocos.length || blocos[blocos.length - 1].g !== g) blocos.push({ g, L: [] }); blocos[blocos.length - 1].L.push(c); });
   const cartaoB = (c, b) => cartao(c, so, num.get(c), b.busca ? (achou.includes(c) ? 1 : 0) : null);
@@ -799,6 +800,9 @@ const reuChave = (r) => [r.d, String(r.h || "").replace(":", ""), String((r.com 
 // da comissão), em tom claro, com um comunicado na frente "Aguardando a publicação da pauta" e o telefone e o e-mail da
 // comissão (dados/painel/comissoes-contatos.json, tirado de "Ramais e Telefones" da ALESC). Assim que a pauta é montada,
 // o mesmo link abre a pauta de verdade.
+// título da aba só com a sigla da comissão (07/12/2026, pedido do usuário): "CCJ", "CCJ · CFT · CTA" na conjunta
+const SIGLAS = [["CAG", "Agricultura e Desenvolvimento Rural"], ["CAM", "Assuntos Municipais"], ["CCJ", "Constituição e Justiça"], ["CDC", "Defesa Civil"], ["CCA", "Criança e do Adolescente"], ["CDH", "Direitos Humanos"], ["CDPI", "Pessoa Idosa"], ["CPD", "Pessoa com Deficiência"], ["CDCon", "Consumidor"], ["CEC", "Economia, Ciência"], ["CEd", "Educação e Cultura"], ["CEL", "Esportes e Lazer"], ["CED", "Ética e Decoro"], ["CFT", "Finanças e Tributação"], ["CMA", "Meio Ambiente"], ["CPA", "Pesca e Aquicultura"], ["CPCD", "Combate às Drogas"], ["CBA", "Bem-Estar Animal"], ["CRI", "Relacionamento Institucional"], ["CSa", "Comissão de Saúde"], ["CSP", "Segurança Pública"], ["CTA", "Trabalho, Administração"], ["CTI", "Transportes, Desenvolvimento"], ["CTu", "Comissão de Turismo"]];
+function siglasDe(t) { const x = sem(t); return SIGLAS.map(([s, n]) => [s, x.indexOf(sem(n))]).filter((y) => y[1] >= 0).sort((a, b) => a[1] - b[1]).map((y) => y[0]).join(" · "); }
 let ESPERA = null;
 async function porReuniao(k) { const doc = document.getElementById("doc");
   let R = []; try { R = (await (await fetch("../dados/painel/pautas-previstas.json?h=" + Math.floor(Date.now() / 6e5))).json()).R || []; } catch (_) {}
@@ -813,7 +817,7 @@ async function porReuniao(k) { const doc = document.getElementById("doc");
   const contatos = coms.map((c) => { const k2 = nz(c), y = CT.find((z) => nz(z[0]) === k2) || CT.find((z) => k2 && (nz(z[0]).startsWith(k2) || k2.startsWith(nz(z[0])))); return y ? { n: c, tel: y[1], mail: y[2] } : null; }).filter(Boolean);
   ESPERA = { r, contatos };
   P = { titulo: (r.reuniao ? r.reuniao.replace(/^./, (c) => c.toUpperCase()) + " · " : "Pauta · ") + nome, subtitulo: "", gerado: new Date().toISOString(), cartoes: [], tipo: "pauta", reuniao: { t: r.t, local: r.local || "", d: r.d, h: r.h || "" }, data_reuniao: r.d + "T12:00:00-03:00" };
-  document.title = nome + " · Aguardando a pauta · +LEGIS";
+  document.title = (siglasDe(nome) || nome) + " · aguardando";
   desenhar(); carregarMembros(); }
 // decora a pauta vazia: tom claro, relatores da comissão sem matérias e o comunicado na frente
 function decorarEspera() { const doc = document.getElementById("doc"), { r, contatos } = ESPERA; if (!doc) return; doc.classList.add("espera");
