@@ -312,9 +312,9 @@ function linkRe(r) { const tk = r.pauta && LK[r.pauta.u];
   return new URL("pauta.html?r=" + encodeURIComponent(reuChave(r)), location.href).href + "\n_pauta ainda não divulgada; o link abre quando ela sair_"; }
 function msgLinks(L) { const ds = [...new Set(L.map((r) => r.d))].sort(), dia = (d, o) => new Date(d + "T12:00:00").toLocaleDateString("pt-BR", o);
   const sub = ds.length === 1 ? dia(ds[0], { weekday: "long", day: "2-digit", month: "2-digit" }).replace(/^./, (c) => c.toUpperCase()) : `Semana de ${ddm(ds[0])} a ${ddm(ds[ds.length - 1])}`;
-  const out = ["📋 *PAUTAS DAS COMISSÕES · ALESC*", `_${sub}_`];
-  ds.forEach((d) => { if (ds.length > 1) out.push("", `*━━ ${dia(d, { weekday: "long" }).toUpperCase()}, ${ddm(d)} ━━*`);
-    L.filter((r) => r.d === d).forEach((r) => out.push("", `▪️ *${curtoRe(r)}*`, `${zoomHora(r.h)} · ${tipoRe(r).replace(/^Reuni[ãa]o /i, "")}${r.plen ? "" : " · " + localCurto(r)}`, linkRe(r))); });
+  const out = ["📋 **PAUTAS DAS COMISSÕES · ALESC**", `_${sub}_`];
+  ds.forEach((d) => { if (ds.length > 1) out.push("", `**━━ ${dia(d, { weekday: "long" }).toUpperCase()}, ${ddm(d)} ━━**`);
+    L.filter((r) => r.d === d).forEach((r) => out.push("", `▪️ **${curtoRe(r)}**`, `${zoomHora(r.h)} · ${tipoRe(r).replace(/^Reuni[ãa]o /i, "")}${r.plen ? "" : " · " + localCurto(r)}`, linkRe(r))); });
   return out.join("\n"); }
 // link fixo da reunião (07/12/2026): mesma chave de painel/pauta.html e do Gabinete; mostra "Aguardando a publicação da pauta" até ela sair
 const reuChave = (r) => [r.d, String(r.h || "").replace(":", ""), String((r.com && r.com.length ? r.com.join(" ") : r.t) || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60)].join("-");
