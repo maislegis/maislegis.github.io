@@ -163,6 +163,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-u
 .rg{display:flex;height:12px;margin:0 -3px;border-top:1px solid #DADEE1}.rg i{flex:1;position:relative}.rg i::before{content:"";position:absolute;left:50%;top:0;width:1px;height:4px;background:#C4C9CD}.rg i.f::before{background:#E1E4E6}
 .rg i.m::before{height:10px;width:1.5px;background:#3F454B}.rg i.m em{position:absolute;left:calc(50% + 4px);top:1px;font:700 9px Inter,sans-serif;font-style:normal;text-transform:uppercase;letter-spacing:.06em;color:#3F454B}
 .rg i.h::before{height:10px;width:2px;background:var(--ver)}
+.ws{align-items:flex-end!important}
+.w{transition:width .52s cubic-bezier(.22,.8,.3,1),padding .52s cubic-bezier(.22,.8,.3,1),border-radius .52s,background .3s,border-color .3s,filter .4s,opacity .4s!important}
+.w b,.w small{transition:font-size .52s cubic-bezier(.22,.8,.3,1)}.rg{transition:opacity .4s}
+.ws.semanim .w,.ws.semanim .w b,.ws.semanim .w small,.ws.semanim .rg{transition:none!important}
+.w small{font-size:calc(7px + 2.2px*var(--k))!important;letter-spacing:-.01em;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .ck0{width:16px;height:16px;flex:none;display:inline-block}
 .gpop{min-width:290px;padding:12px}.gpop .ct{padding:0 2px}.gsub{font-size:12px;color:var(--ter);padding:2px 2px 8px}
 .gop{display:flex;gap:10px;align-items:flex-start;padding:9px 8px;border-radius:10px;cursor:pointer}.gop:hover{background:#F4F6F5}.gop input{margin:3px 0 0;accent-color:#3F454B}.gop b{display:block;font-size:13.5px}.gop small{display:block;font-size:11.5px;color:var(--ter)}
@@ -178,6 +183,7 @@ const slug = (s) => nk(s).replace(/ /g, "-");
 const hojeS = new Date().toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" });
 const seg = (d) => { const x = new Date(d + "T12:00:00"); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x.toLocaleDateString("sv-SE"); };
 const soma = (d, n) => { const x = new Date(d + "T12:00:00"); x.setDate(x.getDate() + n); return x.toLocaleDateString("sv-SE"); };
+const MESES = ["jan.", "fev.", "mar.", "abr.", "mai.", "jun.", "jul.", "ago.", "set.", "out.", "nov.", "dez."], dmes = (d) => +d.slice(8) + "/" + MESES[+d.slice(5, 7) - 1];
 const ddm = (d) => d.split("-").reverse().slice(0, 2).join("/"), dmy = (d) => d.split("-").reverse().join("/");
 const hora = (h) => h ? h.replace(/^0/, "").replace(/:00$/, "h").replace(":", "h") : "";
 const nomeRe = (r) => r.plen ? r.t : r.com && r.com.length ? r.com.join(" e ") : String(r.t || "").replace(/^Reuni[ãa]o (Ordin[áa]ria|Extraordin[áa]ria)( Presencial\/Virtual)? (da|das|do) /i, "");
@@ -276,7 +282,7 @@ function tela() { const W = semanas(), cur = seg(hojeS), CAL = calendario(W), se
   if (!ST.foco || !sem.includes(ST.foco)) ST.foco = sem.includes(base) ? base : sem[sem.length - 1];
   const iw = sem.indexOf(ST.foco), dist = (w) => Math.min(4, Math.abs(sem.indexOf(w) - iw)), viz = [ST.foco];
   return `<div class="wrap">
-    <div class="sel"><button class="ar" data-foco="${sem[iw - 1] || ST.foco}"${iw > 0 ? "" : " disabled"} title="Semana anterior">‹</button><div class="ws" id="ws">${CAL.map((c) => `<div class="wc d${dist(c.w)}"><button class="w${c.w === ST.foco ? " on" : ""}${c.cur ? " cur" : ""}${c.rec ? " rec" : ""}${c.passada ? " pas" : ""}${c.n ? " tem" : ""} d${dist(c.w)}" data-foco="${c.w}"><b>${ddm(c.w)}</b><small>${c.rec ? "recesso" : c.n ? `${c.n} reun.` : c.passada || c.cur ? "—" : "a publicar"}</small></button>${regua(c.w)}</div>`).join("")}</div><button class="ar" data-foco="${sem[iw + 1] || ST.foco}"${iw < sem.length - 1 ? "" : " disabled"} title="Próxima semana">›</button><span class="calw"><button class="ar" data-cal="1" title="Ir para uma data">${IC.cal}</button><input type="date" class="cdt" id="irdata" value="${ST.foco}" tabindex="-1" aria-hidden="true"></span></div>
+    <div class="sel"><button class="ar" data-foco="${sem[iw - 1] || ST.foco}"${iw > 0 ? "" : " disabled"} title="Semana anterior">‹</button><div class="ws" id="ws">${CAL.map((c) => `<div class="wc d${dist(c.w)}"><button class="w${c.w === ST.foco ? " on" : ""}${c.cur ? " cur" : ""}${c.rec ? " rec" : ""}${c.passada ? " pas" : ""}${c.n ? " tem" : ""} d${dist(c.w)}" data-foco="${c.w}"><b>${dmes(c.w)}</b><small>${c.rec ? "recesso" : c.n ? `${c.n} ${c.n === 1 ? "reunião" : "reuniões"}` : c.passada || c.cur ? "—" : "a publicar"}</small></button>${regua(c.w)}</div>`).join("")}</div><button class="ar" data-foco="${sem[iw + 1] || ST.foco}"${iw < sem.length - 1 ? "" : " disabled"} title="Próxima semana">›</button><span class="calw"><button class="ar" data-cal="1" title="Ir para uma data">${IC.cal}</button><input type="date" class="cdt" id="irdata" value="${ST.foco}" tabindex="-1" aria-hidden="true"></span></div>
 
     <div class="tr">${viz.map((w) => painel(w, W, w === ST.foco)).join("")}</div></div>
 ${ST.od ? gaveta() : ""}`; }
@@ -304,12 +310,21 @@ function desenhar() { const app = document.getElementById("app"); GL = document.
   // rolagem do seletor (07/12/2026): cada clique redesenha a tela; antes o seletor voltava ao início e girava até a semana
   // em foco. Agora ele começa de onde estava e só desliza o quanto a semana em foco andou (nada, se ela não mudou)
   const gl = document.getElementById("gl2"); if (gl && GL) gl.scrollTop = GL; document.querySelectorAll("[data-meio]").forEach((x) => { x.indeterminate = true; });
-  const ws = document.getElementById("ws"), on = ws && ws.querySelector(".w.on"); if (!on) return;
-  ws.style.setProperty("--u", Math.max(40, (ws.clientWidth - 48) / 15) + "px");   // 9 semanas à vista: 2,5 + 2×(2,125+1,75+1,375+1) = 15 unidades
-  const alvo = on.offsetLeft - (ws.clientWidth - on.offsetWidth) / 2;
-  if (ROL == null) ws.scrollLeft = alvo; else { ws.scrollLeft = ROL; if (Math.abs(ROL - alvo) > 1) ws.scrollTo({ left: alvo, behavior: "smooth" }); } }
-let ROL = null, GL = 0;
-addEventListener("resize", () => { const ws = document.getElementById("ws"), on = ws && ws.querySelector(".w.on"); if (!on) return; ws.style.setProperty("--u", Math.max(40, (ws.clientWidth - 48) / 15) + "px"); ws.scrollLeft = on.offsetLeft - (ws.clientWidth - on.offsetWidth) / 2; });
+  const ws = document.getElementById("ws"), on = ws && ws.querySelector(".w.on"); if (!on) { PF = null; return; }
+  const u = Math.max(40, (ws.clientWidth - 48) / 15); ws.style.setProperty("--u", u + "px");   // 9 semanas à vista: 2,5 + 2×(2,125+1,75+1,375+1) = 15 unidades
+  // transição suave (07/12/2026): a tela é redesenhada a cada clique, então as semanas nascem já no tamanho novo. Aqui elas
+  // voltam ao tamanho que tinham (foco anterior), sem animação, e então crescem/encolhem juntas enquanto o seletor desliza
+  // na mesma curva. A posição final é calculada (soma das larguras finais), não medida no meio da animação.
+  const C = [...ws.querySelectorAll(".wc")], iw = C.findIndex((c) => c.contains(on)), ip = PF ? C.findIndex((c) => c.querySelector(`[data-foco="${PF}"]`)) : -1;
+  const pos = (f) => C.slice(0, f).reduce((t, c, i) => t + u * KD[Math.min(4, Math.abs(i - f))] + 6, 0), alvo = pos(iw);
+  const marca = (f) => C.forEach((c, i) => { const d = "d" + Math.min(4, Math.abs(i - f)); [c, c.firstElementChild].forEach((x) => { x.className = x.className.replace(/\bd[0-4]\b/, d); }); });
+  PF = ST.foco;
+  if (ip < 0 || ip === iw || ROL == null) { ws.scrollLeft = alvo; return; }
+  ws.classList.add("semanim"); marca(ip); ws.scrollLeft = pos(ip); void ws.offsetWidth; ws.classList.remove("semanim"); marca(iw);
+  const de = ws.scrollLeft, t0 = performance.now(), D = 520, ease = (x) => 1 - Math.pow(1 - x, 3);
+  (function passo(t) { const x = Math.min(1, (t - t0) / D); ws.scrollLeft = de + (alvo - de) * ease(x); if (x < 1) requestAnimationFrame(passo); })(t0); }
+let ROL = null, GL = 0, PF = null; const KD = [2.5, 2.125, 1.75, 1.375, 1];
+addEventListener("resize", () => { const ws = document.getElementById("ws"), on = ws && ws.querySelector(".w.on"); if (!on) return; ws.classList.add("semanim"); ws.style.setProperty("--u", Math.max(40, (ws.clientWidth - 48) / 15) + "px"); void ws.offsetWidth; ws.scrollLeft = on.offsetLeft - (ws.clientWidth - on.offsetWidth) / 2; ws.classList.remove("semanim"); });
 document.addEventListener("click", () => { const ws = document.getElementById("ws"); if (ws) ROL = ws.scrollLeft; }, true);
 document.addEventListener("change", () => { const ws = document.getElementById("ws"); if (ws) ROL = ws.scrollLeft; }, true);
 

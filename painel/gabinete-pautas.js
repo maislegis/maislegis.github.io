@@ -220,7 +220,7 @@ function ptrCapa(L) { const W = new Map(); L.forEach((x) => { const wk = ptrSeg(
   // link aberto da pauta da semana (07/12/2026): a mesma capa para quem recebe o link, com a escolha de reuniões e matérias;
   // vai com o deputado do gabinete, para as matérias dele já virem marcadas
   const depSl = String((typeof PARL !== "undefined" && PARL && (PARL.u || PARL.nome)) || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z ]/g, " ").trim().replace(/\s+/g, "-");
-  const lkAb = new URL("pautas-semana.html" + (depSl ? "?dep=" + depSl : ""), location.href).href;
+  const lkAb = new URL("pautas-semana.html", location.href).href;   // parlamentar só quando quem abre escolhe (07/12/2026)
   const lida = PTR.prev ? new Date(PTR.prev.gerado).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "—";
   const rodape = `<div class="pcab"><span class="pcag">Agenda da ALESC lida em <b>${lida}</b>${PTR.prev && PTR.prev.aoVivo ? " · agora" : ""}<button data-ptratu${PTR.lendo ? " disabled" : ""} title="Ler de novo a agenda da ALESC">${PTR.lendo ? "lendo…" : "↻ atualizar"}</button></span>
     <span class="pclk"><a href="${ptEsc(lkAb)}" target="_blank" rel="noopener" title="A pauta da semana para quem recebe o link, sem login">Pauta da semana · link aberto ↗</a><button data-ptcopab="${ptEsc(lkAb)}" title="Copia o link aberto da pauta da semana, com as matérias do deputado em destaque">🔗</button></span></div>`;
