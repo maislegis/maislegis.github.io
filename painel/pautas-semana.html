@@ -173,6 +173,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-u
 .gop{display:flex;gap:10px;align-items:flex-start;padding:9px 8px;border-radius:10px;cursor:pointer}.gop:hover{background:#F4F6F5}.gop input{margin:3px 0 0;accent-color:#3F454B}.gop b{display:block;font-size:13.5px}.gop small{display:block;font-size:11.5px;color:var(--ter)}
 .gok{width:100%;justify-content:center;margin-top:6px;background:var(--ver)!important;border-color:var(--ver)!important;color:#fff!important}
 .dvolta{max-width:860px;margin:14px auto -6px;padding:0 4px}
+.re{min-height:84px}.re.plen{background:#F1F2F3!important}.re.plen.esc{background:#EEF4EF!important}
+.pm{display:flex;align-items:center;flex-wrap:wrap;gap:0 4px}.pm .hr{margin-right:1px}
+.nmt{display:inline-flex;align-items:center;gap:3px;margin-left:auto;font-weight:700;color:#3F454B;font-size:11.5px}.nmt svg{width:13px;height:13px;color:#8A9096}
+.rq{margin-top:5px}
 </style></head><body>
 <div id="app"><div class="vz">Carregando a pauta da semana…</div></div>
 <script>
@@ -182,6 +186,8 @@ const nk = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLow
 const slug = (s) => nk(s).replace(/ /g, "-");
 const hojeS = new Date().toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" });
 const seg = (d) => { const x = new Date(d + "T12:00:00"); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x.toLocaleDateString("sv-SE"); };
+// semana em foco padrão: a semana atual até quinta 23h59; de sexta em diante, a próxima (regra do usuário, 07/12/2026)
+const FOCO0 = (() => { const dw = new Date(hojeS + "T12:00:00").getDay(), c = seg(hojeS); return dw >= 5 || dw === 0 ? soma(c, 7) : c; });
 const soma = (d, n) => { const x = new Date(d + "T12:00:00"); x.setDate(x.getDate() + n); return x.toLocaleDateString("sv-SE"); };
 const MESES = ["jan.", "fev.", "mar.", "abr.", "mai.", "jun.", "jul.", "ago.", "set.", "out.", "nov.", "dez."], dmes = (d) => +d.slice(8) + "/" + MESES[+d.slice(5, 7) - 1];
 const ddm = (d) => d.split("-").reverse().slice(0, 2).join("/"), dmy = (d) => d.split("-").reverse().join("/");
@@ -207,7 +213,7 @@ function marcaDep() { if (!ST.dep) return; R.forEach((r) => { if ((r.itens || []
 function lerUrl() { const P = new URLSearchParams(location.search); ST.foco = P.get("sem"); ST.doc = P.get("ver") === "doc"; ST.dia = P.get("dia") || ""; ST.papel = P.get("pap") || "todos"; ST.um = P.get("um") || "";
   const d = P.get("dep"); if (d) ST.dep = (DEPS.find((n) => slug(n) === d) || "");
   if (P.get("r") || P.get("m")) { (P.get("r") || "").split(".").filter(Boolean).forEach((k) => ST.rs.add(k)); (P.get("m") || "").split(".").filter(Boolean).forEach((k) => ST.ms.add(k)); } else aplicaDep(); }
-function urlAtual(doc) { const u = new URL(location.pathname, location.href); if (ST.foco) u.searchParams.set("sem", ST.foco); if (ST.dep) u.searchParams.set("dep", slug(ST.dep)); if (ST.dep && ST.papel !== "todos") u.searchParams.set("pap", ST.papel);
+function urlAtual(doc) { const u = new URL(location.pathname, location.href); if (ST.foco && ST.foco !== FOCO0()) u.searchParams.set("sem", ST.foco); if (ST.dep) u.searchParams.set("dep", slug(ST.dep)); if (ST.dep && ST.papel !== "todos") u.searchParams.set("pap", ST.papel);
   if (ST.rs.size && !(doc && ST.um)) u.searchParams.set("r", [...ST.rs].join(".")); if (ST.ms.size && !(doc && ST.um)) u.searchParams.set("m", [...ST.ms].join(".")); if (doc) u.searchParams.set("ver", "doc"); if (doc && ST.dia) u.searchParams.set("dia", ST.dia); if (doc && ST.um) u.searchParams.set("um", ST.um); return u.href; }
 const aviso = (t) => { document.querySelector(".toast")?.remove(); const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2200); };
 
@@ -241,6 +247,7 @@ const IC = { todas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" 
   pessoa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.2-4 4.3-6 8-6s6.8 2 8 6"/></svg>',
   cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
   link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>',
+  doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>',
   relogio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>' };
 // cartão no estilo da pauta da ALESC
 const autoria = (a) => /^(governador|tribunal|minist|poder|procurador|tce|tj)/i.test(a) ? "do" : /^(deputada|defensoria|mesa|comiss)/i.test(a) ? "da" : "de";
@@ -252,8 +259,9 @@ const tipoRe = (r) => r.reuniao ? r.reuniao.charAt(0) + r.reuniao.slice(1).toLow
 function cartao(r) { const k = chave(r), sel = ST.rs.has(k), I = (r.itens || []).filter((i) => i.id), pub = !!(r.pauta && I.length), tk = r.pauta && LK[r.pauta.u];
   const meus = I.filter((i) => doDep(itemInfo(i))).length, nm = I.filter((i) => ST.ms.has(i.id)).length;
   const st = tk ? `<span class="st ok"><i></i>disponível</span>` : `<span class="st">${IC.relogio}aguardando</span>`;
-  const rod = pub ? `<div class="rq">${sel && nm < I.length ? `${nm} de ` : ""}${I.length} ${I.length === 1 ? "matéria" : "matérias"}${meus ? ` · <b>${meus} de ${e(ST.dep.split(" ")[0])}</b>` : ""}</div>` : "";
-  return `<div class="re${sel ? " esc" : ""}${meus ? " dpz" : ""}${tk ? " pub" : ""}"${tk ? ` data-tk="${e(tk)}" title="Abrir a pauta desta reunião"` : ""}><div class="pc">${pub ? `<input type="checkbox" class="ck" data-r="${e(k)}"${sel ? " checked" : ""} aria-label="Incluir na pauta">` : `<span class="ck0" title="Pauta ainda não publicada"></span>`}<div><div class="pk"><span>${e(curtoRe(r))}</span>${st}</div><div class="pm"><b class="hr">${hora(r.h)}</b> · ${e(tipoRe(r))}${r.plen ? "" : ` · ${e(localCurto(r))}`}</div>${rod}</div></div></div>`; }
+  const qt = pub ? `<span class="nmt" title="${I.length} ${I.length === 1 ? "matéria" : "matérias"} na pauta${sel && nm < I.length ? ` · ${nm} marcadas` : ""}">${IC.doc}${sel && nm < I.length ? `${nm}/` : ""}${I.length}</span>` : "";
+  const rod = meus ? `<div class="rq"><b>${meus} ${meus === 1 ? "matéria" : "matérias"} de ${e(ST.dep.split(" ")[0])}</b></div>` : "";
+  return `<div class="re${sel ? " esc" : ""}${meus ? " dpz" : ""}${tk ? " pub" : ""}${r.plen ? " plen" : ""}"${tk ? ` data-tk="${e(tk)}" title="Abrir a pauta desta reunião"` : ""}><div class="pc">${pub ? `<input type="checkbox" class="ck" data-r="${e(k)}"${sel ? " checked" : ""} aria-label="Incluir na pauta">` : `<span class="ck0" title="Pauta ainda não publicada"></span>`}<div><div class="pk"><span>${e(curtoRe(r))}</span>${st}</div><div class="pm"><b class="hr">${hora(r.h)}</b> · ${e(tipoRe(r))}${r.plen ? "" : ` · ${e(localCurto(r))}`}${qt}</div>${rod}</div></div></div>`; }
 // ordem do dia numa gaveta lateral, agrupada por relator como no PDF da ALESC; marcar/desmarcar matérias aqui
 function gaveta() { const r = R.find((x) => chave(x) === ST.od); if (!r) return ""; const k = ST.od, sel = ST.rs.has(k), I = (r.itens || []).filter((i) => i.id), rel = [...new Set(I.map((i) => i.g).filter(Boolean))];
   const ord = [...(r.grupos || []).filter((g) => rel.includes(g)), ...rel.filter((g) => !(r.grupos || []).includes(g))], semRel = I.filter((i) => !i.g), nm = I.filter((i) => ST.ms.has(i.id)).length;
@@ -278,7 +286,7 @@ function acoes(W) { const nR = R.filter((r) => ST.rs.has(chave(r))).length, nM =
 
 function tela() { const W = semanas(), cur = seg(hojeS), CAL = calendario(W), sem = CAL.map((c) => c.w);
   if (!sem.length) return `<div class="vz">Ainda não há reuniões de comissão na agenda das próximas semanas.</div>`;
-  const dw = new Date(hojeS + "T12:00:00").getDay(), base = dw >= 4 || dw === 0 ? soma(cur, 7) : cur;   // de quinta em diante, foco na próxima semana
+  const base = FOCO0();
   if (!ST.foco || !sem.includes(ST.foco)) ST.foco = sem.includes(base) ? base : sem[sem.length - 1];
   const iw = sem.indexOf(ST.foco), dist = (w) => Math.min(4, Math.abs(sem.indexOf(w) - iw)), viz = [ST.foco];
   return `<div class="wrap">
