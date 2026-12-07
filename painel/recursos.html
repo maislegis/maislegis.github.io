@@ -179,7 +179,9 @@ tr.tot td{border-top:1.5px solid var(--regua);background:var(--suave)}
   .grph{break-after:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}.mapa,.res div,tr{break-inside:avoid}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .rel{min-width:0}.tw{overflow:visible}
   /* 07/12/2026: cada seção (Ranking, Top 3, Locais, Relação) começa numa página nova; o título de uma região nunca fica separado da tabela */
-  #blocos > .bk{break-before:page;page-break-before:always}.bkh,.rg > button{break-after:avoid;page-break-after:avoid}.rg{break-inside:avoid-page}thead{display:table-header-group}}
+  #blocos > .bk{break-before:page;page-break-before:always}
+  /* 07/12/2026: no impresso não aparece nenhum botão do sistema (regra do usuário para todo relatório): só os títulos das regiões ficam, sem o sinal de abrir */
+  button:not(.rg > button),.alc,.gmv,.bt,#rkMais,[data-rkmais],.pcar{display:none!important}.rg > button::before{display:none!important}.rg > button{cursor:default}.bkh,.rg > button{break-after:avoid;page-break-after:avoid}.rg{break-inside:avoid-page}thead{display:table-header-group}}
 th.so{user-select:none}th.so i{font-style:normal;margin-left:4px;color:#B4B9BD;font-size:10px}th.so:hover i{color:var(--sec)}th.so.on{color:var(--tinta)}th.so.on i{color:var(--verde);font-size:11px}
 </style>
 </head>

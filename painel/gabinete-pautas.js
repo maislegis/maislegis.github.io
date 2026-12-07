@@ -218,7 +218,7 @@ function ptrCapa(L) { const W = new Map(); L.forEach((x) => { const wk = ptrSeg(
         <div class="pcl">${J.length ? J.map((x) => x.html).join("") : `<p class="pcz">Sem reunião de comissão</p>`}</div></div>`; }).join("");
     return `<div class="pcp${foco ? " on" : ""} d${dist(w)}"${foco ? "" : ` data-pcfoco="${w}" title="Ver esta semana"`}><div class="pchd"><div><b>Semana de ${ptrDdm(w)} a ${ptrDdm(soma(w, 6))}</b><small>${w === cur ? "esta semana · " : w > cur ? "próxima · " : ""}${I.length} ${I.length === 1 ? "reunião" : "reuniões"}${nMont ? ` · ${nMont} ${nMont === 1 ? "pauta montada" : "pautas montadas"}` : ""}${nPrev ? ` · ${nPrev} ${nPrev === 1 ? "prevista" : "previstas"}` : ""}</small></div>${foco ? bts("sem|" + w, I) : ""}</div>
       <div class="pcgrid" style="--n:${dias.length}">${cols}</div></div>`; };
-  const viz = sem.filter((w) => Math.abs(sem.indexOf(w) - iw) <= 1);   // o foco e as duas vizinhas aparecem na faixa
+  const viz = [wk];   // 07/12/2026: só a semana em foco, sem as vizinhas desfocadas ao fundo (pedido do usuário); troca pelas setas e pelas etiquetas
   // link aberto da pauta da semana (07/12/2026): a mesma capa para quem recebe o link, com a escolha de reuniões e matérias;
   // vai com o deputado do gabinete, para as matérias dele já virem marcadas
   const depSl = String((typeof PARL !== "undefined" && PARL && (PARL.u || PARL.nome)) || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z ]/g, " ").trim().replace(/\s+/g, "-");
@@ -227,7 +227,7 @@ function ptrCapa(L) { const W = new Map(); L.forEach((x) => { const wk = ptrSeg(
   const rodape = `<div class="pcab"><span class="pcag">Agenda da ALESC lida em <b>${lida}</b>${PTR.prev && PTR.prev.aoVivo ? " · agora" : ""}<button data-ptratu${PTR.lendo ? " disabled" : ""} title="Ler de novo a agenda da ALESC">${PTR.lendo ? "lendo…" : "↻ atualizar"}</button></span>
     <span class="pclk"><a href="${ptEsc(lkAb)}" target="_blank" rel="noopener" title="A pauta da semana para quem recebe o link, sem login">Pauta da semana · link aberto ↗</a><button data-ptcopab="${ptEsc(lkAb)}" title="Copia o link aberto da pauta da semana, com as matérias do deputado em destaque">🔗</button></span></div>`;
   return `<div class="pcapa"><div class="pcsel"><button class="pcar" data-pcfoco="${sem[iw - 1] || wk}"${iw > 0 ? "" : " disabled"} title="Semana anterior">‹</button><div class="pcws" id="pcws">${chips}</div><button class="pcar" data-pcfoco="${sem[iw + 1] || wk}"${iw < sem.length - 1 ? "" : " disabled"} title="Próxima semana">›</button></div>${rodape}
-    <div class="pctr${iw > 0 ? " tem-a" : ""}${iw < sem.length - 1 ? " tem-p" : ""}">${viz.map(painel).join("")}</div></div>`; }
+    <div class="pctr">${viz.map(painel).join("")}</div></div>`; }
 // dados formais de cada reunião de um grupo (prevista ou montada) e o link da pauta, se já montada
 function ptrRefInfo(x) { if (x.p) return { R: zoomReuniao(ptrReu(x.p), x.p.titulo, x.p.data_reuniao), link: ptUrl(x.p.token) };
   const r = x.r, ja = r.pauta && PTS.L.find((p) => p.fonte === r.pauta.u); return { R: { t: r.t, local: r.local || "", d: r.d, h: r.h || "" }, link: ja ? ptUrl(ja.token) : null, pdf: r.pauta ? r.pauta.u : null }; }
@@ -277,7 +277,7 @@ function ptrDesenhar() { const R = document.getElementById("ptrC"); if (!R) retu
     return `<div class="ptc ptc3 k-prev prvc"><div class="pth"><span class="pst">${r.pauta && n ? "Prevista · a montar" : r.pauta ? "Prevista · sem matérias lidas" : "Prevista · pauta não divulgada"}</span></div>
       <b class="ptt">${ptEsc((r.com && r.com.length ? r.com.join(" e ") : r.t))}</b><small class="ptd">${r.d.split("-").reverse().join("/")}${r.h ? ", " + ptrHora(r.h) : ""}${r.local ? " · " + ptEsc(r.local) : ""}</small>
       <small class="ptq">${n ? `${n} ${n === 1 ? "matéria" : "matérias"}` : ptEsc(r.reuniao || "")}</small>
-      <div class="ptf"><button class="ok pt-agu" disabled title="A pauta ainda não foi lançada no sistema">Pauta<i>aguardando</i></button>${r.pauta && n ? `<button data-ptrmonta="${ptEsc(r.pauta.u)}">Montar</button>` : ""}${r.pauta ? `<a class="ptfa" href="${ptEsc(r.pauta.u)}" target="_blank" rel="noopener">PDF</a>` : ""}${typeof ZOOM_IC !== "undefined" ? `<button data-ptrzp="${i}" title="Copiar o convite do Zoom da sala da reunião">Zoom</button>` : ""}</div></div>`; };
+      <div class="ptf">${r.pauta && n ? `<button data-ptrmonta="${ptEsc(r.pauta.u)}">Montar</button>` : ""}${r.pauta ? `<a class="ptfa" href="${ptEsc(r.pauta.u)}" target="_blank" rel="noopener">PDF</a>` : ""}${typeof ZOOM_IC !== "undefined" ? `<button data-ptrzp="${i}" title="Copiar o convite do Zoom da sala da reunião">Zoom</button>` : ""}</div></div>`; };
   const calendario = () => { const L = P.map((p) => ({ d: diaDe(p), h: quando(p).toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" }), p, html: card(p) }))
       .concat(PTR.PV.map((r, i) => ({ d: r.d, h: r.h || "99:99", r, html: cardPrev(r, i) })));
     if (!L.length) return `<p class="rh-nt">Nenhuma pauta ainda.</p>`; return ptrCapa(L);
