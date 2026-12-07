@@ -119,6 +119,8 @@ const corpoPush = () => `<div class="rhb${S.fech.pshB === false ? "" : " fech"}"
 // Trabalhos prontos do gabinete sobre proposições (relatórios e pareceres), cada um num card com o link aberto.
 // Para incluir um novo trabalho, basta acrescentar uma linha em PR_ITENS (o mais recente primeiro).
 const PR_ITENS = [
+  { tipo: "Lista de proposições", data: "07/12/2026", tit: "Vetos a projetos do Dep. Napoleão · CCJ 08/12/2026", url: "pauta.html?c=9FjkH0WyXh4CcW6HNFMMaISi",
+    d: "Os 3 vetos do Governador a projetos de autoria do Dep. Napoleão na CCJ de 08/12 (relator: Dep. Fabiano da Luz): MSV 1416/2025 (remessa postal de documentos), MSV 1658/2026 (desconto de 5% no IPVA) e MSV 2061/2026, extrapauta (atendimento prioritário a pessoas com epilepsia)." },
   { tipo: "Relatório de proposição", data: "05/12/2026", tit: "PLC 30/2026 · Saneamento básico (MIRAE-SC)", url: "saneamento-plc30.html",
     d: "Análise do projeto, governança e peso do Governo do Estado, Marco Legal, outros estados, PLC 40/2023 e PL 231/2025, checklist, manifestações, conclusão, 14 emendas e requerimento de diligência, com o mapa de SC do saneamento." }];
 const corpoPR = () => `<div class="rhb${S.fech.prB === false ? "" : " fech"}" id="prB"><h3 data-bk="prB">Pareceres e relatórios<small>trabalhos do gabinete sobre as proposições, com link aberto</small></h3><div class="prL">${PR_ITENS.map((x) => `<div class="prC"><div class="prT"><span class="prK">${esc(x.tipo)}</span><span class="prD">${esc(x.data)}</span></div><b>${esc(x.tit)}</b><p>${esc(x.d)}</p><div class="prB"><a href="${esc(x.url)}" target="_blank" rel="noopener">Abrir ↗</a><button type="button" data-prlk="${esc(x.url)}" data-prt="${esc(x.tit)}">Copiar link</button></div></div>`).join("")}</div></div>`;
