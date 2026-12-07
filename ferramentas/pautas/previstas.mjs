@@ -41,14 +41,14 @@ if (!R.length) { log("agenda da ALESC veio vazia: arquivo anterior mantido, nada
 // 2) cada pauta: PDF → texto → relatores e matérias → ligação com o banco do painel
 const T = ler("dados/painel/alesc-comissoes-tram.json") || { L: [] }, IDX = new Map(T.L.map((x) => [`${x.tipo}|${+x.num}|${x.ano}`, x.id]));
 const AG = ler("dados/painel/agenda-alesc.json"), CONH = [...new Set(Object.values((AG && AG.comissoes) || {}).flatMap((c) => [c.presidente, c.vice, ...(c.membros || [])]).filter(Boolean))];
-const RES = (ler("dados/painel/alesc-comissoes-resumos.json") || {}).R || {}, semResumo = new Set();
+const RES = (ler("dados/painel/alesc-comissoes-resumos.json") || {}).R || {}, semResumo = new Set(), semMini = new Set();  // semMini (07/12/2026): tem resumo, mas sem o mini resumo w (regra nova do RESUMOS.md)
 for (const r of R) { if (!r.pauta) continue;
   const k = r.pauta.u.split("/").pop().replace(/[^\w-]/g, ""), pdf = path.join(CACHE, k + ".pdf");
   try { if (!fs.existsSync(pdf)) { fs.writeFileSync(pdf, await pegar(r.pauta.u, true)); await espera(700); }
     const txt = JSON.parse(execFileSync("swift", [path.join(RAIZ, "ferramentas/comissoes/pdftexto.swift"), pdf], { encoding: "utf8", maxBuffer: 64 << 20 }))[k] || "";
     const P = globalThis.lerPautaTexto(txt, CONH);
     r.reuniao = P.reuniao || null; r.grupos = P.grupos;
-    r.itens = P.itens.map((x) => { const id = IDX.get(`${x.tipo}|${+x.num}|${x.ano}`) || null; if (id && !RES[id]) semResumo.add(id);
+    r.itens = P.itens.map((x) => { const id = IDX.get(`${x.tipo}|${+x.num}|${x.ano}`) || null; if (id && !RES[id]) semResumo.add(id); else if (id && !RES[id].w && r.d >= dia(new Date())) semMini.add(id);
       return { n: x.n, id, g: x.g || "", ...(x.dv ? { dv: 1 } : {}), ...(x.outro ? { outro: 1 } : {}), ...(id ? {} : { autor: x.autor, ementa: x.ementa.slice(0, 600) }) }; });
     if (!r.itens.length) r.semItens = 1; }
   catch (e) { r.erro = String(e.message).slice(0, 120); log(`falha na pauta de ${r.d} (${r.t.slice(0, 60)}): ${r.erro}`); } }
@@ -57,10 +57,10 @@ const vivos = new Set(R.filter((r) => r.pauta).map((r) => r.pauta.u.split("/").p
 for (const f of fs.readdirSync(CACHE)) if (f.endsWith(".pdf") && !vivos.has(f)) fs.rmSync(path.join(CACHE, f));
 
 // 3) IA local: resumos das matérias das pautas que ainda não têm (Gemma no próprio Mac; sem custo)
-if (semResumo.size && !process.argv.includes("--sem-ia")) {
-  log(`${semResumo.size} matérias das pautas sem resumo: chamando a IA local`);
+if ((semResumo.size || semMini.size) && !process.argv.includes("--sem-ia")) {
+  log(`${semResumo.size} matérias das pautas sem resumo e ${semMini.size} sem o mini resumo: chamando a IA local`);
   try { execFileSync("node", [path.join(RAIZ, "ferramentas/comissoes/textos.mjs")], { cwd: RAIZ, stdio: "inherit", timeout: 20 * 60e3 });
-    execFileSync("node", [path.join(RAIZ, "ferramentas/comissoes/resumos-local.mjs"), "--max", String(Math.min(60, semResumo.size + 10)), "--ate", "06:30", "--pausa", "10"], { cwd: RAIZ, stdio: "inherit", timeout: 3 * 3600e3 });
+    execFileSync("node", [path.join(RAIZ, "ferramentas/comissoes/resumos-local.mjs"), "--max", String(Math.min(60, semResumo.size + 10)), "--ate", "06:30", "--pausa", "10", ...(semMini.size ? ["--mini", [...semMini].join(",")] : [])], { cwd: RAIZ, stdio: "inherit", timeout: 3 * 3600e3 });
     execFileSync("node", [path.join(RAIZ, "ferramentas/comissoes/juntar-resumos.mjs")], { cwd: RAIZ, stdio: "inherit" }); }
   catch (e) { log("IA local: " + String(e.message).slice(0, 120)); } }
 

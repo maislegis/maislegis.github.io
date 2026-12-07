@@ -4,7 +4,9 @@
 // Para cada proposição em comissão sem resumo: lê o texto do projeto (_cache/textos/{id}.json, de textos.mjs), pede o resumo,
 // confere o formato (campos, temas da lista fechada) e grava ferramentas/comissoes/resumos/{id}.json com "ia":"gemma4:12b".
 // Se o Ollama não estiver rodando, abre o servidor e fecha no fim. Uma proposição por vez, com pausa entre elas.
-// Uso: node ferramentas/comissoes/resumos-local.mjs [--max N] [--ate HH:MM] [--publicar-a-cada N] [--pausa S]
+// --mini ID,ID (07/12/2026): para proposições que JÁ têm resumo e vão a pauta, escreve só o mini resumo "w" (regra em RESUMOS.md),
+// a partir do resumo e do texto do projeto. Chamado por ferramentas/pautas/previstas.mjs com as matérias das pautas a partir de hoje.
+// Uso: node ferramentas/comissoes/resumos-local.mjs [--max N] [--mini ID,ID] [--ate HH:MM] [--publicar-a-cada N] [--pausa S]
 import { readFileSync, writeFileSync, existsSync, readdirSync, appendFileSync } from "node:fs";
 import { spawn, execFileSync } from "node:child_process";
 import { dirname, join } from "node:path";
@@ -52,6 +54,22 @@ async function resumir(x) { const t = JSON.parse(readFileSync(join(TX, x.id + ".
     if (k === 2) throw new Error("formato: " + e.join(", ")); }
 }
 const publicar = () => { try { execFileSync("node", [join(AQUI, "juntar-resumos.mjs"), "--publicar"], { cwd: RAIZ, stdio: "inherit" }); } catch (e) { log("publicação falhou: " + String(e.message).slice(0, 100)); } };
+// mini resumo das matérias de pauta que já têm resumo (antes da fila: é o que a equipe usa no dia seguinte)
+const MINI = (arg("--mini", "") || "").split(",").filter((i) => i && existsSync(join(RS, i + ".json")) && existsSync(join(TX, i + ".json")));
+async function miniW(x) { const z = JSON.parse(readFileSync(join(RS, x.id + ".json"), "utf8")); if (z.w) return null;
+  const txt = limpa(JSON.parse(readFileSync(join(TX, x.id + ".json"), "utf8")).texto || "").trim().slice(0, 20000);
+  const user = `Escreva SÓ o campo "w" (mini resumo, seção "Mini resumo w" das regras) desta proposição. Responda {"w": "..."}.\n\n${x.tipo} ${x.num}/${x.ano} · autor: ${x.autor}\nEmenta: ${x.ementa}\nResumo já feito: ${JSON.stringify({ m: z.m, f: z.f, pq: z.pq, fis: z.fis, muda: z.muda })}\n\nTexto do projeto (PDF):\n${txt}`;
+  const ctx = Math.min(Math.max(CTX, Math.ceil(((SYS.length + user.length) / 2.8 + 800) / 2048) * 2048), 16384);
+  for (let k = 1; k <= 2; k++) { const r = await fetch(OL + "/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(5 * 60e3),
+      body: JSON.stringify({ model: MODELO, stream: false, format: "json", think: false, keep_alive: "1m", options: { num_ctx: ctx, temperature: 0.2, num_predict: 400 }, messages: [{ role: "system", content: SYS }, { role: "user", content: user }] }) });
+    const j = await r.json(); if (!r.ok) throw new Error(r.status + " " + JSON.stringify(j).slice(0, 160));
+    let w = ""; try { w = String(JSON.parse(String(j.message.content).trim().replace(/^```(json)?\s*|\s*```$/g, "")).w || "").trim(); } catch (e) {}
+    if (w.length >= 60 && !/^(altera|modifica|d[áa] nova reda)/i.test(w)) { if (w.length > 300) w = w.slice(0, 298).replace(/\s+\S*$/, "") + "…";
+      const { m, ...resto } = z; writeFileSync(join(RS, x.id + ".json"), JSON.stringify({ m, w, ...resto, w_ia: MODELO })); return w; } }
+  throw new Error("mini resumo fora do padrão"); }
+if (MINI.length) { const L = new Map(D.L.map((x) => [x.id, x])); let mo = 0;
+  for (const id of MINI) { const x = L.get(id); if (!x) continue; try { if (await miniW(x)) { mo++; console.log(`${id} mini resumo ok`); } } catch (e) { console.log(`${id} mini ERRO ${String(e.message).slice(0, 120)}`); } await espera(Math.min(PAUSA, 5000)); }
+  log(`${mo} mini resumos de matérias de pauta`); }
 log(`${fila.length} proposições na fila (${MODELO}${ATE ? ", até " + ATE : ""})`);
 let ok = 0, er = 0;
 for (const x of fila) { if (no()) { log("horário limite atingido"); break; }
