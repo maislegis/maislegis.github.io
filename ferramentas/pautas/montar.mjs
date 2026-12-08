@@ -20,12 +20,17 @@ const ler = (f) => JSON.parse(fs.readFileSync(path.join(RAIZ, f), "utf8"));
 const ARQ = (process.argv.find((x) => x.startsWith("--arquivo=")) || "").slice(10);
 const prev = ARQ ? JSON.parse(fs.readFileSync(ARQ, "utf8")) : ler("dados/painel/pautas-previstas.json");
 const cand = (prev.R || []).filter((r) => r.pauta && r.pauta.u && (r.itens || []).length);
-const q = await fetch(SB + "/rest/v1/rpc/pautas_links", { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_fontes: cand.map((r) => r.pauta.u).slice(0, 200) }) });
+// 08/12/2026: também a Ordem do Dia do Plenário (dados/painel/ordem-do-dia.json, ferramentas/pautas/ordem-do-dia.mjs). Antes ela
+// só virava documento quando alguém da equipe abria a aba no Gabinete; agora a rotina monta com o mesmo código (ptrOdSync).
+// Só sessões ainda não montadas; a conferência continua sendo aplicada pelo Gabinete.
+const OD = ARQ ? { S: [] } : (() => { try { return ler("dados/painel/ordem-do-dia.json"); } catch (e) { return { S: [] }; } })();
+const candOD = (OD.S || []).filter((S) => S.fonte && (S.itens || []).length && S.d >= new Date(Date.now() - 2 * 864e5).toISOString().slice(0, 10));
+const q = await fetch(SB + "/rest/v1/rpc/pautas_links", { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_fontes: cand.map((r) => r.pauta.u).concat(candOD.map((S) => S.fonte)).slice(0, 200) }) });
 if (!q.ok) { console.error("montar: não consegui consultar as pautas já montadas (" + q.status + ")"); process.exit(1); }
-const LK = await q.json(), pend = cand.filter((r) => !LK[r.pauta.u]);
-if (process.argv.includes("--listar") || !pend.length) {
-  console.log(`montar: ${cand.length} pautas lidas, ${cand.length - pend.length} já montadas, ${pend.length} pendentes`);
-  pend.forEach((r) => console.log("  - " + r.d + " " + (r.h || "") + " " + r.t)); if (!pend.length) { } process.exit(0); }
+const LK = await q.json(), pend = cand.filter((r) => !LK[r.pauta.u]), pendOD = candOD.filter((S) => !LK[S.fonte]);
+if (process.argv.includes("--listar") || !(pend.length + pendOD.length)) {
+  console.log(`montar: ${cand.length} pautas lidas, ${cand.length - pend.length} já montadas, ${pend.length} pendentes; Plenário: ${pendOD.length} pendentes`);
+  pend.forEach((r) => console.log("  - " + r.d + " " + (r.h || "") + " " + r.t)); pendOD.forEach((S) => console.log("  - " + S.d + " " + (S.h || "") + " " + S.nome + " (Plenário)")); if (!pend.length) { } process.exit(0); }
 
 // reunião conjunta vem sem comissão: a estrutura é o nome da reunião. O código do Gabinete, sem tela: document/location de mentira; o insert do supabaseClient só guarda a linha
 const linhas = [], el = () => ({ textContent: "", id: "", style: {}, appendChild() {}, addEventListener() {} });
@@ -40,6 +45,7 @@ globalThis.__montar = async (r) => { const est = (r.com && r.com[0]) || r.t || "
   ptrAutoTitulo(); await ptrCriar(); };`.replace("CMP_D = __D", "var CMP_D; CMP_D = __D").replace("CMP_R = __R", "var CMP_R; CMP_R = __R"),
   Object.assign(ctx, { __D: ler("dados/painel/alesc-comissoes-tram.json"), __R: ler("dados/painel/alesc-comissoes-resumos.json"), __P: prev }));
 for (const r of pend) await ctx.__montar(r);
+if (pendOD.length) await vm.runInContext(`PTR.odj = { S: __OD }; PTS.L = []; ptrOdSync()`, Object.assign(ctx, { __OD: pendOD }));
 
 // publica dados/painel/pautas-montar.json (só esse arquivo), espera o GitHub Pages servir a versão nova e chama a
 // função pautas-montar, que grava no banco só as pautas cuja fonte ainda não existe
