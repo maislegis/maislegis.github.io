@@ -36,7 +36,11 @@ const D = JSON.parse(readFileSync(join(RAIZ, "dados/painel/alesc-comissoes-tram.
 const feitos = new Set(readdirSync(RS).map((f) => f.replace(/\.json$/, "")));
 // --externos (26/11/2026): só as de autoria de fora da Assembleia (Governador, tribunais, entidades, iniciativa popular...)
 const EXT = /governador|tribunal|entidade|iniciativa|minist[ée]rio|defensoria|procurador|universidade/i, SO_EXT = process.argv.includes("--externos");
-const fila = D.L.filter((x) => !feitos.has(x.id) && existsSync(join(TX, x.id + ".json")) && (!SO_EXT || EXT.test(x.autor || ""))).sort((a, b) => (b.casa || 0) - (a.casa || 0) || (a.prot < b.prot ? -1 : 1)).slice(0, MAX);
+// 08/12/2026 (pedido do usuário): as matérias do GOVERNADOR passam a ser resumidas pelo Claude, não pelo Gemma — os projetos
+// do Executivo são longos (metade passa de 30 mil caracteres, o limite do Gemma) e o valor/impacto fica no fim do texto.
+// O Claude escreve nas rotinas de pautas (ferramentas/comissoes/governo-pendentes.mjs lista o que falta). Aqui elas ficam de fora.
+const GOV = /governador/i, ehGov = (x) => GOV.test((x && x.autor) || "");
+const fila = D.L.filter((x) => !feitos.has(x.id) && !ehGov(x) && existsSync(join(TX, x.id + ".json")) && (!SO_EXT || EXT.test(x.autor || ""))).sort((a, b) => (b.casa || 0) - (a.casa || 0) || (a.prot < b.prot ? -1 : 1)).slice(0, MAX);
 const regras = readFileSync(join(AQUI, "RESUMOS.md"), "utf8"), ex = ["NxJky", "NmQ6w"].map((i) => readFileSync(join(RS, i + ".json"), "utf8")).join("\n\n");
 const SYS = `Você escreve o resumo de UMA proposição legislativa da ALESC (Santa Catarina) para um painel de gabinete. Siga EXATAMENTE as regras e o formato abaixo. Responda SÓ com o objeto JSON do resumo, sem texto antes ou depois e sem cercas de código.\n\n=== REGRAS (RESUMOS.md) ===\n${regras}\n\n=== DOIS EXEMPLOS APROVADOS ===\n${ex}`;
 const limpa = (t) => t.replace(/Documento assinado[\s\S]{0,400}?\d{2}:\d{2}[.:]?\d*\.?/g, "").replace(/Pág\. \d+ de \d+ - Documento assinado digitalmente[^\n]*\n?/g, "").replace(/Assinaturas do documento[\s\S]*?realizar a conferência\./g, "").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n");
@@ -68,7 +72,7 @@ async function miniW(x) { const z = JSON.parse(readFileSync(join(RS, x.id + ".js
       const { m, ...resto } = z; writeFileSync(join(RS, x.id + ".json"), JSON.stringify({ m, w, ...resto, w_ia: MODELO })); return w; } }
   throw new Error("mini resumo fora do padrão"); }
 if (MINI.length) { const L = new Map(D.L.map((x) => [x.id, x])); let mo = 0;
-  for (const id of MINI) { const x = L.get(id); if (!x) continue; try { if (await miniW(x)) { mo++; console.log(`${id} mini resumo ok`); } } catch (e) { console.log(`${id} mini ERRO ${String(e.message).slice(0, 120)}`); } await espera(Math.min(PAUSA, 5000)); }
+  for (const id of MINI) { const x = L.get(id); if (!x || ehGov(x)) continue; try { if (await miniW(x)) { mo++; console.log(`${id} mini resumo ok`); } } catch (e) { console.log(`${id} mini ERRO ${String(e.message).slice(0, 120)}`); } await espera(Math.min(PAUSA, 5000)); }
   log(`${mo} mini resumos de matérias de pauta`); }
 log(`${fila.length} proposições na fila (${MODELO}${ATE ? ", até " + ATE : ""})`);
 let ok = 0, er = 0;
