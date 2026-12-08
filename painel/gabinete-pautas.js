@@ -119,6 +119,10 @@ const corpoPush = () => `<div class="rhb${S.fech.pshB === false ? "" : " fech"}"
 // Trabalhos prontos do gabinete sobre proposições (relatórios e pareceres), cada um num card com o link aberto.
 // Para incluir um novo trabalho, basta acrescentar uma linha em PR_ITENS (o mais recente primeiro).
 const PR_ITENS = [
+  { tipo: "Relatório de veto", data: "08/12/2026", tit: "MSV 1658/2026 · Derrubada do veto ao desconto no IPVA (PL 8/2025)", url: "veto-ipva-bom-condutor.html",
+    d: "Ementa e texto aprovado, razões do veto (PGE e Fazenda) e argumentos para a derrubada: autorização do CTB (art. 268-A, § 6º) e o termo do Cadastro Positivo, a parcela do IPVA que fica com o Estado, a tese da renúncia moderada, o art. 14-A da LRF (só pessoa jurídica), cenários de adesão e a ADI 6.303." },
+  { tipo: "Relatório de veto", data: "08/12/2026", tit: "MSV 1416/2025 · Derrubada do veto à remessa postal de documentos (PL 123/2024)", url: "veto-remessa-postal.html",
+    d: "Ementa e texto aprovado, razões do veto (PGE e Arquivo Público) e argumentos para a derrubada: Tema 917 do STF, envio pago pelo solicitante, Leis 13.460/2017 e 13.726/2018, sigilo e LGPD no regulamento e o acúmulo de documentos na Polícia Científica." },
   { tipo: "Lista de proposições", data: "07/12/2026", tit: "Vetos a projetos do Dep. Napoleão · CCJ 08/12/2026", url: "pauta.html?c=9FjkH0WyXh4CcW6HNFMMaISi",
     d: "Os 3 vetos do Governador a projetos de autoria do Dep. Napoleão na CCJ de 08/12 (relator: Dep. Fabiano da Luz): MSV 1416/2025 (remessa postal de documentos), MSV 1658/2026 (desconto de 5% no IPVA) e MSV 2061/2026, extrapauta (atendimento prioritário a pessoas com epilepsia)." },
   { tipo: "Relatório de proposição", data: "05/12/2026", tit: "PLC 30/2026 · Saneamento básico (MIRAE-SC)", url: "saneamento-plc30.html",

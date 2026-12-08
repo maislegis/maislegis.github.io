@@ -1,6 +1,6 @@
 {
  "_leia": "Mapa do site +LEGIS: a lista oficial do que existe, onde está e para onde vai. Fonte de verdade da organização. Quem mantém: o agente organizador-do-site (.claude/agents/organizador-do-site.md). Depois de editar, rodar: python3 ferramentas/mapa/gerar_mapa.py (confere com o código e gera ferramentas/mapa/mapa.html). Campos: status = pronto | construcao | prototipo | planejado | pausado; quem = visitante | cadastrado | gabinete (liberado pelo admin) | admin; arquivo + ancora = onde o item está no código (o gerador confere se o texto da âncora existe no arquivo); vai_para = mudança combinada com o usuário.",
- "atualizado": "06/12/2026",
+ "atualizado": "08/12/2026",
  "decisoes": [
   [
    "04/11/2026",
@@ -469,11 +469,11 @@
   [
    "08/12/2026",
    "Pauta da semana (link aberto) ganha a lupa de pesquisa (número, termo, ementa, resumo, autor e relator), no mesmo formato da pesquisa de autor, combinando com o parlamentar e indo no link copiado como ?q=."
- ],
- [
-  "08/12/2026",
-  "Pauta compartilhada: modos da barra renomeados para Assessor e Votação; bloco Notas e pareceres dentro de cada item (só quem edita); comentários passam a ficar dentro do item; votação própria do veto; atalhos flutuantes de módulo e topo."
-]
+  ],
+  [
+   "08/12/2026",
+   "Pauta compartilhada: modos da barra renomeados para Assessor e Votação; bloco Notas e pareceres dentro de cada item (só quem edita); comentários passam a ficar dentro do item; votação própria do veto; atalhos flutuantes de módulo e topo."
+  ]
  ],
  "paginas": [
   {
@@ -966,6 +966,30 @@
    ]
   },
   {
+   "id": "veto-ipva-bom-condutor",
+   "nome": "Relatório de veto · MSV 1658/2026 (desconto no IPVA, PL 8/2025)",
+   "url": "painel/veto-ipva-bom-condutor.html",
+   "quem": "visitante",
+   "status": "construcao",
+   "arquivo": "painel/veto-ipva-bom-condutor.html",
+   "ancora": "<title>",
+   "dados": "Texto fixo na própria página (sem banco). Fonte: e-Legis da ALESC.",
+   "nota": "Criada em 08/12/2026. Abre SEM login para quem tiver o link, como o relatório do saneamento. Ementa e texto aprovado, linha do tempo, razões do veto, argumentos jurídicos e de mérito para a derrubada e síntese. Botões Imprimir ou salvar PDF, Copiar link e links ao e-Legis (somem na impressão). Acesso pelo card em Gabinete › Processo legislativo › Pareceres e relatórios. Em construção até o usuário conferir.",
+   "filhos": []
+  },
+  {
+   "id": "veto-remessa-postal",
+   "nome": "Relatório de veto · MSV 1416/2025 (remessa postal de documentos, PL 123/2024)",
+   "url": "painel/veto-remessa-postal.html",
+   "quem": "visitante",
+   "status": "construcao",
+   "arquivo": "painel/veto-remessa-postal.html",
+   "ancora": "<title>",
+   "dados": "Texto fixo na própria página (sem banco). Fonte: e-Legis da ALESC.",
+   "nota": "Criada em 08/12/2026. Abre SEM login para quem tiver o link, como o relatório do saneamento. Ementa e texto aprovado, linha do tempo, razões do veto, argumentos jurídicos e de mérito para a derrubada e síntese. Botões Imprimir ou salvar PDF, Copiar link e links ao e-Legis (somem na impressão). Acesso pelo card em Gabinete › Processo legislativo › Pareceres e relatórios. Em construção até o usuário conferir.",
+   "filhos": []
+  },
+  {
    "id": "indicar-lider",
    "nome": "Indicar com o líder (link público)",
    "url": "painel/indicar-lider.html?t=CÓDIGO",
@@ -1280,7 +1304,7 @@
        "quem": "gabinete",
        "arquivo": "painel/gabinete-pautas.js",
        "ancora": "corpoPR",
-       "nota": "Criada em 05/12/2026 a pedido do usuário. Trabalhos prontos do gabinete sobre proposições (relatórios e pareceres): um card por trabalho com tipo, data, título, resumo e os botões 'Abrir ↗' (nova aba) e 'Copiar link' (link aberto, sem login). Lista fixa no código (PR_ITENS), o mais recente primeiro; não usa o banco. Card atual: Relatório do saneamento · PLC 30/2026 (painel/saneamento-plc30.html)."
+       "nota": "Criada em 05/12/2026 a pedido do usuário. Trabalhos prontos do gabinete sobre proposições (relatórios e pareceres): um card por trabalho com tipo, data, título, resumo e os botões 'Abrir ↗' (nova aba) e 'Copiar link' (link aberto, sem login). Lista fixa no código (PR_ITENS), o mais recente primeiro; não usa o banco. Cards: (08/12/2026) dois 'Relatório de veto' no topo da lista, MSV 1658/2026 (derrubada do veto ao desconto no IPVA, PL 8/2025, painel/veto-ipva-bom-condutor.html) e MSV 1416/2025 (derrubada do veto à remessa postal de documentos, PL 123/2024, painel/veto-remessa-postal.html); e o Relatório do saneamento · PLC 30/2026 (painel/saneamento-plc30.html). As duas páginas de veto abrem sem login, com Imprimir ou salvar PDF, Copiar link e links ao e-Legis (somem na impressão). Versão impressa conjunta em relatorios/ ('Vetos Napoleao - derrubada MSV 1658-2026 e 1416-2025 - relatorio 08-12-2026', .html e .pdf; fora do git)."
       },
       {
        "nome": "Pushing",
