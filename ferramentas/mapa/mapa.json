@@ -472,6 +472,10 @@
   ],
   [
    "08/12/2026",
+   "Pareceres e relatórios ganha o card MSV 997/2025 (derrubada do veto à Denúncia Segura, PL 346/2023), com página aberta painel/veto-denuncia-segura.html."
+  ],
+  [
+   "08/12/2026",
    "Pareceres e relatórios ganha o card MSV 2061/2026 (derrubada do veto ao atendimento prioritário às pessoas com epilepsia, PL 578/2024), com página aberta painel/veto-epilepsia.html."
   ],
   [
@@ -998,6 +1002,18 @@
    "filhos": []
   },
   {
+   "id": "veto-denuncia-segura",
+   "nome": "Relatório de veto · MSV 997/2025 (Denúncia Segura, PL 346/2023)",
+   "url": "painel/veto-denuncia-segura.html",
+   "quem": "visitante",
+   "status": "construcao",
+   "arquivo": "painel/veto-denuncia-segura.html",
+   "ancora": "<title>",
+   "dados": "Texto fixo na própria página (sem banco). Fonte: e-Legis da ALESC.",
+   "nota": "Criada em 08/12/2026. Abre SEM login para quem tiver o link, como o relatório do saneamento. Ementa e texto aprovado, linha do tempo, razões do veto, argumentos jurídicos e de mérito para a derrubada e síntese. Botões Imprimir ou salvar PDF, Copiar link e links ao e-Legis (somem na impressão). Acesso pelo card em Gabinete › Processo legislativo › Pareceres e relatórios. Em construção até o usuário conferir.",
+   "filhos": []
+  },
+  {
    "id": "veto-epilepsia",
    "nome": "Relatório de veto · MSV 2061/2026 (atendimento prioritário às pessoas com epilepsia, PL 578/2024)",
    "url": "painel/veto-epilepsia.html",
@@ -1324,7 +1340,7 @@
        "quem": "gabinete",
        "arquivo": "painel/gabinete-pautas.js",
        "ancora": "corpoPR",
-       "nota": "Criada em 05/12/2026 a pedido do usuário. Trabalhos prontos do gabinete sobre proposições (relatórios e pareceres): um card por trabalho com tipo, data, título, resumo e os botões 'Abrir ↗' (nova aba) e 'Copiar link' (link aberto, sem login). Lista fixa no código (PR_ITENS), o mais recente primeiro; não usa o banco. Cards: (08/12/2026) 'Relatório de veto' MSV 2061/2026 no topo da lista (derrubada do veto ao atendimento prioritário às pessoas com epilepsia, PL 578/2024, painel/veto-epilepsia.html; PDF em relatorios/, fora do git); logo abaixo dois 'Relatório de veto', MSV 1658/2026 (derrubada do veto ao desconto no IPVA, PL 8/2025, painel/veto-ipva-bom-condutor.html) e MSV 1416/2025 (derrubada do veto à remessa postal de documentos, PL 123/2024, painel/veto-remessa-postal.html); e o Relatório do saneamento · PLC 30/2026 (painel/saneamento-plc30.html). As páginas de veto abrem sem login, com Imprimir ou salvar PDF, Copiar link e links ao e-Legis (somem na impressão). Versão impressa conjunta em relatorios/ ('Vetos Napoleao - derrubada MSV 1658-2026 e 1416-2025 - relatorio 08-12-2026', .html e .pdf; fora do git)."
+       "nota": "Criada em 05/12/2026 a pedido do usuário. Trabalhos prontos do gabinete sobre proposições (relatórios e pareceres): um card por trabalho com tipo, data, título, resumo e os botões 'Abrir ↗' (nova aba) e 'Copiar link' (link aberto, sem login). Lista fixa no código (PR_ITENS), o mais recente primeiro; não usa o banco. Cards: (08/12/2026) 'Relatório de veto' MSV 997/2025 no topo da lista (derrubada do veto à Denúncia Segura, PL 346/2023, painel/veto-denuncia-segura.html; PDF em relatorios/, fora do git); logo abaixo, o MSV 2061/2026 (derrubada do veto ao atendimento prioritário às pessoas com epilepsia, PL 578/2024, painel/veto-epilepsia.html) e dois 'Relatório de veto', MSV 1658/2026 (derrubada do veto ao desconto no IPVA, PL 8/2025, painel/veto-ipva-bom-condutor.html) e MSV 1416/2025 (derrubada do veto à remessa postal de documentos, PL 123/2024, painel/veto-remessa-postal.html); e o Relatório do saneamento · PLC 30/2026 (painel/saneamento-plc30.html). As páginas de veto abrem sem login, com Imprimir ou salvar PDF, Copiar link e links ao e-Legis (somem na impressão). Versão impressa conjunta em relatorios/ ('Vetos Napoleao - derrubada MSV 1658-2026 e 1416-2025 - relatorio 08-12-2026', .html e .pdf; fora do git)."
       },
       {
        "nome": "Pushing",
