@@ -31,7 +31,14 @@ for (let pg = 1; pg <= 6; pg++) {
   for (const c of cards) { const hs = [...c.matchAll(/(\d{2}:\d{2})/g)].map((x) => x[1]), d = iso((c.match(/\d{2}\/\d{2}\/\d{4}/) || [])[0]), t = limpa((c.match(/<h6 class="mb-1">([\s\S]*?)<\/h6>/) || [])[1]);
     const pa = c.match(/href="(\/comissoes-permanentes\/agenda\/anexo\/[^"]+)"[^>]*><strong>([^<]+)/);
     const coms = [...t.matchAll(/Comiss[ãa]o (?:de |da |do |dos |das )[A-ZÁÉÍÓÚÂÊÔÃÕÇ][^,]*?(?=,| e Comiss|$)/g)].map((x) => x[0].trim());
-    if (d) R.push({ d, h: hs[0] || null, t, local: limpa((c.match(/Local:\s*([\s\S]*?)<\/p>/) || [])[1]) || null, com: coms, pauta: pa ? { t: limpa(pa[2]), u: EL + pa[1] } : null }); }
+    if (!d) continue; const local = limpa((c.match(/Local:\s*([\s\S]*?)<\/p>/) || [])[1]) || null;
+    R.push({ d, h: hs[0] || null, t, local, com: coms, pauta: pa ? { t: limpa(pa[2]), u: EL + pa[1] } : null });
+    // 08/12/2026: um mesmo card da agenda pode trazer MAIS DE UMA pauta (ex.: 6ª Conjunta CCJ·CFT·CTASP e 5ª Conjunta
+    // CFT·CTASP às 9h30 no Plenário). Cada anexo "Pauta ..." a mais vira uma reunião própria, com o nome da pauta no
+    // título (o link fixo ?r= fica diferente); "Resumo das matérias" e outros anexos continuam fora.
+    const pas = [...c.matchAll(/href="(\/comissoes-permanentes\/agenda\/anexo\/[^"]+)"[^>]*><strong>([^<]+)/g)].filter((x) => /^\s*pauta/i.test(limpa(x[2])));
+    for (const x of pas.slice(1)) if (!pa || x[1] !== pa[1]) { const pt = limpa(x[2]), suf = (pt.match(/conjunta\s*-?\s*(.+)$/i) || [])[1];
+      R.push({ d, h: hs[0] || null, t: suf ? "Reunião Conjunta das Comissões · " + suf.trim() : t + " · " + pt, local, com: [], pauta: { t: pt, u: EL + x[1] } }); } }
   if (cards.length < 10) break; await espera(700); }
 log(`${R.length} reuniões (2 semanas passadas e 2 próximas), ${R.filter((r) => r.pauta).length} com pauta divulgada`);
 // trava (07/12/2026): a agenda da ALESC às vezes volta vazia (site fora do ar ou atualizando, visto à 0h de 07/12). Nesse
