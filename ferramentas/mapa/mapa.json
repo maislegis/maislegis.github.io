@@ -4,6 +4,10 @@
  "decisoes": [
   [
    "08/12/2026",
+   "Cada relatório de veto ganha uma página irmã 'Instrução de plenário' (2 páginas, objetiva para a sessão), pois o relatório completo é conteúdo demais para instruir o Plenário; gerada pelo mesmo ferramentas/vetos/gerar.py (chave 'plenario')."
+  ],
+  [
+   "08/12/2026",
    "Relatórios de veto passam a seguir um modelo de 6 seções (resumo executivo, o projeto, razões do veto e contrapontos, mérito, discurso para a derrubada, anexos), aplicado aos quatro vetos (IPVA, remessa postal, epilepsia e Denúncia Segura) e gerado por ferramentas/vetos/gerar.py a partir de ferramentas/vetos/<nome>.py."
   ],
   [
@@ -994,6 +998,18 @@
    "filhos": []
   },
   {
+   "id": "veto-ipva-bom-condutor-plenario",
+   "nome": "Instrução de plenário · MSV 1658/2026 (desconto no IPVA)",
+   "url": "painel/veto-ipva-bom-condutor-plenario.html",
+   "quem": "visitante",
+   "status": "construcao",
+   "arquivo": "painel/veto-ipva-bom-condutor-plenario.html",
+   "ancora": "<title>",
+   "dados": "Texto fixo na própria página (sem banco). Fonte: e-Legis da ALESC.",
+   "nota": "Criada em 08/12/2026 a pedido do usuário (o relatório completo é conteúdo demais para instruir o Plenário). Versão objetiva de 2 páginas: o que o Governo alega × por que derrubar, todas as razões com resposta curta e fundamento, 4 argumentos de mérito, fala de 1 minuto para a tribuna e 'antes da votação'. Abre SEM login. GERADA por ferramentas/vetos/gerar.py a partir da chave 'plenario' de ferramentas/vetos/ipva.py (não editar o HTML à mão). Botões Imprimir, Copiar link e Relatório completo (somem na impressão). Acesso pelo botão verde 'Instrução de plenário ↗' no card do veto em Gabinete › Processo legislativo › Pareceres e relatórios. Em construção até o usuário conferir.",
+   "filhos": []
+  },
+  {
    "id": "veto-remessa-postal",
    "nome": "Relatório de veto · MSV 1416/2025 (remessa postal de documentos, PL 123/2024)",
    "url": "painel/veto-remessa-postal.html",
@@ -1003,6 +1019,18 @@
    "ancora": "<title>",
    "dados": "Texto fixo na própria página (sem banco). Fonte: e-Legis da ALESC.",
    "nota": "Criada em 08/12/2026. Abre SEM login para quem tiver o link, como o relatório do saneamento. REFEITA em 08/12/2026 no modelo novo (igual ao do IPVA), GERADA por ferramentas/vetos/gerar.py a partir de ferramentas/vetos/remessa.py (não editar o HTML à mão). Seis seções com sumário: Resumo executivo, O projeto, Razões do veto e contrapontos (uma caixa por razão, com tabela Argumento do veto × Contraponto), Argumentos de mérito, Discurso para a derrubada (tribuna), Anexos e fontes. Botões Imprimir ou salvar PDF, Copiar link e links ao e-Legis (somem na impressão). Acesso pelo card em Gabinete › Processo legislativo › Pareceres e relatórios. Em construção até o usuário conferir.",
+   "filhos": []
+  },
+  {
+   "id": "veto-remessa-postal-plenario",
+   "nome": "Instrução de plenário · MSV 1416/2025 (remessa postal de documentos)",
+   "url": "painel/veto-remessa-postal-plenario.html",
+   "quem": "visitante",
+   "status": "construcao",
+   "arquivo": "painel/veto-remessa-postal-plenario.html",
+   "ancora": "<title>",
+   "dados": "Texto fixo na própria página (sem banco). Fonte: e-Legis da ALESC.",
+   "nota": "Criada em 08/12/2026 a pedido do usuário (o relatório completo é conteúdo demais para instruir o Plenário). Versão objetiva de 2 páginas: o que o Governo alega × por que derrubar, todas as razões com resposta curta e fundamento, 4 argumentos de mérito, fala de 1 minuto para a tribuna e 'antes da votação'. Abre SEM login. GERADA por ferramentas/vetos/gerar.py a partir da chave 'plenario' de ferramentas/vetos/remessa.py (não editar o HTML à mão). Botões Imprimir, Copiar link e Relatório completo (somem na impressão). Acesso pelo botão verde 'Instrução de plenário ↗' no card do veto em Gabinete › Processo legislativo › Pareceres e relatórios. Em construção até o usuário conferir.",
    "filhos": []
   },
   {
@@ -1018,6 +1046,18 @@
    "filhos": []
   },
   {
+   "id": "veto-denuncia-segura-plenario",
+   "nome": "Instrução de plenário · MSV 997/2025 (Denúncia Segura)",
+   "url": "painel/veto-denuncia-segura-plenario.html",
+   "quem": "visitante",
+   "status": "construcao",
+   "arquivo": "painel/veto-denuncia-segura-plenario.html",
+   "ancora": "<title>",
+   "dados": "Texto fixo na própria página (sem banco). Fonte: e-Legis da ALESC.",
+   "nota": "Criada em 08/12/2026 a pedido do usuário (o relatório completo é conteúdo demais para instruir o Plenário). Versão objetiva de 2 páginas: o que o Governo alega × por que derrubar, todas as razões com resposta curta e fundamento, 4 argumentos de mérito, fala de 1 minuto para a tribuna e 'antes da votação'. Abre SEM login. GERADA por ferramentas/vetos/gerar.py a partir da chave 'plenario' de ferramentas/vetos/denuncia.py (não editar o HTML à mão). Botões Imprimir, Copiar link e Relatório completo (somem na impressão). Acesso pelo botão verde 'Instrução de plenário ↗' no card do veto em Gabinete › Processo legislativo › Pareceres e relatórios. Em construção até o usuário conferir.",
+   "filhos": []
+  },
+  {
    "id": "veto-epilepsia",
    "nome": "Relatório de veto · MSV 2061/2026 (atendimento prioritário às pessoas com epilepsia, PL 578/2024)",
    "url": "painel/veto-epilepsia.html",
@@ -1027,6 +1067,18 @@
    "ancora": "<title>",
    "dados": "Texto fixo na própria página (sem banco). Fonte: e-Legis da ALESC.",
    "nota": "Criada em 08/12/2026. Abre SEM login para quem tiver o link, como o relatório do saneamento. REFEITA em 08/12/2026 no modelo novo (igual ao do IPVA), GERADA por ferramentas/vetos/gerar.py a partir de ferramentas/vetos/epilepsia.py (não editar o HTML à mão). Seis seções com sumário: Resumo executivo, O projeto, Razões do veto e contrapontos (uma caixa por razão, com tabela Argumento do veto × Contraponto), Argumentos de mérito, Discurso para a derrubada (tribuna), Anexos e fontes. Botões Imprimir ou salvar PDF, Copiar link e links ao e-Legis (somem na impressão). Acesso pelo card em Gabinete › Processo legislativo › Pareceres e relatórios. Em construção até o usuário conferir.",
+   "filhos": []
+  },
+  {
+   "id": "veto-epilepsia-plenario",
+   "nome": "Instrução de plenário · MSV 2061/2026 (epilepsia)",
+   "url": "painel/veto-epilepsia-plenario.html",
+   "quem": "visitante",
+   "status": "construcao",
+   "arquivo": "painel/veto-epilepsia-plenario.html",
+   "ancora": "<title>",
+   "dados": "Texto fixo na própria página (sem banco). Fonte: e-Legis da ALESC.",
+   "nota": "Criada em 08/12/2026 a pedido do usuário (o relatório completo é conteúdo demais para instruir o Plenário). Versão objetiva de 2 páginas: o que o Governo alega × por que derrubar, todas as razões com resposta curta e fundamento, 4 argumentos de mérito, fala de 1 minuto para a tribuna e 'antes da votação'. Abre SEM login. GERADA por ferramentas/vetos/gerar.py a partir da chave 'plenario' de ferramentas/vetos/epilepsia.py (não editar o HTML à mão). Botões Imprimir, Copiar link e Relatório completo (somem na impressão). Acesso pelo botão verde 'Instrução de plenário ↗' no card do veto em Gabinete › Processo legislativo › Pareceres e relatórios. Em construção até o usuário conferir.",
    "filhos": []
   },
   {
@@ -1344,7 +1396,7 @@
        "quem": "gabinete",
        "arquivo": "painel/gabinete-pautas.js",
        "ancora": "corpoPR",
-       "nota": "Criada em 05/12/2026 a pedido do usuário. Trabalhos prontos do gabinete sobre proposições (relatórios e pareceres): um card por trabalho com tipo, data, título, resumo e os botões 'Abrir ↗' (nova aba) e 'Copiar link' (link aberto, sem login). Lista fixa no código (PR_ITENS), o mais recente primeiro; não usa o banco. Cards: (08/12/2026) 'Relatório de veto' MSV 997/2025 no topo da lista (derrubada do veto à Denúncia Segura, PL 346/2023, painel/veto-denuncia-segura.html; PDF em relatorios/, fora do git); logo abaixo, o MSV 2061/2026 (derrubada do veto ao atendimento prioritário às pessoas com epilepsia, PL 578/2024, painel/veto-epilepsia.html) e dois 'Relatório de veto', MSV 1658/2026 (derrubada do veto ao desconto no IPVA, PL 8/2025, painel/veto-ipva-bom-condutor.html) e MSV 1416/2025 (derrubada do veto à remessa postal de documentos, PL 123/2024, painel/veto-remessa-postal.html); e o Relatório do saneamento · PLC 30/2026 (painel/saneamento-plc30.html). As páginas de veto abrem sem login, com Imprimir ou salvar PDF, Copiar link e links ao e-Legis (somem na impressão). Versão impressa conjunta em relatorios/ ('Vetos Napoleao - derrubada MSV 1658-2026 e 1416-2025 - relatorio 08-12-2026', .html e .pdf; fora do git). (08/12/2026) As páginas de veto foram refeitas no modelo novo de 6 seções (resumo executivo, o projeto, razões do veto com contrapontos, mérito, discurso, anexos), gerada por ferramentas/vetos/gerar.py. Desde 08/12/2026 as quatro páginas de veto (IPVA, remessa postal, epilepsia e Denúncia Segura) seguem esse modelo novo e são geradas por ferramentas/vetos/gerar.py."
+       "nota": "Criada em 05/12/2026 a pedido do usuário. Trabalhos prontos do gabinete sobre proposições (relatórios e pareceres): um card por trabalho com tipo, data, título, resumo e os botões 'Abrir ↗' (nova aba) e 'Copiar link' (link aberto, sem login). Lista fixa no código (PR_ITENS), o mais recente primeiro; não usa o banco. Cards: (08/12/2026) 'Relatório de veto' MSV 997/2025 no topo da lista (derrubada do veto à Denúncia Segura, PL 346/2023, painel/veto-denuncia-segura.html; PDF em relatorios/, fora do git); logo abaixo, o MSV 2061/2026 (derrubada do veto ao atendimento prioritário às pessoas com epilepsia, PL 578/2024, painel/veto-epilepsia.html) e dois 'Relatório de veto', MSV 1658/2026 (derrubada do veto ao desconto no IPVA, PL 8/2025, painel/veto-ipva-bom-condutor.html) e MSV 1416/2025 (derrubada do veto à remessa postal de documentos, PL 123/2024, painel/veto-remessa-postal.html); e o Relatório do saneamento · PLC 30/2026 (painel/saneamento-plc30.html). As páginas de veto abrem sem login, com Imprimir ou salvar PDF, Copiar link e links ao e-Legis (somem na impressão). Versão impressa conjunta em relatorios/ ('Vetos Napoleao - derrubada MSV 1658-2026 e 1416-2025 - relatorio 08-12-2026', .html e .pdf; fora do git). (08/12/2026) As páginas de veto foram refeitas no modelo novo de 6 seções (resumo executivo, o projeto, razões do veto com contrapontos, mérito, discurso, anexos), gerada por ferramentas/vetos/gerar.py. Desde 08/12/2026 as quatro páginas de veto (IPVA, remessa postal, epilepsia e Denúncia Segura) seguem esse modelo novo e são geradas por ferramentas/vetos/gerar.py. (08/12/2026) Cada card de veto ganhou o botão verde 'Instrução de plenário ↗' (versão de 2 páginas para a sessão, painel/veto-<nome>-plenario.html) antes de 'Relatório completo ↗' (antes era 'Abrir ↗')."
       },
       {
        "nome": "Pushing",
