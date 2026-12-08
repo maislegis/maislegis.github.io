@@ -181,6 +181,7 @@ span.pb{cursor:default}.pb.lkel{width:auto;height:auto;display:inline-flex;place
 @media print{.pgt,.pgb .sg{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 @media screen and (max-width:900px){.gpg .pgb{width:60px}}
 .acoes{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px 10px;margin:-6px 0 18px;font-family:Inter,system-ui,sans-serif}.acoes .sv{font-size:11px;color:#1E8E3E;font-weight:600;margin-right:4px}.acoes .sv.lc{color:#6B7178;font-weight:500}
+.ent{margin-left:auto;display:inline-flex;align-items:center;gap:5px;font:600 11px Inter,system-ui,sans-serif;color:#6B7178;background:none;border:0;padding:6px 4px;cursor:pointer}.ent:hover{color:#1D2226;text-decoration:underline}@media print{.ent{display:none}}
 .ag,.ag2{display:flex;gap:6px}.ag2{padding:4px;background:#E6E9EB;border-radius:999px;margin-left:6px}
 .ab{width:34px;height:34px;padding:0;border-radius:50%;border:1px solid #D3D7DA;background:#fff;color:#1D2226;display:grid;place-items:center;cursor:pointer}.ab:hover{background:#F3F5F6}.ab svg{display:block}
 .ab.imp{background:#1D2226;color:#fff;border-color:#1D2226}.ab.imp:hover{background:#33393E}.ab.on{color:#1E8E3E;border-color:#BFE3C8}.ab.lock{color:#A9AEB3;border-style:dashed}.ab.ok{background:#DDF1E2;border-color:#1E8E3E;color:#1E8E3E}
@@ -233,6 +234,7 @@ span.pb{cursor:default}.pb.lkel{width:auto;height:auto;display:inline-flex;place
 @media print{.prs{display:none!important}}
 .atl{width:26px;height:26px;padding:0;border-radius:50%;border:1px solid #D3D7DA;background:#fff;color:#9AA0A4;font:700 12px Inter,system-ui,sans-serif;cursor:pointer;display:inline-grid;place-items:center}.atl.ok:hover,.atl.ok.on{background:#1E8E3E;border-color:#1E8E3E;color:#fff}.atl.no:hover,.atl.no.on{background:#C5221F;border-color:#C5221F;color:#fff}
 .det{display:flex;flex-wrap:wrap;align-items:center;gap:5px;width:100%;padding:7px 9px;border-radius:8px;background:#F6F7F8;margin-top:6px}.det>small{font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#6B7178;margin-right:2px}.det .eb.on2{background:#1D2226;color:#fff;border-color:#1D2226}.dsp{width:8px}
+.det .eb.vcol{border-color:#DCC78A;background:#FBF6E6;color:#6B5A12;font-weight:700}.det .eb.vcol.on2{background:#E0B400;border-color:#E0B400;color:#1D2226}.dti.vqb{min-width:240px}
 .dti{font:400 11.5px Inter,system-ui,sans-serif;border:1px solid #C9CDD1;border-radius:999px;padding:4px 10px;min-width:150px}.dta{flex-basis:100%;font:400 11.5px Inter,system-ui,sans-serif;border:1px solid #C9CDD1;border-radius:8px;padding:6px 8px;resize:vertical}.dlres{font-size:11px;color:#3F454B;flex-basis:100%}
 .mbl{margin:-4px 0 16px;padding:10px 12px;border:1px solid #E6E8EA;border-radius:10px;background:#FAFBFB}.mbh{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin-bottom:6px}.mbh b{font-size:8.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#6B7178}.mbh span{font-size:10.5px;color:#9AA0A4}
 .mbg{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:4px}.mbg>small{font-size:9px;font-weight:700;color:#6B7178;margin-right:4px}
@@ -365,8 +367,9 @@ function votHtml(c, a) { if (MODO !== "votacao" || !EDITA) return ""; const k = 
   const dl = a.dl || {}, tira = (t) => `<button class="eb tira" data-vtag="s">Desmarcar ${t}</button>`;
   let caixa = "";
   if (sel === "ap") caixa = `<small>Emenda</small><button class="eb${a.ema === undefined ? " on2" : ""}" data-vsel="ema" data-v="">Sem emenda</button>${EMENDAS.map((t) => `<button class="eb${emaL(a).includes(t) ? " on2" : ""}" data-vsel="ema" data-v="${t}">${t}</button>`).join("")}${tira("aprovado")}`;
-  if (sel === "vi") { const V = a.vq || [], L = [...new Set(MEMB.map((m) => m.nome).concat(V))];
-    caixa = `<small>Quem pediu vista</small>${L.map((n) => `<button class="eb${V.includes(n) ? " on2" : ""}" data-vsel="vq" data-v="${e(n)}">${e(n)}</button>`).join("")}<input class="dti" data-vqx list="dpl" placeholder="${L.length ? "outro deputado" : "nome do deputado"} + Enter">${tira("vista")}`; }
+  if (sel === "vi") { const V = a.vq || [], O = vistaOpcoes(), col = ehVcol(a), Vn = V.filter((n) => n !== VCOL), L = [...new Set(O.concat(Vn))], busca = L.length > 9, dl = "vpl_" + k.replace(/\W/g, "_");
+    const pil = (n) => `<button class="eb${V.includes(n) ? " on2" : ""}" data-vsel="vq" data-v="${e(n)}">${e(n)}</button>`;
+    caixa = `<small>Quem pediu vista</small>${O.length ? `<button class="eb vcol${col ? " on2" : ""}" data-vsel="vq" data-v="__col" title="Vista coletiva: concede a vista a todos os membros presentes (${O.length})">Vista coletiva</button>` : ""}${(busca ? (col ? [] : Vn) : L).map(pil).join("")}<input class="dti${busca ? " vqb" : ""}" data-vqx list="${dl}" placeholder="${busca ? `buscar entre ${O.length} presentes` : L.length ? "outro deputado" : "nome do deputado"} + Enter"><datalist id="${dl}">${[...new Set(O.concat(DEPS))].map((d) => `<option value="${e(d)}">`).join("")}</datalist>${tira("vista")}`; }
   if (sel === "vt") caixa = `<small>Veto</small>${VETO_OP.map(([s2, t]) => `<button class="eb e-${s2}${a.s === s2 ? " on" : ""}" data-vsel="veto" data-v="${s2}">${t}</button>`).join("")}`;
   if (sel === "dil") caixa = `<small>Diligência</small><input class="dti dlo" data-detx="org" value="${e(dl.org || "")}" placeholder="Órgão ou entidade"><small>Respondida?</small><button class="eb${dl.r === "nao" ? " on2" : ""}" data-det="dlr" data-v="nao">Não</button><button class="eb${dl.r === "sim" ? " on2" : ""}" data-det="dlr" data-v="sim">Sim</button>${dl.r === "sim" ? `<textarea class="dta" data-detx="res" rows="2" placeholder="Resumo da resposta">${e(dl.res || "")}</textarea>` : ""}<button class="eb ok2" data-vsel="fechar">OK</button>${tira("diligência")}`;
   if (sel === "ape") caixa = `<small>Apensado a</small><input class="dti" data-detx="ap" value="${e(a.ap || "")}" placeholder="ex.: PL 123/2026"><button class="eb ok2" data-vsel="fechar">OK</button>${tira("apensado")}`;
@@ -378,6 +381,10 @@ function comHtml(k, a) { if (!VCOM.has(k)) return ""; const L = coms(a);
     ${EDITA ? `<div class="vcn"><input data-cnovo maxlength="400" placeholder="Escreva um comentário e tecle Enter"><button class="eb ok2" data-cadd>Adicionar</button></div>` : ""}</div>`; }
 const relDe = (c) => String(c.grupo || "").replace(/^Relator:\s*(Dep\.\s*)?/i, "").trim();
 const mbInfo = () => (ENC._membros || {});
+// vista (08/12/2026): pede vista quem está na reunião: o membro presente ou quem substitui o ausente (ausente sem substituto fica de fora).
+// "Vista coletiva" tem etiqueta própria: concede a vista a todos os presentes (guarda o marcador e os nomes do momento).
+const VCOL = "Vista coletiva", ehVcol = (a) => (a.vq || [])[0] === VCOL;
+function vistaOpcoes() { const L = []; MEMB.forEach((m) => { const sb = substituto(m.nome); if (sb) L.push(sb); else if (!ausente(m.nome)) L.push(m.nome); }); return [...new Set(L)]; }
 const ausente = (nome) => { const m = mbInfo()[nome] || Object.entries(mbInfo()).find(([k]) => nk(k) === nk(nome))?.[1]; return !!(m && m.a); };
 const substituto = (nome) => { const m = mbInfo()[nome] || Object.entries(mbInfo()).find(([k]) => nk(k) === nk(nome))?.[1]; return m && m.sub ? m.sub : ""; };
 const cargoDe = (nome) => (MEMB.find((m) => nk(m.nome) === nk(nome) && m.cargo) || {}).cargo || "";
@@ -414,14 +421,15 @@ function membrosHtml() { if (!MEMB.length) return ""; const coms = [...new Set(M
 const EMENDAS = ["Aditiva", "Modificativa", "Supressiva", "Substitutiva", "Substitutivo global", "De redação"];
 function stTexto(a, st) { if (!st) return ""; let t = st[1];
   if (a.s === "aprovado" && a.ema !== undefined) t += emaL(a).length ? ` · c/ emenda ${emaL(a).map((x) => x.toLowerCase()).join(", ")}` : " · com emenda";
-  if (a.s === "vista" && a.vq && a.vq.length) t += " · " + a.vq.join(", ");
+  if (a.s === "vista" && ehVcol(a)) t = VCOL + ` · ${a.vq.length - 1} membros`;
+  else if (a.s === "vista" && a.vq && a.vq.length) t += " · " + a.vq.join(", ");
   if (a.s === "diligencia" && a.dl && (a.dl.org || a.dl.r)) t += (a.dl.org ? " · " + a.dl.org : "") + (a.dl.r === "sim" ? " (respondida)" : a.dl.r === "nao" ? " (sem resposta)" : "");
   if (a.s === "apensado" && a.ap) t += " · ao " + a.ap;
   return t; }
 function detHtml(c, a) { if (!EDITA) return "";
   if (a.s === "aprovado") return `<div class="det"><small>Com emenda?</small><button class="eb${a.ema === undefined ? " on2" : ""}" data-det="ema" data-v="__nao">Não</button><button class="eb${a.ema !== undefined ? " on2" : ""}" data-det="ema" data-v="">Sim</button>${a.ema !== undefined ? `<span class="dsp"></span><small>Tipo</small>${EMENDAS.map((t) => `<button class="eb${a.ema === t ? " on2" : ""}" data-det="ema" data-v="${t}">${t}</button>`).join("")}` : ""}</div>`;
-  if (a.s === "vista") { const V = a.vq || [], L = MEMB.length ? [...new Set(MEMB.map((m) => m.nome))] : [];
-    return `<div class="det"><small>Pediu vista</small>${L.map((n) => `<button class="eb${V.includes(n) ? " on2" : ""}" data-det="vq" data-v="${e(n)}">${e(n)}</button>`).join("")}<input class="dti" data-detx="vq" list="dpl" placeholder="${L.length ? "outro deputado" : "nome do deputado"}"></div>`; }
+  if (a.s === "vista") { const V = a.vq || [], O = vistaOpcoes(), L = O.length > 9 ? V.filter((n) => n !== VCOL) : O;
+    return `<div class="det"><small>Pediu vista</small>${ehVcol(a) ? `<span class="eb vcol on2">Vista coletiva</span>` : ""}${L.map((n) => `<button class="eb${V.includes(n) ? " on2" : ""}" data-det="vq" data-v="${e(n)}">${e(n)}</button>`).join("")}<input class="dti" data-detx="vq" list="dpl" placeholder="${L.length ? "outro deputado" : "nome do deputado"}"></div>`; }
   if (a.s === "diligencia") { const d = a.dl || {};
     return `<div class="det dg"><small>Diligência</small><input class="dti dlo" data-detx="org" value="${e(d.org || "")}" placeholder="Órgão ou entidade"><small>Respondida?</small><button class="eb${d.r === "nao" ? " on2" : ""}" data-det="dlr" data-v="nao">Não</button><button class="eb${d.r === "sim" ? " on2" : ""}" data-det="dlr" data-v="sim">Sim</button>${d.r === "sim" ? `<textarea class="dta" data-detx="res" rows="2" placeholder="Resumo da resposta">${e(d.res || "")}</textarea>` : ""}</div>`; }
   return ""; }
@@ -556,6 +564,8 @@ const IC = { imp: SV('<path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2
   lnk: SV('<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>'),
   bor: SV('<path d="M20 20H8.5L3.6 15.1a2 2 0 0 1 0-2.8L13.2 2.7a2 2 0 0 1 2.8 0l4.9 4.9a2 2 0 0 1 0 2.8L11 20"/><path d="M6.5 10.5l7 7"/>'),
   res: SV('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>'), bus: SV('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>'), abr: SV('<path d="M7 13l5 5 5-5M7 6l5 5 5-5"/>'), fec: SV('<path d="M17 11l-5-5-5 5M17 18l-5-5-5 5"/>') };
+// botão discreto de entrar (08/12/2026): só aparece para quem abriu o link sem login
+const IC_ENT = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5M15 12H3"/></svg>';
 let SALVO = null, BOPEN = false;
 const hora = (d) => { const x = new Date(d); return x.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) + " " + x.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }); };
 function barra() { const x = document.getElementById("acoes"); if (!x) return; const so = P.tipo === "resumo" && (P.cartoes || []).length === 1;
@@ -567,7 +577,7 @@ function barra() { const x = document.getElementById("acoes"); if (!x) return; c
   const g1 = bs + modoBt + b("imp", "Imprimir ou salvar em PDF", IC.imp) + `<button class="ab ztx lks" data-acao="links" title="Links: Zoom, YouTube e links do documento" aria-label="Links">${IC.lnk}▾</button>` +
     b("salvar", PODE ? "Salvar: o que você marca já fica salvo na pauta" : SBC ? "Salvar a sua versão na sua conta" : "Salvar a sua versão (pede o login; cadastro gratuito)", IC.sal, PODE || (MINHA && !LOC) || SBC ? "" : "lock") +
       b("limpar", "Borracha: apagar todas as seleções", IC.bor) + b("reset", "Reset: voltar a pauta à versão original", IC.res, P.ordem ? "" : "lock");
-  x.innerHTML = `<span class="ag">${g1}</span>${so ? "" : `<span class="ag2"><button class="ab nvb" data-acao="nivel" title="Camada ${NIVEL + 1} de 3: ${NIVEIS[NIVEL]} · ${NDIR > 0 ? "toque para abrir mais" : "toque para fechar"}" aria-label="${NDIR > 0 ? "Abrir mais" : "Fechar"}">${NDIR > 0 ? IC.abr : IC.fec}<i class="nvd">${[0, 1, 2].map((i) => `<b${i <= NIVEL ? ' class="on"' : ""}></b>`).join("")}</i></button></span>`}${ab && !so ? `<div class="bsr"><input id="busca" class="bsi" type="search" placeholder="Buscar em tudo: número, ementa, autor, resumo…" value="${e(BUSCA)}"></div>` : ""}`; }
+  x.innerHTML = `<span class="ag">${g1}</span>${so ? "" : `<span class="ag2"><button class="ab nvb" data-acao="nivel" title="Camada ${NIVEL + 1} de 3: ${NIVEIS[NIVEL]} · ${NDIR > 0 ? "toque para abrir mais" : "toque para fechar"}" aria-label="${NDIR > 0 ? "Abrir mais" : "Fechar"}">${NDIR > 0 ? IC.abr : IC.fec}<i class="nvd">${[0, 1, 2].map((i) => `<b${i <= NIVEL ? ' class="on"' : ""}></b>`).join("")}</i></button></span>`}${SBC ? "" : `<button class="ent" data-acao="entrar" title="Entrar com a sua conta (equipe do gabinete salva direto na pauta)">${IC_ENT}Entrar</button>`}${ab && !so ? `<div class="bsr"><input id="busca" class="bsi" type="search" placeholder="Buscar em tudo: número, ementa, autor, resumo…" value="${e(BUSCA)}"></div>` : ""}`; }
 // Salvar (depois do login): SÓ ACRESCENTA o que foi marcado no aparelho; nunca apaga o que já está na pauta
 // (01/12/2026: um aparelho sem marcações, ao salvar, zerava as 16 marcações da CCJ — corrigido)
 async function subirLocal() { const L = LOC; if (!L) return; const srv = P.encaminhamentos || {};
@@ -687,7 +697,8 @@ function ligar() { const doc = document.getElementById("doc"), bar = doc;
     const vs = ev.target.closest("[data-vsel]"); if (vs) { const k = vs.closest(".pj").dataset.k, a = ENC[k] || {}, v = vs.dataset.v, t = vs.dataset.vsel; VSEL.delete(k);
       if (t === "veto") { try { ENC = (await rpc("pauta_encaminhar", { p_token: TOKEN, p_item: k, p_status: a.s === v ? "" : v })) || {}; } catch (_) {} desenhar(); return; }
       if (t === "ema") { const L = emaL(a); await salvarDet(k, { ema: !v ? undefined : L.includes(v) ? L.filter((x) => x !== v) : L.concat(v) }); return; }
-      if (t === "vq") { const V = a.vq || []; await salvarDet(k, { vq: V.includes(v) ? V.filter((x) => x !== v) : V.concat(v) }); return; }
+      if (t === "vq") { const V = (a.vq || []).filter((x) => x !== VCOL); if (v === "__col") { await salvarDet(k, { vq: ehVcol(a) ? [] : [VCOL, ...vistaOpcoes()] }); return; }
+        await salvarDet(k, { vq: V.includes(v) ? V.filter((x) => x !== v) : V.concat(v) }); return; }
       desenhar(); return; }
     const vt0 = ev.target.closest("[data-vtag]"); if (vt0) { const k = vt0.closest(".pj").dataset.k, a = ENC[k] || {}, v = vt0.dataset.v, t = vt0.dataset.vtag;
       if (t === "s") { VSEL.delete(k); try { ENC = (await rpc("pauta_encaminhar", { p_token: TOKEN, p_item: k, p_status: "" })) || {}; } catch (_) {} desenhar(); return; }
@@ -787,6 +798,8 @@ function ligar() { const doc = document.getElementById("doc"), bar = doc;
     clearTimeout(tn); tn = setTimeout(salvarNotas, 1200); });
   doc.addEventListener("keydown", (ev) => { const t = ev.target.closest("[data-nota]"); if (t && ev.key === "Enter") { ev.preventDefault(); const n = t.nextElementSibling; if (n) n.focus(); } });
   doc.addEventListener("focusout", (ev) => { if (ev.target.closest("[data-nota]")) { clearTimeout(tn); salvarNotas(); } });
+  doc.addEventListener("change", async (ev) => { const q = ev.target.closest("[data-vqx]"); if (!q || !q.value.trim() || !q.list || ![...q.list.options].some((o) => o.value === q.value.trim())) return;
+    const k = q.closest(".pj").dataset.k, a = ENC[k] || {}; VSEL.delete(k); await salvarDet(k, { ema: a.ema, vq: [...new Set((a.vq || []).concat(q.value.trim()))], dl: a.dl }); });
   doc.addEventListener("change", (ev) => { const t = ev.target.closest("[data-detx]"); if (!t) return; const k = t.closest(".pj").dataset.k, a = ENC[k] || {}, d = { ema: a.ema, vq: (a.vq || []).slice(), dl: { ...(a.dl || {}) } }, v = t.value.trim();
     if (t.dataset.detx === "vq") { if (v && !d.vq.includes(v)) d.vq.push(v); } else if (t.dataset.detx === "org") d.dl.org = v || undefined; else if (t.dataset.detx === "res") d.dl.res = v || undefined; else if (t.dataset.detx === "ap") d.ap = v || undefined;
     salvarDet(k, d); });
