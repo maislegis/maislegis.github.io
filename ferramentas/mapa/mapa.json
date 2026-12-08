@@ -465,6 +465,10 @@
   [
    "06/12/2026",
    "Comissões no Gabinete ganha duas vertentes em pílula, 'Normativo' (o bloco de antes) e 'Painel' (o relatório das comissões embutido). No Painel embutido (só dentro do sistema, com login) entra a aba Desempenho (presença nas reuniões e relatorias por deputado, destaques só positivos); o link aberto sem login continua só com Comissões, Eventos e Frentes e fóruns. Relatório: 'Matérias' vira 'Designadas'; entram Vistas, Diligências (ativas) e Dias até o parecer; reuniões contadas pela lista de presença do e-Legis."
+  ],
+  [
+   "08/12/2026",
+   "Pauta da semana (link aberto) ganha a lupa de pesquisa (número, termo, ementa, resumo, autor e relator), no mesmo formato da pesquisa de autor, combinando com o parlamentar e indo no link copiado como ?q=."
   ]
  ],
  "paginas": [
@@ -846,7 +850,7 @@
    "arquivo": "painel/pautas-semana.html",
    "ancora": "function tela",
    "dados": "dados/painel/pautas-previstas.json (rotina da meia-noite, sem Supabase), dados/painel/alesc-comissoes-tram.json (ementa e autor) e alesc-comissoes-anual.json (lista dos deputados). Não grava nada.",
-   "nota": "07/12/2026, pedido do usuário. A Capa das Pautas aberta, para quem recebe o link e não tem login. A semana em foco fica no centro, com as vizinhas em desfoque, e a semana aparece em colunas por dia. A pessoa escolhe as reuniões e, dentro delas, as matérias; o botão 'Parlamentar' (ou ?dep=) não marca nada: só destaca, com borda e etiqueta âmbar, as matérias em que ele é relator, autor ou pediu vista. A pessoa monta a pauta completa, marcando as reuniões. As semanas vizinhas aparecem sempre, mesmo sem reuniões, para a semana em foco ficar no centro. O botão 'Gerar a pauta da semana' monta o documento no padrão impresso do +LEGIS, que pode ser baixado em PDF, e o link guarda a escolha (?sem, ?dep, ?r, ?m, ?ver=doc). É a 7ª exceção à regra 'nada abre sem conta'. Usa o mesmo desenho da ptrCapa do Gabinete, numa cópia própria: o que mudar num lugar precisa mudar no outro."
+   "nota": "07/12/2026, pedido do usuário. A Capa das Pautas aberta, para quem recebe o link e não tem login. A semana em foco fica no centro, com as vizinhas em desfoque, e a semana aparece em colunas por dia. A pessoa escolhe as reuniões e, dentro delas, as matérias; o botão 'Parlamentar' (ou ?dep=) não marca nada: só destaca, com borda e etiqueta âmbar, as matérias em que ele é relator, autor ou pediu vista. A pessoa monta a pauta completa, marcando as reuniões. As semanas vizinhas aparecem sempre, mesmo sem reuniões, para a semana em foco ficar no centro. O botão 'Gerar a pauta da semana' monta o documento no padrão impresso do +LEGIS, que pode ser baixado em PDF, e o link guarda a escolha (?sem, ?dep, ?r, ?m, ?ver=doc). É a 7ª exceção à regra 'nada abre sem conta'. Usa o mesmo desenho da ptrCapa do Gabinete, numa cópia própria: o que mudar num lugar precisa mudar no outro. 08/12/2026, pedido do usuário: LUPA DE PESQUISA no painel de ações da semana, antes do seletor de parlamentar, no mesmo formato da pesquisa de autor. Procura todas as palavras (sem acento) no número da matéria (PL 752, 752/2026, 0752), na ementa, no resumo do sistema (manchete, mini resumo, o que faz, temas; baixa alesc-comissoes-resumos.json só na 1ª pesquisa), no autor e no relator. Marca as reuniões e matérias que batem, mostra 'N matérias com “termo”' nos cartões e o total na lupa, combina com o parlamentar (as duas condições juntas), fica na aba (sessionStorage) e entra no link copiado como ?q=."
   },
   {
    "id": "saneamento-plc30",
