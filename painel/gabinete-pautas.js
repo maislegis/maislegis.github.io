@@ -119,6 +119,8 @@ const corpoPush = () => `<div class="rhb${S.fech.pshB === false ? "" : " fech"}"
 // Trabalhos prontos do gabinete sobre proposições (relatórios e pareceres), cada um num card com o link aberto.
 // Para incluir um novo trabalho, basta acrescentar uma linha em PR_ITENS (o mais recente primeiro).
 const PR_ITENS = [
+  { tipo: "Relatório de veto", data: "08/12/2026", tit: "MSV 997/2025 · Derrubada do veto à Denúncia Segura (PL 346/2023)", url: "veto-denuncia-segura.html",
+    d: "Ementa e texto aprovado, razões do veto (Polícia Civil) e argumentos para a derrubada em Plenário: boletim e inquérito são procedimentos da polícia estadual e o processo judicial fica de fora, Lei Maria da Penha (arts. 10-A e 17-A), CPP (art. 201), LGPD que não se aplica à investigação criminal e os pontos de atenção do parecer da CCJ." },
   { tipo: "Relatório de veto", data: "08/12/2026", tit: "MSV 2061/2026 · Derrubada do veto ao atendimento prioritário às pessoas com epilepsia (PL 578/2024)", url: "veto-epilepsia.html",
     d: "Ementa e texto aprovado, razões do veto (PGE e Saúde) e argumentos para a derrubada: prioridade na fila não é equiparação à deficiência (ADI 7.028 e o caso da fibromialgia no TJSC não se aplicam), Tema 917, ausência de despesa obrigatória (ADI 7.633), diligência sem resposta e os pontos de atenção da Comissão de Saúde." },
   { tipo: "Relatório de veto", data: "08/12/2026", tit: "MSV 1658/2026 · Derrubada do veto ao desconto no IPVA (PL 8/2025)", url: "veto-ipva-bom-condutor.html",
