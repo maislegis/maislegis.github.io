@@ -173,3 +173,31 @@ VETO = {
     "atencao": "Este é o veto com mais resistência entre os vetos totais pendentes. A Comissão de Saúde deu parecer contrário por maioria (05/08/2026), e o argumento técnico da Secretaria da Saúde sobre estigma e regulação deve ser enfrentado em plenário com dados e, se possível, com o apoio de associações de pessoas com epilepsia e de neurologistas. No campo fiscal, a ADI 7.633 tornou o STF mais rigoroso: a defesa depende de sustentar que a lei não cria despesa obrigatória. Se a derrubada não tiver votos, uma alternativa é reapresentar o projeto deixando expresso que a prioridade não alcança a regulação clínica do SUS e que a carteirinha é facultativa e sem custo para o Estado.",
     "fontes": "Mensagem nº 2061/2026 e anexos (Parecer PGE nº 386/2026, Parecer SES/COJUR nº 271/2026, manifestação da Comissão Médica Estadual de Regulação); autógrafo e justificativa do PL 578/2024 e tramitação (portal e-Legis da ALESC); Leis federais 10.048/2000 e 13.146/2015 (LBI); Lei estadual 17.292/2017; STF: ARE 878.911 (Tema 917), ADI 7.028, ADI 7.633 (conforme citada pela PGE); TJSC: ADI 5033647-81.2025.8.24.0000 (Lei estadual 18.928/2024, fibromialgia), conforme noticiado pelo Tribunal.",
 }
+
+# Instrução de plenário (2 páginas): painel/veto-epilepsia-plenario.html
+VETO["plenario"] = {
+    "sobre": "MSV 2061/2026 · PL 578/2024 · Veto total",
+    "titulo": "Atendimento prioritário às pessoas com epilepsia",
+    "linha": "Prioridade na fila para pessoas com epilepsia e seus acompanhantes, em guichê próprio ou logo após o atendimento em curso, comprovada por laudo médico.",
+    "situacao": "na CCJ, relator Dep. Fabiano da Luz",
+    "comissoes": [("CCJ", True), ("Finanças", True), ("Trabalho e Administração", True), ("Saúde · contrário", False), ("Plenário", True)],
+    "alega": "Vício de iniciativa, falta de estimativa de impacto de uma suposta despesa continuada (carteirinha e adequação do atendimento) e contrariedade à Lei Brasileira de Inclusão. A Saúde diz que a prioridade é desnecessária e pode aumentar o estigma.",
+    "derrubar": "Prioridade na fila não é equiparação à deficiência, como não é para idosos e gestantes na lei federal. A comprovação é por laudo e não há despesa obrigatória. O Tema 917 afasta o vício, e a espera em filas é gatilho de crise.",
+    "linhas": [
+        ("1", "Vício de iniciativa", "A lei não cria órgão nem muda atribuições: só define a ordem de atendimento, como já ocorre com idosos e gestantes. A própria PGE admite que o argumento da despesa caiu com o Tema 917.", "STF, Tema 917 · CF, art. 24, XII e XIV"),
+        ("2", "Falta de estimativa de impacto", "Não há despesa obrigatória. A condição se comprova por laudo; a carteirinha é alternativa, a critério do Executivo. Onde não há guichê próprio, atende-se logo após o atendimento em curso.", "PL 578/2024, art. 1º, §§ 2º e 3º · LRF, art. 17"),
+        ("3", "Equipara epilepsia à deficiência (LBI)", "Não equipara: não muda o conceito de deficiência nem concede os direitos da LBI. A ADI 7.028 tratava de lei que mudava esse conceito, e no caso da fibromialgia o TJSC manteve a lei.", "Lei 10.048/2000 · STF, ADI 7.028 · TJSC, ADI 5033647-81.2025"),
+        ("4", "Saúde: prioridade desnecessária e estigma", "O projeto trata do balcão e do guichê, não da regulação clínica do SUS. O uso é facultativo: quem não quiser se identificar não precisa.", "SES, Parecer nº 271/2026"),
+    ],
+    "merito": [
+        ("A espera é o gatilho", "Estresse e cansaço em filas longas podem desencadear crises; a prioridade reduz esse risco."),
+        ("Muita gente atendida", "A epilepsia afeta cerca de 1% da população, segundo a OMS."),
+        ("Custo praticamente nulo", "Não cria programa, cargo nem estrutura; usa a lógica de atendimento que já existe."),
+        ("Segurança no socorro", "A identificação ajuda atendentes a reconhecer uma crise e prestar o socorro correto."),
+    ],
+    "tribuna": "Senhor Presidente, quem convive com a epilepsia sabe que estresse e cansaço podem desencadear uma crise, e poucas situações reúnem tanto estresse e cansaço quanto uma fila longa. Este projeto garante a essas pessoas e aos seus acompanhantes a vez na fila. O Governo vetou dizendo que equiparamos a epilepsia à deficiência, mas a lei não toca nesse conceito: a lei federal dá a mesma prioridade a idosos e gestantes, e ninguém diz que foram equiparados. Não há despesa: basta o laudo médico. E não mexe na fila do SUS, só no balcão. Três comissões aprovaram por unanimidade. Peço a derrubada do veto.",
+    "antes": [
+        "É o veto com mais resistência: a Comissão de Saúde deu parecer contrário por maioria. Vale levar o apoio de associações de pessoas com epilepsia e de neurologistas.",
+        "Se a derrubada não tiver votos, reapresentar o projeto deixando expresso que a prioridade não alcança a regulação clínica do SUS e que a carteirinha é facultativa e sem custo.",
+    ],
+}

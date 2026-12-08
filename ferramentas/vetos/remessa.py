@@ -178,3 +178,32 @@ VETO = {
     "atencao": "O aditamento da PGE cita também o Tema 686 do STF, sem desenvolver o argumento. Na sessão, convém ter à mão a tese do Tema 917 e o art. 2º do autógrafo (custo do solicitante), que respondem às duas linhas principais do veto.",
     "fontes": "Mensagem nº 1416/2025 e anexos (Parecer PGE nº 439/2025 e aditamento, Informação SEA/DIAP nº 19/2025); autógrafo e justificação do PL 123/2024 e tramitação (portal e-Legis da ALESC); Leis federais 12.527/2011, 13.460/2017, 13.709/2018 e 13.726/2018; LC estadual 741/2019; Lei estadual 17.292/2017; Decreto estadual 39/2019; STF, ARE 878.911 (Tema 917).",
 }
+
+# Instrução de plenário (2 páginas): painel/veto-remessa-postal-plenario.html
+VETO["plenario"] = {
+    "sobre": "MSV 1416/2025 · PL 123/2024 · Veto total",
+    "titulo": "Remessa postal de documentos ao cidadão",
+    "linha": "Os órgãos do Estado passam a oferecer ao titular a opção de receber pelo correio, pagando o envio, os documentos emitidos em papel, como a carteira de identidade.",
+    "situacao": "na CCJ, relator Dep. Fabiano da Luz",
+    "comissoes": [("CCJ", True), ("Finanças", True), ("Trabalho e Administração", True), ("Plenário", True)],
+    "alega": "Vício de iniciativa (a lei trataria da organização da administração), custo de estrutura para os órgãos, texto genérico sem ressalvar sigilo e LGPD, conflito com o Governo sem Papel e o volume de papel da Polícia Científica.",
+    "derrubar": "Pelo Tema 917 do STF, lei parlamentar que não mexe na estrutura dos órgãos é constitucional. O envio é pago por quem pede e é opcional. Aplica as Leis federais 13.460/2017 e 13.726/2018 e ajuda a esvaziar os documentos parados nos postos.",
+    "linhas": [
+        ("1", "Vício de iniciativa", "A lei não cria órgão, não muda competências nem trata de servidores. Só acrescenta uma forma de entrega, que o cidadão escolhe e paga. O Tema 917 afasta o vício.", "STF, ARE 878.911 (Tema 917) · CE, art. 71"),
+        ("2", "“Custo de compliance” para os órgãos", "O custo do envio é exclusivamente de quem pede. O custeio para pessoas com deficiência é só uma autorização. Informar a opção e despachar com rastreio é rotina de baixo custo.", "PL 123/2024, art. 2º"),
+        ("3", "Texto genérico, sigilo e LGPD", "O documento é do próprio cidadão e é entregue a ele. LGPD, LAI e regras de sigilo continuam valendo; o regulamento lista as exceções. O envio é rastreado, com termo de ciência.", "PL 123/2024, art. 1º, §§ 2º e 3º · Lei 13.709/2018"),
+        ("4", "Conflito com o Governo sem Papel e o SC Fácil", "A lei só alcança documentos que já são emitidos em papel. Não cria papel novo e complementa o digital para quem não tem acesso a ele, como idosos e moradores do interior.", "PL 123/2024, art. 1º"),
+        ("5", "12 milhões de prontuários na Polícia Científica", "Prontuários são arquivo do órgão e não são entregues a ninguém. O projeto trata do documento pronto que fica parado no posto: cada envio é um a menos no balcão.", "SEA, Informação nº 19/2025"),
+    ],
+    "merito": [
+        ("O problema é real", "Carteiras de identidade se acumulam nos postos à espera de retirada; o envio faz o documento chegar a quem precisa."),
+        ("Acesso para quem tem mais dificuldade", "Idosos, pessoas com deficiência e moradores do interior deixam de voltar ao posto só para retirar um documento."),
+        ("Opção, não obrigação", "Ninguém é obrigado a usar o envio; quem preferir continua retirando no balcão."),
+        ("Desburocratização da lei federal", "As Leis 13.460/2017 e 13.726/2018 mandam eliminar exigências cujo custo é maior que o risco."),
+    ],
+    "tribuna": "Senhor Presidente, quantas carteiras de identidade estão hoje paradas nos postos, esperando que o cidadão volte para buscar? Este projeto dá uma opção simples: receber o documento pelo correio, pagando o envio, com rastreio e comprovação de entrega. O Governo vetou dizendo que a Assembleia não poderia legislar sobre isso, mas o Supremo, no Tema 917, já decidiu que pode, quando a lei não mexe na estrutura dos órgãos. E não há custo para o Tesouro: paga quem pede. Para o idoso, para a pessoa com deficiência, para quem mora longe, é a diferença entre ter ou não o documento na mão. Três comissões aprovaram por unanimidade. Peço a derrubada do veto.",
+    "antes": [
+        "O aditamento da PGE cita o Tema 686 do STF sem desenvolver o argumento. Ter à mão a tese do Tema 917 e o art. 2º do autógrafo (custo do solicitante), que respondem às duas linhas principais do veto.",
+        "Se possível, levar o número de documentos parados nos postos da Polícia Científica: é o dado que mais pesa no mérito.",
+    ],
+}

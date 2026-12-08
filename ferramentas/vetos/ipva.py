@@ -234,3 +234,35 @@ VETO = {
     "atencao": "O STF tem aplicado o art. 113 do ADCT com rigor, e a ADI 7.633 (30/04/2026) reforçou essa linha para benefícios tributários. Se a lei for questionada, a defesa dependerá de convencer que a estimativa da justificação, somada aos números da Fazenda nos autos, cumpre a exigência. Por isso, antes da votação, convém juntar ao processo do veto uma nota técnica com o impacto de 2027 a 2029 por cenário de adesão e pela parcela própria do Estado. Isso tira o principal argumento formal do veto.",
     "fontes": "Mensagem nº 1658/2026 e anexos (Parecer PGE nº 90/2026, Ofício SEF/GABS nº 125/2026, Informação da Gerência de Tributação, manifestação da Diretoria do Tesouro); autógrafo, justificação e anexo do PL 8/2025 e tramitação (portal e-Legis da ALESC); Código de Trânsito Brasileiro (Lei 9.503/1997, art. 268-A); LRF (LC 101/2000, arts. 14 e 14-A, este incluído pela LC 224/2025); Constituição Federal (arts. 155, 158, 167-A e 212-A; ADCT, art. 113); STF: ADI 5.816, ADI 6.303, ADI 7.633, RE 705.423 (Tema 653), RE 1.288.634 (Tema 1.172), RE 572.762 (Tema 42); DETRAN-SC, estatísticas de infrações. Cenários de adesão e parcela própria: cálculo do gabinete.",
 }
+
+# Instrução de plenário (2 páginas): painel/veto-ipva-bom-condutor-plenario.html
+VETO["plenario"] = {
+    "sobre": "MSV 1658/2026 · PL 8/2025 · Veto total",
+    "titulo": "Desconto de 5% no IPVA ao bom condutor",
+    "linha": "Desconto no IPVA de um veículo para quem está no Registro Nacional Positivo de Condutores (RNPC), a partir do ano seguinte à publicação.",
+    "situacao": "na CCJ, relator Dep. Fabiano da Luz",
+    "comissoes": [("CCJ", True), ("Finanças", True), ("Transportes", True), ("Plenário", True)],
+    "alega": "Falta de estimativa de impacto (ADCT, art. 113), descumprimento dos arts. 14 e 14-A da LRF e renúncia de até R$ 240 milhões por ano, num Estado com poucas exceções no IPVA e poupança corrente em 87%.",
+    "derrubar": "O Código de Trânsito autoriza o benefício (art. 268-A, § 6º). O impacto foi estimado e fica abaixo da metade do ganho real anual do IPVA. A lei só vale no ano seguinte, o que permite cumprir a LRF pela previsão de receita do orçamento.",
+    "linhas": [
+        ("1", "Não há estimativa de impacto", "Há. A justificação trouxe a receita oficial de 2019 a 2024 e o cenário-limite: mesmo com adesão total, o desconto fica abaixo da metade do ganho real anual. O STF derrubou lei de Roraima porque não havia estimativa alguma.", "ADCT, art. 113 · STF, ADI 6.303"),
+        ("2", "Descumpre o art. 14 da LRF", "A compensação é só um dos caminhos. O outro é prever a renúncia na receita do orçamento sem afetar as metas, o que a vigência no ano seguinte permite.", "LC 101/2000, art. 14, I"),
+        ("3", "Descumpre o art. 14-A da LRF", "O 14-A vale só para benefício a pessoa jurídica. Aqui o beneficiário é o condutor, pessoa física.", "LC 101/2000, art. 14-A, caput"),
+        ("4", "Renúncia de até R$ 240 milhões", "É 5% de toda a arrecadação, como se todos os veículos tivessem desconto. A adesão é voluntária, exclui quem teve infração e vale para um veículo. A parte do Estado, nesse teto, seria cerca de R$ 96 milhões.", "CTB, art. 268-A · CF, arts. 158, III, e 212-A"),
+        ("5", "Crescimento da receita não compensa", "Não é compensação: é a prova de que a renúncia cabe na previsão de receita. O IPVA teve ganho real de 10,54 pontos ao ano entre 2020 e 2024.", "transparencia.sc.gov.br/receita"),
+        ("6", "SC tem poucas exceções e alíquota baixa", "A alíquota do bom condutor vai de 2% para 1,9% e continua a menor entre os estados comparados pela própria Fazenda. É regra única, aberta a qualquer condutor.", "Tabela da SEF anexa ao veto"),
+        ("7", "Poupança corrente em 87,03%", "Mesmo no teto teórico, o efeito é inferior a 1% da receita corrente. Acima de 85% a Constituição faculta ajustes, não proíbe política tributária.", "CF, art. 167-A"),
+        ("+", "Objeção na Casa: o IPVA dos municípios", "O IPVA é estadual e o Estado pode dar desconto, mesmo reduzindo o valor repartido. O efeito em cada município é proporcional e pequeno.", "CF, arts. 155, III, e 158, III · STF, Tema 653"),
+    ],
+    "merito": [
+        ("Premiar, e não só punir", "O RNPC foi criado pela União para premiar quem dirige bem; só tem efeito quando o Estado concede o benefício."),
+        ("Mais segurança no trânsito", "Estimula a direção sem infrações o ano todo: menos acidentes e menos custo para o SUS."),
+        ("Medida moderada", "5%, um veículo, só pessoa física e só enquanto o condutor se mantiver sem infrações."),
+        ("Promessa já feita", "O termo de adesão no aplicativo da CNH informa que o cadastro pode render benefícios fiscais."),
+    ],
+    "tribuna": "Senhor Presidente, este projeto premia quem respeita o trânsito. A lei federal criou o Cadastro Positivo de Condutores e autorizou os Estados a dar benefícios a quem está nele. O Governo vetou dizendo que faltou estimativa de impacto, mas ela está na justificação: mesmo se todos aderissem, o desconto ficaria abaixo da metade do ganho real anual do IPVA. Os R$ 240 milhões citados supõem todos os veículos do Estado com desconto. E a lei só vale no ano seguinte, com tempo para o orçamento. Três comissões aprovaram por unanimidade, inclusive a de Finanças. Peço a derrubada do veto.",
+    "antes": [
+        "Juntar ao processo do veto uma nota técnica com o impacto de 2027 a 2029 por cenário de adesão e pela parcela própria do Estado. Isso tira o principal argumento formal do veto.",
+        "Não dizer que os municípios não perdem nada: o argumento é a competência do Estado e o tamanho do efeito.",
+    ],
+}

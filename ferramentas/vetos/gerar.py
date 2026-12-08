@@ -14,6 +14,11 @@ Uso:  python3 ferramentas/vetos/gerar.py ipva            (gera painel/veto-ipva-
 O conteúdo de cada veto fica em ferramentas/vetos/<nome>.py (dicionário VETO). Textos podem ter HTML simples
 (<b>, <i>, <br>). Mesmo padrão visual dos documentos impressos do +LEGIS: etiquetas neutras, verde para o que é
 favorável, texto justificado, sem botões na impressão.
+
+Se o VETO tiver a chave "plenario", gera também a Instrução de plenário (painel/veto-*-plenario.html, 2 páginas):
+o que o Governo alega × por que derrubar, todas as razões com a resposta curta, 4 argumentos de mérito, fala de
+1 minuto para a tribuna e o que fazer antes da votação. Pedido do usuário em 08/12/2026: o relatório completo é
+conteúdo demais para instruir o Plenário.
 """
 import base64, html, importlib.util, os, subprocess, sys
 
@@ -207,17 +212,110 @@ document.getElementById("bLink").onclick = async (ev) => { try { await navigator
 </body></html>''')
     return "\n".join(out)
 
+# ---------- Instrução de plenário (versão de 2 páginas, chave "plenario" do VETO) ----------
+CSS_PL = """
+@page{size:A4;margin:12mm 13mm}
+*{box-sizing:border-box}
+body{font-family:Inter,system-ui,sans-serif;color:#15191C;margin:0;background:#EEF0F2;padding:28px 14px}
+.doc{max-width:820px;margin:0 auto;background:#fff;border-radius:18px;padding:34px 40px 30px}
+.cab{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding-bottom:12px;border-bottom:2px solid #15191C}
+.wm{font-size:19px;font-weight:800;line-height:1}.wm span{color:#1FA83A}.wm svg,.wm img{height:22px;width:auto}.wms{font-size:8.5px;font-weight:800;letter-spacing:.2em;color:#6B7178;text-transform:uppercase;margin-top:5px}
+.meta{text-align:right;font-size:11px;color:#3F454B;line-height:1.5}.meta b{color:#111}
+.ferr{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 0}.ferr button,.ferr a{font:600 12.5px Inter,system-ui,sans-serif;border:1px solid #DCDFE2;background:#fff;border-radius:999px;padding:8px 14px;cursor:pointer;color:#111;text-decoration:none}.ferr button:hover,.ferr a:hover{background:#F3F5F6}
+.sobre{font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#1FA83A;margin:20px 0 6px}
+h1{font-size:24px;line-height:1.2;font-weight:800;letter-spacing:-.015em;margin:0 0 16px}
+.sub{font-size:14px;color:#4A5157;line-height:1.6;margin:-8px 0 14px}
+.idt{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:11.5px;color:#3F454B;margin:0 0 20px}
+.pl{display:inline-flex;align-items:center;font-size:10.5px;font-weight:700;border-radius:999px;padding:3px 10px;border:1px solid #C9CDD1;color:#3F454B}.pl.ja{background:#1FA83A;border-color:#1FA83A;color:#fff}.pl.no{background:#fff;border-color:#A9AEB3;color:#6B7178}.pl.or{border-color:#1FA83A;color:#10511F;background:#E8F6EB}
+h2{font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#6B7178;margin:0 0 8px}
+.pv{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 22px}
+.pv div{border:1px solid #DCDFE2;border-radius:14px;padding:14px 16px}.pv div.ok{border-color:#BFE5C7;background:#FBFEFB}
+.pv p{font-size:13.5px;line-height:1.6;margin:0;color:#262B2F}
+p,.pv p,td:last-child,.fala p{text-align:justify;text-align-last:left;hyphens:auto;-webkit-hyphens:auto}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;margin:0 0 20px}
+th{font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;text-align:left;padding:8px 12px;color:#fff}
+th:first-child{background:#6B7178;border-radius:8px 0 0 0;width:36%}th:last-child{background:#1FA83A;border-radius:0 8px 0 0}
+td{padding:10px 12px;vertical-align:top;line-height:1.5;border-bottom:1px solid #E6E8EA}
+td:first-child{background:#F7F8F9;color:#3F454B;font-weight:600;font-size:12.5px}td:last-child{color:#1F2427}
+td i{font-style:normal;font-weight:800;color:#1FA83A;margin-right:6px;font-variant-numeric:tabular-nums}
+td small{display:block;font-size:10.5px;color:#7A8086;margin-top:4px;font-weight:500;text-align:left}
+tr{break-inside:avoid}thead{display:table-header-group}
+.mer{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 20px}
+.mer div{background:#F5F7F8;border-radius:12px;padding:11px 14px;font-size:12.5px;line-height:1.5;color:#3F454B;break-inside:avoid}.mer b{display:block;color:#15191C;font-size:13px;margin-bottom:2px}
+.duas{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;break-inside:avoid}
+.fala{border:1px solid #DCDFE2;border-radius:14px;padding:14px 18px}
+.fala p{font-family:Georgia,serif;font-size:14px;line-height:1.6;color:#262B2F;margin:0}
+.cx{border:1px solid #E5D9B8;border-radius:14px;padding:14px 18px;background:#FBF8EF;font-size:13px;line-height:1.55;color:#3F454B}.cx h2{color:#8A6A12}.cx p{margin:0 0 10px}.cx p:last-child{margin:0}
+.rod{display:flex;justify-content:space-between;gap:10px;margin-top:18px;padding-top:10px;border-top:1px solid #E6E8EA;font-size:10.5px;color:#8A9096}.rod a{color:#8A9096}
+@media screen and (max-width:720px){.doc{padding:24px 18px}.pv,.mer,.duas{grid-template-columns:1fr}th:first-child{width:40%}}
+@media print{body{background:#fff;padding:0}.doc{border-radius:0;padding:0;max-width:none}.ferr{display:none}}
+"""
+
+def pagina_plenario(V):
+    return V["pagina"].replace(".html", "-plenario.html")
+
+def montar_plenario(V):
+    P = V["plenario"]; rel = V["pagina"]
+    com = "".join(f'<span class="pl {"ja" if ok else "no"}">{e(n)}</span>' for n, ok in P["comissoes"])
+    linhas = "".join(f'<tr><td><i>{e(n)}</i>{arg}</td><td>{resp}{f"<small>{fund}</small>" if fund else ""}</td></tr>' for n, arg, resp, fund in P["linhas"])
+    mer = "".join(f'<div><b>{t}</b>{x}</div>' for t, x in P["merito"])
+    antes = "".join(f"<p>{x}</p>" for x in P["antes"])
+    return f'''<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instrução de plenário · {e(V["sobre"].split("·")[-1].strip())} · +LEGIS</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<!-- Gerado por ferramentas/vetos/gerar.py (chave "plenario" de ferramentas/vetos/{V["arquivo"]}.py). Não editar à mão. -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>{CSS_PL}</style>
+<script src="../marca/logo.js?cb=2"></script>
+</head><body>
+<div class="doc">
+<div class="cab"><div><div class="wm" id="wm">+<span>LEGIS</span></div><div class="wms">Instrução de plenário</div></div>
+<div class="meta"><b>{e(V["autor"])}</b><br>{e(V["data"])}</div></div>
+<div class="ferr"><button onclick="print()">Imprimir ou salvar PDF</button><button id="bLink">Copiar link</button><a href="{e(rel)}">Relatório completo</a></div>
+<div class="sobre">{P["sobre"]}</div>
+<h1>{P["titulo"]}</h1>
+<p class="sub">{P["linha"]}</p>
+<div class="idt"><span class="pl or">Orientação: rejeitar o veto</span><span>Situação: {P["situacao"]}</span>{com}</div>
+<div class="pv">
+<div><h2>O que o Governo alega</h2><p>{P["alega"]}</p></div>
+<div class="ok"><h2>Por que derrubar</h2><p>{P["derrubar"]}</p></div>
+</div>
+<h2>O veto diz · a resposta</h2>
+<table><thead><tr><th>Argumento do veto</th><th>Resposta</th></tr></thead><tbody>{linhas}</tbody></table>
+<h2>Argumentos de mérito</h2>
+<div class="mer">{mer}</div>
+<div class="duas">
+<div class="fala"><h2>Para a tribuna · {e(P.get("tempo", "1 minuto"))}</h2><p>{P["tribuna"]}</p></div>
+<div class="cx"><h2>Antes da votação</h2>{antes}</div>
+</div>
+<div class="rod"><span>Relatório completo: maislegis.github.io/painel/{e(rel)}</span><span>+LEGIS</span></div>
+</div>
+<script>if (typeof LOGO_ML !== "undefined") document.getElementById("wm").innerHTML = LOGO_ML;
+document.getElementById("bLink").onclick = async (ev) => {{ try {{ await navigator.clipboard.writeText(location.href.split("#")[0]); ev.target.textContent = "Link copiado ✓"; }} catch (x) {{ prompt("Copie o link:", location.href); }} }};</script>
+</body></html>'''
+
+def pdf_chrome(dst, pdf):
+    subprocess.run([CHROME, "--headless=new", "--no-pdf-header-footer", "--virtual-time-budget=6000",
+                    "--print-to-pdf=" + pdf, "file://" + dst], stderr=subprocess.DEVNULL, check=False)
+    print("pdf:", pdf)
+
 def main():
     nome = sys.argv[1]
     V = carregar(nome); V["arquivo"] = nome
     dst = os.path.join(RAIZ, "painel", V["pagina"])
     open(dst, "w").write(montar(V))
     print("gerado:", dst)
+    dpl = None
+    if V.get("plenario"):
+        dpl = os.path.join(RAIZ, "painel", pagina_plenario(V))
+        open(dpl, "w").write(montar_plenario(V))
+        print("gerado:", dpl)
     if "--pdf" in sys.argv:
-        pdf = os.path.join(RAIZ, "relatorios", V["pdf"])
-        subprocess.run([CHROME, "--headless=new", "--no-pdf-header-footer", "--virtual-time-budget=6000",
-                        "--print-to-pdf=" + pdf, "file://" + dst], stderr=subprocess.DEVNULL, check=False)
-        print("pdf:", pdf)
+        pdf_chrome(dst, os.path.join(RAIZ, "relatorios", V["pdf"]))
+        if dpl:
+            pdf_chrome(dpl, os.path.join(RAIZ, "relatorios", V["pdf"].replace("Veto Napoleao - derrubada", "Instrucao de plenario - veto").replace(" - relatorio ", " - ")))
 
 if __name__ == "__main__":
     main()

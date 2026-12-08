@@ -178,3 +178,31 @@ VETO = {
     "atencao": "A CCJ deu parecer pela manutenção do veto, por maioria, em 03/12/2026. O e-Legis registra no mesmo dia um resultado “rejeitado” e outro “aprovado”, o que vale conferir na ata da reunião. Antes da votação em Plenário, convém ouvir a Delegacia da Mulher e a Polícia Civil para responder a eventual objeção operacional, lembrando que o próprio texto preserva o acesso de autoridades e advogados e não exige sistema novo.",
     "fontes": "Mensagem nº 997/2025 e anexos (Informação Técnica nº 93/2025/ASJUR/DGPC, Ofício nº 131/GAB/DGPC/2025); autógrafo e justificação do PL 346/2023 e tramitação (portal e-Legis da ALESC); Constituição Federal (arts. 22, I, 24, XI, e 144); CPP (arts. 20 e 201); Leis federais 9.807/1999, 11.340/2006 (com as Leis 13.505/2017 e 14.857/2024), 12.527/2011 e 13.709/2018; STF, Súmula Vinculante 14.",
 }
+
+# Instrução de plenário (2 páginas): painel/veto-denuncia-segura-plenario.html
+VETO["plenario"] = {
+    "sobre": "MSV 997/2025 · PL 346/2023 · Veto total",
+    "titulo": "Denúncia Segura: sigilo da vítima e de quem denuncia",
+    "linha": "A vítima e quem comunica um crime violento podem pedir sigilo dos seus dados no boletim de ocorrência e no inquérito; na violência doméstica, o sigilo é obrigatório.",
+    "situacao": "aguarda a Ordem do Dia; CCJ deu parecer pela manutenção em 03/12/2026",
+    "comissoes": [("CCJ", True), ("Direitos Humanos", True), ("Segurança Pública", True), ("Plenário", True)],
+    "alega": "O Estado estaria legislando sobre direito processual, matéria da União, e a lei seria desnecessária: o inquérito já é sigiloso pelo CPP e a LGPD já protegeria os dados. O veto se apoia numa nota de uma página da Polícia Civil, sem parecer da PGE.",
+    "derrubar": "Boletim e inquérito são procedimentos da polícia estadual, e o projeto exclui o processo judicial. O sigilo do CPP protege a investigação, não a vítima, e a LGPD não se aplica à investigação criminal. O projeto aplica na fase policial o que a Lei Maria da Penha já garante.",
+    "linhas": [
+        ("1", "Competência privativa da União", "O projeto regula a atividade da Polícia Civil, não o processo. Não cria crime, não muda pena nem prova, e o art. 4º exclui o processo judicial. A lei federal manda os Estados protegerem vítimas e testemunhas.", "CF, arts. 24, XI, e 144 · Lei 9.807/1999"),
+        ("2", "O inquérito já é sigiloso (CPP, art. 20)", "Esse sigilo serve à investigação, é decidido caso a caso e não alcança o boletim de ocorrência. A defesa do investigado tem acesso aos autos.", "CPP, art. 20 · STF, Súmula Vinculante 14"),
+        ("3", "A LGPD já protege os dados", "A LGPD exclui expressamente a investigação criminal e a segurança pública. A lei invocada no veto não se aplica ao caso.", "Lei 13.709/2018, art. 4º, III, “a” e “d”"),
+        ("+", "A análise que sustenta o veto", "Uma nota de uma página, que não enfrenta os dispositivos e atribui o projeto a outro deputado. Não houve parecer da PGE.", "Informação nº 93/2025/ASJUR/DGPC"),
+    ],
+    "merito": [
+        ("O medo impede a denúncia", "Endereço e documentos no boletim permitem localizar e retaliar quem denunciou."),
+        ("Proteção automática na violência doméstica", "O sigilo é obrigatório e vale mesmo se a medida protetiva for negada."),
+        ("Sem custo e sem prejuízo à investigação", "Uma opção no formulário; autoridades e advogados continuam com acesso."),
+        ("Vítima longe do agressor na delegacia", "Como a Lei Maria da Penha já prevê para a mulher, agora para todas as vítimas."),
+    ],
+    "tribuna": "Senhor Presidente, este projeto nasceu de vítimas que deixaram de registrar ocorrência porque o nome e o endereço iam constar no boletim, e o boletim podia chegar ao agressor. A Denúncia Segura permite pedir sigilo desses dados e torna o sigilo obrigatório na violência doméstica. O Governo vetou dizendo que seria matéria da União, mas boletim e inquérito são procedimentos da nossa Polícia Civil, e o projeto exclui o processo judicial. Disse que a LGPD já protegeria, mas ela exclui a investigação criminal. O veto se apoia numa nota de uma página. Três comissões aprovaram por unanimidade. Peço a derrubada do veto.",
+    "antes": [
+        "A CCJ deu parecer pela manutenção, por maioria, em 03/12/2026, mas o e-Legis registra no mesmo dia “rejeitado” e “aprovado”: conferir na ata.",
+        "Ouvir antes a Delegacia da Mulher e a Polícia Civil para responder a eventual objeção operacional.",
+    ],
+}
