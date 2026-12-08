@@ -3047,5 +3047,20 @@ const MIGRACOES_INDEX = [
     "gab_pauta_copias.enviada"
    ]
   ]
+ },
+ {
+  "num": 144,
+  "arquivo": "migracao-144-pauta-veto-admissibilidade-notas-item.sql",
+  "descricao": "144 (08/12/2026): votação do veto e notas e pareceres por item, na página da pauta.",
+  "objetos": [
+   [
+    "function",
+    "pauta_encaminhar"
+   ],
+   [
+    "function",
+    "pauta_nota_item"
+   ]
+  ]
  }
 ];
