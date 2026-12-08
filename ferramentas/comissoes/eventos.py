@@ -55,6 +55,14 @@ def datas(txt, ano):
         except ValueError: pass
     return out
 
+# Situação (08/12/2026, pedido do usuário: cancelado ou não realizado não conta nos relatórios):
+# só "Concluído" na planilha é realizado; "Cancelado" é cancelado; data já passada sem "Concluído" (Tramitando, em branco,
+# adiado, suspenso) é "nao_realizado" e fica fora das contas; data por vir é "previsto".
+def situacao(st, d):
+    if re.search(r"cancel", st, re.I): return "cancelado"
+    if re.search(r"conclu", st, re.I): return "realizado"
+    return "nao_realizado" if d < HOJE else "previsto"
+
 def ler(arq, ano):
     v = json.load(open(arq))["values"]; R = []
     for r in v[1:]:
@@ -69,7 +77,7 @@ def ler(arq, ano):
                   "h": hora if hora not in ("N/A", "") else None, "tipo": tipo(evento, assunto), "assunto": re.sub(r"\s+", " ", assunto),
                   "local": None if local in ("N/A", "") else re.sub(r"\s+", " ", local), "cidade": cidade_, "km": km(cidade_), "sede": bool(local and SEDE.search(local)),
                   "org": org or None, "chave": chave(org), "req": dep(req),
-                  "st": "cancelado" if re.search(r"cancel", st, re.I) else ("realizado" if re.search(r"conclu", st, re.I) or ds[0] <= HOJE else "previsto")})
+                  "st": situacao(st, ds[0])})
     return R
 
 # municípios de SC (dados/painel/sc-base.json) para achar a cidade e a distância
@@ -138,6 +146,8 @@ def lerWord(arq, ano):
 if __name__ == "__main__":
     a26, a25 = sys.argv[1], sys.argv[2]
     W = [x for a in sys.argv[3:] for x in lerWord(a.split("=", 1)[1], int(a.split("=", 1)[0]))]
+    # sem os Word de 2023/2024, mantém as linhas deles que já estão no arquivo publicado
+    if not W: W = [x for x in json.load(open("dados/painel/alesc-eventos.json"))["eventos"] if x.get("fonte") == "relatorio"]
     E = sorted(W + ler(a25, 2025) + ler(a26, 2026), key=lambda x: (x["d"], x["h"] or ""))
     json.dump({"fonte": "2023-2024: Relatórios Anuais da Coordenadoria das Comissões; 2025-2026: planilha de eventos das comissões e frentes parlamentares (abas Calendário 2025 e 2026)", "gerado": datetime.datetime.now().isoformat(timespec="seconds"), "eventos": E},
               open("dados/painel/alesc-eventos.json", "w"), ensure_ascii=False, separators=(",", ":"))
