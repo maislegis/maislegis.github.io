@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover">
 <title>Pauta · +LEGIS</title>
 <meta name="robots" content="noindex">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -7,7 +7,9 @@
 /* Pauta / resumo de proposição compartilhado por link (01/12/2026, migração 126). Abre SEM LOGIN: lê só a pauta do
    código (?c=) pela função pauta_abrir. Mesmo padrão do relatório impresso das pautas (pauta primeiro, resumos depois). */
 @page{size:A4;margin:14mm 12mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}body{font-family:Inter,system-ui,sans-serif;color:#111;margin:0;padding:0 3px}
-.agua{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:-1}.agua span{font-size:111px;font-weight:800;color:rgba(0,0,0,.035);transform:rotate(-24deg)}
+/* 09/12/2026: a marca d'água inclinada passava das bordas e, no iPhone, o Safari afastava o zoom (página estreita, faixa vazia à direita) */
+html,body{overflow-x:hidden}@supports (overflow:clip){html,body{overflow-x:clip}}
+.agua{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:-1;overflow:hidden;pointer-events:none}.agua span{font-size:111px;font-weight:800;color:rgba(0,0,0,.035);transform:rotate(-24deg)}
 .cab{display:flex;align-items:flex-end;justify-content:space-between}.wm{font-size:19px;font-weight:800;line-height:1}.wm span{color:#1FA83A}.wms{font-size:8px;font-weight:800;letter-spacing:.2em;color:#6B7178;text-transform:uppercase;margin-top:3px}
 .meta{text-align:right;font-size:10px;color:#3F454B;line-height:1.5}.regra{margin:10px 0 14px;height:2px;background:#A9AEB3;position:relative}.regra:after{content:"";position:absolute;left:0;right:0;top:4px;height:1px;background:#D3D6D8}
 .tit{font-size:17px;font-weight:800}.sub{font-size:10.5px;color:#3F454B;margin:2px 0 10px;line-height:1.45}
