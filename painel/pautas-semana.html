@@ -560,7 +560,7 @@ let GABP = null; const carregaGab = () => GABP || (GABP = (async () => {
   const RZ = await fetch("../dados/painel/alesc-comissoes-resumos.json", { cache: "no-cache" }).then((r) => r.json()).catch(() => ({ R: {} }));
   let nome = ""; try { const { data } = await SBC.from("perfis").select("nome").eq("id", UID).single(); nome = (data && data.nome) || ""; } catch (_) {}
   Object.assign(window, { CMP_D: TRJ, CMP_R: RZ, PARL: { n: "u:" + UID, u: nome || "Pauta criada pelo usuário" }, supabaseClient: SBC });
-  await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "gabinete-pautas.js?cb=43"; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); })().catch((x) => { GABP = null; throw x; }));
+  await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "gabinete-pautas.js?cb=44"; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); })().catch((x) => { GABP = null; throw x; }));
 async function nvCriar() { if (!nvPronto() || NV.salvando) return; NV.salvando = true; nvDesenhar();
   try { await carregaGab(); const cj = NV.coms.length > 1, ls = NV.coms.map(curtaCom), est = cj ? "Reunião Conjunta das Comissões de " + ls.join("; ") : NV.coms[0], reu = cj ? est : `Reunião ${NV.tipo} da ${NV.coms[0]}`, nome = nvNome().toUpperCase();
     PTR.M = { tipo: "pauta", estrutura: est, data: NV.d, hora: NV.h, titulo: "", tituloEd: false, sub: [nvNome(), nvLocal()].filter(Boolean).join(" · "), fonte: null, origem: "manual",

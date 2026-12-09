@@ -165,7 +165,8 @@ const ptrEstruturas = () => [...new Set([...Object.keys((PTR.ag && PTR.ag.comiss
 function ptrVistaMarcada(x, rel) { const k = rel ? ptrSem(rel) : "", F = (x && x.fluxo) || [];
   for (const f of [...F.filter((f) => f.st === "atual"), ...F.filter((f) => f.st !== "atual")]) { const L = f.rels || [], V = L.filter((r) => r[3] === "v" && (!k || ptrSem(r[0]) === k));
     if (!V.length) continue; const vs = V.sort((a, b) => (a[1] < b[1] ? 1 : -1))[0], R = L.filter((r) => r[3] !== "v").sort((a, b) => (a[1] < b[1] ? 1 : -1)), ou = R[0];
-    if (ou) return { rel: ou[0], em: ou[1], vista: vs[0], vem: vs[1], ...(ou[4] ? { voto: String(ou[4]).replace(/^Parecer /i, "") } : {}), aberta: !vs[2] }; }
+    // vista coletiva: 3 ou mais pedidos de vista no mesmo dia (ex.: PL 632/2026 na CFT, toda a comissão em 02/12/2026)
+    if (ou) return { rel: ou[0], em: ou[1], vista: L.filter((r) => r[3] === "v" && r[1] === vs[1]).length >= 3 ? "coletiva" : vs[0], vem: vs[1], ...(ou[4] ? { voto: String(ou[4]).replace(/^Parecer /i, "") } : {}), aberta: !vs[2] }; }
   return null; }
 function ptrVista(x, rel) { if (!x || !rel) return null; const mk = ptrVistaMarcada(x, rel) || ptrVistaMarcada(x, ""); if (mk) return mk; const k = ptrSem(rel);
   for (const f of x.fluxo || []) { const L = f.rels || []; if (!L.some((r) => ptrSem(r[0]) === k)) continue;
