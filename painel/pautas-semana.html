@@ -459,7 +459,9 @@ async function atualizarAgora() { if (LENDO || !SBC) return; LENDO = true; desen
     if (F.length) { try { const { data: lk } = await SBC.rpc("pautas_links", { p_fontes: F }); Object.assign(LK, lk || {}); } catch (_) {} }
     const n = R.filter((r) => !r.plen && (r.itens || []).length).length; LENDO = false; desenhar(); aviso(`Agenda atualizada: ${n} ${n === 1 ? "reunião" : "reuniões"} com pauta divulgada`); }
   catch (e) { LENDO = false; desenhar(); alert("Não foi possível atualizar agora: " + (e.message || e)); } }
-(async () => { const h = "?h=" + Math.floor(Date.now() / 36e5), js = (u) => fetch(u + h).then((r) => r.json());
+// 08/12/2026: os arquivos são sempre conferidos com o site (cache "no-cache": se não mudou, volta um 304 sem baixar de novo).
+// Antes, a chave por hora fazia o navegador reaproveitar a leitura das 11h a noite toda e as pautas novas "sumiam".
+(async () => { const js = (u) => fetch(u, { cache: "no-cache" }).then((r) => r.json());
   try { const [P, TR, A, OD] = await Promise.all([js("../dados/painel/pautas-previstas.json"), js("../dados/painel/alesc-comissoes-tram.json").catch(() => ({ L: [] })), js("../dados/painel/alesc-comissoes-anual.json").catch(() => ({})), js("../dados/painel/ordem-do-dia.json").catch(() => ({ S: [] }))]);
     R = (P.R || []).filter((r) => r.d); ATU = P.gerado || ""; ODG = OD;
     // 08/12/2026: a leitura do botão Atualizar fica guardada neste aparelho e vale enquanto for mais nova que o arquivo do site
