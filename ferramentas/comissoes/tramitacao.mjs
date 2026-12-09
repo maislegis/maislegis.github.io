@@ -55,7 +55,8 @@ log(`em comissão: ${EMCOM.length} · fora das comissões: ${LISTA.length - EMCO
 let i = 0;
 for (const p of LISTA) { i++;
   const arq = join(CACHE, p.id + ".json"); let D = existsSync(arq) ? JSON.parse(readFileSync(arq, "utf8")) : null;
-  if (!D || D.setor !== p.setor || D.situacao !== p.situacao || !D.v2 || (!D.v3 && (D.tram || []).some((x) => !x.sit && !x.d))) {
+  // v4 (09/12/2026): relê uma vez as que têm mais de um parlamentar numa comissão, para separar relatoria de pedido de vista
+  if (!D || D.setor !== p.setor || D.situacao !== p.situacao || !D.v2 || (!D.v3 && (D.tram || []).some((x) => !x.sit && !x.d)) || (!D.v4 && (D.comissoes || []).some((c) => (c.relatores || []).length > 1))) {
     let tr, ct; try { tr = await pegar(`${EL}/proposicoes/${p.id}/tramitacoes`); await espera(500); ct = await pegar(`${EL}/proposicoes/${p.id}/comissoes-tramitar`); await espera(500); }
     catch (e) { log(`${p.id}: falha na leitura (${String(e.cause?.code || e.message).slice(0, 60)}), fica o que já estava guardado`); if (D) { Object.assign(p, D); continue; } await espera(5000); continue; }
     // tramitações: cada item tem a situação, a data e o caminho origem › destino
@@ -65,12 +66,19 @@ for (const p of LISTA) { i++;
     const lg = (tr.match(/href="(\/proposicoes\/legado\/[^"]+\/tramitacoes)"/) || [])[1]; let legado;
     if (lg) { try { legado = lerTram(await pegar(EL + lg)); await espera(500); } catch (e) { legado = D && D.legado; } }
     // comissões a tramitar: nome, relatores (nome, distribuído, concluído) e parecer
+    // 09/12/2026: cada comissão tem cartões "Relatoria" e "Pedido de Vista", cada um com os parlamentares e o próprio parecer.
+    // Antes tudo virava uma lista só e não dava para saber quem pediu vista (ex.: PL 411/2024 na CPD, vista de Sargento Lima
+    // sobre o relatório favorável de José Milton Scheffer). Agora cada linha leva v:1 quando é pedido de vista e o voto do cartão.
     const C = []; for (const li of ct.split('<li class="timeline-item').slice(1)) { const nome = limpa((li.match(/<p class="mb-2 fw-bold">([\s\S]*?)<\/p>/) || [])[1]); if (!nome) continue;
-      const rows = [...li.matchAll(/<div class="row">\s*<div class="col-4 col-lg-8 text-nowrap">([\s\S]*?)<\/div>\s*<div class="col-4 col-lg-2 text-nowrap">([\s\S]*?)<\/div>\s*<div class="col-4 col-lg-2 text-nowrap">([\s\S]*?)<\/div>/g)].map((r) => ({ relator: limpa(r[1]), dist: iso(r[2]), concl: iso(r[3]) }));
-      const pb = li.match(/<div class="flex-grow-1">\s*<strong>([\s\S]*?)<\/strong>(?:<br>)?\s*<em[^>]*>([\s\S]*?)<\/em>\s*<\/div>\s*<div class="text-end">([\s\S]*?)<\/div>/);
-      const parecer = pb && limpa(pb[1]) !== "-" ? { res: limpa(pb[1]), txt: limpa(pb[2]), d: iso(pb[3]) } : null;
+      const parec = (h) => { const pb = h.match(/<div class="flex-grow-1">\s*<strong>([\s\S]*?)<\/strong>(?:<br>)?\s*<em[^>]*>([\s\S]*?)<\/em>\s*<\/div>\s*<div class="text-end">([\s\S]*?)<\/div>/); return pb && limpa(pb[1]) !== "-" ? { res: limpa(pb[1]), txt: limpa(pb[2]), d: iso(pb[3]) } : null; };
+      const cards = li.split('<div class="card mb-3">').slice(1), rows = []; let parecer = null;
+      (cards.length ? cards : [li]).forEach((cd) => { const vis = /<div class="card-header"><strong>\s*Pedido de Vista/i.test(cd), pc = parec(cd);
+        [...cd.matchAll(/<div class="row">\s*<div class="col-4 col-lg-8 text-nowrap">([\s\S]*?)<\/div>\s*<div class="col-4 col-lg-2 text-nowrap">([\s\S]*?)<\/div>\s*<div class="col-4 col-lg-2 text-nowrap">([\s\S]*?)<\/div>/g)]
+          .forEach((r) => rows.push({ relator: limpa(r[1]), dist: iso(r[2]), concl: iso(r[3]), ...(vis ? { v: 1 } : {}), ...(pc ? { voto: pc.res } : {}) }));
+        if (!vis && pc && !parecer) parecer = pc; });
+      if (!parecer) parecer = parec(li);
       C.push({ nome, aguarda: /aguardando distribui/i.test(li), relatores: rows, parecer }); }
-    D = { ...p, tram: T, ...(legado ? { legado } : {}), comissoes: C, v2: 1, v3: 1 }; writeFileSync(arq, JSON.stringify(D)); }
+    D = { ...p, tram: T, ...(legado ? { legado } : {}), comissoes: C, v2: 1, v3: 1, v4: 1 }; writeFileSync(arq, JSON.stringify(D)); }
   Object.assign(p, D);
   if (i % 25 === 0) log(`detalhes: ${i}/${LISTA.length}`); }
 

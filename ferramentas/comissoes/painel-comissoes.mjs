@@ -49,6 +49,9 @@ const dias = (a, b) => a && b ? Math.round((new Date(b) - new Date(a)) / 864e5) 
 // pedidos de vista (19/11/2026): quem pediu sai da observação da tramitação ("Vista ao Deputado Fulano, solicitada na 13ª reunião…")
 const quemVista = (s) => { const m = String(s || "").match(/Vistas?\s+(?:ao|à|a|aos|às|para o|para a)s?\s+(?:Deputad[oa]s?|Dep\.?)\s+(.+?)(?:,\s*solicitad|\s+solicitad|,\s*ap[óo]s\s|\s+na\s+\d|\.\s|$)/i) || String(s || "").match(/com vista d[oa]s?\s+(?:Deputad[oa]s?)\s+(.+?)(?:\.\s|\.?$)/i); if (!m) return null;
   return m[1].split(/\s*,\s*|\s+e\s+/).map((n) => n.replace(/^(?:Deputad[oa]s?|Dep\.?)\s+/i, "").replace(/[.;]+$/, "").trim()).filter(Boolean).join(", ") || null; };
+// vista em aberto também pelo cartão "Pedido de Vista" da comissão atual (09/12/2026): parlamentar com vista distribuída e
+// sem data de conclusão. Vale quando a tramitação não traz a observação "Vista ao Deputado…" (caso do PL 411/2024)
+function vistaAberta(p, ca, V) { if (V.vista || !ca) return V; const q = (ca.relatores || []).filter((x) => x.v && !x.concl).pop(); return q ? { ...V, vista: { quem: q.relator, d: q.dist, re: "" } } : V; }
 function vistas(p) { const T = (p.tram || []).filter((t) => t.d), V = T.filter((t) => /^Vista ao/i.test(t.sit) || /vista ao|vista à|vistas aos/i.test(t.obs || ""));
   if (!V.length) return {}; const h = V.map((t) => [t.d, quemVista(t.obs) || "", (t.obs || "").match(/\d+ª reuni[ãa]o[^,]*/i)?.[0] || ""]);
   const ult = V[V.length - 1], fim = T.find((t) => t.d >= ult.d && t !== ult && T.indexOf(t) > T.indexOf(ult) && /devolv|resolvid|voto vista|vista coletiva devolvida/i.test(t.sit + " " + (t.obs || "")));
@@ -71,8 +74,10 @@ const L = P.map((p) => { const [tipo, num, ano] = (p.cod.match(/^([A-Z]+)\.?\/(\
   // senão é a etapa atual, mesmo com parecer do relator já registrado (antes disso aparecia "CCJ ok … CCJ agora" sem ter saído da CCJ)
   const CC = p.comissoes || [], iS = CC.findIndex((c) => c.nome === p.setor), feita = (c) => !!(c.parecer || (c.relatores[c.relatores.length - 1] || {}).concl);
   const voltou = iS >= 0 && CC.slice(iS + 1).some(feita);
-  const C = CC.map((c, i) => { const r = c.relatores[c.relatores.length - 1] || null, st = i === iS && !voltou ? "atual" : feita(c) ? "ok" : "falta";
-    return { s: sig(c.nome), n: curto(c.nome), st, rels: c.relatores.length > 1 ? c.relatores.map((q) => [q.relator, q.dist, q.concl]) : undefined, rel: r ? r.relator : null, dist: r ? r.dist : null, concl: r ? r.concl : null, par: c.parecer ? c.parecer.res.replace(/^Parecer /, "") : null, part: c.parecer ? c.parecer.txt : null }; });
+  // 09/12/2026: o relator é o último da RELATORIA (quem pediu vista vem marcado com v:1 e não substitui o relator); em rels,
+  // a 4ª posição é "v" no pedido de vista e a 5ª, o voto daquele cartão (ex.: "Parecer Favorável")
+  const C = CC.map((c, i) => { const RL = c.relatores.filter((q) => !q.v), r = RL[RL.length - 1] || c.relatores[c.relatores.length - 1] || null, st = i === iS && !voltou ? "atual" : feita(c) ? "ok" : "falta";
+    return { s: sig(c.nome), n: curto(c.nome), st, rels: c.relatores.length > 1 ? c.relatores.map((q) => q.v || q.voto ? [q.relator, q.dist, q.concl, q.v ? "v" : "", q.voto || ""] : [q.relator, q.dist, q.concl]) : undefined, rel: r ? r.relator : null, dist: r ? r.dist : null, concl: r ? r.concl : null, par: c.parecer ? c.parecer.res.replace(/^Parecer /, "") : null, part: c.parecer ? c.parecer.txt : null }; });
   // fora das comissões (25/11/2026): Expediente, Coordenadoria das Comissões, gabinetes, secretarias… — sem etapa "atual" no caminho
   const fora = !/^Comiss[ãa]o/i.test(p.setor || "");
   if (!fora && !C.some((c) => c.st === "atual")) C.push({ s: sig(p.setor), n: curto(p.setor), st: "atual", rel: null, volta: voltou ? 1 : undefined });
@@ -82,7 +87,7 @@ const L = P.map((p) => { const [tipo, num, ano] = (p.cod.match(/^([A-Z]+)\.?\/(\
     h: historico(p) || undefined,
     entrou: ([...(p.legado || []), ...(p.tram || [])].find((t) => /^Comiss[ãa]o/i.test(t.para || "") && t.d) || {}).d || null,
     lido: ([...(p.legado || []), ...(p.tram || [])].find((t) => /^Lido no Expediente/i.test(t.sit || "")) || {}).d || null,
-    tram: (p.tram || []).filter((t) => t.d && t.sit).map((t) => t.obs ? [t.d, t.sit, t.para, t.obs.slice(0, 220)] : [t.d, t.sit, t.para]), ...vistas(p) }; });
+    tram: (p.tram || []).filter((t) => t.d && t.sit).map((t) => t.obs ? [t.d, t.sit, t.para, t.obs.slice(0, 220)] : [t.d, t.sit, t.para]), ...vistaAberta(p, CC[iS], vistas(p)) }; });
 { const nv = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(), C = {};
   const todos = L.flatMap((x) => (x.vistas || []).flatMap((v) => (v[1] || "").split(", "))).filter(Boolean); todos.forEach((n) => { const k = nv(n); C[k] = C[k] || {}; C[k][n] = (C[k][n] || 0) + 1; });
   const can = (s) => (s || "").split(", ").filter(Boolean).map((n) => { const o = C[nv(n)]; return o ? Object.entries(o).sort((a, b) => b[1] - a[1])[0][0] : n; }).join(", ");

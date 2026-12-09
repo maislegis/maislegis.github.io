@@ -159,7 +159,15 @@ const ptrRES = () => (CMP_R && CMP_R.R) || {};
 const ptrConh = () => [...new Set(Object.values((PTR.ag && PTR.ag.comissoes) || {}).flatMap((c) => [c.presidente, c.vice, ...(c.membros || [])]).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt"));
 const ptrEstruturas = () => [...new Set([...Object.keys((PTR.ag && PTR.ag.comissoes) || {}), ...PTS.L.map((p) => p.estrutura).filter(Boolean)])].sort((a, b) => a.localeCompare(b, "pt"));
 // devolução de vista: o relator do bloco é quem pediu vista; o original é o primeiro relator designado na comissão
-function ptrVista(x, rel) { if (!x || !rel) return null; const k = ptrSem(rel);
+// 09/12/2026: a coleta marca o pedido de vista (4ª posição "v" em rels) e o voto de cada cartão (5ª). Com essa marca, o
+// relator original é o último da relatoria e o voto dele vai junto (ex.: PL 411/2024 na CPD: José Milton Scheffer, favorável;
+// vista de Sargento Lima). Sem a marca (dado antigo), vale a regra de antes: o primeiro designado é o original.
+function ptrVistaMarcada(x, rel) { const k = rel ? ptrSem(rel) : "", F = (x && x.fluxo) || [];
+  for (const f of [...F.filter((f) => f.st === "atual"), ...F.filter((f) => f.st !== "atual")]) { const L = f.rels || [], V = L.filter((r) => r[3] === "v" && (!k || ptrSem(r[0]) === k));
+    if (!V.length) continue; const vs = V.sort((a, b) => (a[1] < b[1] ? 1 : -1))[0], R = L.filter((r) => r[3] !== "v").sort((a, b) => (a[1] < b[1] ? 1 : -1)), ou = R[0];
+    if (ou) return { rel: ou[0], em: ou[1], vista: vs[0], vem: vs[1], ...(ou[4] ? { voto: String(ou[4]).replace(/^Parecer /i, "") } : {}), aberta: !vs[2] }; }
+  return null; }
+function ptrVista(x, rel) { if (!x || !rel) return null; const mk = ptrVistaMarcada(x, rel) || ptrVistaMarcada(x, ""); if (mk) return mk; const k = ptrSem(rel);
   for (const f of x.fluxo || []) { const L = f.rels || []; if (!L.some((r) => ptrSem(r[0]) === k)) continue;
     const ou = L.filter((r) => ptrSem(r[0]) !== k).sort((a, b) => (a[1] < b[1] ? -1 : 1))[0], vs = L.filter((r) => ptrSem(r[0]) === k).sort((a, b) => (a[1] < b[1] ? 1 : -1))[0];
     if (ou) return { rel: ou[0], em: ou[1], vista: vs[0], vem: vs[1] }; }
@@ -429,6 +437,10 @@ async function ptrCriar() { const M = PTR.M, RES = ptrRES(), D = new Map(ptrL().
   M.G.forEach((g) => g.itens.forEach((it) => { const x = it.id && D.get(it.id);
     const c = x ? ptCartao(x, RES[x.id]) : it.outro ? { n: it.n, ementa: it.ementa || "", autor: "", tema: "", D: [], nota: "", com: "", fluxo: [], outro: 1 } : { n: it.n, ementa: it.ementa || "", autor: it.autor || "", tema: "", D: [["Situação", "Matéria fora do painel de Comissões (requerimento ou proposição que já saiu das comissões)."]], nota: "", com: "", fluxo: [] };
     if (pa && g.rel) c.grupo = "Relator: Dep. " + g.rel;
+    // devolução de vista reconhecida sozinha (09/12/2026): a matéria está na pauta pelo parlamentar que pediu vista na comissão
+    // atual (cartão "Pedido de Vista" do e-Legis), mesmo que o PDF da ALESC não escreva "devolução de vista"
+    // (ou com o pedido de vista ainda em aberto na comissão atual, esteja a matéria no bloco de quem pediu ou no do relator)
+    if (pa && !it.dv && x && (x.fluxo || []).some((f) => f.st === "atual" && (f.rels || []).some((r) => r[3] === "v" && (!r[2] || (g.rel && ptrSem(r[0]) === ptrSem(g.rel)))))) it.dv = true;
     if (pa && it.dv) { const v = ptrVista(x, g.rel); if (v) c.dv = v; else c.D.push(["Situação", "Volta à pauta com devolução de pedido de vista."]); }
     C.push(c); if (x) ids.push(x.id); }));
   const dr = M.data ? new Date(`${M.data}T${M.hora || "12:00"}:00-03:00`).toISOString() : null;
