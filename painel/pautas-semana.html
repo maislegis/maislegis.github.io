@@ -190,6 +190,26 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-u
 @media (max-width:560px){.tt2{text-align:left}.tt2 .tt-r{margin-left:0}}
 .w.on.pas b,.w.on b{color:#fff!important}
 .gop.off{opacity:.45}
+/* reunião criada pelo usuário (09/12/2026): botão "+", janela sobre a página com o fundo desfocado e cartão de outra cor */
+.cmais{width:34px;height:34px;padding:0!important;justify-content:center;border:1px solid var(--lin)!important;background:#fff}.cmais svg{width:16px;height:16px}.cmais:hover{background:#F4F6F5}
+.cg svg{width:15px;height:15px}
+.re.usr{background:#F4F2FC!important;border-color:#DCD6F4!important;box-shadow:inset 3px 0 0 #6E5CD6!important}.re.usr.esc{background:#F1F7F2!important;border-color:#CFE3D4!important}
+.st.us{color:#5B4BC4}.st.us svg{width:11px;height:11px}
+.nvf{position:fixed;inset:0;background:rgba(20,24,28,.30);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);z-index:40}
+.nvc{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(760px,94vw);max-height:90vh;overflow:auto;background:#fff;border-radius:18px;box-shadow:0 24px 70px rgba(0,0,0,.20);z-index:41;padding:20px 22px 18px;font-family:Inter,sans-serif;color:var(--ink)}
+.nvh{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}.nvh .tt-k{font:800 10.5px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#5B4BC4}.nvh h2{margin:3px 0 0;font:800 20px Inter,sans-serif}.nvh small{display:block;color:var(--ter);font-size:12px;margin-top:3px}.nvh .cb{margin-left:auto}
+.nvgr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px 12px}.nvgr label{display:flex;flex-direction:column;gap:4px;font:700 11px Inter,sans-serif;color:var(--ter);text-transform:uppercase;letter-spacing:.04em}.nvgr .l2{grid-column:span 2}.nvgr .l3{grid-column:1/-1}
+.nvgr input,.nvgr select,.nvq input{font:500 13.5px Inter,sans-serif;color:var(--ink);border:1px solid var(--lin);border-radius:10px;padding:9px 11px;background:#fff;text-transform:none;letter-spacing:0;width:100%;box-sizing:border-box}.nvgr input:focus,.nvgr select:focus,.nvq input:focus{outline:2px solid #CFC8F2;border-color:#8C7EE0}
+.nvpl{display:inline-flex;flex-wrap:wrap;gap:4px;background:#F1F3F4;border-radius:999px;padding:3px;width:max-content}.nvpl button{font:700 12px Inter,sans-serif;border:0;background:none;border-radius:999px;padding:7px 12px;cursor:pointer;color:var(--sec)}.nvpl button.on{background:#3F454B;color:#fff}
+.nvsec{margin:18px 0 8px;font:800 11px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--sec);display:flex;align-items:center;gap:8px}.nvsec small{font:500 11.5px Inter,sans-serif;letter-spacing:0;text-transform:none;color:var(--ter)}
+.nvrl{display:flex;flex-wrap:wrap;gap:6px}.nvrl button{font:700 12px Inter,sans-serif;border:1px solid var(--lin);background:#fff;border-radius:999px;padding:6px 11px;cursor:pointer;color:var(--sec)}.nvrl button.on{background:#3F454B;border-color:#3F454B;color:#fff}.nvrl button i{font-style:normal;font-weight:600;opacity:.65;margin-left:4px;font-size:10.5px}
+.nvvz{color:var(--ter);font-size:12.5px;padding:10px 2px}
+.nvg{border:1px solid var(--lin2);border-radius:14px;padding:10px 12px;margin-top:10px;background:#FBFBFC}.nvgh{display:flex;align-items:center;gap:8px;font:800 13px Inter,sans-serif}.nvgh span{color:var(--ter);font-weight:600;font-size:11.5px}.nvgh button{margin-left:auto;border:0;background:none;color:var(--ter);cursor:pointer;font-size:14px;border-radius:999px;padding:2px 8px}.nvgh button:hover{background:#ECEEF0}
+.nvi{display:flex;align-items:flex-start;gap:8px;padding:7px 0;border-top:1px solid var(--lin2);font-size:12.5px;line-height:1.4}.nvi:first-of-type{border-top:0}.nvi b{flex:none;white-space:nowrap}.nvi span{flex:1;color:var(--sec)}.nvi label{flex:none;display:inline-flex;gap:4px;align-items:center;font-size:11.5px;color:var(--ter);cursor:pointer}.nvi button{flex:none;border:0;background:none;color:var(--ter);cursor:pointer;border-radius:999px;padding:0 6px}
+.nvq{position:relative;margin-top:8px}.nvq input{padding:8px 11px;font-size:12.5px}.nvqr{position:absolute;left:0;right:0;top:100%;z-index:3;background:#fff;border:1px solid var(--lin);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.12);margin-top:4px;overflow:hidden}.nvqr:empty{display:none}.nvqr button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 11px;font:500 12.5px Inter,sans-serif;color:var(--sec);cursor:pointer;line-height:1.35}.nvqr button b{color:var(--ink);margin-right:6px}.nvqr button:hover{background:#F4F2FC}
+.nvb{display:flex;align-items:center;gap:8px;margin-top:18px;padding-top:14px;border-top:1px solid var(--lin2)}.nvb>span{margin-right:auto;color:var(--ter);font-size:12.5px}.nvb .ok{background:#5B4BC4;border-color:#5B4BC4;color:#fff}.nvb .ok[disabled]{opacity:.45;cursor:default}
+.nvok{text-align:center;padding:10px 0 4px}.nvok .big{font:800 19px Inter,sans-serif;margin:6px 0}.nvok p{color:var(--sec);font-size:13px;margin:4px 0 14px}.nvok code{display:block;word-break:break-all;background:#F4F2FC;border-radius:10px;padding:10px 12px;font:600 12px ui-monospace,Menlo,monospace;color:#3E3290;margin:0 0 14px}.nvok .nvbt{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+@media (max-width:640px){.nvgr{grid-template-columns:1fr 1fr}.nvgr .l2{grid-column:1/-1}}
 </style></head><body>
 <div id="app"><div class="vz">Carregando a pauta da semana…</div></div>
 <script src="zoom-salas.js?cb=5"></script>
@@ -210,7 +230,7 @@ const hora = (h) => h ? h.replace(/^0/, "").replace(/:00$/, "h").replace(":", "h
 // "--:--". A hora guardada (16h) só serve para ordenar o cartão no dia.
 const horaRe = (r) => (r.plen ? "--:--" : hora(r.h));
 const nomeRe = (r) => r.plen ? r.t : r.com && r.com.length ? r.com.join(" e ") : String(r.t || "").replace(/^Reuni[ãa]o (Ordin[áa]ria|Extraordin[áa]ria)( Presencial\/Virtual)? (da|das|do) /i, "");
-const chave = (r) => `${r.d}_${(r.h || "").replace(":", "")}_${slug(nomeRe(r)).slice(0, 24)}`;
+const chave = (r) => `${r.usr ? "u" : ""}${r.d}_${(r.h || "").replace(":", "")}_${slug(nomeRe(r)).slice(0, 24)}`;
 const mesmo = (a, b) => { const x = nk(a), y = nk(b); return !!x && !!y && (x === y || (Math.min(x.length, y.length) >= 6 && (x.startsWith(y + " ") || y.startsWith(x + " ") || x.endsWith(" " + y) || y.endsWith(" " + x)))); };
 const SB = "https://uxqxhvzeptuedyggwguh.supabase.co", KEY = "sb_publishable_51xruPXb33u2lkXFuw1jjQ_fK4N-wph"; let LK = {};
 let PLEN = [], R = [], DEPS = [], T = new Map(), ST = { foco: null, dep: "", rs: new Set(), ms: new Set(), ab: new Set(), doc: false, dia: "", od: "", menu: false, papel: "todos", um: "", gtipo: "msg", q: "", qa: false };
@@ -286,6 +306,7 @@ const IC = { lupa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
   cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
   link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>',
   doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>',
+  mais: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
   relogio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>' };
 // cartão no estilo da pauta da ALESC
 const autoria = (a) => /^(governador|tribunal|minist|poder|procurador|tce|tj)/i.test(a) ? "do" : /^(deputada|defensoria|mesa|comiss)/i.test(a) ? "da" : "de";
@@ -296,17 +317,17 @@ const tipoRe = (r) => r.reuniao ? r.reuniao.charAt(0) + r.reuniao.slice(1).toLow
 // (disponível / aguardando) e, embaixo, a quantidade de matérias e as do parlamentar
 function cartao(r) { const k = chave(r), sel = ST.rs.has(k), I = (r.itens || []).filter((i) => i.id), pub = !!(r.pauta && I.length), tk = r.pauta && LK[r.pauta.u];
   const meus = I.filter((i) => destaca(itemInfo(i))).length, nm = I.filter((i) => ST.ms.has(i.id)).length;
-  const st = tk ? `<span class="st ok"><i></i>disponível</span>` : `<span class="st">${IC.relogio}aguardando</span>`;
+  const st = r.usr ? `<span class="st us">${IC.pessoa}criada pelo usuário</span>` : tk ? `<span class="st ok"><i></i>disponível</span>` : `<span class="st">${IC.relogio}aguardando</span>`;
   const qt = pub ? `<span class="nmt" title="${I.length} ${I.length === 1 ? "matéria" : "matérias"} na pauta${sel && nm < I.length ? ` · ${nm} marcadas` : ""}">${IC.doc}${sel && nm < I.length ? `${nm}/` : ""}${I.length}</span>` : "";
   const rod = meus ? `<div class="rq"><b>${meus} ${meus === 1 ? "matéria" : "matérias"} ${e(rotuloDestaque())}</b></div>` : "";
-  return `<div class="re${sel ? " esc" : ""}${meus ? " dpz" : ""}${tk ? " pub" : ""}${r.plen ? " plen" : ""}"${tk ? ` data-tk="${e(tk)}" title="Abrir a pauta desta reunião"` : ""}><div class="pc">${pub ? `<input type="checkbox" class="ck" data-r="${e(k)}"${sel ? " checked" : ""} aria-label="Incluir na pauta">` : `<span class="ck0" title="Pauta ainda não publicada"></span>`}<div><div class="pk"><span>${e(curtoRe(r))}</span>${st}</div><div class="pm"><b class="hr">${horaRe(r)}</b> · ${e(tipoRe(r))}${r.plen ? "" : ` · ${e(localCurto(r))}`}${qt}</div>${rod}</div></div></div>`; }
+  return `<div class="re${sel ? " esc" : ""}${meus ? " dpz" : ""}${tk ? " pub" : ""}${r.plen ? " plen" : ""}${r.usr ? " usr" : ""}"${tk ? ` data-tk="${e(tk)}" title="Abrir a pauta desta reunião"` : ""}><div class="pc">${pub ? `<input type="checkbox" class="ck" data-r="${e(k)}"${sel ? " checked" : ""} aria-label="Incluir na pauta">` : `<span class="ck0" title="Pauta ainda não publicada"></span>`}<div><div class="pk"><span>${e(curtoRe(r))}</span>${st}</div><div class="pm"><b class="hr">${horaRe(r)}</b> · ${e(tipoRe(r))}${r.plen ? "" : ` · ${e(localCurto(r))}`}${qt}</div>${rod}</div></div></div>`; }
 // ordem do dia numa gaveta lateral, agrupada por relator como no PDF da ALESC; marcar/desmarcar matérias aqui
 function gaveta() { const r = R.find((x) => chave(x) === ST.od); if (!r) return ""; const k = ST.od, sel = ST.rs.has(k), I = (r.itens || []).filter((i) => i.id), rel = [...new Set(I.map((i) => i.g).filter(Boolean))];
   const ord = [...(r.grupos || []).filter((g) => rel.includes(g)), ...rel.filter((g) => !(r.grupos || []).includes(g))], semRel = I.filter((i) => !i.g), nm = I.filter((i) => ST.ms.has(i.id)).length;
   const item = (i) => { const inf = itemInfo(i), P = papeis(inf), a = inf.autor; return `<label class="pi${destaca(inf) ? " dpz" : ""}"><input type="checkbox" data-m="${e(i.id)}" data-rk="${e(k)}"${ST.ms.has(i.id) ? " checked" : ""}><div><span class="nm">${e(inf.n.replace(/\s+/, "/"))}</span>${a ? `, de autoria ${autoria(a)} <b>${e(a)}</b>` : ""}, ${e(dispoe((inf.ementa || inf.txt).slice(0, 320)))}.${P.map((p) => ` <span class="tag d">${p}</span>`).join("")}</div></label>`; };
   const dt = new Date(r.d + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "2-digit" });
   return `<div class="gfun" data-fecha="1"></div><aside class="gav" role="dialog" aria-label="Ordem do dia"><div class="gtop"><div><div class="pk">${e(curtoRe(r))}</div><i class="pr"></i><div class="pm"><b class="hr">${horaRe(r)}</b> · ${e(dt)} · ${e(tipoRe(r))} · <b>${e(localCurto(r))}</b></div></div><button class="cb ic" data-fecha="1" title="Fechar (Esc)">✕</button></div>
-    <div class="gac"><label class="gin"><input type="checkbox" class="ck" data-r="${e(k)}"${sel ? " checked" : ""}> Incluir na pauta</label><span>${nm} de ${I.length} ${I.length === 1 ? "matéria marcada" : "matérias marcadas"}</span><a class="lk" href="${e(r.pauta.u)}" target="_blank" rel="noopener">${r.plen ? "e-Legis" : "PDF da ALESC"}</a></div>
+    <div class="gac"><label class="gin"><input type="checkbox" class="ck" data-r="${e(k)}"${sel ? " checked" : ""}> Incluir na pauta</label><span>${nm} de ${I.length} ${I.length === 1 ? "matéria marcada" : "matérias marcadas"}</span><a class="lk" href="${e(r.pauta.u)}" target="_blank" rel="noopener">${r.plen ? "e-Legis" : r.usr ? "Abrir a pauta" : "PDF da ALESC"}</a></div>
     <div class="gl2" id="gl2"><div class="ps" style="border:0;margin:6px 4px 0;padding:0"><li><span>III.</span>Ordem do dia</li></div>${ord.map((g) => `<div class="pg${ST.dep && mesmo(g, ST.dep) ? " dpz" : ""}">${deputada(g)} ${e(g)}</div>${I.filter((i) => i.g === g).map(item).join("")}`).join("")}${semRel.length ? `${ord.length ? `<div class="pg">Outras matérias</div>` : ""}${semRel.map(item).join("")}` : ""}</div></aside>`; }
 // a semana em colunas por dia: cartões em ordem de horário (a hora fica dentro do cartão); dia sem reunião fica estreito
 function painel(w, W, foco) { const I = W.get(w) || [], dias = [...new Set(I.map((r) => r.d))].sort(), nC = I.filter((r) => !r.plen).length, Is = I.filter(temPauta), mW = Is.filter((r) => ST.rs.has(chave(r))).length;
@@ -319,7 +340,7 @@ function acoes(W) { const nR = (W.get(ST.foco) || []).filter((r) => ST.rs.has(ch
   const nQ = termosQ().length ? I.reduce((n, r) => n + (r.itens || []).filter((i) => i.id && destaca(itemInfo(i))).length, 0) : 0;
   const lupa = ST.qa || ST.q ? `<label class="cb cq${termosQ().length ? " on" : ""}" title="Pesquisar nas pautas: número, termo, autor ou relator">${IC.lupa}<input id="q" type="search" placeholder="Número, termo, autor…" value="${e(ST.q)}" autocomplete="off" spellcheck="false">${termosQ().length ? `<i>${nQ}</i>` : ""}</label><button class="cb ic" data-semq="1" title="Limpar a pesquisa">✕</button>` : `<button class="cb ic" data-qa="1" title="Pesquisar nas pautas: número, termo, autor ou relator">${IC.lupa}</button>`;
   return `<div class="ctl">${lupa}<label class="cb cdep${ST.dep ? " on" : ""}" title="Destacar as matérias de um parlamentar (relator, autor ou vista)">${IC.pessoa}<span>${ST.dep ? e(ST.dep) : "Nenhum"}</span> ▾<select id="dep" aria-label="Parlamentar"><option value="">Nenhum</option>${DEPS.map((n) => `<option value="${e(n)}"${n === ST.dep ? " selected" : ""}>${e(n)}</option>`).join("")}</select></label>${ST.dep ? `<span class="cpap">${[["relator", "Relator"], ["autor", "Autor"], ["vista", "Vista"], ["todos", "Todos"]].map(([k, t]) => `<button data-pap="${k}"${ST.papel === k ? ' class="on"' : ""}>${t}</button>`).join("")}</span><button class="cb ic" data-semdep="1" title="Tirar o destaque">✕</button>` : ""}<span class="csep"></span>
-    <button class="cb ic" data-link="1" title="Copiar o link com o que foi marcado">${IC.link}</button><span class="cmenu"><button class="cb cg" data-gmenu="1"${I.length ? "" : " disabled"}>Gerar${nR ? ` <i>${nR}</i>` : ""}</button>${ST.menu && I.length ? (() => { const gt = !nR && ST.gtipo === "pauta" ? "msg" : ST.gtipo;
+    <button class="cb ic cmais" data-nova="1" title="Criar uma reunião sua (fica só no seu perfil; o link pode ser enviado)">${IC.mais}</button><span class="cmenu"><button class="cb cg" data-gmenu="1"${I.length ? "" : " disabled"}>${IC.link}Gerar${nR ? ` <i>${nR}</i>` : ""}</button>${ST.menu && I.length ? (() => { const gt = !nR && ST.gtipo === "pauta" ? "msg" : ST.gtipo;
       return `<div class="cpop gpop"><div class="ct">${nR ? "Gere o que está selecionado" : "Gere a semana inteira"}</div><div class="gsub">${nR ? `${nR} ${nR === 1 ? "reunião" : "reuniões"} · ${nM} ${nM === 1 ? "matéria" : "matérias"}` : `${I.length} ${I.length === 1 ? "reunião" : "reuniões"} · marque reuniões para escolher`}</div>
       <label class="gop"><input type="radio" name="gtipo" value="msg"${gt === "msg" ? " checked" : ""}><span><b>Links</b><small>Mensagem para o WhatsApp: as duas formas de acessar (painel da semana e o link de cada reunião, por dia)</small></span></label>
       <label class="gop"><input type="radio" name="gtipo" value="zoom"${gt === "zoom" ? " checked" : ""}><span><b>Zoom</b><small>Convites do Zoom das reuniões, um embaixo do outro</small></span></label>
@@ -371,7 +392,7 @@ function documento() { let I = R.filter((r) => ST.rs.has(chave(r))), todos = fal
     <div class="dtot">${um ? `<div><b>${hora(um.h)}</b><span>Horário</span></div><div><b>${tot}</b><span>Matérias</span></div><div><b>${new Set((um.itens || []).map((i) => i.g).filter(Boolean)).size || "—"}</b><span>Relatores</span></div></div>` : `<div><b>${I.length}</b><span>Reuniões</span></div><div><b>${tot}</b><span>${todos ? "Matérias" : "Matérias escolhidas"}</span></div><div><b>${dias.length}</b><span>${dias.length === 1 ? "Dia" : "Dias"}</span></div></div>`}
     ${dias.map((d) => `<div class="ddia">${new Date(d + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" })}</div>
       ${I.filter((r) => r.d === d).map((r) => { const M = doR(r);
-        return `<div class="dre"><h3>${e(nomeRe(r))}</h3><div class="dq">${horaRe(r)}${r.local ? " · " + e(r.local) : ""}${r.pauta ? ` · <a href="${e(r.pauta.u)}">${r.plen ? "Ordem do Dia no e-Legis" : "pauta completa (PDF da ALESC)"}</a>` : " · pauta ainda não divulgada"}</div>
+        return `<div class="dre"><h3>${e(nomeRe(r))}</h3><div class="dq">${horaRe(r)}${r.local ? " · " + e(r.local) : ""}${r.pauta ? ` · <a href="${e(r.pauta.u)}">${r.plen ? "Ordem do Dia no e-Legis" : r.usr ? "pauta criada pelo usuário" : "pauta completa (PDF da ALESC)"}</a>` : " · pauta ainda não divulgada"}</div>
           ${M.length ? `<table class="dt"><thead><tr><th>Matéria</th><th>Do que trata</th><th>Relator</th></tr></thead><tbody>${M.map((x) => `<tr${destaca(x) ? ' class="dd"' : ""}><td>${e(x.n)}${papeis(x).map((p) => `<br><span class="tag d">${p}</span>`).join("")}</td><td class="e">${e(x.txt)}${x.autor ? `<br><small style="color:#6B7178">Autor: ${e(x.autor)}</small>` : ""}</td><td>${e(x.rel || "—")}</td></tr>`).join("")}</tbody></table>` : r.pauta ? `<div class="dq">Reunião acompanhada; nenhuma matéria escolhida.</div>` : ""}</div>`; }).join("")}`).join("")}
     <div class="dpe"><span>+LEGIS · ${titulo} · dados da agenda e das pautas da ALESC</span><span>gerado em ${new Date().toLocaleDateString("pt-BR")}</span></div>
     <div class="noprint" style="display:flex;gap:8px;justify-content:center;margin-top:20px"><button class="bt k" onclick="window.print()">Baixar em PDF</button><button class="bt" data-link="2">🔗 Copiar o link desta pauta</button><button class="bt" data-editar="1">‹ Voltar e editar</button></div></div>`; }
@@ -409,9 +430,10 @@ function aplicaQ() { clearTimeout(QT); if (termosQ().length && !RSQ) carregaRSQ(
 function limpaQ() { ST.q = ""; ST.qa = false; aplicaQ(); document.getElementById("q")?.blur(); }
 document.addEventListener("input", (ev) => { if (ev.target.id !== "q") return; ST.q = ev.target.value; clearTimeout(QT); QT = setTimeout(aplicaQ, 350); });
 document.addEventListener("keydown", (ev) => { if (ev.target.id !== "q") return; if (ev.key === "Enter") { ev.preventDefault(); ST.q = ev.target.value; aplicaQ(); } else if (ev.key === "Escape") { ev.stopPropagation(); limpaQ(); } }, true);
-document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && (ST.od || ST.menu)) { ST.od = ""; ST.menu = false; desenhar(); } });
+document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && NV) { ev.preventDefault(); nvFechar(); return; } if (ev.key === "Escape" && (ST.od || ST.menu)) { ST.od = ""; ST.menu = false; desenhar(); } });
 document.addEventListener("click", async (ev) => { const t = ev.target;
   if (t.closest("[data-atualizar]")) { atualizarAgora(); return; }
+  if (t.closest("[data-nova]")) { ST.menu = false; nvAbrir(); return; }
   if (ST.menu && !t.closest(".cmenu")) { ST.menu = false; desenhar(); if (!t.closest("button,a,input,label,select")) return; }
   if (t.closest("[data-cal]")) { const i = document.getElementById("irdata"); try { i.showPicker(); } catch (x) { i.focus(); i.click(); } return; }
   if (t.closest("[data-gmenu]")) { const b = t.closest("[data-gmenu]"); if (!b.disabled) { ST.menu = !ST.menu; desenhar(); } return; }
@@ -442,7 +464,75 @@ document.addEventListener("change", (ev) => { const t = ev.target;
   if (t.dataset.r) { const k = t.dataset.r, r = R.find((x) => chave(x) === k); if (t.checked) { ST.rs.add(k); (r.itens || []).filter((i) => i.id).forEach((i) => ST.ms.add(i.id)); } else { ST.rs.delete(k); (r.itens || []).filter((i) => i.id).forEach((i) => ST.ms.delete(i.id)); } desenhar(); return; }
   if (t.dataset.m) { const id = t.dataset.m, k = t.dataset.rk; if (t.checked) { ST.ms.add(id); ST.rs.add(k); } else { ST.ms.delete(id); const r = R.find((x) => chave(x) === k); if (r && !(r.itens || []).some((i) => i.id && ST.ms.has(i.id))) ST.rs.delete(k); } desenhar(); } });
 
-let ATU = "", ADM = false, LENDO = false, SBC = null, ODG = { S: [] };
+let ATU = "", ADM = false, LENDO = false, SBC = null, ODG = { S: [] }; let UID = "", MINHAS = [], TRJ = { L: [] }, COMS = [], NV = null;
+// ——— reunião criada pelo usuário (09/12/2026, pedido do usuário) ———
+// O "+" abre uma janela sobre a página (fundo desfocado) para quem tem cadastro montar a própria reunião: comissão, tipo,
+// data, horário, local, relatores (puxados da composição da comissão escolhida) e as matérias de cada relator (busca por
+// número ou termo, com a marca de devolução de vista). A pauta é montada pelo MESMO código do botão "Nova pauta" do
+// Gabinete (painel/gabinete-pautas.js: ptrCriar) e gravada em gab_pautas no espaço da pessoa (parlamentar "u:<id>",
+// migração 148). Só ela vê o cartão (roxo, "criada pelo usuário"); o link pauta.html?c=… abre sem login para quem receber.
+const toMinha = (p) => { const re = p.reuniao || {}, dr = p.data_reuniao ? new Date(p.data_reuniao) : null, u = new URL("pauta.html?c=" + encodeURIComponent(p.token), location.href).href; LK[u] = p.token;
+  return { usr: 1, d: re.d || (dr ? dr.toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" }) : ""), h: re.h || "", t: re.t || p.titulo, reuniao: /extraordin/i.test(re.t || "") ? "REUNIÃO EXTRAORDINÁRIA" : "REUNIÃO ORDINÁRIA",
+    local: re.local || "", com: p.estrutura ? [p.estrutura] : [], pauta: { t: p.titulo, u }, itens: (p.cartoes || []).filter((c) => c.id).map((c) => ({ id: c.id, n: c.n, g: String(c.grupo || "").replace(/^Relator:\s*(Dep\.\s*)?/i, "") })) }; };
+async function carregaMinhas() { if (!SBC || !UID) return; try {
+    const { data, error } = await SBC.from("gab_pautas").select("token,titulo,estrutura,data_reuniao,reuniao,cartoes").eq("parlamentar", "u:" + UID).eq("tipo", "pauta");
+    if (error) return; MINHAS = (data || []).map(toMinha).filter((r) => r.d); R = R.filter((r) => !r.usr).concat(MINHAS); desenhar(); } catch (x) {} }
+const nvMembros = () => { const c = COMS.find((x) => x.nome === NV.com); if (!c) return []; return [[c.presidente, "Pres."], [c.vice, "Vice"], ...(c.membros || []).map((m) => [m, ""])].filter((x) => x[0]); };
+const nvTot = () => NV.G.reduce((n, g) => n + g.itens.length, 0);
+const nvPronto = () => NV.com && NV.d && NV.h && nvTot() > 0;
+function nvBusca(q) { const s = semA(q).trim(); if (s.length < 2) return []; const m = s.match(/^(?:([a-z]+)\.?\s*)?0*(\d{1,4})(?:\/(\d{4}))?$/), ja = new Set(NV.G.flatMap((g) => g.itens.map((i) => i.id)));
+  return [...T.values()].filter((x) => !ja.has(x.id) && (m ? +x.num === +m[2] && (!m[1] || semA(x.tipo) === m[1]) && (!m[3] || x.ano === m[3]) : semA(x.ementa + " " + (x.resumo || "")).includes(s))).sort((a, b) => b.ano - a.ano || b.num - a.num).slice(0, 8); }
+const nvN = (x) => `${x.tipo} ${String(x.num).padStart(4, "0")}/${x.ano}`;
+function nvHtml() {
+  const cab = (k, t, sub) => `<div class="nvh"><div><div class="tt-k">${k}</div><h2>${t}</h2>${sub ? `<small>${sub}</small>` : ""}</div><button class="cb ic" data-nvfecha="1" title="Fechar (Esc)">✕</button></div>`;
+  if (NV.login) return cab("Nova reunião", "Entre para criar a sua reunião", "A reunião fica guardada no seu perfil. O cadastro é gratuito.") + `<div class="nvb"><span></span><button class="bt" data-nvfecha="1">✕ Agora não</button><button class="bt ok" data-nventrar="1">✓ Entrar</button></div>`;
+  if (NV.feito) return cab("Reunião criada", e(NV.feito.titulo)) + `<div class="nvok"><p>A reunião já aparece na sua semana, com a cor das pautas criadas por você. Quem receber o link abre a pauta sem login.</p><code>${e(NV.feito.url)}</code><div class="nvbt"><button class="bt ok" data-nvcopia="1">${IC.link} Copiar o link</button><a class="bt" href="${e(NV.feito.url)}">Abrir a pauta</a><button class="bt" data-nvfecha="1">Fechar</button></div></div>`;
+  const M = nvMembros(), tem = new Set(NV.G.map((g) => g.rel)), locs = [...new Set(R.filter((r) => r.local).map((r) => r.local))].sort();
+  return cab("Nova reunião", "Monte a sua pauta", "Fica só no seu perfil; você pode enviar o link para outras pessoas.") + `<div class="nvgr">
+    <label class="l2">Comissão<select data-nv="com"><option value="">Escolha a comissão…</option>${COMS.map((c) => c.nome).sort((a, b) => a.localeCompare(b, "pt-BR")).map((n) => `<option${n === NV.com ? " selected" : ""}>${e(n)}</option>`).join("")}</select></label>
+    <label>Tipo<span class="nvpl">${["Ordinária", "Extraordinária"].map((t) => `<button type="button" data-nvtipo="${t}"${NV.tipo === t ? ' class="on"' : ""}>${t}</button>`).join("")}</span></label>
+    <label>Data<input type="date" data-nv="d" value="${e(NV.d)}"></label><label>Horário<input type="time" data-nv="h" value="${e(NV.h)}"></label>
+    <label>Local<input data-nv="local" list="nvloc" value="${e(NV.local)}" placeholder="Sala ou Plenário"><datalist id="nvloc">${locs.map((l) => `<option value="${e(l)}">`).join("")}</datalist></label></div>
+    <div class="nvsec">Relatores<small>${NV.com ? "da composição da comissão; toque para incluir" : "escolha a comissão para ver os membros"}</small></div>
+    ${NV.com ? `<div class="nvrl">${M.map(([n, c]) => `<button type="button" data-nvrel="${e(n)}"${tem.has(n) ? ' class="on"' : ""}>${e(n)}${c ? `<i>${c}</i>` : ""}</button>`).join("")}<button type="button" data-nvrel=""${tem.has("") ? ' class="on"' : ""}>Sem relator</button></div>` : ""}
+    ${NV.G.length ? NV.G.map((g, gi) => `<div class="nvg" data-gi="${gi}"><div class="nvgh">${g.rel ? `${deputada(g.rel)} ${e(g.rel)}` : "Sem relator"}<span>${g.itens.length} ${g.itens.length === 1 ? "matéria" : "matérias"}</span><button type="button" data-nvgdel="${gi}" title="Tirar este relator">✕</button></div>
+      ${g.itens.map((it, ii) => `<div class="nvi"><b>${e(it.n)}</b><span>${e(String(it.ementa || "").slice(0, 170))}${String(it.ementa || "").length > 170 ? "…" : ""}</span>${g.rel ? `<label title="Devolução de pedido de vista"><input type="checkbox" data-nvdv="${gi}.${ii}"${it.dv ? " checked" : ""}>vista</label>` : ""}<button type="button" data-nvidel="${gi}.${ii}" title="Tirar">✕</button></div>`).join("")}
+      <div class="nvq"><input data-nvq="${gi}" placeholder="Adicionar matéria: número (ex.: PL 735/2026 ou 735) ou termo da ementa" autocomplete="off" spellcheck="false"><div class="nvqr" id="nvqr${gi}"></div></div></div>`).join("") : NV.com ? `<div class="nvvz">Toque no nome de um relator para começar a incluir as matérias dele.</div>` : ""}
+    <div class="nvb"><span>${nvTot()} ${nvTot() === 1 ? "matéria" : "matérias"}${nvPronto() ? "" : " · preencha comissão, data, horário e ao menos uma matéria"}</span><button class="bt" data-nvfecha="1">Cancelar</button><button class="bt ok" data-nvcria="1"${nvPronto() && !NV.salvando ? "" : " disabled"}>${NV.salvando ? "Criando…" : "Criar reunião"}</button></div>`; }
+function nvDesenhar(foco) { let c = document.getElementById("nv"); if (!NV) { c && c.remove(); document.body.style.overflow = ""; return; }
+  if (!c) { c = document.createElement("div"); c.id = "nv"; document.body.appendChild(c); c.addEventListener("click", nvClique); c.addEventListener("input", nvInput); c.addEventListener("change", nvMuda); }
+  const sc = c.querySelector(".nvc")?.scrollTop || 0; c.innerHTML = `<div class="nvf" data-nvfecha="1"></div><div class="nvc" role="dialog" aria-modal="true" aria-label="Nova reunião">${nvHtml()}</div>`; c.querySelector(".nvc").scrollTop = sc; document.body.style.overflow = "hidden";
+  if (foco) { const i = c.querySelector(foco); if (i) i.focus(); } }
+function nvAbrir() { const d0 = ST.foco && ST.foco > hojeS ? ST.foco : hojeS; NV = { com: "", tipo: "Ordinária", d: d0, h: "", local: "", G: [], login: !UID }; nvDesenhar(); }
+const nvFechar = () => { NV = null; nvDesenhar(); };
+async function nvClique(ev) { const t = ev.target; ev.stopPropagation();
+  if (t.closest("[data-nvfecha]")) { nvFechar(); return; }
+  if (t.closest("[data-nventrar]")) { try { localStorage.setItem("sl_volta", location.href); localStorage.setItem("sl_volta_em", String(Date.now())); } catch (_) {} location.href = location.pathname.replace(/\/painel\/.*$/, "/") + "?entrar=1"; return; }
+  if (t.closest("[data-nvcopia]")) { try { await navigator.clipboard.writeText(NV.feito.url); aviso("✓ Link copiado · abre sem login"); } catch (x) { prompt("Copie o link:", NV.feito.url); } return; }
+  const tp = t.closest("[data-nvtipo]"); if (tp) { NV.tipo = tp.dataset.nvtipo; nvDesenhar(); return; }
+  const rl = t.closest("[data-nvrel]"); if (rl) { const n = rl.dataset.nvrel, i = NV.G.findIndex((g) => g.rel === n); if (i < 0) { NV.G.push({ rel: n, itens: [] }); nvDesenhar(`[data-nvq="${NV.G.length - 1}"]`); } else if (!NV.G[i].itens.length) { NV.G.splice(i, 1); nvDesenhar(); } else nvDesenhar(`[data-nvq="${i}"]`); return; }
+  const gd = t.closest("[data-nvgdel]"); if (gd) { NV.G.splice(+gd.dataset.nvgdel, 1); nvDesenhar(); return; }
+  const id = t.closest("[data-nvidel]"); if (id) { const [g, i] = id.dataset.nvidel.split(".").map(Number); NV.G[g].itens.splice(i, 1); nvDesenhar(); return; }
+  const ad = t.closest("[data-nvadd]"); if (ad) { const [g, xid] = ad.dataset.nvadd.split("|"), x = T.get(xid); if (x) NV.G[+g].itens.push({ id: x.id, n: nvN(x), ementa: x.ementa || "", dv: false }); nvDesenhar(`[data-nvq="${g}"]`); return; }
+  if (t.closest("[data-nvcria]")) { nvCriar(); return; } }
+function nvInput(ev) { const t = ev.target; if (t.dataset.nv) { NV[t.dataset.nv] = t.value; const b = document.querySelector("[data-nvcria]"), s = document.querySelector(".nvb>span"); if (b) b.disabled = !nvPronto() || NV.salvando; if (s) s.textContent = `${nvTot()} ${nvTot() === 1 ? "matéria" : "matérias"}${nvPronto() ? "" : " · preencha comissão, data, horário e ao menos uma matéria"}`; return; }
+  if (t.dataset.nvq !== undefined) { const gi = t.dataset.nvq, L = nvBusca(t.value), box = document.getElementById("nvqr" + gi);
+    if (box) box.innerHTML = L.map((x) => `<button type="button" data-nvadd="${gi}|${e(x.id)}"><b>${e(nvN(x))}</b>${e(String(x.ementa || "").slice(0, 140))}</button>`).join("") || (t.value.trim().length > 1 ? `<button type="button" disabled>Nenhuma matéria encontrada nas comissões</button>` : ""); } }
+function nvMuda(ev) { const t = ev.target; if (t.dataset.nv === "com") { NV.com = t.value; NV.G = []; nvDesenhar(); return; }
+  if (t.dataset.nvdv) { const [g, i] = t.dataset.nvdv.split(".").map(Number); NV.G[g].itens[i].dv = t.checked; } }
+// o montador do Gabinete é carregado só na hora de criar (mesmo código, mesma pauta)
+let GABP = null; const carregaGab = () => GABP || (GABP = (async () => {
+  const RZ = await fetch("../dados/painel/alesc-comissoes-resumos.json", { cache: "no-cache" }).then((r) => r.json()).catch(() => ({ R: {} }));
+  let nome = ""; try { const { data } = await SBC.from("perfis").select("nome").eq("id", UID).single(); nome = (data && data.nome) || ""; } catch (_) {}
+  Object.assign(window, { CMP_D: TRJ, CMP_R: RZ, PARL: { n: "u:" + UID, u: nome || "Pauta criada pelo usuário" }, supabaseClient: SBC });
+  await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "gabinete-pautas.js?cb=42"; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); })().catch((x) => { GABP = null; throw x; }));
+async function nvCriar() { if (!nvPronto() || NV.salvando) return; NV.salvando = true; nvDesenhar();
+  try { await carregaGab(); const reu = `Reunião ${NV.tipo} da ${NV.com}`;
+    PTR.M = { tipo: "pauta", estrutura: NV.com, data: NV.d, hora: NV.h, titulo: "", tituloEd: false, sub: [`Reunião ${NV.tipo.toLowerCase()}`, NV.local.trim()].filter(Boolean).join(" · "), fonte: null, origem: "manual",
+      reuniao: { t: reu, local: NV.local.trim(), d: NV.d, h: NV.h }, G: NV.G.filter((g) => g.itens.length).map((g) => ({ rel: g.rel, itens: g.itens.map((i) => ({ id: i.id, n: i.n, dv: !!i.dv, outro: false, autor: "", ementa: i.ementa })) })) };
+    ptrAutoTitulo(); const row = await ptrCriar(), url = new URL("pauta.html?c=" + encodeURIComponent(row.token), location.href).href;
+    NV = { feito: { titulo: row.titulo, url }, G: [] }; nvDesenhar(); await carregaMinhas(); const w = seg(PTR.M.data); if (w !== ST.foco) { ST.foco = w; desenhar(); } }
+  catch (x) { NV.salvando = false; nvDesenhar(); alert("Não foi possível criar a reunião: " + (x.message || x)); } }
 // Botão do administrador (07/12/2026, escolha do usuário: "Simples"): relê na hora a agenda e as pautas da ALESC pela mesma
 // função do Gabinete (pautas-atualizar, ~20 KB por toque, guardada 60 s) e mostra o resultado só nesta tela; não grava nada
 // e não muda a página de quem mais estiver vendo. Só aparece para administrador logado (sou_admin); a biblioteca do Supabase
@@ -450,6 +540,7 @@ let ATU = "", ADM = false, LENDO = false, SBC = null, ODG = { S: [] };
 async function verAdmin() { try { if (!Object.keys(localStorage).some((k) => /^sb-.*-auth-token$/.test(k))) return;
     await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
     SBC = window.supabase.createClient(SB, KEY); const { data: ss } = await SBC.auth.getSession(); if (!ss || !ss.session) return;
+    UID = ss.session.user.id; carregaMinhas(); if (NV && NV.login) { NV.login = false; nvDesenhar(); }
     const { data } = await SBC.rpc("sou_admin"); if (data === true) { ADM = true; desenhar(); } } catch (x) {} }
 async function atualizarAgora() { if (LENDO || !SBC) return; LENDO = true; desenhar();
   try { const { data, error } = await SBC.functions.invoke("pautas-atualizar", { body: { parlamentar: "admin" } });
@@ -459,7 +550,7 @@ async function atualizarAgora() { if (LENDO || !SBC) return; LENDO = true; desen
     // 09/12/2026: a leitura ao vivo vai só de hoje em diante; os dias anteriores continuam vindo do arquivo do site
     // (antes ela substituía tudo e, depois da meia-noite, os links do dia anterior sumiam)
     const de = data.de || hojeS, viva = (data.R || []).filter((r) => r.d && r.d >= de);
-    R = R.filter((r) => !r.plen && r.d < de).concat(viva, montaPlenario(ODG)); ATU = data.gerado || new Date().toISOString();
+    R = R.filter((r) => !r.plen && !r.usr && r.d < de).concat(viva, montaPlenario(ODG), MINHAS); ATU = data.gerado || new Date().toISOString();
     try { localStorage.setItem("psAtu", JSON.stringify({ g: ATU, de, R: viva })); } catch (_) {}
     const F = [...new Set(R.filter((r) => r.pauta && r.pauta.u && !LK[r.pauta.u]).map((r) => r.pauta.u))].slice(0, 200);
     if (F.length) { try { const { data: lk } = await SBC.rpc("pautas_links", { p_fontes: F }); Object.assign(LK, lk || {}); } catch (_) {} }
@@ -475,7 +566,7 @@ const CARREGOU = Date.now(); addEventListener("pageshow", (ev) => { if (ev.persi
     R = (P.R || []).filter((r) => r.d); ATU = P.gerado || ""; ODG = OD;
     // 08/12/2026: a leitura do botão Atualizar fica guardada neste aparelho e vale enquanto for mais nova que o arquivo do site
     // (antes ela sumia ao sair e voltar: a página recarregava o arquivo da última rotina, sem as pautas divulgadas depois)
-    try { const L = JSON.parse(localStorage.getItem("psAtu") || "null"); if (L && L.de && L.g > ATU && Date.now() - new Date(L.g) < 2 * 864e5) { R = R.filter((r) => r.d < L.de).concat(L.R); ATU = L.g; } else if (L) localStorage.removeItem("psAtu"); } catch (_) {} R = R.concat(montaPlenario(OD)); (TR.L || []).concat(TR.F || []).forEach((x) => T.set(x.id, x));
+    try { const L = JSON.parse(localStorage.getItem("psAtu") || "null"); if (L && L.de && L.g > ATU && Date.now() - new Date(L.g) < 2 * 864e5) { R = R.filter((r) => r.d < L.de).concat(L.R); ATU = L.g; } else if (L) localStorage.removeItem("psAtu"); } catch (_) {} R = R.concat(montaPlenario(OD)); (TR.L || []).concat(TR.F || []).forEach((x) => T.set(x.id, x)); TRJ = TR; COMS = A.comissoes || [];
     DEPS = Object.keys(A.deputados_exercicio || {}).sort((a, b) => a.localeCompare(b, "pt-BR"));
     const F = [...new Set(R.filter((r) => r.pauta && r.pauta.u).map((r) => r.pauta.u))].slice(0, 200);
     try { const q = await fetch(SB + "/rest/v1/rpc/pautas_links", { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_fontes: F }) }); if (q.ok) LK = (await q.json()) || {}; } catch (x) {} }

@@ -3095,5 +3095,16 @@ const MIGRACOES_INDEX = [
     "pauta_vistas_anteriores"
    ]
   ]
+ },
+ {
+  "num": 148,
+  "arquivo": "migracao-148-pauta-criada-pelo-usuario.sql",
+  "descricao": "148 · Reunião criada pelo usuário na Pauta da Semana (09/12/2026, pedido do usuário)",
+  "objetos": [
+   [
+    "function",
+    "gab_papel"
+   ]
+  ]
  }
 ];
