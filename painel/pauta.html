@@ -367,6 +367,18 @@ const NPA = new Set();
 // razão do veto (07/12/2026, pedido do usuário): em mensagem de veto (MSV), o "Por quê" do resumo vai junto do mini
 // resumo, no cabeçalho do item; no impresso, a linha "Por quê" de dentro do item sai para não repetir
 function razaoVeto(c) { if (!ehVeto(c)) return ""; const x = (c.D || []).find(([t]) => /^por qu/i.test(t)); return x ? x[1] : ""; }
+// resumo que chegou depois da montagem (09/12/2026): cartão montado sem resumo ("Resumo ainda em preparo") é completado ao
+// abrir a pauta com o resumo de alesc-comissoes-resumos.json, no mesmo formato do Gabinete (ptCartao)
+const MUDA_R = { "+": "Cria ou inclui", "-": "O que deixa de valer", "x": "Proíbe", "ok": "Permite", "~": "Altera", "$": "Dinheiro e tributos", "t": "Prazo", "p": "Penalidade" };
+function completarResumos() { const F = (P.cartoes || []).filter((c) => c.id && /^Resumo ainda em preparo/.test(c.nota || "")); if (!F.length) return;
+  fetch("../dados/painel/alesc-comissoes-resumos.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((j) => { const R = (j && j.R) || {}; let n = 0;
+    F.forEach((c) => { const Z = R[c.id]; if (!Z) return; const D = [];
+      if (Z.f) D.push(["O que faz", Z.f]);
+      if (Z.muda) { const G = {}; Z.muda.forEach(([k, a, b]) => { const r = MUDA_R[k] || "Muda"; (G[r] = G[r] || []).push(a + (b ? " (" + b + ")" : "")); }); Object.entries(G).forEach(([r, v]) => D.push([r, v.join("; ") + "."])); }
+      if (Z.pq) D.push(["Por quê", Z.pq]); if (Z.fis) D.push(["Custo", Z.fis.filter(Boolean).join(" · ")]);
+      const sit = (c.D || []).find(([t]) => /^Situa/.test(t)); if (sit) D.push(sit);
+      c.tema = Z.m; c.D = D; c.nota = [Z.lei ? (Z.lei[2] || "Norma") + ": " + Z.lei[0] + (Z.lei[1] ? " (" + Z.lei[1] + ")" : "") : "", Z.alerta || ""].filter(Boolean).join(" · "); n++; });
+    if (n) desenhar(); }).catch(() => {}); }
 // devolução de vista como regra mestre (09/12/2026, migração 146): vista marcada pela equipe numa reunião anterior da
 // mesma comissão vale para esta pauta, mesmo que o PDF da ALESC não diga
 let VANT = {};
@@ -940,6 +952,7 @@ function decorarEspera() { const doc = document.getElementById("doc"), { r, cont
   if (PODE && LOC && !LIMPA && !VT) { if (pedir || confirm("Há anotações feitas sem login neste aparelho. Salvar na pauta?")) { try { await subirLocal(); } catch (_) {} } else { try { localStorage.removeItem(LK); } catch (_) {} LOC = null; } }
   else if (LOC) { base(LOC); if (SBC && !PODE && pedir) { await salvarCopia(); setTimeout(() => alert("Sua versão foi salva na sua conta. Use o botão de link para compartilhar."), 300); } }
   else if (SBC && !PODE && pedir) { try { localStorage.removeItem(SUBIR); } catch (_) {} }
+  completarResumos();
   fetch(`${SB}/rest/v1/rpc/pauta_vistas_anteriores`, { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_token: TOKEN }) }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j && Object.keys(j).length) { VANT = j; desenhar(); } }).catch(() => {});
   if (!TODOS) aplicarNivel(); barra(); desenhar(); ligar(); carregarMembros(); setTimeout(guia, 700); if ((P.extras || []).length) carregarBase();
 })();
@@ -951,8 +964,10 @@ function decorarEspera() { const doc = document.getElementById("doc"), { r, cont
 function voltaSemana() { let sem = ""; try { const d = P.data_reuniao ? new Date(new Date(P.data_reuniao).toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" }) + "T12:00:00") : null;
     if (d) { d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); sem = d.toISOString().slice(0, 10); } } catch (_) {}
   return `<a class="vsem" href="pautas-semana.html${sem ? "?sem=" + sem : ""}" data-vsem title="Voltar à Pauta da semana" aria-label="Voltar à Pauta da semana"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>`; }
-document.addEventListener("click", (e) => { const a = e.target.closest("[data-vsem]"); if (!a) return;
-  if (/pautas-semana\.html/.test(document.referrer) && history.length > 1) { e.preventDefault(); history.back(); } });
+// 09/12/2026: a seta sempre abre a Semana de novo (com marca de tempo no endereço), em vez de voltar no histórico: o voltar
+// reabria uma cópia congelada da página, com a leitura antiga ("aguardando" nas pautas já divulgadas)
+document.addEventListener("click", (e) => { const a = e.target.closest("[data-vsem]"); if (!a) return; e.preventDefault();
+  const u = new URL(a.getAttribute("href"), location.href); u.searchParams.set("t", Date.now().toString(36)); location.href = u.href; });
 function guia() { try { if (localStorage.getItem("pautaGuia1")) return; } catch (_) { return; }
   const P = [['[data-acao="nivel"]', "Clique aqui para abrir ou fechar a pauta."], ['[data-acao="modo"]', "Clique aqui para alterar o modo e conseguir assessorar no transcorrer da reunião."], ['[data-acao="links"]', "Links úteis. Confira."]]
     .filter((x) => document.querySelector(x[0]));

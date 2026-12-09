@@ -13,9 +13,12 @@ const D = JSON.parse(readFileSync(join(RAIZ, "dados/painel/alesc-comissoes-tram.
 // documentos que valem a pena na ficha (sem anexos e listas de assinatura)
 const BOM = /projeto original|mensagem|parecer|emenda|substitutivo|requerimento|reda[çc][ãa]o|folha de vota|of[íi]cio|despacho|informa/i, ORD = [/projeto original/i, /mensagem/i, /substitutivo|emenda/i, /parecer/i, /requerimento/i, /folha de vota/i, /reda[çc]/i, /of[íi]cio/i, /informa/i, /despacho/i];
 const R = {};
-for (const f of existsSync(RS) ? readdirSync(RS) : []) { const id = f.replace(/\.json$/, ""); if (!ids.has(id)) continue;
-  const z = JSON.parse(readFileSync(join(RS, f), "utf8")), t = join(TX, id + ".json");
-  if (existsSync(t) && !z.d) { const docs = JSON.parse(readFileSync(t, "utf8")).docs || []; const rk = (d) => { const i = ORD.findIndex((re) => re.test(d.tipo)); return i < 0 ? 99 : i; };
+// códigos do e-Legis que só diferem em maiúscula/minúscula (ex.: KBRR4 e KBRr4) viram o MESMO arquivo no Mac; para o
+// segundo, o resumo vai em resumos/{id}~{nome}.json com o código certo no campo "id" (09/12/2026), sem juntar os documentos
+for (const f of existsSync(RS) ? readdirSync(RS) : []) { const til = f.includes("~"), z0 = til ? JSON.parse(readFileSync(join(RS, f), "utf8")) : null;
+  const id = til ? z0.id : f.replace(/\.json$/, ""); if (!ids.has(id)) continue;
+  const z = z0 || JSON.parse(readFileSync(join(RS, f), "utf8")), t = til ? "" : join(TX, id + ".json"); delete z.id;
+  if (t && existsSync(t) && !z.d) { const docs = JSON.parse(readFileSync(t, "utf8")).docs || []; const rk = (d) => { const i = ORD.findIndex((re) => re.test(d.tipo)); return i < 0 ? 99 : i; };
     z.d = docs.filter((d) => BOM.test(d.tipo)).sort((a, b) => rk(a) - rk(b)).slice(0, 5).map((d) => [d.doc, d.tipo, d.nome.slice(0, 80), d.d]); }
   R[id] = z; }
 writeFileSync(join(RAIZ, "dados/painel/alesc-comissoes-resumos.json"), JSON.stringify({ gerado: new Date().toISOString(), n: Object.keys(R).length, R }));
