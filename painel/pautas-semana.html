@@ -453,8 +453,11 @@ async function atualizarAgora() { if (LENDO || !SBC) return; LENDO = true; desen
     if (error || !data || data.erro) { let m = (data && data.erro) || (error && error.message) || "sem resposta"; try { const c = error && error.context && (await error.context.json()); if (c && c.erro) m = c.erro; } catch (_) {} throw new Error(m); }
     const idx = new Map([...T.values()].map((x) => [`${x.tipo}|${+x.num}|${x.ano}`, x.id]));
     (data.R || []).forEach((r) => (r.itens || []).forEach((x) => { const m = String(x.n).match(/^(\S+)\s+0*(\d+)\/(\d{4})/) || []; x.id = idx.get(`${m[1]}|${+m[2]}|${m[3]}`) || null; if (x.id) { delete x.autor; delete x.ementa; } }));
-    R = (data.R || []).filter((r) => r.d).concat(montaPlenario(ODG)); ATU = data.gerado || new Date().toISOString();
-    try { localStorage.setItem("psAtu", JSON.stringify({ g: ATU, R: R.filter((r) => !r.plen) })); } catch (_) {}
+    // 09/12/2026: a leitura ao vivo vai só de hoje em diante; os dias anteriores continuam vindo do arquivo do site
+    // (antes ela substituía tudo e, depois da meia-noite, os links do dia anterior sumiam)
+    const de = data.de || hojeS, viva = (data.R || []).filter((r) => r.d && r.d >= de);
+    R = R.filter((r) => !r.plen && r.d < de).concat(viva, montaPlenario(ODG)); ATU = data.gerado || new Date().toISOString();
+    try { localStorage.setItem("psAtu", JSON.stringify({ g: ATU, de, R: viva })); } catch (_) {}
     const F = [...new Set(R.filter((r) => r.pauta && r.pauta.u && !LK[r.pauta.u]).map((r) => r.pauta.u))].slice(0, 200);
     if (F.length) { try { const { data: lk } = await SBC.rpc("pautas_links", { p_fontes: F }); Object.assign(LK, lk || {}); } catch (_) {} }
     const n = R.filter((r) => !r.plen && (r.itens || []).length).length; LENDO = false; desenhar(); aviso(`Agenda atualizada: ${n} ${n === 1 ? "reunião" : "reuniões"} com pauta divulgada`); }
@@ -469,7 +472,7 @@ const CARREGOU = Date.now(); addEventListener("pageshow", (ev) => { if (ev.persi
     R = (P.R || []).filter((r) => r.d); ATU = P.gerado || ""; ODG = OD;
     // 08/12/2026: a leitura do botão Atualizar fica guardada neste aparelho e vale enquanto for mais nova que o arquivo do site
     // (antes ela sumia ao sair e voltar: a página recarregava o arquivo da última rotina, sem as pautas divulgadas depois)
-    try { const L = JSON.parse(localStorage.getItem("psAtu") || "null"); if (L && L.g > ATU && Date.now() - new Date(L.g) < 2 * 864e5) { R = L.R; ATU = L.g; } else if (L) localStorage.removeItem("psAtu"); } catch (_) {} R = R.concat(montaPlenario(OD)); (TR.L || []).concat(TR.F || []).forEach((x) => T.set(x.id, x));
+    try { const L = JSON.parse(localStorage.getItem("psAtu") || "null"); if (L && L.de && L.g > ATU && Date.now() - new Date(L.g) < 2 * 864e5) { R = R.filter((r) => r.d < L.de).concat(L.R); ATU = L.g; } else if (L) localStorage.removeItem("psAtu"); } catch (_) {} R = R.concat(montaPlenario(OD)); (TR.L || []).concat(TR.F || []).forEach((x) => T.set(x.id, x));
     DEPS = Object.keys(A.deputados_exercicio || {}).sort((a, b) => a.localeCompare(b, "pt-BR"));
     const F = [...new Set(R.filter((r) => r.pauta && r.pauta.u).map((r) => r.pauta.u))].slice(0, 200);
     try { const q = await fetch(SB + "/rest/v1/rpc/pautas_links", { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_fontes: F }) }); if (q.ok) LK = (await q.json()) || {}; } catch (x) {} }
