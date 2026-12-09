@@ -159,6 +159,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-u
 .ck:hover{border-color:#AEB5BA}.ck:checked{background:#E4E7EA;border-color:#C2C8CD}.ck:checked::after{content:"";width:8px;height:4px;border-left:2px solid #5F666C;border-bottom:2px solid #5F666C;transform:translateY(-1px) rotate(-45deg)}
 .ck:indeterminate{background:#E4E7EA;border-color:#C2C8CD}.ck:indeterminate::after{content:"";width:8px;height:2px;background:#5F666C;border-radius:1px}
 .dh2{padding-left:13px!important}
+/* 08/12/2026 (pedido do usuário): dia da semana em destaque, centralizado sobre a coluna dos cartões */
+.dh2{display:grid!important;grid-template-columns:22px 1fr 22px;align-items:center;padding:12px 0 6px!important;border-bottom:2px solid #1D2226;margin-bottom:2px}.dh2 .dtx{text-align:center!important;grid-column:2}.dh2>.ck,.dh2>span:first-child{grid-column:1}
+.dh2 b{font-size:21px!important;font-weight:800;letter-spacing:-.01em}.dh2 small{font-size:12.5px!important}.dh2.hoje{border-bottom-color:#16722F}
 /* 08/12/2026 (3): semana em foco 25% maior; destaques no cinza do título (#3F454B); régua de dias e meses sob as semanas;
    reunião sem pauta sem caixinha; painel do Gerar; voltar do documento */
 .w.d0{--k:2.5}.w.d1{--k:2.125}.w.d2{--k:1.75}.w.d3{--k:1.375}
@@ -451,13 +454,17 @@ async function atualizarAgora() { if (LENDO || !SBC) return; LENDO = true; desen
     const idx = new Map([...T.values()].map((x) => [`${x.tipo}|${+x.num}|${x.ano}`, x.id]));
     (data.R || []).forEach((r) => (r.itens || []).forEach((x) => { const m = String(x.n).match(/^(\S+)\s+0*(\d+)\/(\d{4})/) || []; x.id = idx.get(`${m[1]}|${+m[2]}|${m[3]}`) || null; if (x.id) { delete x.autor; delete x.ementa; } }));
     R = (data.R || []).filter((r) => r.d).concat(montaPlenario(ODG)); ATU = data.gerado || new Date().toISOString();
+    try { localStorage.setItem("psAtu", JSON.stringify({ g: ATU, R: R.filter((r) => !r.plen) })); } catch (_) {}
     const F = [...new Set(R.filter((r) => r.pauta && r.pauta.u && !LK[r.pauta.u]).map((r) => r.pauta.u))].slice(0, 200);
     if (F.length) { try { const { data: lk } = await SBC.rpc("pautas_links", { p_fontes: F }); Object.assign(LK, lk || {}); } catch (_) {} }
     const n = R.filter((r) => !r.plen && (r.itens || []).length).length; LENDO = false; desenhar(); aviso(`Agenda atualizada: ${n} ${n === 1 ? "reunião" : "reuniões"} com pauta divulgada`); }
   catch (e) { LENDO = false; desenhar(); alert("Não foi possível atualizar agora: " + (e.message || e)); } }
 (async () => { const h = "?h=" + Math.floor(Date.now() / 36e5), js = (u) => fetch(u + h).then((r) => r.json());
   try { const [P, TR, A, OD] = await Promise.all([js("../dados/painel/pautas-previstas.json"), js("../dados/painel/alesc-comissoes-tram.json").catch(() => ({ L: [] })), js("../dados/painel/alesc-comissoes-anual.json").catch(() => ({})), js("../dados/painel/ordem-do-dia.json").catch(() => ({ S: [] }))]);
-    R = (P.R || []).filter((r) => r.d); ATU = P.gerado || ""; ODG = OD; R = R.concat(montaPlenario(OD)); (TR.L || []).concat(TR.F || []).forEach((x) => T.set(x.id, x));
+    R = (P.R || []).filter((r) => r.d); ATU = P.gerado || ""; ODG = OD;
+    // 08/12/2026: a leitura do botão Atualizar fica guardada neste aparelho e vale enquanto for mais nova que o arquivo do site
+    // (antes ela sumia ao sair e voltar: a página recarregava o arquivo da última rotina, sem as pautas divulgadas depois)
+    try { const L = JSON.parse(localStorage.getItem("psAtu") || "null"); if (L && L.g > ATU && Date.now() - new Date(L.g) < 2 * 864e5) { R = L.R; ATU = L.g; } else if (L) localStorage.removeItem("psAtu"); } catch (_) {} R = R.concat(montaPlenario(OD)); (TR.L || []).concat(TR.F || []).forEach((x) => T.set(x.id, x));
     DEPS = Object.keys(A.deputados_exercicio || {}).sort((a, b) => a.localeCompare(b, "pt-BR"));
     const F = [...new Set(R.filter((r) => r.pauta && r.pauta.u).map((r) => r.pauta.u))].slice(0, 200);
     try { const q = await fetch(SB + "/rest/v1/rpc/pautas_links", { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_fontes: F }) }); if (q.ok) LK = (await q.json()) || {}; } catch (x) {} }

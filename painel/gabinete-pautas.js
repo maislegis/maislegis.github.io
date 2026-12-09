@@ -258,7 +258,7 @@ async function ptrGrupo(k, ac, btn) { const refs = ((PTR.GRP || {})[k] || []).fi
   if (ac === "montar") { const pend = refs.filter((x) => x.r && x.r.pauta && (x.r.itens || []).length && !PTS.L.some((p) => p.fonte === x.r.pauta.u)).map((x) => x.r);
     if (!pend.length || !confirm(`Montar ${pend.length} ${pend.length === 1 ? "pauta" : "pautas"} (${rot})?\n\nCada uma vira um documento no formato do sistema, com link, organizado por relator.`)) return;
     btn.disabled = true; let ok = 0;
-    for (const r of pend) { try { const est = (r.com && r.com[0]) || ""; PTR.M = Object.assign({ tipo: "pauta", estrutura: "", data: "", hora: "", titulo: "", tituloEd: false, sub: "", fonte: null, origem: "manual" }, ptrDeLeitura(r, { estrutura: r.com && r.com.length > 1 ? r.t.replace(/^Reuni[ãa]o (Ordin[áa]ria|Extraordin[áa]ria)( Presencial\/Virtual)? (da|das) /i, "") : est, data: r.d, hora: r.h || "", sub: [r.reuniao, r.local].filter(Boolean).join(" · "), fonte: r.pauta.u, origem: "importada", reuniao: { t: r.t, local: r.local || "", d: r.d, h: r.h || "" } }));
+    for (const r of pend) { try { const est = (r.com && r.com[0]) || ""; PTR.M = Object.assign({ tipo: "pauta", estrutura: "", data: "", hora: "", titulo: "", tituloEd: false, sub: "", fonte: null, origem: "manual" }, ptrDeLeitura(r, { estrutura: ptrEstDe(r, est), data: r.d, hora: r.h || "", sub: [r.reuniao, r.local].filter(Boolean).join(" · "), fonte: r.pauta.u, origem: "importada", reuniao: { t: r.t, local: r.local || "", d: r.d, h: r.h || "" } }));
       ptrAutoTitulo(); await ptrCriar(); ok++; } catch (e) { console.error(e); } }
     PTR.M = null; ptrDesenhar(); ptAviso(`${ok} ${ok === 1 ? "pauta montada" : "pautas montadas"}`); } }
 function ptrDesenhar() { const R = document.getElementById("ptrC"); if (!R) return;
@@ -399,6 +399,11 @@ function ptrOdSel() { const R = document.getElementById("ptrC"), o = PTR.od, b =
   b.querySelector("span").textContent = `${o.sel.size} ${o.sel.size === 1 ? "marcada" : "marcadas"}`; b.querySelector("[data-odcria]").disabled = !o.sel.size; }
 // --- montador (nova pauta, nova lista, montar prevista, PDF lido) ---
 function ptrNovo(tipo, base) { PTR.M = Object.assign({ tipo, estrutura: "", data: "", hora: "", titulo: "", tituloEd: false, sub: "", fonte: null, origem: "manual", G: [{ rel: "", itens: [] }] }, base || {}); ptrDesenhar(); }
+// estrutura da reunião lida na agenda (08/12/2026): conjunta sem a lista de comissões ficava sem nome e o título saía só
+// com data e hora ("09/12/2026, 10h"); agora vira "Reunião Conjunta das Comissões"
+function ptrEstDe(r, est) { if (r.com && r.com.length > 1) return r.t.replace(/^Reuni[ãa]o (Ordin[áa]ria|Extraordin[áa]ria)( Presencial\/Virtual)? (da|das) /i, "");
+  if (est) return est; if (/conjunta/i.test(r.t || "")) return "Reunião Conjunta das Comissões";
+  return String(r.t || "").replace(/^Reuni[ãa]o (Ordin[áa]ria|Extraordin[áa]ria)( Presencial\/Virtual)? (da|das|de) /i, ""); }
 function ptrDeLeitura(L, extra) { // L: { itens:[{n,tipo,num,ano,id?,g,dv,autor,ementa}], grupos }
   const idx = CMP_D ? new Map(ptrL().map((x) => [`${x.tipo}|${+x.num}|${x.ano}`, x.id])) : new Map(), G = [];
   const grupo = (g) => { let o = G.find((y) => y.rel === g); if (!o) { o = { rel: g, itens: [] }; G.push(o); } return o; };
@@ -477,7 +482,7 @@ async function ptrAbrir() { const R = document.getElementById("ptrC"); if (!R ||
       ptrOdGrupos(ptrOdBase().filter((x) => PTR.od.sel.has(x.id))).forEach(([, G]) => G.forEach((x) => ids.push(x.id)));
       ptrNovo("lista", { titulo: "Ordem do Dia · " + new Date().toLocaleDateString("pt-BR"), tituloEd: true, sub: "Proposições prontas para o Plenário (e-Legis)", G: [{ rel: "", itens: ids.map((id) => ({ id, n: ptrN(D.get(id)), dv: false })) }] }); return; }
     const mo = t.closest("[data-ptrmonta]"); if (mo) { const r = PTR.prev.R.find((y) => y.pauta && y.pauta.u === mo.dataset.ptrmonta); if (!r) return;
-      const est = (r.com && r.com[0]) || ""; ptrNovo("pauta", ptrDeLeitura(r, { estrutura: r.com && r.com.length > 1 ? r.t.replace(/^Reuni[ãa]o (Ordin[áa]ria|Extraordin[áa]ria)( Presencial\/Virtual)? (da|das) /i, "") : est, data: r.d, hora: r.h || "", sub: [r.reuniao, r.local].filter(Boolean).join(" · "), fonte: r.pauta.u, origem: "importada", reuniao: { t: r.t, local: r.local || "", d: r.d, h: r.h || "" } })); ptrAutoTitulo(); ptrDesenhar(); return; }
+      const est = (r.com && r.com[0]) || ""; ptrNovo("pauta", ptrDeLeitura(r, { estrutura: ptrEstDe(r, est), data: r.d, hora: r.h || "", sub: [r.reuniao, r.local].filter(Boolean).join(" · "), fonte: r.pauta.u, origem: "importada", reuniao: { t: r.t, local: r.local || "", d: r.d, h: r.h || "" } })); ptrAutoTitulo(); ptrDesenhar(); return; }
     if (!M) return;
     if (t.closest("[data-ptrfecha]") || t.matches("[data-ptrm]")) { if (M.G.some((g) => g.itens.length) && !confirm("Fechar sem criar? O que foi montado se perde.")) return; PTR.M = null; ptrDesenhar(); return; }
     if (t.closest("[data-ptrgadd]")) { M.G.push({ rel: "", itens: [] }); ptrDesenhar(); return; }
