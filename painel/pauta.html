@@ -294,7 +294,7 @@ function chips(c) { const fl = Object.fromEntries((c.fluxo || []).map(([s, st]) 
 // emendas (08/12/2026): as pautas montadas pelo botão "Montar" e pela rotina não traziam emendas. Sem o campo no item,
 // vale a leitura noturna do e-Legis (ferramentas/pautas/emendas.mjs → dados/painel/alesc-emendas.json), pelo id da proposição.
 let EMD = null;
-fetch("../dados/painel/alesc-emendas.json?v=" + new Date().toISOString().slice(0, 13)).then((r) => (r.ok ? r.json() : null)).then((j) => { EMD = j; if (j && document.querySelector(".pj")) desenhar(); }).catch(() => {});
+fetch("../dados/painel/alesc-emendas.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((j) => { EMD = j; if (j && document.querySelector(".pj")) desenhar(); }).catch(() => {});
 function emDe(c) { const v = EMD && c.id && EMD.P[c.id]; if (!v) return undefined;
   return v.E.map(([a, t, d, o, doc]) => [a || "Autor não identificado no documento", t, d ? d.split("-").reverse().join("/") : "", o, doc]); }
 function emendas(L) { if (L === null || L === undefined) return "";
