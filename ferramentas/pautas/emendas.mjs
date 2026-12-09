@@ -42,14 +42,14 @@ function lerPdf(tx) { const L = tx.split(/\n/).map((s) => s.trim()).filter(Boole
   // objeto: o que vem depois do título "EMENDA … Nº 0000/0000", até os dois-pontos ou ~220 caracteres
   const t = L.findIndex((s) => /EMENDA .*N[ºo°]/i.test(s)); let ob = "";
   if (t >= 0) { let r = L.slice(t + 1).join(" ").replace(/^\d{4}\/\d{4}\s*/, "");
-    ob = (r.match(/^(.{20,240}?)(:|\.\s|“|")/) || [, r.slice(0, 200)])[1].trim(); }
+    ob = (r.match(/^(.{20,240}?)(:|“|"|\.\s+(?=Art\.|[A-ZÀ-Ú][a-zà-ú]{3,}\s))/) || [, r.slice(0, 220)])[1].trim().replace(/\s+(com|a|à|o|que|de|da|do)$/i, ""); }
   return { autor: autor + (rel ? " (relator)" : ""), ob }; }
 
 const prev = ler("dados/painel/pautas-previstas.json") || { R: [] }, od = ler("dados/painel/ordem-do-dia.json") || { S: [] };
 const ids = [...new Set([...(prev.R || []).flatMap((r) => (r.itens || []).map((i) => i.id)), ...(od.S || []).flatMap((S) => (S.itens || []).map((i) => i.id))].filter(Boolean))];
 const ant = ler(SAIDA) || { P: {} }, hoje = new Date().toISOString().slice(0, 10), corte = new Date(Date.now() - 120 * 864e5).toISOString().slice(0, 10);
 const P = Object.fromEntries(Object.entries(ant.P || {}).filter(([, v]) => v.v >= corte));
-const lidas = new Map(Object.values(P).flatMap((v) => v.E.map((x) => [x[4], x])));
+const lidas = process.argv.includes("--reler") ? new Map() : new Map(Object.values(P).flatMap((v) => v.E.map((x) => [x[4], x])));
 log(`${ids.length} proposições nas pautas e na Ordem do Dia`);
 let nE = 0, novas = 0, falhas = 0;
 for (const id of ids) {

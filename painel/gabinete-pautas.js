@@ -105,12 +105,12 @@ async function pautasIniciar(R, D, RES) {
 .pttoast{ position:fixed; left:50%; bottom:80px; transform:translateX(-50%); z-index:96; background:#1D2226; color:#fff; font:13px Inter,system-ui,sans-serif; border-radius:999px; padding:9px 16px; box-shadow:0 10px 30px rgba(0,0,0,.35); }`;
   document.head.appendChild(st); })();
 
-// ---------- Processo legislativo › Pautas e Relatórios (01/12/2026, migrações 131–134) ----------
+// ---------- Processo legislativo › Pautas e Ordem do Dia (até 08/12/2026 "Pautas e Relatórios") (01/12/2026, migrações 131–134) ----------
 // Três abas: Previstas (reuniões de comissão das próximas 2 semanas com a pauta já divulgada pela ALESC, lidas pela rotina
 // da meia-noite: dados/painel/pautas-previstas.json) · Pautas (+ nova, escolhendo a comissão ou outra estrutura; ou lendo o
 // PDF da pauta da ALESC) · Listas (+ nova: proposições escolhidas, sem relator nem comissão). Tudo vira um documento no
 // padrão das pautas (painel/pauta.html?c=…), com link aberto.
-const corpoPTR = () => `<div class="rhb${S.fech.ptrB === false ? "" : " fech"}" id="ptrB"><h3 data-bk="ptrB">Pautas e Relatórios<small>listas, pautas das comissões e as pautas previstas na agenda da ALESC</small></h3><div id="ptrC"><p class="rh-nt">Carregando…</p></div></div>`;
+const corpoPTR = () => `<div class="rhb${S.fech.ptrB === false ? "" : " fech"}" id="ptrB"><h3 data-bk="ptrB">Pautas e Ordem do Dia<small>listas, pautas das comissões, pautas previstas na agenda da ALESC e Ordem do Dia do Plenário</small></h3><div id="ptrC"><p class="rh-nt">Carregando…</p></div></div>`;
 // ---------- Processo legislativo › Pushing (02/12/2026, em construção) ----------
 // Pedido do usuário: os itens marcados como "Favoritado" (favoritados nas pautas) vão receber aviso de cada nova
 // movimentação no e-Legis. Por enquanto a subseção existe só como lugar reservado; a mecânica será desenhada depois.
