@@ -459,6 +459,9 @@ async function atualizarAgora() { if (LENDO || !SBC) return; LENDO = true; desen
     if (F.length) { try { const { data: lk } = await SBC.rpc("pautas_links", { p_fontes: F }); Object.assign(LK, lk || {}); } catch (_) {} }
     const n = R.filter((r) => !r.plen && (r.itens || []).length).length; LENDO = false; desenhar(); aviso(`Agenda atualizada: ${n} ${n === 1 ? "reunião" : "reuniões"} com pauta divulgada`); }
   catch (e) { LENDO = false; desenhar(); alert("Não foi possível atualizar agora: " + (e.message || e)); } }
+// 09/12/2026: ao voltar de uma pauta pelo botão de voltar, o navegador reabria esta página congelada (cache de voltar),
+// com a leitura antiga; se ela tem mais de 2 minutos, recarrega para buscar o arquivo novo
+const CARREGOU = Date.now(); addEventListener("pageshow", (ev) => { if (ev.persisted && Date.now() - CARREGOU > 120e3) location.reload(); });
 // 08/12/2026: os arquivos são sempre conferidos com o site (cache "no-cache": se não mudou, volta um 304 sem baixar de novo).
 // Antes, a chave por hora fazia o navegador reaproveitar a leitura das 11h a noite toda e as pautas novas "sumiam".
 (async () => { const js = (u) => fetch(u, { cache: "no-cache" }).then((r) => r.json());

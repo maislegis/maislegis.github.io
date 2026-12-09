@@ -3073,5 +3073,16 @@ const MIGRACOES_INDEX = [
     "pauta_encaminhar"
    ]
   ]
+ },
+ {
+  "num": 146,
+  "arquivo": "migracao-146-pauta-vistas-anteriores.sql",
+  "descricao": "146 (09/12/2026): devolução de vista como regra mestre (pedido do usuário). Até aqui a pauta só marcava \"Devol",
+  "objetos": [
+   [
+    "function",
+    "pauta_vistas_anteriores"
+   ]
+  ]
  }
 ];
