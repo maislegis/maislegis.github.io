@@ -227,7 +227,7 @@ const semA = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g,
 const numVar = (n) => { const m = String(n || "").match(/^(\S+)\s+0*(\d+)\/(\d{4})/); return m ? `${n} ${m[1]} ${m[2]}/${m[3]} ${m[1]} ${m[2]} ${m[2]}/${m[3]}` : String(n || ""); };
 const termosQ = () => semA(ST.q).replace(/[^\p{L}\p{N}\/]+/gu, " ").trim().split(/\s+/).filter((t) => t.length > 1 || /\d/.test(t));
 // os resumos do sistema (manchete, mini resumo, o que faz, temas) vêm de alesc-comissoes-resumos.json, baixado só na 1ª pesquisa
-let RSQ = null, RSQP = null; const carregaRSQ = () => RSQP || (RSQP = fetch("../dados/painel/alesc-comissoes-resumos.json?h=" + Math.floor(Date.now() / 36e5)).then((r) => r.json()).then((j) => { RSQ = j.R || {}; if (termosQ().length) aplicaQ(); }).catch(() => { RSQP = null; }));
+let RSQ = null, RSQP = null; const carregaRSQ = () => RSQP || (RSQP = fetch("../dados/painel/alesc-comissoes-resumos.json", { cache: "no-cache" }).then((r) => r.json()).then((j) => { RSQ = j.R || {}; if (termosQ().length) aplicaQ(); }).catch(() => { RSQP = null; }));
 const casaQ = (inf) => { const Q = termosQ(); if (!Q.length) return false; const id = /^P\w{5}$/.test(inf.id || "") ? inf.id.slice(1) : inf.id, x = id ? T.get(id) : null, z = (RSQ && id && RSQ[id]) || {};   // no Plenário o id vem com "P" na frente
   const h = " " + semA([numVar(inf.n), inf.ementa, inf.txt, x && x.resumo, x && JSON.stringify(x.tema || ""), inf.autor, inf.rel, z.m, z.w, z.f, JSON.stringify(z.t || "")].join(" ")).replace(/[^\p{L}\p{N}\/]+/gu, " ");
   return Q.every((t) => h.includes(t)); };

@@ -3084,5 +3084,16 @@ const MIGRACOES_INDEX = [
     "pauta_vistas_anteriores"
    ]
   ]
+ },
+ {
+  "num": 147,
+  "arquivo": "migracao-147-vistas-anteriores-extrapauta.sql",
+  "descricao": "147 (09/12/2026): a devolução de vista (migração 146) falhou no PLC 30 e no PLC 31/2026 da Conjunta de 09/12.",
+  "objetos": [
+   [
+    "function",
+    "pauta_vistas_anteriores"
+   ]
+  ]
  }
 ];

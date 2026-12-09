@@ -383,7 +383,7 @@ function completarResumos() { const F = (P.cartoes || []).filter((c) => c.id && 
 // mesma comissão vale para esta pauta, mesmo que o PDF da ALESC não diga
 let VANT = {};
 const vAnt = (c) => { const v = VANT[chave(c)]; if (!v) return null; const q = (v.vq || []).filter((n) => !/^Vista coletiva/i.test(n));
-  return { rel: String(v.rel || "").replace(/^Relator:\s*(Dep\.\s*)?/i, ""), vista: q.length ? q.join(", ") : "coletiva", vem: v.em, reu: v.titulo }; };
+  return { rel: String(v.rel || "").replace(/^Relator:\s*(Dep\.\s*)?/i, ""), vista: (v.vq || []).some((n) => /^Vista coletiva/i.test(n)) || !q.length ? "coletiva" : q.join(", "), vem: v.em, reu: v.titulo }; };
 function devVista(c) { return !!c.dv || !!VANT[chave(c)] || (c.D || []).some(([t, x]) => /^Situa/.test(t) && /devolu[cç][aã]o de (pedido de )?vista/i.test(x)); }
 function vistaHtml(c) { const v = c.dv || vAnt(c); if (!v) return "";
   return `<div class="dvl">${v.rel ? `<b>Relator original</b><span>Dep. ${e(v.rel)}${v.em ? ` · relatoria desde ${dt(v.em)}` : ""}</span>` : ""}${v.vista ? `<b>Vista</b><span>${v.vista === "coletiva" ? "Vista coletiva" : "Dep. " + e(v.vista)} · desde ${dt(v.vem)}${v.reu ? ` (${e(String(v.reu).split(" · ")[0])})` : ""}</span>` : ""}</div>`; }
@@ -515,7 +515,7 @@ let BASE = null, BASEP = null, XMAN = false;
 const X_MUDA = { "+": "Cria ou inclui", "-": "O que deixa de valer", "x": "Proíbe", "ok": "Permite", "~": "Altera", "$": "Dinheiro e tributos", "t": "Prazo", "p": "Penalidade" }, X_SIG = { CTA: "CTASP", CTu: "CT" };
 const xChave = (t, n, a) => `${t}|${+n}|${a}`;
 function carregarBase() { if (BASEP) return BASEP; const v = new Date().toISOString().slice(0, 13);
-  BASEP = Promise.all([fetch("../dados/painel/alesc-comissoes-tram.json?v=" + v).then((r) => r.json()), fetch("../dados/painel/alesc-comissoes-resumos.json?v=" + v).then((r) => r.json())])
+  BASEP = Promise.all([fetch("../dados/painel/alesc-comissoes-tram.json", { cache: "no-cache" }).then((r) => r.json()), fetch("../dados/painel/alesc-comissoes-resumos.json", { cache: "no-cache" }).then((r) => r.json())])
     .then(([t, r]) => { BASE = { L: t.L || [], idx: new Map((t.L || []).map((x) => [xChave(x.tipo, x.num, x.ano), x])), R: r.R || {} }; desenhar(); }).catch(() => { BASEP = null; });
   return BASEP; }
 const extraCartao = (x) => { const c0 = { id: x.k, n: `${x.tipo} ${String(x.num).padStart(4, "0")}/${x.ano}`, ementa: x.ementa, grupo: x.g || "", autor: "Extrapauta", extra: true };
@@ -729,7 +729,7 @@ function ligar() { const doc = document.getElementById("doc"), bar = doc;
     else if (a === "whats") {   // 07/12/2026: pauta em texto curto para o WhatsApp — título, data e sala; por item, número, autor e mini resumo
       // o mini resumo vem do arquivo de resumos atualizado (campo w, que revela a finalidade; senão a manchete), não do que ficou no cartão
       const r = P.reuniao || {}, num = (n) => String(n || "").replace(/\b0+(\d)/, "$1");
-      const gera = async () => { let RS = {}; try { RS = (await (await fetch("../dados/painel/alesc-comissoes-resumos.json?v=" + new Date().toISOString().slice(0, 13))).json()).R || {}; } catch (_) {}
+      const gera = async () => { let RS = {}; try { RS = (await (await fetch("../dados/painel/alesc-comissoes-resumos.json", { cache: "no-cache" })).json()).R || {}; } catch (_) {}
         return [`*${(r.t || P.titulo || "").trim()}*`, [r.d ? "🗓️ " + zoomData(r.d) : "", r.h ? "🕔 " + zoomHora(r.h) : "", r.local ? "📍 " + r.local : ""].filter(Boolean).join(" · "), "",
           todos().map((c) => { const z = RS[c.pid || c.id] || {}, au = autorCurto(c.autor); return `• *${num(c.n)}*${au ? ` (${au})` : ""} “${(z.w || z.m || c.tema || c.ementa || "").trim()}”`; }).join("\n\n")].join("\n"); };
       const pr = gera();
