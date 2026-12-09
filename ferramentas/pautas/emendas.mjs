@@ -53,16 +53,18 @@ const lidas = process.argv.includes("--reler") ? new Map() : new Map(Object.valu
 log(`${ids.length} proposições nas pautas e na Ordem do Dia`);
 let nE = 0, novas = 0, falhas = 0;
 for (const id of ids) {
-  try { const h = await pegar(`${EL}/proposicoes/${id}/documentos`); await espera(400);
-    const docs = h.split('<li class="timeline-item').slice(1).map((b) => { const ps = [...b.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)].map((m) => limpa(m[1]));
-      return { doc: (b.match(/href="\/documentos\/([A-Za-z0-9]+)"/) || [])[1], nome: ps[0] || "", tipo: limpa((b.match(/<span class="badge[^>]*>([\s\S]*?)<\/span>/) || [])[1]), d: iso(ps.find((p) => /\d{2}\/\d{2}\/\d{4}/.test(p))) }; }).filter((d) => d.doc && /^(sub)?emenda/i.test(d.tipo));
+  // 09/12/2026: fonte trocada para a aba "Emendas" da proposição (número, autor oficial, tipo, data e o PDF); a aba
+  // Documentos não marca todas e o autor tirado do PDF às vezes era só quem assinou. O PDF fica só para o objeto.
+  try { const h = await pegar(`${EL}/proposicoes/${id}/emendas`); await espera(400);
+    const ems = h.split('<li class="timeline-item').slice(1).map((b) => { const ps = [...b.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)].map((m) => limpa(m[1]));
+      const m = (ps[0] || "").match(/^Emenda\s+N[ºo°]\s*(\d+)\s+de\s+(.+)$/i) || [];
+      return { doc: (b.match(/href="\/documentos\/([A-Za-z0-9]+)"/) || [])[1], num: m[1] || "", autor: (m[2] || "").replace(/^Deputad[oa]\s+/i, "Dep. "), tipo: limpa((b.match(/<span class="badge[^>]*>([\s\S]*?)<\/span>/) || [])[1]), d: iso(ps.find((p) => /\d{2}\/\d{2}\/\d{4}/.test(p))) }; }).filter((d) => d.doc);
     const E = [];
-    for (const d of docs) { let x = lidas.get(d.doc);
-      if (!x) { let r = { autor: "", ob: "" };
+    for (const d of ems) { const ant = lidas.get(d.doc); let ob = ant ? ant[3] : null;
+      if (ob === null) { ob = ""; novas++;
         try { const pdf = path.join(TMP, d.doc + ".pdf"); fs.writeFileSync(pdf, await pegar(`${EL}/documentos/${d.doc}`, true)); await espera(400);
-          r = lerPdf(JSON.parse(execFileSync("swift", [path.join(RAIZ, "ferramentas/comissoes/pdftexto.swift"), pdf], { encoding: "utf8", maxBuffer: 64 << 20, stdio: ["ignore", "pipe", "ignore"] }))[d.doc] || ""); fs.rmSync(pdf); } catch (e) {}
-        x = [r.autor, tipoDe(d.nome + " " + d.tipo), d.d || "", r.ob, d.doc]; novas++; }
-      E.push(x); }
+          ob = lerPdf(JSON.parse(execFileSync("swift", [path.join(RAIZ, "ferramentas/comissoes/pdftexto.swift"), pdf], { encoding: "utf8", maxBuffer: 64 << 20, stdio: ["ignore", "pipe", "ignore"] }))[d.doc] || "").ob; fs.rmSync(pdf); } catch (e) {} }
+      E.push([d.autor, (d.num ? "Nº " + d.num + " · " : "") + tipoDe(d.tipo), d.d || "", ob, d.doc]); }
     E.sort((a, b) => (a[2] < b[2] ? -1 : 1)); P[id] = { v: hoje, E }; nE += E.length; }
   catch (e) { falhas++; log(`${id}: ${String(e.message).slice(0, 100)}`); } }
 fs.writeFileSync(path.join(RAIZ, SAIDA), JSON.stringify({ fonte: "e-Legis (ALESC), aba Documentos de cada proposição; autor e objeto lidos do PDF da emenda", gerado: new Date().toISOString(), P }));
