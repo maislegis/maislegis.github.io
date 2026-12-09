@@ -45,6 +45,36 @@ function lerPdf(tx) { const L = tx.split(/\n/).map((s) => s.trim()).filter(Boole
     ob = (r.match(/^(.{20,240}?)(:|“|"|\.\s+(?=Art\.|[A-ZÀ-Ú][a-zà-ú]{3,}\s))/) || [, r.slice(0, 220)])[1].trim().replace(/\s+(com|a|à|o|que|de|da|do)$/i, ""); }
   return { autor: autor + (rel ? " (relator)" : ""), ob }; }
 
+// texto do PDF (09/12/2026): fica em _cache/emendas/{doc}.txt (fora do git) para o mini resumo
+function textoPdf(doc, pdf) { const tx = JSON.parse(execFileSync("swift", [path.join(RAIZ, "ferramentas/comissoes/pdftexto.swift"), pdf], { encoding: "utf8", maxBuffer: 64 << 20, stdio: ["ignore", "pipe", "ignore"] }))[doc] || "";
+  fs.writeFileSync(path.join(TMP, doc + ".txt"), tx); return tx; }
+// mini resumo da emenda (09/12/2026, pedido do usuário: "não basta indicar que existe emenda e linkar, vamos tentar o mini
+// resumo da emenda, com o link ao final"). O "objeto" tirado do PDF quase sempre é só "O Projeto de Lei nº X passa a ter a
+// seguinte redação". Quem escreve é a IA local (Gemma, pelo Ollama, a mesma de ferramentas/comissoes/resumos-local.mjs), uma
+// frase por emenda, guardada como 6º campo da emenda. Sem o Ollama, vale a 1ª frase da justificação ("A presente emenda
+// suprime…") ou o começo do texto novo, e a IA tenta de novo na noite seguinte. Só e-Legis e o próprio Mac; nada no Supabase.
+function resumoSimples(tx) { const T = String(tx || "").replace(/\uFFFC/g, " ").replace(/[ \t]+/g, " ");
+  const corta = (s, n = 260) => { s = s.replace(/\s+/g, " ").replace(/\s+([,.;:])/g, "$1").trim(); if (s.length <= n) return s; const c = s.slice(0, n), p = Math.max(c.lastIndexOf(". "), c.lastIndexOf("; ")); return p > n * 0.55 ? c.slice(0, p + 1) : c.replace(/\s+\S*$/, "") + "…"; };
+  const j = T.split(/\n\s*JUSTIFICA(?:[ÇC][ÃA]O|TIVA)\s*\n/i)[1];
+  if (j) { const m = j.replace(/\s+/g, " ").match(/((?:A|Esta|A presente)\s+(?:presente\s+)?emenda\s+(?:suprime|acrescenta|altera|modifica|inclui|retira|substitui|corrige|ajusta|prev[êe]|estabelece|visa|tem)[\s\S]{20,400}?\.)(\s|$)/i); if (m) return corta(m[1]); }
+  const L = T.split(/\n/).map((s) => s.trim()).filter(Boolean), t = L.findIndex((s) => /EMENDA .*(N[ºo°.]|PROJETO)/i.test(s)); if (t < 0) return "";
+  let r = L.slice(t + 1).join(" ").split(/Sala das (Comiss|Sess)|JUSTIFICA/i)[0].replace(/[.…]{6,}/g, " … ");
+  const nova = r.match(/seguintes? (?:reda[cç][aã]o|altera[cç][oõ]es)[^:]*:\s*([\s\S]+)/i); if (nova) r = nova[1];
+  return corta(r.replace(/^[“"‘'\s]+/, "").replace(/[”"’']\s*$/, "")); }
+const OL = "http://localhost:11434", OBIN = "/Applications/Ollama.app/Contents/Resources/ollama", MODELO = "gemma4:12b";
+const SYS_EM = "Você resume UMA emenda a um projeto de lei da Assembleia Legislativa de Santa Catarina para assessores de gabinete. Responda só com JSON {\"r\": \"...\"}. O campo r tem UMA frase em português simples, de 60 a 240 caracteres, dizendo o que a emenda muda no projeto e o efeito prático (ex.: \"Tira do projeto a regra que transferia o cadastro ao responsável legal do inimputável.\", \"Reescreve o projeto: a isenção de ICMS passa a valer só para barcos de até 6,2 m e motores de até 40 HP.\"). Comece com verbo (Tira, Inclui, Muda, Reescreve, Corrige…). Não repita o número do projeto nem o tipo da emenda, não diga \"a emenda\", não invente nada que não esteja no texto.";
+let OPROC = null; const ovivo = async () => { try { return (await fetch(OL + "/api/version")).ok; } catch (e) { return false; } };
+async function abrirOllama() { if (await ovivo()) return true; if (!fs.existsSync(OBIN)) return false;
+  const { spawn } = await import("node:child_process"); OPROC = spawn(OBIN, ["serve"], { env: { ...process.env, OLLAMA_NO_CLOUD: "1" }, stdio: "ignore" });
+  for (let i = 0; i < 30 && !(await ovivo()); i++) await espera(1000); return ovivo(); }
+async function resumoIA(tx, tipo, proj) { const user = `Emenda ${tipo} ao ${proj}.\n\nTexto da emenda (PDF):\n${String(tx).replace(/Documento assinado[\s\S]{0,300}?\d{2}:\d{2}\.?/g, "").slice(0, 9000)}`;
+  for (let k = 1; k <= 2; k++) { const r = await fetch(OL + "/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(4 * 60e3),
+      body: JSON.stringify({ model: MODELO, stream: false, format: "json", think: false, keep_alive: "1m", options: { num_ctx: 8192, temperature: 0.2, num_predict: 300 }, messages: [{ role: "system", content: SYS_EM }, { role: "user", content: user }] }) });
+    const j = await r.json(); if (!r.ok) throw new Error(r.status + " " + JSON.stringify(j).slice(0, 120));
+    let w = ""; try { w = String(JSON.parse(String(j.message.content).trim().replace(/^```(json)?\s*|\s*```$/g, "")).r || "").trim(); } catch (e) {}
+    if (w.length >= 40) return w.length > 260 ? w.slice(0, 258).replace(/\s+\S*$/, "") + "…" : w; }
+  return ""; }
+
 const prev = ler("dados/painel/pautas-previstas.json") || { R: [] }, od = ler("dados/painel/ordem-do-dia.json") || { S: [] };
 const ids = [...new Set([...(prev.R || []).flatMap((r) => (r.itens || []).map((i) => i.id)), ...(od.S || []).flatMap((S) => (S.itens || []).map((i) => i.id))].filter(Boolean))];
 const ant = ler(SAIDA) || { P: {} }, hoje = new Date().toISOString().slice(0, 10), corte = new Date(Date.now() - 120 * 864e5).toISOString().slice(0, 10);
@@ -63,9 +93,21 @@ for (const id of ids) {
     for (const d of ems) { const ant = lidas.get(d.doc); let ob = ant ? ant[3] : null;
       if (ob === null) { ob = ""; novas++;
         try { const pdf = path.join(TMP, d.doc + ".pdf"); fs.writeFileSync(pdf, await pegar(`${EL}/documentos/${d.doc}`, true)); await espera(400);
-          ob = lerPdf(JSON.parse(execFileSync("swift", [path.join(RAIZ, "ferramentas/comissoes/pdftexto.swift"), pdf], { encoding: "utf8", maxBuffer: 64 << 20, stdio: ["ignore", "pipe", "ignore"] }))[d.doc] || "").ob; fs.rmSync(pdf); } catch (e) {} }
-      E.push([d.autor, (d.num ? "Nº " + d.num + " · " : "") + tipoDe(d.tipo), d.d || "", ob, d.doc]); }
+          ob = lerPdf(textoPdf(d.doc, pdf)).ob; fs.rmSync(pdf); } catch (e) {} }
+      E.push([d.autor, (d.num ? "Nº " + d.num + " · " : "") + tipoDe(d.tipo), d.d || "", ob, d.doc, ...(ant && ant[5] ? [ant[5]] : [])]); }
     E.sort((a, b) => (a[2] < b[2] ? -1 : 1)); P[id] = { v: hoje, E }; nE += E.length; }
   catch (e) { falhas++; log(`${id}: ${String(e.message).slice(0, 100)}`); } }
+// mini resumo das emendas que ainda não têm (6º campo): "ia:" quando escrito pela IA, "tx:" quando tirado do texto
+const semRs = Object.entries(P).flatMap(([id, v]) => v.E.filter((x) => !x[5] || /^tx:/.test(x[5])).map((x) => [id, x])), MAXR = +(process.argv.find((a) => a.startsWith("--max-resumos=")) || "=400").split("=")[1];
+if (semRs.length) { const ia = await abrirOllama(); let nr = 0, nia = 0; log(`${semRs.length} emendas sem mini resumo${ia ? "" : " (Ollama indisponível: só o texto da justificação)"}`);
+  const proj = Object.fromEntries((prev.R || []).flatMap((r) => r.itens || []).concat((od.S || []).flatMap((S) => S.itens || [])).map((i) => [i.id, i.n || ""]));
+  for (const [id, x] of semRs.slice(0, MAXR)) { const doc = x[4], ft = path.join(TMP, doc + ".txt"); let tx = "";
+    try { if (fs.existsSync(ft)) tx = fs.readFileSync(ft, "utf8"); else { const pdf = path.join(TMP, doc + ".pdf"); fs.writeFileSync(pdf, await pegar(`${EL}/documentos/${doc}`, true)); await espera(400); tx = textoPdf(doc, pdf); fs.rmSync(pdf); } } catch (e) {}
+    if (tx.replace(/\s/g, "").length < 80) continue; let r = "";
+    if (ia) try { r = await resumoIA(tx, x[1].replace(/^Nº \d+ · /, "").toLowerCase(), proj[id] || "projeto"); if (r) { r = "ia:" + r; nia++; } } catch (e) { log(`resumo ${doc}: ${String(e.message).slice(0, 80)}`); }
+    if (!r && !x[5]) { const s = resumoSimples(tx); if (s) r = "tx:" + s; }
+    if (r) { x[5] = r; nr++; } }
+  if (OPROC) try { OPROC.kill(); } catch (e) {}
+  log(`mini resumo: ${nr} emendas (${nia} pela IA)`); }
 fs.writeFileSync(path.join(RAIZ, SAIDA), JSON.stringify({ fonte: "e-Legis (ALESC), aba Documentos de cada proposição; autor e objeto lidos do PDF da emenda", gerado: new Date().toISOString(), P }));
 log(`${ids.length - falhas} proposições conferidas, ${nE} emendas (${novas} lidas agora)${falhas ? `, ${falhas} falhas` : ""}`);
