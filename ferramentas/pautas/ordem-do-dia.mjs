@@ -6,7 +6,8 @@
 // Grava dados/painel/ordem-do-dia.json (GitHub Pages). O Gabinete, ao abrir a aba Ordem do Dia, monta o documento de cada
 // sessão que ainda não existe (com os resumos do painel) e aplica a conferência quando a sessão vem marcada como conferida.
 // Uso: node ferramentas/pautas/ordem-do-dia.mjs SESSAO[:conferida] ... [--publicar]   (SESSAO = código do e-Legis, ex.: NQL35)
-//      sem SESSAO: lê a lista de sessões e confere as realizadas dos últimos 7 dias que já estão no arquivo (rotina do fim do dia)
+//      sem SESSAO: lê a lista de sessões, confere as realizadas dos últimos 7 dias que já estão no arquivo (rotina do fim do dia)
+//      e acrescenta as dos próximos 7 dias com Ordem do Dia publicada (rotina das pautas: meia-noite, segunda e terça)
 // Tamanho (REGRA DE OURO): 1 página por sessão + 1 extrato por votação nominal (0,7 s entre pedidos); arquivo de ~10–20 KB
 // por sessão (só números, ementas e resultados); no banco, ~50 KB por sessão montada. Nada de polling.
 import fs from "node:fs"; import path from "node:path"; import { execFileSync } from "node:child_process";
@@ -76,7 +77,12 @@ let pedidos = process.argv.slice(2).filter((a) => !a.startsWith("--")).map((a) =
 if (!pedidos.length) { // rotina do fim do dia: confere as sessões do arquivo já realizadas e ainda não conferidas (últimos 7 dias)
   const lim = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10), hoje = new Date().toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" });
   const L = await pegar(`${EL}/sessoes-plenarias`);
-  pedidos = A.S.filter((x) => !x.conferida && x.d && x.d >= lim && x.d <= hoje && L.includes(`/sessoes-plenarias/${x.cod}/`) && L.split(`/sessoes-plenarias/${x.cod}/`)[0].slice(-600).includes("Realizada")).map((x) => [x.cod, true]); }
+  pedidos = A.S.filter((x) => !x.conferida && x.d && x.d >= lim && x.d <= hoje && L.includes(`/sessoes-plenarias/${x.cod}/`) && L.split(`/sessoes-plenarias/${x.cod}/`)[0].slice(-600).includes("Realizada")).map((x) => [x.cod, true]);
+  // 09/12/2026: também as sessões dos próximos 7 dias cuja Ordem do Dia já está publicada (botão ativo na lista) e que ainda
+  // não estão no arquivo. Antes, sessão nova só entrava quando alguém pedia (a 119ª ficou de fora até o usuário reclamar).
+  const ate = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10), tem = new Set(A.S.map((x) => x.cod.toLowerCase()));
+  for (const m of L.matchAll(/(\d{2})\/(\d{2})\/(\d{4}) · \d{2}:\d{2}[\s\S]{0,900}?href="\/sessoes-plenarias\/(\w+)\/ordem-do-dia" class="([^"]*)"/g)) {
+    const d = `${m[3]}-${m[2]}-${m[1]}`; if (d >= hoje && d <= ate && !/disabled/.test(m[5]) && !tem.has(m[4].toLowerCase())) { pedidos.push([m[4], false]); tem.add(m[4].toLowerCase()); } } }
 for (const [cod, conf] of pedidos) { const S = PDF ? await sessaoPdf(cod, PDF) : await sessao(cod, conf); A.S = A.S.filter((x) => x.cod !== cod).concat(S);
   console.log(`${S.nome} · ${S.d} ${S.h}: ${S.itens.length} itens${conf ? `, ${Object.values(S.enc).filter((e) => e.s).length} com resultado` : " (para acompanhar)"}`); await espera(700); }
 A.S.sort((a, b) => ((a.d || "") + (a.h || "") < (b.d || "") + (b.h || "") ? -1 : 1)); A.fonte = "e-Legis (ALESC) › Sessões Plenárias › Ordem do Dia e extratos de votação"; A.gerado = new Date().toISOString();

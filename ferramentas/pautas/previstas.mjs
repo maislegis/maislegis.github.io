@@ -75,6 +75,11 @@ if ((semResumo.size || semMini.size) && !process.argv.includes("--sem-ia")) {
 const D = { fonte: "ALESC — agenda das comissões permanentes (portalelegis.alesc.sc.gov.br) e PDF de cada pauta", gerado: new Date().toISOString(), de: dia(desde), ate: dia(ate), R };
 const antes = (() => { const a = ler(SAIDA); return a ? JSON.stringify({ ...a, gerado: 0, de: 0 }) : ""; })();
 fs.writeFileSync(path.join(RAIZ, SAIDA), JSON.stringify(D));
+// 3a) Ordem do Dia do Plenário (09/12/2026): sessões dos próximos dias com Ordem do Dia publicada entram no arquivo antes das
+// emendas (que também leem as matérias do Plenário) e são montadas pela rotina de montagem (ferramentas/pautas/montar.mjs)
+const ODA = "dados/painel/ordem-do-dia.json", odAntes = JSON.stringify((ler(ODA) || {}).S || []);
+try { execFileSync("node", [path.join(RAIZ, "ferramentas/pautas/ordem-do-dia.mjs")], { cwd: RAIZ, stdio: "inherit", timeout: 10 * 60e3 }); } catch (e) { log("ordem do dia: " + String(e.message).slice(0, 120)); }
+const odMudou = JSON.stringify((ler(ODA) || {}).S || []) !== odAntes;
 // 3b) (depois de gravar as pautas, para ler as matérias novas) emendas das matérias em pauta (08/12/2026): e-Legis → dados/painel/alesc-emendas.json (ferramentas/pautas/emendas.mjs)
 const EMA = "dados/painel/alesc-emendas.json", emSo = (a) => (a ? JSON.stringify(Object.entries(a.P).map(([k, v]) => [k, v.E]).sort()) : ""), emAntes = emSo(ler(EMA));
 try { execFileSync("node", [path.join(RAIZ, "ferramentas/pautas/emendas.mjs")], { cwd: RAIZ, stdio: "inherit", timeout: 40 * 60e3 }); } catch (e) { log("emendas: " + String(e.message).slice(0, 120)); }
@@ -82,7 +87,7 @@ const emMudou = emSo(ler(EMA)) !== emAntes;
 
 const mudou = JSON.stringify({ ...D, gerado: 0, de: 0 }) !== antes;
 log(`${R.filter((r) => r.itens).length} pautas lidas, ${R.reduce((n, r) => n + (r.itens || []).length, 0)} matérias${mudou ? "" : " (sem mudança)"}`);
-if ((mudou || emMudou) && !process.argv.includes("--sem-publicar")) {
-  try { const g = (a) => execFileSync("git", a, { cwd: RAIZ, encoding: "utf8" }); const arqs = [SAIDA, "dados/painel/alesc-comissoes-resumos.json", ...(emMudou ? [EMA] : [])];
+if ((mudou || emMudou || odMudou) && !process.argv.includes("--sem-publicar")) {
+  try { const g = (a) => execFileSync("git", a, { cwd: RAIZ, encoding: "utf8" }); const arqs = [SAIDA, "dados/painel/alesc-comissoes-resumos.json", ...(emMudou ? [EMA] : []), ...(odMudou ? [ODA] : [])];
     g(["add", ...arqs]); g(["commit", "-m", "Pautas previstas das comissões (rotina da meia-noite)", "--", ...arqs]); g(["push", "-q", "origin", "HEAD:main"]); log("publicado"); }
   catch (e) { log("publicação: " + String(e.message).slice(0, 160)); } }
