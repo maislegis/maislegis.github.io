@@ -18,6 +18,9 @@ async function pegar(u, h = {}) { for (let t = 1; t <= 3; t++) { try { const r =
 
 const ST = { aprovado: "aprovado", aprovada: "aprovado", rejeitado: "rejeitado", rejeitada: "rejeitado", retirado: "retirado", "retirado de pauta": "retirado", "pedido de vista": "vista", vista: "vista", "veto mantido": "veto_mantido", "veto derrubado": "veto_derrubado" };
 
+// 09/12/2026 (usuário): a Ordem do Dia acompanha só os itens normativos — vetos, projetos de lei, PLC, PEC, PRS e PDL. Pedidos de
+// informação, indicações, moções e requerimentos (RQS, RPL…) ficam de fora.
+const NORMA = new Set(["MSV", "PL", "PLC", "PEC", "PRS", "PDL"]), normativo = (n) => NORMA.has(String(n).split(/[\s.\/]/)[0]);
 async function sessao(cod, conferida) {
   const h = await pegar(`${EL}/sessoes-plenarias/${cod}/ordem-do-dia`);
   const nome = limpa((h.match(/<h4 class="card-title[^"]*">([\s\S]*?)<\/h4>/) || [])[1]).replace(/\s*\d{2}\/\d{2}\/\d{4}.*$/, "");
@@ -29,7 +32,7 @@ async function sessao(cod, conferida) {
     return { id: a[1], tipo: tipo.replace(/\.$/, ""), num: String(+num), ano, n: `${tipo.replace(/\.$/, "")} ${num.padStart(4, "0")}/${ano}`,
       res: (badges.find((x) => x[0] !== "light") || [])[1] || "", vot: (badges.find((x) => x[0] === "light") || [])[1] || "",
       autor: limpa((b.match(/<li>([\s\S]*?)<\/li>/) || [])[1]).replace(/^Deputad[oa] /, ""), ementa: limpa((b.match(/<p class="fst-italic[^"]*">([\s\S]*?)<\/p>/) || [])[1]),
-      ext: (b.match(/\/extrato-votacao\/(\w+)/) || [])[1] || null }; }).filter(Boolean);
+      ext: (b.match(/\/extrato-votacao\/(\w+)/) || [])[1] || null }; }).filter((x) => x && normativo(x.n));
   const ENC = {}, agora = new Date().toISOString();
   for (const it of itens) {
     if (!conferida) continue;
@@ -44,13 +47,37 @@ async function sessao(cod, conferida) {
     ENC[it.id] = { ...(s ? { s } : {}), ...(obs.length ? { obs: obs.join(" · ").replace(/turno Único/, "turno único") } : {}), em: agora }; }
   return { cod, nome, d, h: hr, fonte: `${EL}/sessoes-plenarias/${cod}/ordem-do-dia`, conferida: conferida ? agora : null, itens: itens.map(({ id, n, autor, ementa }) => ({ id, n, autor, ementa })), enc: ENC };
 }
+// Pelo PDF (09/12/2026): a página da Ordem do Dia no e-Legis às vezes só abre na hora da sessão (erro 500 antes), mas o PDF
+// da Ordem do Dia já sai na véspera. "COD --pdf=arquivo.pdf" lê os itens do PDF (tipo/número/ano, na ordem) e busca cada um
+// na pesquisa do e-Legis (processo legislativo ou atividade parlamentar) para pegar o código, a ementa e a autoria.
+// Data, hora e nome vêm da lista de sessões. Depois, quando a página abrir, rodar de novo sem --pdf (ou a conferência do fim do dia).
+async function sessaoPdf(cod, pdf) {
+  const tx = Object.values(JSON.parse(execFileSync("swift", [path.join(RAIZ, "ferramentas/comissoes/pdftexto.swift"), pdf], { encoding: "utf8", maxBuffer: 64 << 20, stdio: ["ignore", "pipe", "ignore"] }))).join("\n");
+  const cods = [...tx.matchAll(/PROPOSI[ÇC][ÃA]O [\s\S]*?\b([A-Z]{2,4})\.?\/0*(\d+)\/(\d{4})/g)].map((m) => [m[1], m[2], m[3]]);
+  const lista = await pegar(`${EL}/sessoes-plenarias`), bl = limpa(lista.split(`/sessoes-plenarias/${cod}/`)[0].slice(-1500));
+  const dp = tx.match(/SESS[ÃA]O PLEN[ÁA]RIA \S+\s+(\d{2})\/(\d{2})\/(\d{4})/), d = dp ? `${dp[3]}-${dp[2]}-${dp[1]}` : null;
+  const hm = [...bl.matchAll(/(\d{2})\/(\d{2})\/(\d{4}) · (\d{2}:\d{2})/g)].filter((m) => !d || `${m[3]}-${m[2]}-${m[1]}` === d).pop(), hr = hm ? hm[4] : "14:00";
+  const nm = (tx.match(/(\d+ª) SESS[ÃA]O PLEN[ÁA]RIA (ORDIN[ÁA]RIA|EXTRAORDIN[ÁA]RIA)/) || []);
+  const nome = nm[1] ? `${nm[1]} Sessão ${/^ORD/.test(nm[2]) ? "Ordinária" : "Extraordinária"}` : "Sessão Plenária";
+  const itens = [];
+  for (const [tipo, num, ano] of cods.filter((c) => NORMA.has(c[0]))) { const rot = `${tipo}${tipo.length === 2 ? "." : ""}/${num.padStart(4, "0")}/${ano}`; let it = null;
+    for (const lugar of ["processo-legislativo", "atividade-parlamentar"]) { await espera(500);
+      const h = await pegar(`${EL}/proposicoes/${lugar}?numeroPropositura=${+num}%2F${ano}`).catch(() => "");
+      const k = h.split(/<h\d[^>]*>/).find((b) => new RegExp(`>${rot.replace(/[./]/g, "\\$&")}<`).test(b)); if (!k) continue;
+      const id = (k.match(/href="\/proposicoes\/(\w+)"/) || [])[1], t = limpa(k);
+      const em = (t.match(new RegExp(rot.replace(/[./]/g, "\\$&") + " (.*?) Entrada")) || [])[1] || "", au = (t.match(/Autoria (.*?) Setor atual/) || [])[1] || "";
+      it = { id, n: `${tipo} ${num.padStart(4, "0")}/${ano}`, autor: au.replace(/^Deputad[oa] /, ""), ementa: em }; break; }
+    if (it && it.id) itens.push(it); else console.log("não achei no e-Legis: " + rot); }
+  return { cod, nome, d, h: hr, fonte: `${EL}/sessoes-plenarias/${cod}/ordem-do-dia`, conferida: null, pdf: 1, itens, enc: {} };
+}
+const PDF = (process.argv.find((a) => a.startsWith("--pdf=")) || "").slice(6);
 const SAIDA = path.join(RAIZ, "dados/painel/ordem-do-dia.json"), A = (() => { try { return JSON.parse(fs.readFileSync(SAIDA, "utf8")); } catch (e) { return { S: [] }; } })();
 let pedidos = process.argv.slice(2).filter((a) => !a.startsWith("--")).map((a) => a.split(":")).map(([cod, f]) => [cod, f === "conferida"]);
 if (!pedidos.length) { // rotina do fim do dia: confere as sessões do arquivo já realizadas e ainda não conferidas (últimos 7 dias)
   const lim = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10), hoje = new Date().toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" });
   const L = await pegar(`${EL}/sessoes-plenarias`);
   pedidos = A.S.filter((x) => !x.conferida && x.d && x.d >= lim && x.d <= hoje && L.includes(`/sessoes-plenarias/${x.cod}/`) && L.split(`/sessoes-plenarias/${x.cod}/`)[0].slice(-600).includes("Realizada")).map((x) => [x.cod, true]); }
-for (const [cod, conf] of pedidos) { const S = await sessao(cod, conf); A.S = A.S.filter((x) => x.cod !== cod).concat(S);
+for (const [cod, conf] of pedidos) { const S = PDF ? await sessaoPdf(cod, PDF) : await sessao(cod, conf); A.S = A.S.filter((x) => x.cod !== cod).concat(S);
   console.log(`${S.nome} · ${S.d} ${S.h}: ${S.itens.length} itens${conf ? `, ${Object.values(S.enc).filter((e) => e.s).length} com resultado` : " (para acompanhar)"}`); await espera(700); }
 A.S.sort((a, b) => ((a.d || "") + (a.h || "") < (b.d || "") + (b.h || "") ? -1 : 1)); A.fonte = "e-Legis (ALESC) › Sessões Plenárias › Ordem do Dia e extratos de votação"; A.gerado = new Date().toISOString();
 fs.writeFileSync(SAIDA, JSON.stringify(A));
