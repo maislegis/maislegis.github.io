@@ -3062,5 +3062,16 @@ const MIGRACOES_INDEX = [
     "pauta_nota_item"
    ]
   ]
+ },
+ {
+  "num": 145,
+  "arquivo": "migracao-145-pauta-abstencao.sql",
+  "descricao": "145 (08/12/2026): orientação de ABSTENÇÃO na pauta (pedido do usuário, avaliação do sistema de pautas).",
+  "objetos": [
+   [
+    "function",
+    "pauta_encaminhar"
+   ]
+  ]
  }
 ];

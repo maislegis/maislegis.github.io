@@ -119,6 +119,8 @@ const corpoPush = () => `<div class="rhb${S.fech.pshB === false ? "" : " fech"}"
 // Trabalhos prontos do gabinete sobre proposições (relatórios e pareceres), cada um num card com o link aberto.
 // Para incluir um novo trabalho, basta acrescentar uma linha em PR_ITENS (o mais recente primeiro).
 const PR_ITENS = [
+  { tipo: "Relatório de proposição", data: "08/12/2026", tit: "PL 220, 164 e 230/2026 · Formação de condutores e as portarias do DETRAN/SC", url: "formacao-condutores-pl220.html",
+    d: "O PL 220/2026 em 16 tópicos, cada um comparado com as portarias do DETRAN de 2026 (05, 06, 08, 11, 12 e 14): 8 atendidos, 6 em parte e 2 não. Linha do tempo, manifestações da PGE, SEF e DETRAN na diligência, propostas da AIASC, e a situação do PL 164 (Habilita SC) e do PL 230 (Educação para o Trânsito)." },
   { tipo: "Relatório de veto", data: "08/12/2026", tit: "MSV 997/2025 · Derrubada do veto à Denúncia Segura (PL 346/2023)", url: "veto-denuncia-segura.html", pl: "veto-denuncia-segura-plenario.html",
     d: "Resumo executivo, o projeto e a base legal (Lei Maria da Penha, CPP e Lei 9.807/1999), as 3 razões do veto (Polícia Civil) e a análise sumária que o fundamentou, cada uma com tabela de contraponto, argumentos de mérito, discurso para a tribuna e anexo comparando a lei federal com o que o projeto acrescenta." },
   { tipo: "Relatório de veto", data: "08/12/2026", tit: "MSV 2061/2026 · Derrubada do veto ao atendimento prioritário às pessoas com epilepsia (PL 578/2024)", url: "veto-epilepsia.html", pl: "veto-epilepsia-plenario.html",
