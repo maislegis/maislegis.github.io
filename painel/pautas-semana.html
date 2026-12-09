@@ -204,6 +204,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-u
 .nvsec{margin:18px 0 8px;font:800 11px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--sec);display:flex;align-items:center;gap:8px}.nvsec small{font:500 11.5px Inter,sans-serif;letter-spacing:0;text-transform:none;color:var(--ter)}
 .nvrl{display:flex;flex-wrap:wrap;gap:6px}.nvrl button{font:700 12px Inter,sans-serif;border:1px solid var(--lin);background:#fff;border-radius:999px;padding:6px 11px;cursor:pointer;color:var(--sec)}.nvrl button.on{background:#3F454B;border-color:#3F454B;color:#fff}.nvrl button i{font-style:normal;font-weight:600;opacity:.65;margin-left:4px;font-size:10.5px}
 .nvvz{color:var(--ter);font-size:12.5px;padding:10px 2px}
+.nvmp{border:1px solid var(--lin2);border-radius:14px;overflow:hidden;background:#fff}.nvmp .nvg{border:0;border-top:1px solid var(--lin2);border-radius:0;margin:0;padding:0;background:#fff}.nvmp .nvg:first-child{border-top:0}
+.nvmp .nvgh{width:100%;border:0;background:none;padding:10px 12px;cursor:pointer;text-align:left;font:700 13px Inter,sans-serif;color:var(--ink);display:flex;align-items:center;gap:8px}.nvmp .nvgh:hover{background:#F7F6FD}.nvmp .nvgh em{font-style:normal;font:600 11px Inter,sans-serif;color:var(--ter)}
+.nvch{display:inline-block;width:14px;color:var(--ter);transition:transform .15s}.nvg.ab .nvch{transform:rotate(90deg)}.nvct{margin-left:auto;font:600 11.5px Inter,sans-serif;color:#9AA0A5}.nvg.tem .nvct{color:#5B4BC4}.nvg.tem>.nvgh{box-shadow:inset 3px 0 0 #6E5CD6}
+.nvmp .nvg.ab{background:#FBFAFE}.nvgb{padding:0 12px 12px 34px}
 .nvg{border:1px solid var(--lin2);border-radius:14px;padding:10px 12px;margin-top:10px;background:#FBFBFC}.nvgh{display:flex;align-items:center;gap:8px;font:800 13px Inter,sans-serif}.nvgh span{color:var(--ter);font-weight:600;font-size:11.5px}.nvgh button{margin-left:auto;border:0;background:none;color:var(--ter);cursor:pointer;font-size:14px;border-radius:999px;padding:2px 8px}.nvgh button:hover{background:#ECEEF0}
 .nvi{display:flex;align-items:flex-start;gap:8px;padding:7px 0;border-top:1px solid var(--lin2);font-size:12.5px;line-height:1.4}.nvi:first-of-type{border-top:0}.nvi b{flex:none;white-space:nowrap}.nvi span{flex:1;color:var(--sec)}.nvi label{flex:none;display:inline-flex;gap:4px;align-items:center;font-size:11.5px;color:var(--ter);cursor:pointer}.nvi button{flex:none;border:0;background:none;color:var(--ter);cursor:pointer;border-radius:999px;padding:0 6px}
 .nvq{position:relative;margin-top:8px}.nvq input{padding:8px 11px;font-size:12.5px}.nvqr{position:absolute;left:0;right:0;top:100%;z-index:3;background:#fff;border:1px solid var(--lin);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.12);margin-top:4px;overflow:hidden}.nvqr:empty{display:none}.nvqr button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 11px;font:500 12.5px Inter,sans-serif;color:var(--sec);cursor:pointer;line-height:1.35}.nvqr button b{color:var(--ink);margin-right:6px}.nvqr button:hover{background:#F4F2FC}
@@ -495,6 +499,7 @@ function nvSugere() { if (NV.numEd || !NV.coms.length) return; const tp = nvTipo
   NV.num = N.length ? String(Math.max(...N) + 1) : ""; }
 const nvMembros = () => { const L = [], vis = new Set(); NV.coms.forEach((nm) => { const c = COMS.find((x) => x.nome === nm); if (!c) return;
     [[c.presidente, "Pres." + (NV.coms.length > 1 ? " " + curtaCom(nm).split(/[ ,]/)[0] : "")], [c.vice, "Vice"], ...(c.membros || []).map((m) => [m, ""])].forEach(([n, k]) => { if (n && !vis.has(n)) { vis.add(n); L.push([n, k]); } }); }); return L; };
+function nvSync() { const M = nvMembros().map((x) => x[0]), old = NV.G; NV.G = M.concat("").map((n) => old.find((g) => g.rel === n) || { rel: n, itens: [] }).concat(old.filter((g) => g.itens.length && g.rel && !M.includes(g.rel))); NV.ab = new Set([...NV.ab].filter((n) => NV.G.some((g) => g.rel === n))); }
 const nvTot = () => NV.G.reduce((n, g) => n + g.itens.length, 0);
 const nvPronto = () => NV.coms.length && NV.d && NV.h && nvLocal() && nvTot() > 0;
 const nvFalta = () => [NV.coms.length ? "" : "comissão", NV.d ? "" : "data", NV.h ? "" : "horário", nvLocal() ? "" : "local", nvTot() ? "" : "ao menos uma matéria"].filter(Boolean);
@@ -512,26 +517,25 @@ function nvHtml() {
     <label>Data<input type="date" data-nv="d" value="${e(NV.d)}"></label>
     <label>Horário<input type="time" data-nv="h" value="${e(NV.h)}"></label>
     <label class="l2">Local<span class="nvrow"><span class="nvpl">${["Sala 1", "Sala 2", "Plenário", "Outro"].map((t) => `<button type="button" data-nvloc="${t}"${NV.loc === t ? ' class="on"' : ""}>${t}</button>`).join("")}</span>${NV.loc === "Outro" ? `<input data-nv="locOutro" value="${e(NV.locOutro)}" placeholder="Qual local?" class="nvout">` : ""}</span></label></div>
-    <div class="nvsec">Relatores<small>${NV.coms.length ? `da composição ${cj ? "das comissões" : "da comissão"}; toque para incluir` : "escolha a comissão para ver os membros"}</small></div>
-    ${NV.coms.length ? `<div class="nvrl">${M.map(([n, c]) => `<button type="button" data-nvrel="${e(n)}"${tem.has(n) ? ' class="on"' : ""}>${e(n)}${c ? `<i>${e(c)}</i>` : ""}</button>`).join("")}<button type="button" data-nvrel=""${tem.has("") ? ' class="on"' : ""}>Sem relator</button></div>` : ""}
-    ${NV.G.length ? NV.G.map((g, gi) => `<div class="nvg" data-gi="${gi}"><div class="nvgh">${g.rel ? `${deputada(g.rel)} ${e(g.rel)}` : "Sem relator"}<span>${g.itens.length} ${g.itens.length === 1 ? "matéria" : "matérias"}</span><button type="button" data-nvgdel="${gi}" title="Tirar este relator">✕</button></div>
-      ${g.itens.map((it, ii) => `<div class="nvi"><b>${e(it.n)}</b><span>${e(String(it.ementa || "").slice(0, 170))}${String(it.ementa || "").length > 170 ? "…" : ""}</span>${g.rel ? `<label title="Devolução de pedido de vista"><input type="checkbox" data-nvdv="${gi}.${ii}"${it.dv ? " checked" : ""}>vista</label>` : ""}<button type="button" data-nvidel="${gi}.${ii}" title="Tirar">✕</button></div>`).join("")}
-      <div class="nvq"><input data-nvq="${gi}" placeholder="Adicionar matéria: número (ex.: PL 735/2026 ou 735) ou termo da ementa" autocomplete="off" spellcheck="false"><div class="nvqr" id="nvqr${gi}"></div></div></div>`).join("") : NV.coms.length ? `<div class="nvvz">Toque no nome de um relator para começar a incluir as matérias dele.</div>` : ""}
+    <div class="nvsec">Pauta<small>${NV.coms.length ? `um bloco por membro ${cj ? "das comissões" : "da comissão"}; abra o relator e inclua as matérias dele` : "escolha a comissão para montar a pauta com os relatores"}</small></div>
+    ${NV.coms.length ? `<div class="nvmp">${NV.G.map((g, gi) => { const ab = NV.ab.has(g.rel), n = g.itens.length, k = (M.find((x) => x[0] === g.rel) || [])[1] || "";
+      return `<div class="nvg${ab ? " ab" : ""}${n ? " tem" : ""}" data-gi="${gi}"><button type="button" class="nvgh" data-nvab="${gi}"><span class="nvch">›</span>${g.rel ? `${deputada(g.rel)} ${e(g.rel)}` : "Sem relator"}${k ? `<em>${e(k)}</em>` : ""}<span class="nvct">${n ? `${n} ${n === 1 ? "matéria" : "matérias"}` : "sem matérias"}</span></button>
+      ${ab ? `<div class="nvgb">${g.itens.map((it, ii) => `<div class="nvi"><b>${e(it.n)}</b><span>${e(String(it.ementa || "").slice(0, 170))}${String(it.ementa || "").length > 170 ? "…" : ""}</span>${g.rel ? `<label title="Devolução de pedido de vista"><input type="checkbox" data-nvdv="${gi}.${ii}"${it.dv ? " checked" : ""}>vista</label>` : ""}<button type="button" data-nvidel="${gi}.${ii}" title="Tirar">✕</button></div>`).join("")}
+      <div class="nvq"><input data-nvq="${gi}" placeholder="Adicionar matéria: número (ex.: PL 735/2026 ou 735) ou termo da ementa" autocomplete="off" spellcheck="false"><div class="nvqr" id="nvqr${gi}"></div></div></div>` : ""}</div>`; }).join("")}</div>` : ""}
     <div class="nvb"><span>${nvRodape()}</span><button class="bt" data-nvfecha="1">Cancelar</button><button class="bt ok" data-nvcria="1"${nvPronto() && !NV.salvando ? "" : " disabled"}>${NV.salvando ? "Criando…" : "Criar reunião"}</button></div>`; }
 function nvDesenhar(foco) { let c = document.getElementById("nv"); if (!NV) { c && c.remove(); document.body.style.overflow = ""; return; }
   if (!c) { c = document.createElement("div"); c.id = "nv"; document.body.appendChild(c); c.addEventListener("click", nvClique); c.addEventListener("input", nvInput); c.addEventListener("change", nvMuda); }
   const sc = c.querySelector(".nvc")?.scrollTop || 0; c.innerHTML = `<div class="nvf" data-nvfecha="1"></div><div class="nvc" role="dialog" aria-modal="true" aria-label="Nova reunião">${nvHtml()}</div>`; c.querySelector(".nvc").scrollTop = sc; document.body.style.overflow = "hidden";
   if (foco) { const i = c.querySelector(foco); if (i) i.focus(); } }
-function nvAbrir() { if (!UID) return; const d0 = ST.foco && ST.foco > hojeS ? ST.foco : hojeS; NV = { coms: [], tipo: "Ordinária", num: "", numEd: false, d: d0, h: "", loc: "Sala 1", locOutro: "", G: [] }; nvDesenhar(); }
+function nvAbrir() { if (!UID) return; const d0 = ST.foco && ST.foco > hojeS ? ST.foco : hojeS; NV = { ab: new Set(), coms: [], tipo: "Ordinária", num: "", numEd: false, d: d0, h: "", loc: "Sala 1", locOutro: "", G: [] }; nvDesenhar(); }
 const nvFechar = () => { NV = null; nvDesenhar(); };
 async function nvClique(ev) { const t = ev.target; ev.stopPropagation();
   if (t.closest("[data-nvfecha]")) { nvFechar(); return; }
   if (t.closest("[data-nvcopia]")) { try { await navigator.clipboard.writeText(NV.feito.url); aviso("✓ Link copiado · abre sem login"); } catch (x) { prompt("Copie o link:", NV.feito.url); } return; }
   const tp = t.closest("[data-nvtipo]"); if (tp) { NV.tipo = tp.dataset.nvtipo; nvSugere(); nvDesenhar(); return; }
   const lc = t.closest("[data-nvloc]"); if (lc) { NV.loc = lc.dataset.nvloc; nvDesenhar(NV.loc === "Outro" ? ".nvout" : ""); return; }
-  const cd = t.closest("[data-nvcdel]"); if (cd) { NV.coms.splice(+cd.dataset.nvcdel, 1); const M = new Set(nvMembros().map((x) => x[0])); NV.G = NV.G.filter((g) => !g.rel || M.has(g.rel)); nvSugere(); nvDesenhar(); return; }
-  const rl = t.closest("[data-nvrel]"); if (rl) { const n = rl.dataset.nvrel, i = NV.G.findIndex((g) => g.rel === n); if (i < 0) { NV.G.push({ rel: n, itens: [] }); nvDesenhar(`[data-nvq="${NV.G.length - 1}"]`); } else if (!NV.G[i].itens.length) { NV.G.splice(i, 1); nvDesenhar(); } else nvDesenhar(`[data-nvq="${i}"]`); return; }
-  const gd = t.closest("[data-nvgdel]"); if (gd) { NV.G.splice(+gd.dataset.nvgdel, 1); nvDesenhar(); return; }
+  const cd = t.closest("[data-nvcdel]"); if (cd) { NV.coms.splice(+cd.dataset.nvcdel, 1); nvSync(); nvSugere(); nvDesenhar(); return; }
+  const ag = t.closest("[data-nvab]"); if (ag) { const gi = +ag.dataset.nvab, n = NV.G[gi].rel; NV.ab.has(n) ? NV.ab.delete(n) : NV.ab.add(n); nvDesenhar(NV.ab.has(n) ? `[data-nvq="${gi}"]` : ""); return; }
   const id = t.closest("[data-nvidel]"); if (id) { const [g, i] = id.dataset.nvidel.split(".").map(Number); NV.G[g].itens.splice(i, 1); nvDesenhar(); return; }
   const ad = t.closest("[data-nvadd]"); if (ad) { const [g, xid] = ad.dataset.nvadd.split("|"), x = T.get(xid); if (x) NV.G[+g].itens.push({ id: x.id, n: nvN(x), ementa: x.ementa || "", dv: false }); nvDesenhar(`[data-nvq="${g}"]`); return; }
   if (t.closest("[data-nvcria]")) { nvCriar(); return; } }
@@ -539,7 +543,7 @@ function nvInput(ev) { const t = ev.target; if (t.dataset.nv && t.dataset.nv !==
     const b = document.querySelector("[data-nvcria]"), s = document.querySelector(".nvb>span"), pv = document.getElementById("nvprev"), ni = document.querySelector('[data-nv="num"]'); if (b) b.disabled = !nvPronto() || NV.salvando; if (s) s.textContent = nvRodape(); if (pv) pv.textContent = nvNome(); if (ni && t !== ni) ni.value = NV.num; return; }
   if (t.dataset.nvq !== undefined) { const gi = t.dataset.nvq, L = nvBusca(t.value), box = document.getElementById("nvqr" + gi);
     if (box) box.innerHTML = L.map((x) => `<button type="button" data-nvadd="${gi}|${e(x.id)}"><b>${e(nvN(x))}</b>${e(String(x.ementa || "").slice(0, 140))}</button>`).join("") || (t.value.trim().length > 1 ? `<button type="button" disabled>Nenhuma matéria encontrada nas comissões</button>` : ""); } }
-function nvMuda(ev) { const t = ev.target; if (t.dataset.nv === "com") { if (t.value && !NV.coms.includes(t.value)) NV.coms.push(t.value); nvSugere(); nvDesenhar(); return; }
+function nvMuda(ev) { const t = ev.target; if (t.dataset.nv === "com") { if (t.value && !NV.coms.includes(t.value)) NV.coms.push(t.value); nvSync(); nvSugere(); nvDesenhar(); return; }
   if (t.dataset.nvdv) { const [g, i] = t.dataset.nvdv.split(".").map(Number); NV.G[g].itens[i].dv = t.checked; } }
 // o montador do Gabinete é carregado só na hora de criar (mesmo código, mesma pauta)
 let GABP = null; const carregaGab = () => GABP || (GABP = (async () => {
@@ -552,7 +556,7 @@ async function nvCriar() { if (!nvPronto() || NV.salvando) return; NV.salvando =
     PTR.M = { tipo: "pauta", estrutura: est, data: NV.d, hora: NV.h, titulo: "", tituloEd: false, sub: [nvNome(), nvLocal()].filter(Boolean).join(" · "), fonte: null, origem: "manual",
       reuniao: { t: reu, n: nome, local: nvLocal(), d: NV.d, h: NV.h, com: NV.coms }, G: NV.G.filter((g) => g.itens.length).map((g) => ({ rel: g.rel, itens: g.itens.map((i) => ({ id: i.id, n: i.n, dv: !!i.dv, outro: false, autor: "", ementa: i.ementa })) })) };
     ptrAutoTitulo(); const row = await ptrCriar(), url = new URL("pauta.html?c=" + encodeURIComponent(row.token), location.href).href;
-    NV = { feito: { titulo: row.titulo, url }, G: [] }; nvDesenhar(); await carregaMinhas(); const w = seg(PTR.M.data); if (w !== ST.foco) { ST.foco = w; desenhar(); } }
+    NV = { feito: { titulo: row.titulo, url }, G: [], ab: new Set() }; nvDesenhar(); await carregaMinhas(); const w = seg(PTR.M.data); if (w !== ST.foco) { ST.foco = w; desenhar(); } }
   catch (x) { NV.salvando = false; nvDesenhar(); alert("Não foi possível criar a reunião: " + (x.message || x)); } }
 // Botão do administrador (07/12/2026, escolha do usuário: "Simples"): relê na hora a agenda e as pautas da ALESC pela mesma
 // função do Gabinete (pautas-atualizar, ~20 KB por toque, guardada 60 s) e mostra o resultado só nesta tela; não grava nada
