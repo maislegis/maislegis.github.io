@@ -27,6 +27,9 @@ async function initColaborativo() {
       return;
     }
     pcState.souAdmin = await souAdmin();
+    // Simulador inativo (10/12/2026): só o navegador do administrador baixa os dados dos 26 outros estados
+    // (index.html lê "sl_adm"). Na 1ª entrada do admin neste navegador recarrega para baixar o que faltou.
+    try { if (pcState.souAdmin) { if (localStorage.getItem("sl_adm") !== "1") { localStorage.setItem("sl_adm", "1"); if (SIMULADOR_INATIVO) { location.reload(); return; } } } else localStorage.removeItem("sl_adm"); } catch (e) {}
     // todo cadastro vira pedido de acesso à página Parlamentares (migração 68); idempotente
     if (!pcState.souAdmin) supabaseClient.rpc("solicitar_acesso_parlamentares").then(() => {}, () => {});
     // Volta para a página de onde a pessoa saiu para entrar (ex.: Corrida da Mesa,
@@ -38,10 +41,12 @@ async function initColaborativo() {
     // 03/12/2026 (migração 139): página inicial por papel. Administrador e quem tem papel ativo numa equipe de gabinete
     // abrem no Gabinete; quem ainda não respondeu a pergunta do 1º acesso ("atua com algum deputado estadual de SC?")
     // vai respondê-la no Gabinete; os demais (sem deputado ou com pedido aguardando o gestor) abrem em Eleições 2026.
-    if (!location.search && !location.hash) {
+    // Simulador inativo (10/12/2026): quem não é administrador segue sempre esta regra, mesmo vindo por link com parâmetro.
+    if ((!location.search && !location.hash) || (SIMULADOR_INATIVO && !pcState.souAdmin && !_CHEGOU_RECUPERACAO && pcState.tela !== "nova-senha")) {
       let ini = null; try { ini = (await supabaseClient.rpc("gab_inicio")).data; } catch (e) {}
       if (!ini || ini.adm || ini.ativo) location.replace("painel/gabinete.html");
       else if (!ini.pergunta) location.replace("painel/gabinete.html?primeiro=1");
+      else if (SIMULADOR_INATIVO) { pcState.tela = "restrito"; renderColaborativo(); }
       else location.replace("painel/novos.html");
       return;
     }
@@ -152,7 +157,7 @@ async function initColaborativo() {
   // direto para o site"). Antes o código ficava só guardado em silêncio
   // pro cadastro (_resolverConvidadoPor) e a pessoa caía na mesma capa
   // de sempre, sem nenhum sinal de que veio de um convite.
-  if (_convitePendente) {
+  if (_convitePendente && !SIMULADOR_INATIVO) {
     pcState.pendenteRegistro = true;
     pcState.tela = "cadastro";
   } else {
@@ -161,7 +166,8 @@ async function initColaborativo() {
     if (_paramsIniciais.toString() && !_paramsIniciais.get("entrar")) { try { if (!localStorage.getItem("sl_volta")) localStorage.setItem("sl_volta", location.href); } catch (e) {} }
     // 11/11/2026: o visitante sem conta que abre o endereço do site (sem parâmetro) entra em Eleições 2026, a única
     // página aberta antes do login; o Gabinete e o resto continuam exigindo conta.
-    if (!location.search && !location.hash) { location.replace("painel/novos.html"); return; }
+    // 10/12/2026: com o simulador inativo, Eleições 2026 deixou de ser aberta — o visitante vê só a tela de entrar.
+    if (!SIMULADOR_INATIVO && !location.search && !location.hash) { location.replace("painel/novos.html"); return; }
     pcState.tela = "login";
   }
   renderColaborativo();
@@ -790,7 +796,8 @@ function renderColaborativo() {
   if (pcState.tela === "login") return renderTelaLogin();
   if (pcState.tela === "recuperar-senha") return renderTelaRecuperarSenha();
   if (pcState.tela === "nova-senha") return renderTelaNovaSenha();
-  if (pcState.tela === "cadastro") return renderTelaCadastro();
+  if (pcState.tela === "cadastro") return SIMULADOR_INATIVO ? renderTelaLogin() : renderTelaCadastro();
+  if (pcState.tela === "restrito") return renderTelaAcessoRestrito();
   if (pcState.tela === "completar-perfil") return renderTelaCompletarPerfil();
   if (pcState.tela === "onboarding") return renderTelaOnboarding();
   if (pcState.tela === "mini-pesquisa") return renderTelaMiniPesquisa();

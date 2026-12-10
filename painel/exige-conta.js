@@ -9,13 +9,34 @@ try { window._primeiraEntrada = !sessionStorage.getItem("sl_entrou"); sessionSto
 (function () {
   try {
     if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return;
-    // 11/11/2026: Eleições 2026 (novos.html) é aberta ao visitante sem conta; as áreas restritas dela têm trava própria
-    if (/\/novos\.html$/.test(location.pathname) && !/[?&]so=/.test(location.search)) return;
+    // 11/11/2026 → 10/12/2026: Eleições 2026 (novos.html) deixou de ser aberta ao visitante (simulador inativo).
     var ok = false;
-    for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^sb-.*-auth-token$/.test(k)) { var s = JSON.parse(localStorage.getItem(k) || "null"); if (s && (s.refresh_token || (s.currentSession && s.currentSession.refresh_token))) { ok = true; break; } } }
-    if (ok) return;
+    for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^sb-.*-auth-token$/.test(k)) { var s = JSON.parse(localStorage.getItem(k) || "null"); if (s && (s.refresh_token || (s.currentSession && s.currentSession.refresh_token))) { ok = true; var tok = s.access_token || (s.currentSession && s.currentSession.access_token); break; } } }
+    if (ok) { travaEquipe(tok); return; }
     try { localStorage.setItem("sl_volta", location.href); sessionStorage.removeItem("sl_entrou"); } catch (e) {}   // a volta do login ainda conta como 1ª entrada
     document.documentElement.style.visibility = "hidden";
     location.replace(location.pathname.replace(/\/painel\/.*$/, "/") + "?entrar=1");
   } catch (e) { /* sem localStorage: a página segue e cada tela faz a própria checagem */ }
 })();
+
+// Só a equipe (10/12/2026, simulador inativo): Eleições 2026, Ranking e Mesa exigem administrador ou membro ativo de
+// equipe de gabinete — ter conta não basta. Confere com gab_inicio (migração 139, < 1 KB por abertura; guardado na
+// aba depois da 1ª resposta boa). Quem não é da equipe volta para o endereço do site, que mostra "Acesso restrito".
+// Falha de rede ou token vencido não trava (a página segue e o supabase-js renova a sessão).
+function travaEquipe(tok) {
+  try {
+    if (!tok || !/\/painel\/(novos|index|mesa)\.html$|\/painel\/$/.test(location.pathname)) return;
+    if (sessionStorage.getItem("sl_eq") === "1") return;
+    var h = document.documentElement; h.style.visibility = "hidden";
+    var mostra = function () { h.style.visibility = ""; }, t = setTimeout(mostra, 5000);
+    fetch("https://uxqxhvzeptuedyggwguh.supabase.co/rest/v1/rpc/gab_inicio", { method: "POST", body: "{}",
+      headers: { apikey: "sb_publishable_51xruPXb33u2lkXFuw1jjQ_fK4N-wph", Authorization: "Bearer " + tok, "Content-Type": "application/json" } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (i) {
+        clearTimeout(t);
+        if (i && (i.adm || i.ativo)) { try { sessionStorage.setItem("sl_eq", "1"); } catch (e) {} mostra(); }
+        else if (i) location.replace(location.pathname.replace(/\/painel\/.*$/, "/"));
+        else mostra();
+      }, function () { clearTimeout(t); mostra(); });
+  } catch (e) {}
+}

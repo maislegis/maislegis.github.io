@@ -70,12 +70,12 @@ function pergunta() { if (typeof c3Fora === "function") c3Fora();
     <div class="gpergb"><button class="btn" id="pgSim">Sim, escolher o parlamentar</button><button class="btn sec" id="pgNao">Não</button></div></div>`;
   const resp = async (r) => { try { if (SESS) await supabaseClient.rpc("gab_responder", { p: r }); } catch (e) {} };
   $("#pgSim").onclick = async () => { await resp("sim"); history.replaceState(null, "", "gabinete.html"); escolha(); };
-  $("#pgNao").onclick = async () => { await resp("nao"); location.href = "novos.html"; };
+  $("#pgNao").onclick = async () => { await resp("nao"); location.href = "../"; };   // 10/12/2026: sem Eleições 2026 aberta — o site mostra "Acesso restrito"
 }
 // depois de escolher o parlamentar sem fazer parte da equipe: o pedido vai para o gestor; até a resposta a conta usa Eleições 2026
 function pedidoEnviado(c) { $("#app").innerHTML = `<div class="gesc gperg"><div class="olho">Pedido enviado</div><h1 style="font-size:44px">Aguardando o gestor do gabinete.</h1>
-  <p class="lead">Seu pedido para a equipe do gabinete de <b>${esc(c.u)}</b> foi enviado ao gestor. Assim que ele autorizar, você recebe um aviso no sino e o sistema passa a abrir direto no Gabinete. Enquanto isso, use o painel Eleições 2026.</p>
-  <div class="gpergb"><a class="btn" href="novos.html">Ir para Eleições 2026 ›</a></div></div>`; }
+  <p class="lead">Seu pedido para a equipe do gabinete de <b>${esc(c.u)}</b> foi enviado ao gestor. Assim que ele autorizar, você recebe um aviso no sino e o sistema passa a abrir direto no Gabinete. </p>
+  <div class="gpergb"><a class="btn" href="../">Voltar ›</a></div></div>`; }
 // primeira vez: a conta escolhe o parlamentar do gabinete; depois o painel abre sempre nele.
 // Escolha em roda de nomes (20/11/2026), o mesmo modelo da capa de Eleições 2026 (novos.js · telaSelecao): só os nomes,
 // em ordem alfabética, o do centro em destaque e os demais menores e desfocados; tocar no destacado (ou Enter) escolhe.

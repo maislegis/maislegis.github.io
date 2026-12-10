@@ -184,11 +184,12 @@ function renderTelaLegal(tipo) {
 // esquerda quando cabível + rótulo de marca centralizado). Todas as telas
 // entre a capa e o app usam esta casca — ver task de padronização.
 function cascaAcessoTopo(voltarId) {
+  if (SIMULADOR_INATIVO) voltarId = null;   // 10/12/2026: sem capa do simulador para onde voltar
   return `<div class="pc-acesso-topo">
     ${voltarId ? `<button class="pc-acesso-voltar" id="${voltarId}" title="Voltar">${iconeSvg("setaEsquerda", 14)}</button>` : ""}
     <span class="pc-acesso-marca${voltarId ? " com-voltar" : ""}">
       <span class="pc-acesso-wordmark">${LOGO_ML}</span>
-      <span class="pc-acesso-marca-sub">Simulador Eleitoral Legislativo 2026</span>
+      <span class="pc-acesso-marca-sub">${SIMULADOR_INATIVO ? "Gabinete parlamentar" : "Simulador Eleitoral Legislativo 2026"}</span>
     </span>
   </div>`;
 }
@@ -196,7 +197,7 @@ function cascaAcessoTopo(voltarId) {
 // Login e cadastro no visual da página Parlamentares (15/10/2026): título
 // grande à esquerda, card à direita; no celular o título vem em cima.
 function heroAcesso(card) {
-  return `<div class="pc-acesso-dup"><section class="pc-acesso-hero"><div class="pc-acesso-olho">Simulador eleitoral legislativo · 2026</div><h1>Os dados mais estratégicos <i>do seu mandato</i></h1><p>Cadastro gratuito</p></section>${card}</div>`;
+  return `<div class="pc-acesso-dup"><section class="pc-acesso-hero"><div class="pc-acesso-olho">${SIMULADOR_INATIVO ? "Gabinete parlamentar" : "Simulador eleitoral legislativo · 2026"}</div><h1>Os dados mais estratégicos <i>do seu mandato</i></h1><p>${SIMULADOR_INATIVO ? "Acesso da equipe do gabinete" : "Cadastro gratuito"}</p></section>${card}</div>`;
 }
 
 // Pílulas de gênero (substituem o <select>, mesmo id num input hidden pra
@@ -220,13 +221,29 @@ function attachPilulasGenero() {
   });
 }
 
+// Acesso restrito (10/12/2026, simulador inativo): conta que entrou mas não é administrador nem membro ativo de
+// equipe de gabinete (sem deputado ou com pedido aguardando o gestor). Antes ia para Eleições 2026 (novos.html).
+function renderTelaAcessoRestrito() {
+  const el = document.getElementById("modoColaborativoWrap");
+  el.innerHTML = `${heroAcesso(`
+    <div class="pc-acesso">
+      ${cascaAcessoTopo(null)}
+      <div class="pc-acesso-h2">Acesso restrito à equipe do gabinete</div>
+      <div class="pc-acesso-sub">Sua conta ainda não está ligada a uma equipe de gabinete liberada. Se você trabalha com um deputado, peça ao gestor do gabinete para aprovar a sua entrada; depois é só entrar de novo.</div>
+      <button class="primary" id="pcBtnRestritoGab">Pedir entrada num gabinete</button>
+      <button class="ghost pc-acesso-ghost" id="pcBtnRestritoSair">Sair</button>
+    </div>`)}`;
+  document.getElementById("pcBtnRestritoGab").addEventListener("click", () => { location.href = "painel/gabinete.html?primeiro=1"; });
+  document.getElementById("pcBtnRestritoSair").addEventListener("click", async () => { try { await sair(); } catch (e) {} pcState.sessao = null; pcState.perfil = null; pcState.tela = "login"; renderColaborativo(); });
+}
+
 function renderTelaLogin() {
   const el = document.getElementById("modoColaborativoWrap");
   el.innerHTML = `${heroAcesso(`
     <div class="pc-acesso">
       ${cascaAcessoTopo("pcBtnVoltarLogin")}
       <div class="pc-acesso-h2">Que bom te ver de novo</div>
-      <div class="pc-acesso-sub">Entre pra continuar seus palpites de onde parou.</div>
+      <div class="pc-acesso-sub">${SIMULADOR_INATIVO ? "Entre com a conta da equipe do gabinete." : "Entre pra continuar seus palpites de onde parou."}</div>
       <div class="field-row"><label>E-mail</label><input class="cell" id="pcLoginEmail" type="email"></div>
       <div class="field-row"><label>Senha</label><input class="cell" id="pcLoginSenha" type="password"></div>
       <div class="pc-erro" id="pcLoginErro">${pcState.erro || ""}</div>
@@ -234,13 +251,13 @@ function renderTelaLogin() {
       <div class="pc-acesso-divisor">ou</div>
       <button class="ghost pc-acesso-ghost" id="pcBtnEntrarGoogle">${GOOGLE_G_SVG}Entrar com Google</button>
       <div class="pc-acesso-links">
-        <button type="button" class="pc-acesso-link" id="pcLinkEsqueciSenha">Esqueci minha senha</button> ·
-        <button type="button" class="pc-acesso-link destaque" id="pcBtnIrCadastro">Criar conta</button>
+        <button type="button" class="pc-acesso-link" id="pcLinkEsqueciSenha">Esqueci minha senha</button>${SIMULADOR_INATIVO ? "" : ` ·
+        <button type="button" class="pc-acesso-link destaque" id="pcBtnIrCadastro">Criar conta</button>`}
       </div>
     </div>`)}`;
 
-  document.getElementById("pcBtnVoltarLogin").addEventListener("click", voltarDeLoginOuCadastro);
-  document.getElementById("pcBtnIrCadastro").addEventListener("click", () => {
+  document.getElementById("pcBtnVoltarLogin")?.addEventListener("click", voltarDeLoginOuCadastro);
+  document.getElementById("pcBtnIrCadastro")?.addEventListener("click", () => {
     pcState.erro = "";
     pcState.tela = "cadastro";
     renderColaborativo();

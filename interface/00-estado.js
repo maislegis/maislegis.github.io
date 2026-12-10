@@ -10,6 +10,16 @@
 // paleta ideológica do hemiciclo). Não toca em estado de DOM — regra:
 // próprio (`pcState`) para não arriscar quebrar o Simulador individual.
 
+// ===== Simulador eleitoral INATIVO (decisão do usuário, 10/12/2026) =====
+// O app do simulador (palpites, listas, grupos, duelos, loja, revisão) fica guardado mas desligado: só o
+// administrador abre (o painel do administrador — Rotinas, Erros, migrações — vive aqui dentro). Visitante sem
+// conta vê só a tela de entrar (sem "Criar conta"); quem entra e não é da equipe de um gabinete vê "Acesso
+// restrito". Os dados dos 26 outros estados só são baixados no navegador do administrador (index.html, sl_adm).
+// Para reativar: mudar para false e voltar o carregamento dos estados no index.html. Nada foi apagado.
+const SIMULADOR_INATIVO = true;
+// Chegou pelo link de "nova senha" (lido na carga, antes do supabase-js limpar o endereço): não desvia para o Gabinete.
+const _CHEGOU_RECUPERACAO = /type=recovery/.test(location.hash);
+
 // Número de cache-busting (?cb=NN) lido direto do próprio <script src> —
 // mostrado no rodapé do Menu (renderMenuConta) pra facilitar reportar bug
 // ("isso é na versão X?"). Lido do DOM em vez de um valor fixo aqui pra
