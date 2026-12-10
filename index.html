@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Simulador Eleitoral — Legislativo 2026</title>
-<link rel="icon" type="image/svg+xml" href="favicon.svg?cb=1029">
-<link rel="stylesheet" href="css/estilo.css?cb=1029">
+<link rel="icon" type="image/svg+xml" href="favicon.svg?cb=1030">
+<link rel="stylesheet" href="css/estilo.css?cb=1030">
 </head>
 <script>
 // Fora do claude.ai, window.storage não existe — este substituto usa o
@@ -48,11 +48,11 @@ if(typeof window.storage === 'undefined'){
 
 </div>
 
-<script src="marca/logo.js?cb=1029"></script>
+<script src="marca/logo.js?cb=1030"></script>
 <script>try { window._slAdm = localStorage.getItem("sl_adm") === "1" || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname); } catch (e) { window._slAdm = false; } window._slCb = ((document.querySelector('script[src*="cb="]') || {}).src || "").replace(/^.*cb=/, "");</script>
-<script src="dados/base-2022.js?cb=1029"></script>
-<script src="dados/estados/sc-2022-federal.js?cb=1029"></script>
-<script src="dados/estados/sc-2022-senador.js?cb=1029"></script>
+<script src="dados/base-2022.js?cb=1030"></script>
+<script src="dados/estados/sc-2022-federal.js?cb=1030"></script>
+<script src="dados/estados/sc-2022-senador.js?cb=1030"></script>
 
 <!-- Dados de 2022 dos outros 26 estados (Dep. Estadual + Dep. Federal +
      Senador juntos, um arquivo por UF) — ver ferramentas/tratar_resultados_2022.py
@@ -60,58 +60,58 @@ if(typeof window.storage === 'undefined'){
 <script>/* Simulador inativo (10/12/2026): os resultados de 2022 dos 26 outros estados só descem no navegador do administrador
    (sl_adm, gravado no login — interface/10-boot.js) ou em teste local. Antes: todo visitante baixava ~11 MB. */
 if (window._slAdm) ["ac-2022-resultado-provisorio","al-2022-resultado-provisorio","am-2022-resultado-provisorio","ap-2022-resultado-provisorio","ba-2022-resultado-provisorio","ce-2022-resultado-provisorio","df-2022-resultado-provisorio","es-2022-resultado-provisorio","go-2022-resultado-provisorio","ma-2022-resultado-provisorio","mg-2022-resultado-provisorio","ms-2022-resultado-provisorio","mt-2022-resultado-provisorio","pa-2022-resultado-provisorio","pb-2022-resultado-provisorio","pr-2022-resultado-provisorio","pe-2022-resultado-provisorio","pi-2022-resultado-provisorio","rj-2022-resultado-provisorio","rn-2022-resultado-provisorio","rs-2022-resultado-provisorio","ro-2022-resultado-provisorio","rr-2022-resultado-provisorio","sp-2022-resultado-provisorio","se-2022-resultado-provisorio","to-2022-resultado-provisorio"].forEach(function (f) { document.write('<script src="dados/estados/' + f + '.js?cb=' + window._slCb + '"><\/script>'); });</script>
-<script src="dados/estados/registro-2022.js?cb=1029"></script>
+<script src="dados/estados/registro-2022.js?cb=1030"></script>
 
-<script src="dados/estados/sc-2026-provisorio.js?cb=1029"></script>
+<script src="dados/estados/sc-2026-provisorio.js?cb=1030"></script>
 <script>/* Simulador inativo (10/12/2026): os candidatos de 2026 dos 26 outros estados só descem no navegador do administrador
    (sl_adm, gravado no login — interface/10-boot.js) ou em teste local. Antes: todo visitante baixava ~11 MB. */
 if (window._slAdm) ["ac-2026-provisorio","al-2026-provisorio","am-2026-provisorio","ap-2026-provisorio","ba-2026-provisorio","ce-2026-provisorio","df-2026-provisorio","es-2026-provisorio","go-2026-provisorio","ma-2026-provisorio","mg-2026-provisorio","ms-2026-provisorio","mt-2026-provisorio","pa-2026-provisorio","pb-2026-provisorio","pr-2026-provisorio","pe-2026-provisorio","pi-2026-provisorio","rj-2026-provisorio","rn-2026-provisorio","rs-2026-provisorio","ro-2026-provisorio","rr-2026-provisorio","sp-2026-provisorio","se-2026-provisorio","to-2026-provisorio"].forEach(function (f) { document.write('<script src="dados/estados/' + f + '.js?cb=' + window._slCb + '"><\/script>'); });</script>
-<script src="dados/estados/registro-2026.js?cb=1029"></script>
+<script src="dados/estados/registro-2026.js?cb=1030"></script>
 
-<script src="dados/estados-brasil.js?cb=1029"></script>
-<script src="dados/partidos-brasil.js?cb=1029"></script>
-<script src="dados/regioes-sc.js?cb=1029"></script>
-<script src="dados/candidatos-extra-2022.js?cb=1029"></script>
-<script src="dados/nomes-ficticios.js?cb=1029"></script>
-<script src="calculo/eleitoral.js?cb=1029"></script>
-<script src="calculo/pontuacao.js?cb=1029"></script>
+<script src="dados/estados-brasil.js?cb=1030"></script>
+<script src="dados/partidos-brasil.js?cb=1030"></script>
+<script src="dados/regioes-sc.js?cb=1030"></script>
+<script src="dados/candidatos-extra-2022.js?cb=1030"></script>
+<script src="dados/nomes-ficticios.js?cb=1030"></script>
+<script src="calculo/eleitoral.js?cb=1030"></script>
+<script src="calculo/pontuacao.js?cb=1030"></script>
 
 <!-- Prospecção Coletiva: backend compartilhado (Supabase) — se o CDN
      abaixo não carregar, nuvem/cliente.js degrada com aviso próprio. -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="nuvem/config.js?cb=1029"></script>
-<script src="nuvem/cliente.js?cb=1029"></script>
-<script src="nuvem/telemetria.js?cb=1029"></script>
-<script src="nuvem/autenticacao.js?cb=1029"></script>
-<script src="nuvem/migracoes-index.js?cb=1029"></script>
-<script src="nuvem/palpites.js?cb=1029"></script>
-<script src="nuvem/grupos.js?cb=1029"></script>
-<script src="nuvem/salvamentos.js?cb=1029"></script>
-<script src="nuvem/creditos.js?cb=1029"></script>
-<script src="nuvem/desafios.js?cb=1029"></script>
-<script src="nuvem/notificacoes.js?cb=1029"></script>
-<script src="nuvem/painel-resultados.js?cb=1029"></script>
-<script src="nuvem/termometro.js?cb=1029"></script>
-<script src="nuvem/pagamentos.js?cb=1029"></script>
-<script src="nuvem/candidato-links.js?cb=1029"></script>
-<script src="nuvem/bots.js?cb=1029"></script>
+<script src="nuvem/config.js?cb=1030"></script>
+<script src="nuvem/cliente.js?cb=1030"></script>
+<script src="nuvem/telemetria.js?cb=1030"></script>
+<script src="nuvem/autenticacao.js?cb=1030"></script>
+<script src="nuvem/migracoes-index.js?cb=1030"></script>
+<script src="nuvem/palpites.js?cb=1030"></script>
+<script src="nuvem/grupos.js?cb=1030"></script>
+<script src="nuvem/salvamentos.js?cb=1030"></script>
+<script src="nuvem/creditos.js?cb=1030"></script>
+<script src="nuvem/desafios.js?cb=1030"></script>
+<script src="nuvem/notificacoes.js?cb=1030"></script>
+<script src="nuvem/painel-resultados.js?cb=1030"></script>
+<script src="nuvem/termometro.js?cb=1030"></script>
+<script src="nuvem/pagamentos.js?cb=1030"></script>
+<script src="nuvem/candidato-links.js?cb=1030"></script>
+<script src="nuvem/bots.js?cb=1030"></script>
 <!-- interface/ em ordem numérica (00 → 99): 00-estado tem o estado e os
      helpers compartilhados; 99-inicio é o único que dispara a app em tempo
      de carga. Ver CLAUDE.md, seção "Estrutura". -->
-<script src="interface/00-estado.js?cb=1029"></script>
-<script src="interface/01-demo.js?cb=1029"></script>
-<script src="interface/10-boot.js?cb=1029"></script>
-<script src="interface/20-acesso.js?cb=1029"></script>
-<script src="interface/30-painel.js?cb=1029"></script>
-<script src="interface/40-admin.js?cb=1029"></script>
-<script src="interface/50-listas.js?cb=1029"></script>
-<script src="interface/60-grupos.js?cb=1029"></script>
-<script src="interface/70-duelos.js?cb=1029"></script>
-<script src="interface/80-selecao.js?cb=1029"></script>
-<script src="interface/90-revisao.js?cb=1029"></script>
-<script src="interface/95-resultados.js?cb=1029"></script>
-<script src="painel/servidores-perfil.js?cb=1029"></script>
-<script src="interface/99-inicio.js?cb=1029"></script>
-<script src="nuvem/visitas.js?cb=1029"></script>
+<script src="interface/00-estado.js?cb=1030"></script>
+<script src="interface/01-demo.js?cb=1030"></script>
+<script src="interface/10-boot.js?cb=1030"></script>
+<script src="interface/20-acesso.js?cb=1030"></script>
+<script src="interface/30-painel.js?cb=1030"></script>
+<script src="interface/40-admin.js?cb=1030"></script>
+<script src="interface/50-listas.js?cb=1030"></script>
+<script src="interface/60-grupos.js?cb=1030"></script>
+<script src="interface/70-duelos.js?cb=1030"></script>
+<script src="interface/80-selecao.js?cb=1030"></script>
+<script src="interface/90-revisao.js?cb=1030"></script>
+<script src="interface/95-resultados.js?cb=1030"></script>
+<script src="painel/servidores-perfil.js?cb=1030"></script>
+<script src="interface/99-inicio.js?cb=1030"></script>
+<script src="nuvem/visitas.js?cb=1030"></script>
 </body>
 </html>

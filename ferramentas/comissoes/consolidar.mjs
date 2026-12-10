@@ -3,6 +3,7 @@
 // conjunta conta para cada comissão participante. Relatorias: nas pautas, as matérias vêm agrupadas sob
 // "DEPUTADO <relator>"; cada matéria conta uma vez por relator e comissão (ela volta à pauta até ser votada).
 import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync, rmSync } from "node:fs";
+import { projetosDestaque } from "./projeto-destaque.mjs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 const AQUI = dirname(fileURLToPath(import.meta.url)), RAIZ = join(AQUI, "../.."), CACHE = join(AQUI, "_cache");
@@ -160,6 +161,7 @@ try { const TR = JSON.parse(readFileSync(join(RAIZ, "dados/painel/alesc-tramitac
       if (/Dilig[êe]ncia solicitad|^Em Dilig/.test(sit)) ativa = ativa || com; else if (/Fim de [Dd]ilig|Respondida a Dilig|Cumprida a Dilig/.test(sit)) ativa = null; }
     if (ativa) DA[ativa] = (DA[ativa] || 0) + 1; }
   for (const x of CT.L) { const k = SG[x.csig]; if (!k) continue; const o = E[k] = E[k] || { total: 0, mais90: 0, dias: [], por_ano: {} }; o.total++; if (x.ano) o.por_ano[x.ano] = (o.por_ano[x.ano] || 0) + 1; if ((x.dias || 0) > 90) o.mais90++; o.dias.push(x.dias || 0); }
+  anual.projetos_destaque = projetosDestaque(CT.L);   // 10/12/2026: projeto de autoria em destaque (homenagem › Causas que abraçou)
   anual.estoque = { gerado: CT.gerado, comissoes: Object.fromEntries([...new Set([...Object.keys(E), ...Object.keys(VA), ...Object.keys(DA)])].map((k) => { const o = E[k] || { total: 0, mais90: 0, dias: [], por_ano: {} }; return [k, { total: o.total, mais90: o.mais90, mediana_dias: med(o.dias), por_ano: o.por_ano, vistas_ativas: VA[k] || 0, diligencias_ativas: DA[k] || 0 }]; })) };
 } catch (e) { console.log("tramitação: " + e.message); }
 anual.audiencias_agenda = AUD;

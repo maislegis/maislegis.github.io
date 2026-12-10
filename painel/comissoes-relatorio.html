@@ -115,6 +115,14 @@ button.rdl{border:0;font-family:inherit;cursor:pointer}
 .dcv{grid-template-columns:1fr auto 1fr}.dcv [data-cv2]{grid-column:1/3;display:flex;align-items:center;justify-content:center;gap:6px}.dcv .ic{width:15px;height:15px}
 .dcv .dcl{grid-column:3;width:auto;background:#fff;color:#111;box-shadow:inset 0 0 0 1px #DCDFE2;display:flex;align-items:center;justify-content:center}.dcv .dcl svg{width:16px;height:16px}.dcv .dcl.ok{background:#1FA83A;color:#fff;box-shadow:none}
 .dcv .dmu{grid-column:1/-1;background:#F3F5F6;color:#1D2226;box-shadow:inset 0 0 0 1px #E3E6E8;overflow:hidden;text-overflow:ellipsis}
+#jaj{position:fixed;inset:0;z-index:79;background:rgba(10,12,14,.55);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto}
+.aj{width:min(680px,100%)}.aj-i{border:1px solid #E3E6E8;border-radius:14px;padding:10px 12px;margin:10px 0}.aj-i.off{opacity:.55;background:#F6F7F8}.aj-i.off .aj-cs{display:none}
+.aj-t{display:flex;align-items:center;gap:8px}.aj-t em{font-style:normal;font:800 12px Inter,system-ui,sans-serif;background:#1D2226;color:#fff;border-radius:999px;min-width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center}
+.aj-t b{flex:1;font-size:15px}.aj-m{font-size:11px;font-weight:700;color:#0E5A2A;background:#E3F3E7;border-radius:999px;padding:2px 8px}.aj-o{font-size:12px;font-weight:600;color:#3F454B;display:flex;gap:4px;align-items:center;cursor:pointer}
+.aj-c{display:flex;flex-direction:column;gap:3px;margin-top:8px}.aj-c span{font-size:11px;font-weight:700;color:#6B7178;text-transform:uppercase;letter-spacing:.03em}
+.aj-c input,.aj-c textarea{font:15px Inter,system-ui,sans-serif;border:1px solid #DCDFE2;border-radius:10px;padding:8px 10px;resize:vertical;width:100%;box-sizing:border-box}
+.aj-n textarea{background:#FFFBEA;border-color:#EFE1A6}.aj-mu{font-size:13px;margin:8px 0 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.aj-r{margin-top:8px}
+.aj-b{display:flex;justify-content:flex-end;gap:8px;position:sticky;bottom:-16px;background:#fff;padding:12px 0 4px}
 #jmus{position:fixed;inset:0;z-index:80;background:rgba(10,12,14,.55);display:flex;align-items:flex-start;justify-content:center;padding:60px 16px;overflow:auto}
 .jm{background:#fff;border-radius:18px;width:min(560px,100%);padding:18px 20px 16px;box-shadow:0 20px 60px rgba(0,0,0,.3);font-size:14px}.jm-h{display:flex;justify-content:space-between;align-items:center}.jm-h b{font-size:17px}.jm-h button{border:0;background:#F1F3F4;width:32px;height:32px;border-radius:50%;cursor:pointer}
 .jm-a{color:#3F454B;margin:8px 0}#jmf{display:flex;gap:6px;margin:8px 0 10px}#jmf input{flex:1;font:16px Inter,system-ui,sans-serif;border:1px solid #DCDFE2;border-radius:999px;padding:10px 14px}#jmf button,.jm-e,.jm-v{font:700 13px Inter,system-ui,sans-serif;border:0;border-radius:999px;padding:9px 14px;background:#1D2226;color:#fff;cursor:pointer}
@@ -774,7 +782,7 @@ function dadosDest() {
     o.mus = MUS[C[0]?.[4]] || MUS.frente;
     const esc = TRILHA_ESC[o.d]; if (esc) { o.mus = [esc.musica, esc.artista, "escolhida para você"]; ITM[esc.musica] = [esc.previa, esc.link || ""]; } });
   dep.forEach((o) => { o.pt = (o.C[0] ? 20 - o.C[0][0] : 0) * 10 + o.rel / 10 + o.ev.length; });
-  return { com, dep: dep.sort((a, b) => b.pt - a.pt), TEM, COMR, N };
+  return { com, dep: dep.sort((a, b) => b.pt - a.pt), TEM, COMR, N, PLD: D.projetos_destaque || {} };
 }
 // telas da retrospectiva: [cor, rótulo, número grande, frase, comparação]
 const RCOR = [["#0E5A2A", "#1FA83A"], ["#123E8C", "#2F6FDB"], ["#3B2A7A", "#7A5CE0"], ["#7A3E06", "#E39A1E"], ["#0F3D3E", "#1E9E95"], ["#5C1A3A", "#C8457F"]];
@@ -789,10 +797,15 @@ function telasCom(x, T) { const { c, r } = x, nm = c.nome, S = [], per = rotulo(
   const ord = T.com.filter((y) => y.r.reun).sort((a, b) => b.r.reun - a.r.reun), pos = ord.findIndex((y) => y.c.chave === c.chave) + 1;
   S.push(["fim", "Resumo", "", curto(nm), `${pos && pos <= 5 ? `${pos}ª comissão em número de reuniões · ` : ""}${nf(r.reun)} reuniões · ${nf(r.par)} pareceres · ${nf(x.ev)} eventos`, c.presidente]);
   return S; }
-function telasDep(o, T) { const S = [], per = rotulo(), ncom = Object.keys(o.relC).length;
+// ordem das telas (10/12/2026, pedido do usuário): capa (selo e trilha), em destaque, horas, relatorias, autoridade e causa,
+// presidência, presença nas comissões, com a sociedade e pé na estrada (só acima de 5.000 km), causas que abraçou (frentes e o
+// projeto de lei de autoria em destaque), conquistas, trilha e resumo. A tela própria da Mesa Diretora saiu (a Mesa continua
+// como conquista e no destaque). Cada tela tem uma chave (t.ch) para os ajustes do administrador (retro_ajustes, migração 150).
+const ch = (k, t) => { t.ch = k; return t; };
+function telasDep(o, T, cru) { const S = [], per = rotulo(), ncom = Object.keys(o.relC).length, push = S.push.bind(S);
+  S.push = (t) => push(ch(t[0] === "n" || t[0] === "tags" ? CHN[t[1]] || t[1] : t[0], t));
   S.push(["capa", `Seus destaques nas comissões · ${per}`, o.d, o.p ? `${o.p} · Assembleia Legislativa de Santa Catarina` : "Assembleia Legislativa de Santa Catarina", o.tit[0] || "", o.d, o.mus]);
   if (o.C[0]) S.push(["frase", "Em destaque", o.C[0][1], o.C[0][2]]);
-  if (o.mesa) S.push(["n", "Mesa Diretora", o.mesa, `da Assembleia Legislativa de Santa Catarina · biênio ${MESA.bienio.join("–")}`, "a Mesa dirige os trabalhos do Plenário e a administração da Casa"]);
   // horas de trabalho nas comissões (sem fração de presença)
   if (o.min >= 60) S.push(["n", "Horas de trabalho", horas(o.min), `dedicadas às reuniões das comissões em ${per}`, `o mesmo que ${umDec(o.min / 480)} expedientes de 8 horas${o.R.min && o.R.min <= 5 ? ` · o ${o.R.min}º maior tempo da Casa` : ""}`]);
   if (o.rel) { const r = o.R.rel; S.push(["n", "Relatorias", nf(o.rel), r === 1 ? "proposições relatadas: o maior volume de trabalho da Assembleia" : r && r <= 5 ? "proposições relatadas: um dos 5 maiores volumes de trabalho da Assembleia" : r && r <= 10 ? "proposições relatadas: entre os 10 deputados que mais relataram" : "proposições passaram pelas suas mãos como relator",
@@ -800,22 +813,30 @@ function telasDep(o, T) { const S = [], per = rotulo(), ncom = Object.keys(o.rel
   if (o.relTop && o.relTop[1] >= 3) { const c = COMN[o.relTop[0]];
     S.push(["n", "Sua autoridade", cap1(AREA[c.chave] || curto(c.nome)), `${cap1(COMF[c.chave] || "comissão permanente da Assembleia")}.`, `${nf(o.relTop[1])} proposições ${daCom(c)} com o seu parecer`]); }
   if (o.temTop && o.temTop[1] >= 3) S.push(["n", "Sua causa", o.temTop[0], T.TEM[o.temTop[0]]?.d === o.d ? "o tema que tem a sua assinatura nas leis" : "foi o tema que mais passou pelas suas mãos", `${nf(o.temTop[1])} proposições${o.nT > 1 ? ` · ${nf(o.nT)} temas diferentes no total` : ""}`]);
-  o.pres.forEach((x) => { if (x.r.reun) S.push(["n", "Presidência", nf(x.r.reun), `${x.r.reun === 1 ? "reunião conduzida" : "reuniões conduzidas"} por você à frente ${daCom(x.c)}`, `${x.r.par ? `${pl(x.r.par, "parecer votado", "pareceres votados")} · ` : ""}trazendo para a mesa as pautas de ${AREA[x.c.chave] || "seu setor"}`]); });
+  o.pres.forEach((x) => { if (x.r.reun) push(ch("pres:" + x.c.chave, ["n", "Presidência", nf(x.r.reun), `${x.r.reun === 1 ? "reunião conduzida" : "reuniões conduzidas"} por você à frente ${daCom(x.c)}`, `${x.r.par ? `${pl(x.r.par, "parecer votado", "pareceres votados")} · ` : ""}trazendo para a mesa as pautas de ${AREA[x.c.chave] || "seu setor"}`])); });
   if (o.cargos.length) S.push(["tags", "Sua presença nas comissões", nf(o.cargos.length), o.cargos.length > 1 ? "comissões permanentes em que você atua" : "comissão permanente em que você atua", "", o.cargos.map(([x, cg]) => [curto(x.c.nome), cg !== "membro" ? cg : ""])]);
   // eventos: poucos → o tema em destaque; muitos → a quantidade
   if (o.ev.length) { const t = o.evTem[0]?.[0];
     if (o.R.ev && o.R.ev <= 3 || !t) S.push(["n", "Com a sociedade", nf(o.ev.length), `evento${o.ev.length > 1 ? "s" : ""} requerido${o.ev.length > 1 ? "s" : ""} por você${t ? `, com destaque para ${t}` : ""}`, [o.aud && pl(o.aud, "audiência pública", "audiências públicas"), o.cid && `em ${pl(o.cid, "cidade", "cidades")} fora da sede`].filter(Boolean).join(" · ")]);
     else S.push(["n", "Você puxou o coro", t, `${pl(o.ev.length, "evento requerido", "eventos requeridos")} por você para levar o tema à sociedade`, o.evTem.slice(1, 3).map(([x]) => x).join(" · ")]); }
-  if (o.km) { const x = T.com.find((y) => y.c.chave === o.evCom), top = [...T.com].sort((a, b) => b.km - a.km)[0];
+  if (o.km > 5000) { const x = T.com.find((y) => y.c.chave === o.evCom), top = [...T.com].sort((a, b) => b.km - a.km)[0];
     S.push(["n", "Pé na estrada", `${nf(o.km)} km`, x && top && top.c.chave === x.c.chave ? `com a ${x.c.nome}, a que mais percorreu Santa Catarina` : "rodados nos eventos que você requereu (ida e volta)", `o mesmo que ${kmFrase(o.km)}`]); }
   // frentes e fóruns: os temas das causas em destaque
+  // causas: frentes e fóruns e o projeto de lei de autoria em destaque (projetos_destaque, ferramentas/comissoes/projeto-destaque.mjs)
+  const PLd = (T.PLD || {})[o.d], plTx = PLd ? `Projeto de lei em destaque: ${PLd.cod}, ${PLd.resumo}` : "";
   if (o.fc.length || o.fm.length) { const ft = o.frTem.slice(0, 2).map(([t]) => t);
-    S.push(["tags", "Causas que você abraçou", ft.length ? ft.join(" e ") : nf(o.fc.length + o.fm.length), `${pl(o.fc.length + o.fm.length, "frente ou fórum parlamentar", "frentes e fóruns parlamentares")} nesta legislatura${o.fc.length ? `, ${nf(o.fc.length)} sob a sua coordenação` : ""}`, "",
+    S.push(["tags", "Causas que você abraçou", ft.length ? ft.join(" e ") : nf(o.fc.length + o.fm.length), `${pl(o.fc.length + o.fm.length, "frente ou fórum parlamentar", "frentes e fóruns parlamentares")} nesta legislatura${o.fc.length ? `, ${nf(o.fc.length)} sob a sua coordenação` : ""}`, plTx,
       o.fc.slice(0, 6).map((x) => [x.nome.replace(/^(Frente|Fórum) Parlamentar (da |de |do |dos |das |em |pela |pelo |para |a |o |às |aos )?/i, ""), "coordenação"])]); }
+  else if (PLd) S.push(["tags", "Causas que você abraçou", PLd.cod, PLd.resumo, PLd.total_autoria > 1 ? `${nf(PLd.total_autoria)} projetos de lei de sua autoria em tramitação` : "projeto de lei de sua autoria", []]);
   if (o.tit.length > 1) S.push(["tit", "Suas conquistas", "", "", "", o.tit.slice(0, 5)]);
   if (o.mus) S.push(["mus", "A trilha do seu biênio", o.mus[0], o.mus[1], o.mus[2]]);
   S.push(["fim", "Resumo", "", "Um biênio de trabalho nas comissões.", [o.min >= 60 && `${horas(o.min)} de trabalho`, o.rel && `${nf(o.rel)} relatorias`, o.pres.length && `presidência ${o.pres.map((x) => daCom(x.c)).join(" e ")}`, o.ev.length && `${nf(o.ev.length)} eventos`].filter(Boolean).join(" · "), o.d]);
-  return S; }
+  S.push = push; return cru ? S : ajustar(o.d, S); }
+const CHN = { "Horas de trabalho": "horas", "Relatorias": "relatorias", "Sua autoridade": "autoridade", "Sua causa": "causa", "Sua presença nas comissões": "presenca", "Com a sociedade": "sociedade", "Você puxou o coro": "sociedade", "Pé na estrada": "estrada", "Causas que você abraçou": "causas" };
+// aplica os ajustes do administrador: esconde a tela ou troca os textos (o que ficou em branco continua automático)
+function ajustar(d, S) { const A = AJUSTES[d]; if (!A) return S;
+  return S.filter((t) => !A[t.ch]?.oculto).map((t) => { const a = A[t.ch]; if (!a) return t; const n = ch(t.ch, [...t]);
+    [["k", 1], ["b", 2], ["t", 3], ["s", 4]].forEach(([f, i]) => { if (a[f]) n[i] = a[f]; }); if (a.lista && t[0] === "tit") n[5] = a.lista; return n; }); }
 // cartões dos deputados só dentro do sistema (embutido no Gabinete, com login; decisão do usuário, 06/12/2026)
 // cartões dos deputados: dentro do Gabinete ou para quem está logado no +LEGIS neste navegador (07/12/2026); o visitante
 // sem conta vê só as comissões (os links individuais dos deputados continuam abertos)
@@ -830,7 +851,7 @@ function abaDst(qn) { const T = dadosDest(); if (!DENTRO()) VD = "com";
         <span class="dn"><em>${nf(x.r.reun)}</em> reuniões${x.r.par ? ` · <em>${nf(x.r.par)}</em> pareceres` : ""}${x.ev ? ` · <em>${nf(x.ev)}</em> eventos` : ""}</span><span class="dv">Ver retrospectiva ›</span></button>`; }).join("")
     : cardD.map((o) => `<div class="dcard br"><button class="dca" data-rt="d:${e(o.d)}">${fotoDe(o.d, "g")}<span class="dk">${e(o.p || "Deputado(a)")}</span><b>${e(o.d)}</b>
         ${o.tit[0] ? `<span class="dt">★ ${e(o.tit[0])}</span>` : ""}<span class="dn">${[o.rel && `<em>${nf(o.rel)}</em> relatorias`, o.pres.length && `presidente`, o.ev.length && `<em>${nf(o.ev.length)}</em> eventos`].filter(Boolean).join(" · ")}</span><span class="dv">Ver retrospectiva ›</span></button>
-        <div class="dcv"><button data-cv2="${e(o.d)}" title="Copia a mensagem personalizada com os links, para colar no WhatsApp"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Copiar mensagem</button><button data-cl="${e(o.d)}" class="dcl" title="Copia só o link da homenagem">${IC.link}</button><a href="${e(linkRel(o.d))}" target="_blank" rel="noopener" title="Relatório completo deste parlamentar">Relatório</a><a href="${e(linkVid(o.d))}" target="_blank" rel="noopener" title="Vídeo vertical para postar">Vídeo</a><button data-jm="${e(o.d)}" class="dmu" title="Trocar a música da homenagem">🎵 ${e((o.mus || [])[0] || "Música")}</button></div></div>`).join("")}</div>
+        <div class="dcv"><button data-cv2="${e(o.d)}" title="Copia a mensagem personalizada com os links, para colar no WhatsApp"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Copiar mensagem</button><button data-cl="${e(o.d)}" class="dcl" title="Copia só o link da homenagem">${IC.link}</button><a href="${e(linkRel(o.d))}" target="_blank" rel="noopener" title="Relatório completo deste parlamentar">Relatório</a><a href="${e(linkVid(o.d))}" target="_blank" rel="noopener" title="Vídeo vertical para postar">Vídeo</a><button data-aj="${e(o.d)}" class="dmu" title="Ajustar os textos, a música e as telas da homenagem">✎ Ajustar homenagem</button></div></div>`).join("")}</div>
     ${(VD === "com" ? cardC : cardD).length ? "" : `<div class="vz">Nenhum cartão com esse nome.</div>`}`;
   const totMin = T.com.reduce((s, x) => s + x.min, 0), totKm = T.com.reduce((s, x) => s + x.km, 0);
   return { tit: "Destaques", sub: "a retrospectiva de cada comissão e de cada deputado, com os números que mais marcaram o período. Toque num cartão.",
@@ -955,7 +976,7 @@ function retro() { let ov = document.getElementById("retro"); if (!RETRO) { ov &
   const mus = t[6];
   const corpoT = tp === "capa" ? `${fotoDe(extra, "xl")}${tipoTit(kick, big, "cl")}<div class="rt">${e(txt)}</div>${sub ? `<div class="rsub">★ ${e(sub)}</div>` : ""}${mus ? `<div class="rcap-mus"><i class="rmini${SOM.on ? "" : " pz"}"></i><span><small>Trilha do seu biênio</small><b>${e(mus[0])}</b> · ${e(mus[1])}${ITM[mus[0]] ? `<a class="rdl am" href="${e(linkSpot(mus[0], mus[1]))}" target="_blank" rel="noopener">ouvir completa no Spotify</a><a class="rdl am ap" href="${e(ITM[mus[0]][1])}" target="_blank" rel="noopener">prévia: Apple Music</a>` : ""}</span></div>` : ""}`
     : tp === "frase" ? `<div class="rk">${e(kick)}</div><div class="rq${String(big).length > 60 ? " m" : ""}">${e(big)}</div><div class="rt">${e(txt)}</div>`
-    : tp === "tags" ? `<div class="rk">${e(kick)}</div><div class="rb2${String(big).length > 9 ? " m" : ""}">${e(big)}</div><div class="rt">${e(txt)}</div><div class="rtg">${extra.map(([n, c]) => `<span>${e(n)}${c ? `<em>${e(c)}</em>` : ""}</span>`).join("")}</div>`
+    : tp === "tags" ? `<div class="rk">${e(kick)}</div><div class="rb2${String(big).length > 9 ? " m" : ""}">${e(big)}</div><div class="rt">${e(txt)}</div><div class="rtg">${(extra || []).map(([n, c]) => `<span>${e(n)}${c ? `<em>${e(c)}</em>` : ""}</span>`).join("")}</div>${sub ? `<div class="rsub">${e(sub)}</div>` : ""}`
     : tp === "mus" ? `<div class="rk">${e(kick)}</div><div class="rdisc"><i></i></div><div class="rb2 m">${e(big)}</div><div class="rt">${e(txt)}</div><div class="rsub">${e(sub)}</div>${ITM[big] ? `<a class="rdl" href="${e(linkSpot(big, txt))}" target="_blank" rel="noopener">Ouvir completa no Spotify ›</a><a class="rdl am ap" href="${e(ITM[big][1])}" target="_blank" rel="noopener">prévia: Apple Music</a>` : ""}`
     : tp === "rank" ? `<div class="rk">${e(kick)}</div><div class="rrk">${extra.map(([n, v], i) => `<div>${fotoDe(n)}<span><b>${i + 1}. ${e(n)}</b><small>${e(v)}</small></span></div>`).join("")}</div>`
     : tp === "tit" ? `<div class="rk">${e(kick)}</div><div class="rtt">${extra.map((x) => `<div>★ ${e(x)}</div>`).join("")}</div>`
@@ -1008,8 +1029,8 @@ function vTela(cx, t, i, n, k, img, nome) {   // k: 0→1 dentro da tela (para a
   else { y = 560; rot(kick); const m = String(big).match(/^([\d.]+)(.*)$/); let gr = String(big);
     if (m) { const alvo = +m[1].replace(/\./g, ""); gr = nf(Math.round(alvo * (1 - Math.pow(1 - Math.min(1, k * 1.6), 3)))) + m[2]; }
     const fs = gr.length > 9 ? 96 : 200; y = vTexto(cx, gr, X, y + fs * .75, M, `800 ${fs}px Inter, sans-serif`, fs * 1.02); y = vTexto(cx, txt, X, y + 30, M, "700 46px Inter, sans-serif", 58);
-    if (tp === "tags" && extra) { y += 30; cx.font = "700 34px Inter, sans-serif"; let x = X; extra.forEach(([nm, c]) => { const tx = nm + (c ? " · " + c : ""), w = Math.min(M, cx.measureText(tx).width + 48); if (x + w > X + M) { x = X; y += 76; } cx.fillStyle = "rgba(255,255,255,.16)"; cx.beginPath(); cx.roundRect(x, y - 44, w, 62, 31); cx.fill(); cx.fillStyle = "#fff"; cx.fillText(tx.length > 48 ? tx.slice(0, 46) + "…" : tx, x + 24, y); x += w + 14; }); }
-    else if (sub) { cx.fillStyle = "rgba(255,255,255,.28)"; cx.fillRect(X, y + 6, M, 2); vTexto(cx, sub, X, y + 66, M, "500 36px Inter, sans-serif", 48, "rgba(255,255,255,.9)"); } }
+    if (tp === "tags" && extra && extra.length) { y += 30; cx.font = "700 34px Inter, sans-serif"; let x = X; extra.forEach(([nm, c]) => { const tx = nm + (c ? " · " + c : ""), w = Math.min(M, cx.measureText(tx).width + 48); if (x + w > X + M) { x = X; y += 76; } cx.fillStyle = "rgba(255,255,255,.16)"; cx.beginPath(); cx.roundRect(x, y - 44, w, 62, 31); cx.fill(); cx.fillStyle = "#fff"; cx.fillText(tx.length > 48 ? tx.slice(0, 46) + "…" : tx, x + 24, y); x += w + 14; }); y += 40; }
+    if (sub) { cx.fillStyle = "rgba(255,255,255,.28)"; cx.fillRect(X, y + 6, M, 2); vTexto(cx, sub, X, y + 66, M, "500 36px Inter, sans-serif", 48, "rgba(255,255,255,.9)"); } }
   cx.font = "700 28px Inter, sans-serif"; cx.fillStyle = "rgba(255,255,255,.75)"; cx.fillText("+LEGIS · " + nome, X, VH - 70); }
 async function gravaVideo(o, aviso) {
   const T = dadosDest(), S = telasDep(o, T).map((t) => t[0] === "fim" ? t : t), cv = document.createElement("canvas"); cv.width = VW; cv.height = VH; const cx = cv.getContext("2d");
@@ -1045,9 +1066,12 @@ function prevVideo() { const cv = document.getElementById("vprev"); if (!cv) ret
 // ── trilha escolhida (07/12/2026): o usuário troca a música de cada deputado pelo cartão (🎵); a escolha fica na tabela
 // retro_trilhas do Supabase (leitura aberta, gravação só do administrador; migração 141) e vale para todos que abrirem ──
 const SB_URL = "https://uxqxhvzeptuedyggwguh.supabase.co", SB_KEY = "sb_publishable_51xruPXb33u2lkXFuw1jjQ_fK4N-wph";
-let TRILHA_ESC = {};
-const carregaTrilhas = () => fetch(SB_URL + "/rest/v1/retro_trilhas?select=parlamentar,musica,artista,previa,link", { headers: { apikey: SB_KEY } })
-  .then((r) => r.ok ? r.json() : []).then((L) => { TRILHA_ESC = {}; (L || []).forEach((x) => { TRILHA_ESC[x.parlamentar] = x; }); }).catch(() => {});
+let TRILHA_ESC = {}, AJUSTES = {};
+// junto com a música vêm os ajustes da homenagem (retro_ajustes, migração 150: leitura aberta, valem para todos que abrirem)
+const carregaTrilhas = () => Promise.all([fetch(SB_URL + "/rest/v1/retro_trilhas?select=parlamentar,musica,artista,previa,link", { headers: { apikey: SB_KEY } })
+  .then((r) => r.ok ? r.json() : []).then((L) => { TRILHA_ESC = {}; (L || []).forEach((x) => { TRILHA_ESC[x.parlamentar] = x; }); }).catch(() => {}),
+  fetch(SB_URL + "/rest/v1/retro_ajustes?select=parlamentar,itens", { headers: { apikey: SB_KEY } })
+  .then((r) => r.ok ? r.json() : []).then((L) => { AJUSTES = {}; (L || []).forEach((x) => { AJUSTES[x.parlamentar] = x.itens || {}; }); }).catch(() => {})]);
 const tokenSessao = () => { try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^sb-.*-auth-token$/.test(k)) { const v = JSON.parse(localStorage.getItem(k) || "null"); return v?.access_token || v?.currentSession?.access_token || null; } } } catch (x) {} return null; };
 let MUSD = null;   // janela de troca de música: { d, q, res, toca }
 const TOCA = { el: null };
@@ -1070,7 +1094,54 @@ async function gravaMusica(dado) { const tk = tokenSessao(); if (!tk) { MUSD.err
   const r = await fetch(SB_URL + "/rest/v1/retro_trilhas" + (dado ? "" : "?parlamentar=eq." + encodeURIComponent(MUSD.d)), { method: dado ? "POST" : "DELETE",
     headers: { apikey: SB_KEY, Authorization: "Bearer " + tk, "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" }, body: dado ? JSON.stringify(dado) : undefined }).catch(() => null);
   if (!r || !r.ok) { MUSD.erro = r && (r.status === 401 || r.status === 403) ? "Só o administrador pode trocar a música (entre de novo no +LEGIS se a sessão venceu)." : "Não foi possível salvar agora."; return janelaMusica(); }
-  await carregaTrilhas(); MUSD = null; janelaMusica(); desenhar(); }
+  await carregaTrilhas(); MUSD = null; janelaMusica(); desenhar(); if (AJD) janelaAjuste(); }
+
+// ── ajustar a homenagem (10/12/2026, pedido do usuário): o botão ✎ do cartão abre a lista das telas do deputado, cada uma
+// com os textos já preenchidos para ajustar, esconder ou voltar ao automático, e uma indicação (observação interna).
+// Textos: retro_ajustes (leitura aberta). Indicações: retro_notas (migração 151, só o administrador lê). Grava só quem
+// o banco deixa (gab_pode); para os outros, o aviso de erro.
+let AJD = null;   // { d, notas, erro, salvando }
+const CAMPOS = { capa: [["k", "Linha de cima"], ["b", "Nome"], ["t", "Linha do partido"], ["s", "Selo principal"]], frase: [["k", "Rótulo"], ["b", "Frase de efeito"], ["t", "Explicação"]],
+  n: [["k", "Rótulo"], ["b", "Número ou título grande"], ["t", "Frase"], ["s", "Linha de baixo"]], tags: [["k", "Rótulo"], ["b", "Título grande"], ["t", "Frase"], ["s", "Linha de baixo"]],
+  tit: [["k", "Rótulo"], ["lista", "Selos (um por linha)"]], mus: [["k", "Rótulo"]], fim: [["k", "Rótulo"], ["t", "Frase"], ["s", "Linha de baixo"]] };
+const hdr = (tk) => ({ apikey: SB_KEY, Authorization: "Bearer " + tk, "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" });
+async function abrirAjuste(d) { AJD = { d, notas: {} }; janelaAjuste(); const tk = tokenSessao(); if (!tk) return;
+  const L = await fetch(SB_URL + "/rest/v1/retro_notas?select=notas&parlamentar=eq." + encodeURIComponent(d), { headers: hdr(tk) }).then((r) => r.ok ? r.json() : []).catch(() => []);
+  if (AJD && AJD.d === d) { AJD.notas = L[0]?.notas || {}; janelaAjuste(); } }
+function janelaAjuste() { let j = document.getElementById("jaj"); if (!AJD) { j?.remove(); return; }
+  if (!j) { j = document.createElement("div"); j.id = "jaj"; document.body.appendChild(j); }
+  const T = dadosDest(), o = T.dep.find((x) => x.d === AJD.d); if (!o) return; const S = telasDep(o, T, true), A = AJUSTES[AJD.d] || {};
+  const campo = (t, a, [f, rot]) => { const auto = f === "lista" ? (t[5] || []).join("\n") : String(t[{ k: 1, b: 2, t: 3, s: 4 }[f]] ?? ""), v = f === "lista" ? (a.lista || []).join("\n") : a[f] || "";
+    const longo = f === "lista" || auto.length > 60 || f === "t" || f === "s";
+    return `<label class="aj-c"><span>${rot}</span>${longo ? `<textarea data-f="${f}" rows="${f === "lista" ? 4 : 2}" placeholder="${e(auto)}">${e(v || auto)}</textarea>` : `<input data-f="${f}" value="${e(v || auto)}" placeholder="${e(auto)}">`}</label>`; };
+  j.innerHTML = `<div class="jm aj"><div class="jm-h"><b>Homenagem de ${e(AJD.d)}</b><button data-ajx="1" title="Fechar">✕</button></div>
+    <p class="jm-a">Cada tela já vem com o texto do sistema. Ajuste o que quiser, esconda o que não deve aparecer ou volte ao automático. O que você salvar vale para todos que abrirem o link da homenagem e para o vídeo. A indicação fica só para a equipe.</p>
+    ${S.map((t, i) => { const a = A[t.ch] || {}, mexido = Object.keys(a).length > 0;
+      return `<div class="aj-i${a.oculto ? " off" : ""}" data-ch="${e(t.ch)}"><div class="aj-t"><em>${i + 1}</em><b>${e(t[1] || "")}</b>${mexido ? `<span class="aj-m">ajustado</span>` : ""}
+        <label class="aj-o"><input type="checkbox" data-f="oculto"${a.oculto ? " checked" : ""}> Esconder</label></div>
+        <div class="aj-cs">${(CAMPOS[t[0]] || CAMPOS.n).map((c) => campo(t, a, c)).join("")}
+        ${t[0] === "mus" ? `<p class="aj-mu">Música: <b>${e(t[2])}</b> · ${e(t[3])} <button data-jm="${e(AJD.d)}" class="jm-v">Trocar música</button></p>` : ""}
+        <label class="aj-c aj-n"><span>Indicação (só para a equipe)</span><textarea data-f="nota" rows="2" placeholder="Ex.: conferir esse número com o gabinete">${e(AJD.notas[t.ch] || "")}</textarea></label>
+        ${mexido ? `<button data-ajr="${e(t.ch)}" class="jm-v aj-r">Voltar ao automático</button>` : ""}</div></div>`; }).join("")}
+    ${AJD.erro ? `<p class="jm-n"><b>${e(AJD.erro)}</b></p>` : ""}
+    <div class="aj-b"><button data-ajv="${e(AJD.d)}" class="jm-v">Ver homenagem</button><button data-ajs="1" class="jm-e"${AJD.salvando ? " disabled" : ""}>${AJD.salvando ? "Salvando…" : "Salvar"}</button></div></div>`; }
+// lê a caixa: guarda só o que difere do automático (o resto continua se atualizando com os dados)
+function leAjuste() { const T = dadosDest(), o = T.dep.find((x) => x.d === AJD.d), S = telasDep(o, T, true), itens = {}, notas = {};
+  document.querySelectorAll("#jaj .aj-i").forEach((el) => { const k = el.dataset.ch, t = S.find((x) => x.ch === k); if (!t) return; const a = {};
+    el.querySelectorAll("[data-f]").forEach((c) => { const f = c.dataset.f, v = c.type === "checkbox" ? c.checked : c.value.trim();
+      if (f === "nota") { if (v) notas[k] = v; return; } if (f === "oculto") { if (v) a.oculto = true; return; }
+      if (f === "lista") { const L = v.split("\n").map((x) => x.trim()).filter(Boolean); if (L.join("\n") !== (t[5] || []).join("\n")) a.lista = L; return; }
+      if (v && v !== String(t[{ k: 1, b: 2, t: 3, s: 4 }[f]] ?? "")) a[f] = v; });
+    if (Object.keys(a).length) itens[k] = a; });
+  return { itens, notas }; }
+async function gravaAjuste(trocar) { const tk = tokenSessao(); if (!tk) { AJD.erro = "Entre no +LEGIS para ajustar a homenagem."; return janelaAjuste(); }
+  let { itens, notas } = leAjuste(); if (trocar) itens = trocar(itens); AJD.salvando = true; AJD.erro = null; janelaAjuste();
+  const q = "?parlamentar=eq." + encodeURIComponent(AJD.d), vazio = (x) => !Object.keys(x).length;
+  const vai = (tab, corpo) => fetch(SB_URL + "/rest/v1/" + tab + (corpo ? "" : q), { method: corpo ? "POST" : "DELETE", headers: hdr(tk), body: corpo ? JSON.stringify(corpo) : undefined }).catch(() => null);
+  const [r1, r2] = await Promise.all([vai("retro_ajustes", vazio(itens) ? null : { parlamentar: AJD.d, itens, atualizado_em: new Date().toISOString() }), vai("retro_notas", vazio(notas) ? null : { parlamentar: AJD.d, notas, atualizado_em: new Date().toISOString() })]);
+  AJD.salvando = false;
+  if (!r1 || !r1.ok || !r2 || !r2.ok) { const r = [r1, r2].find((x) => !x || !x.ok); AJD.erro = r && (r.status === 401 || r.status === 403) ? "Só o administrador pode ajustar a homenagem (entre de novo no +LEGIS se a sessão venceu)." : "Não foi possível salvar agora."; return janelaAjuste(); }
+  AJD.notas = notas; await carregaTrilhas(); desenhar(); return true; }
 
 // ── trilha tocando (07/12/2026): a prévia da música escolhida toca em laço por trás da história; o 🔊 liga e desliga.
 // Sem música escolhida (retrospectiva das comissões), toca a música composta pelo navegador ──
@@ -1189,6 +1260,13 @@ document.addEventListener("click", (ev) => {
   const wa = t.closest("[data-wa]"); if (wa) { window.open("https://wa.me/?text=" + encodeURIComponent(convite(wa.dataset.wa)), "_blank", "noopener"); return; }
   const cl = t.closest("[data-cl]"); if (cl) { const u = linkDep(cl.dataset.cl); navigator.clipboard.writeText(u).then(() => { cl.classList.add("ok"); setTimeout(() => cl.classList.remove("ok"), 1600); }).catch(() => prompt("Copie o link:", u)); return; }
   const jm = t.closest("[data-jm]"); if (jm) { MUSD = { d: jm.dataset.jm }; janelaMusica(); return; }
+  const aj = t.closest("[data-aj]"); if (aj) { abrirAjuste(aj.dataset.aj); return; }
+  if (AJD && !MUSD) { if (t.closest("[data-ajx]") || t.id === "jaj") { AJD = null; janelaAjuste(); return; }
+    if (t.closest("[data-ajs]")) { gravaAjuste().then((ok) => { if (ok) { AJD = null; janelaAjuste(); } }); return; }
+    const ar = t.closest("[data-ajr]"); if (ar) { const k = ar.dataset.ajr; gravaAjuste((it) => { delete it[k]; return it; }).then((ok) => { if (ok) janelaAjuste(); }); return; }
+    const av = t.closest("[data-ajv]"); if (av) { gravaAjuste().then((ok) => { if (ok) { const d = av.dataset.ajv; AJD = null; janelaAjuste(); abrirRetro("d:" + d); } }); return; }
+    const ck = t.closest("#jaj input[type=checkbox]"); if (ck) { ck.closest(".aj-i").classList.toggle("off", ck.checked); return; }
+    if (t.closest("#jaj")) return; }
   if (MUSD) { if (t.closest("[data-jmx]") || t.id === "jmus") { MUSD = null; janelaMusica(); return; }
     const pp = t.closest("[data-jmp]"); if (pp) { const i = +pp.dataset.jmp, r = MUSD.res[i]; TOCA.el?.pause(); if (MUSD.toca === i) { MUSD.toca = null; } else { TOCA.el = new Audio(r.previewUrl); TOCA.el.play().catch(() => {}); MUSD.toca = i; } janelaMusica(); return; }
     const es = t.closest("[data-jme]"); if (es) { const r = MUSD.res[+es.dataset.jme]; TOCA.el?.pause(); gravaMusica({ parlamentar: MUSD.d, musica: r.trackName, artista: r.artistName, previa: r.previewUrl, link: (r.trackViewUrl || "").split("&")[0] }); return; }
@@ -1229,7 +1307,8 @@ document.addEventListener("click", (ev) => {
 });
 document.addEventListener("submit", (ev) => { if (ev.target.id === "jmf") { ev.preventDefault(); const q = document.getElementById("jmq").value.trim(); if (q) buscaMusica(q); } });
 document.addEventListener("input", (ev) => { if (ev.target.id === "q") { Q = ev.target.value; desenhar(); } });
-document.addEventListener("keydown", (ev) => { if (RETRO) { if (ev.key === " ") { ev.preventDefault(); RETRO.pausa = !RETRO.pausa; retro(); return; } if (ev.key === "Escape") { clearTimeout(RETRO.tm); RETRO = null; musicaDesligar(false); retro(); } else if (ev.key === "ArrowRight" || ev.key === "ArrowLeft") { RI = Math.max(0, Math.min(RETRO.S.length - 1, RI + (ev.key === "ArrowRight" ? 1 : -1))); retro(); } return; } if (ev.key === "Escape" && (DDP || BUSCA)) { DDP = false; if (!Q) BUSCA = false; desenhar(); } });
+document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && !RETRO) { if (MUSD) { MUSD = null; janelaMusica(); return; } if (AJD) { AJD = null; janelaAjuste(); return; } }
+  if (RETRO) { if (ev.key === " ") { ev.preventDefault(); RETRO.pausa = !RETRO.pausa; retro(); return; } if (ev.key === "Escape") { clearTimeout(RETRO.tm); RETRO = null; musicaDesligar(false); retro(); } else if (ev.key === "ArrowRight" || ev.key === "ArrowLeft") { RI = Math.max(0, Math.min(RETRO.S.length - 1, RI + (ev.key === "ArrowRight" ? 1 : -1))); retro(); } return; } if (ev.key === "Escape" && (DDP || BUSCA)) { DDP = false; if (!Q) BUSCA = false; desenhar(); } });
 
 (async () => {
   const h = "?h=" + Math.floor(Date.now() / 36e5), js = (u) => fetch(u + h).then((r) => r.json());

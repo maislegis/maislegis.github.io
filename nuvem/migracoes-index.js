@@ -3112,5 +3112,39 @@ const MIGRACOES_INDEX = [
   "arquivo": "migracao-149-fechar-funcoes-internas.sql",
   "descricao": "Migração 149 — fechar funções internas que estavam abertas para qualquer pessoa (10/12/2026)",
   "objetos": []
+ },
+ {
+  "num": 150,
+  "arquivo": "migracao-150-retro-ajustes.sql",
+  "descricao": "Migração 150 (10/12/2026): ajustes da homenagem de cada deputado (Painel das comissões › Destaques).",
+  "objetos": [
+   [
+    "table",
+    "retro_ajustes"
+   ],
+   [
+    "policy",
+    "retro_ajustes_ler"
+   ],
+   [
+    "policy",
+    "retro_ajustes_gravar"
+   ]
+  ]
+ },
+ {
+  "num": 151,
+  "arquivo": "migracao-151-retro-notas.sql",
+  "descricao": "Migração 151 (10/12/2026): observações internas (indicações) da homenagem de cada deputado.",
+  "objetos": [
+   [
+    "table",
+    "retro_notas"
+   ],
+   [
+    "policy",
+    "retro_notas_admin"
+   ]
+  ]
  }
 ];
