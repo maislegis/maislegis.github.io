@@ -166,7 +166,27 @@ try { const TR = JSON.parse(readFileSync(join(RAIZ, "dados/painel/alesc-tramitac
       if (/Dilig[êe]ncia solicitad|^Em Dilig/.test(sit)) ativa = ativa || com; else if (/Fim de [Dd]ilig|Respondida a Dilig|Cumprida a Dilig/.test(sit)) ativa = null; }
     if (ativa) DA[ativa] = (DA[ativa] || 0) + 1; }
   for (const x of CT.L) { const k = SG[x.csig]; if (!k) continue; const o = E[k] = E[k] || { total: 0, mais90: 0, dias: [], por_ano: {} }; o.total++; if (x.ano) o.por_ano[x.ano] = (o.por_ano[x.ano] || 0) + 1; if ((x.dias || 0) > 90) o.mais90++; o.dias.push(x.dias || 0); }
-  anual.projetos_destaque = projetosDestaque(CT.L);   // 10/12/2026: projeto de autoria em destaque (homenagem › Causas que abraçou)
+  anual.projetos_destaque = projetosDestaque(CT.L);
+  // 10/12/2026 (pedido do usuário): todas as proposições que passaram por cada comissão nesta legislatura, em tramitação e
+  // arquivadas, para o relatório da comissão (?doc=c-<chave>): ementa, mini resumo (só as em tramitação, alesc-comissoes-resumos),
+  // autor, caminho pelas comissões, relator e voto nesta comissão e se virou lei. Um arquivo por comissão em
+  // dados/painel/comissoes-props/<chave>.json (só é baixado quando o relatório daquela comissão abre).
+  { const SIGN = Object.fromEntries((CT.coms || []).map(([n, sg]) => [chaveDe(n)[0], sg]));
+    let RSM = {}; try { RSM = JSON.parse(readFileSync(join(RAIZ, "dados/painel/alesc-comissoes-resumos.json"), "utf8")).R || {}; } catch (e) {}
+    const codF = (c) => { const m = String(c || "").match(/^(\w+)\.?\/0*(\d+)\/(\d{4})$/); return m ? `${m[1]} ${m[2]}/${m[3]}` : String(c || ""); };
+    const PC = {};
+    for (const p of TR.proposicoes) { const cs = (p.comissoes || []).map((c) => ({ c, k: chaveDe(c.nome)[0] })).filter((x) => x.k); if (!cs.length) continue;
+      const arq = !!p.arquivada && p.arquivada !== "0", leiT = /^(PL|PLC|PEC)\b/.test(p.cod || "") && (p.tram || []).find((t) => /Transformad[oa] em Lei|Promulgad/i.test(t.sit || ""));
+      const rl = (c) => (c.relatores || []).filter((r) => !r.v), feito = (c) => !!(c.parecer || rl(c).some((r) => r.voto || r.concl));
+      const cam = cs.map(({ c, k }) => [SIGN[k] || k, feito(c) ? "ok" : !arq && rl(c).length ? "atual" : "falta"]);
+      for (const { c, k } of cs) { const R = rl(c), d = R.map((r) => r.dist).filter(Boolean).sort()[0] || null;
+        if (!((d && d >= "2023-02-01") || (!d && (p.entrada || "") >= "2023-02-01"))) continue;
+        const r0 = R.find((r) => r.voto || r.concl) || R[0];
+        (PC[k] = PC[k] || []).push({ id: p.id, cod: codF(p.cod), e: p.ementa || "", w: RSM[p.id]?.w || RSM[p.id]?.m || undefined, a: p.autoria || "", cam, rel: r0 ? quem(r0.relator) || r0.relator : undefined,
+          v: r0?.voto || c.parecer?.res || undefined, d: d || p.entrada || undefined, lei: leiT ? leiT.d || true : undefined, arq: arq ? 1 : undefined, sit: arq ? undefined : p.situacao || undefined }); } }
+    const dirP = join(RAIZ, "dados/painel/comissoes-props"); mkdirSync(dirP, { recursive: true });
+    for (const [k, L] of Object.entries(PC)) { L.sort((x, y) => String(y.d || "").localeCompare(String(x.d || ""))); writeFileSync(join(dirP, k + ".json"), JSON.stringify({ gerado: new Date().toISOString(), n: L.length, L })); } }
+   // 10/12/2026: projeto de autoria em destaque (homenagem › Causas que abraçou)
   anual.estoque = { gerado: CT.gerado, comissoes: Object.fromEntries([...new Set([...Object.keys(E), ...Object.keys(VA), ...Object.keys(DA)])].map((k) => { const o = E[k] || { total: 0, mais90: 0, dias: [], por_ano: {} }; return [k, { total: o.total, mais90: o.mais90, mediana_dias: med(o.dias), por_ano: o.por_ano, vistas_ativas: VA[k] || 0, diligencias_ativas: DA[k] || 0 }]; })) };
 } catch (e) { console.log("tramitação: " + e.message); }
 anual.audiencias_agenda = AUD;

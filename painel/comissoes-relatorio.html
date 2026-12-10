@@ -191,6 +191,16 @@ body.dr-modo .doc{max-width:860px}
 .dr-b{margin:0 0 18px;break-inside:avoid-page}.dr-b h3{font-size:9.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#6B7178;margin:0 0 6px;padding-bottom:5px;border-bottom:1.5px solid #A9AEB3}
 .dr-dst{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dr-dst div{border:1px solid #DCDFE2;border-radius:8px;padding:10px 12px}.dr-dst b{font-size:14px;display:block;margin-bottom:4px}
 .dr-dst p,.dr-p,.dr-rod,.dr-nt{text-align:justify;text-align-last:left;hyphens:auto;margin:0;line-height:1.5}.dr-p{font-size:12px;margin-bottom:6px}
+.dr-pl{margin:0 0 18px}.dr-pl h3{font-size:9.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#6B7178;margin:0 0 6px;padding-bottom:5px;border-bottom:1px solid #DCDFE2}
+.cdoc{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 12px}.cdoc a,.cdoc button{font:700 12.5px Inter,system-ui,sans-serif;border-radius:999px;padding:8px 14px;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px}.cdoc a{background:#1D2226;color:#fff}.cdoc button{border:1px solid #DCDFE2;background:#fff;color:#1D2226}.cdoc .ic{width:14px;height:14px}
+@media print{.cdoc{display:none!important}}
+.pp-fil{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}.pp-fil button{font:700 12px Inter,system-ui,sans-serif;border:1px solid #DCDFE2;background:#fff;border-radius:999px;padding:6px 12px;cursor:pointer}.pp-fil button.on{background:#1D2226;color:#fff;border-color:#1D2226}.pp-fil small{font-weight:600;opacity:.7}
+.pp{border-bottom:1px solid #E3E6E8;padding:9px 0;break-inside:avoid}.pp-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.pp-c{font:800 11px Inter,system-ui,sans-serif;background:#1D2226;color:#fff;border-radius:4px;padding:2px 7px}
+.pp-a{font-size:11.5px;color:#3F454B;flex:1}.pp-s{font-size:10px;font-weight:800;border-radius:999px;padding:2px 9px}.pp-s.lei{background:#E3F3E7;color:#0E5A2A}.pp-s.tr{background:#E8EEF8;color:#123E8C}.pp-s.arq{background:#F1F3F4;color:#6B7178}
+.pp-w{font-size:12.5px;font-weight:600;line-height:1.4;margin:6px 0 4px;text-align:justify;text-align-last:left}.pp-e{margin:5px 0;background:#F3F5F6;border-left:3px solid #A9AEB3;border-radius:0 4px 4px 0;padding:6px 9px;font-size:10.5px;line-height:1.45;color:#3F454B;font-style:italic;text-align:justify;text-align-last:left}
+.pp-e b{display:block;font-style:normal;font-size:7.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#6B7178}.pp-f{display:flex;flex-wrap:wrap;align-items:center;gap:5px;font-size:11px;color:#3F454B}.pp-k{font-size:8px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#6B7178}
+.pp-cm{font:700 10px Inter,system-ui,sans-serif;border:1px solid #DCDFE2;border-radius:999px;padding:1px 7px;color:#6B7178}.pp-cm.ok{background:#E3F3E7;border-color:#BFE3C7;color:#0E5A2A}.pp-cm.at{border-color:#7FA3D9;color:#123E8C}.pp-r{margin-left:6px}
+@media print{.pp-fil{display:none}}
 .dr-t{width:100%;border-collapse:collapse;font-size:11px}.dr-t th{font-size:8.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#6B7178;text-align:left;padding:6px;border-bottom:1.5px solid #A9AEB3}
 .dr-t td{padding:7px 6px;border-bottom:.5px solid #DCDFE2;vertical-align:top}.dr-t .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.dr-t tr{break-inside:avoid}
 .dr-t.ev td:nth-child(2){text-align:left;white-space:normal}.dr-t.ev th:nth-child(2){text-align:left}.dr-t small{display:block;color:#6B7178;font-size:10px;margin-top:2px;text-align:justify;text-align-last:left}
@@ -416,7 +426,7 @@ function abaCom(qn) {
           <div class="cc"><h4>Números ${UM() ? "de " + UM() : "do período"}</h4><div class="kv">
             <span>Reuniões</span><b>${nf(r.reun)}</b><span>Audiências públicas</span><b>${nf(r.tipos.audiencia)}</b><span>Eventos promovidos</span><b>${nf(r.eve)}</b><span>Designadas</span><b>${nf(r.des)}</b><span>Pareceres votados</span><b>${nf(r.par)}</b><span>Pareceres favoráveis</span><b>${nf(r.fav)}</b><span>Análises de veto</span><b>${nf(r.veto)}</b>
             <span>Em análise hoje</span><b>${nf(r.fila)}</b><span>Vistas (ativas)</span><b>${nf(r.vat)}</b><span>Diligências (ativas)</span><b>${nf(r.dat)}</b>${r.dias != null ? `<span>Dias até o parecer (x̄)</span><b>${nf(r.dias)}</b>` : ""}</div></div>
-        </div>${ADMIN ? presMembros(c) : ""}${grafico(UM() ? "Reuniões por mês" : "Reuniões por ano", mesesDe(c.chave), tps)}</div>` : ""}</div>`; }).join("") || `<div class="vz">Nenhuma comissão com esse nome ou membro.</div>`}
+        </div><div class="cdoc"><a href="${e(linkRelCom(c.chave))}" target="_blank" rel="noopener">Relatório da comissão, com todas as proposições ›</a><button data-cl3="${e(c.chave)}" title="Copia o link do relatório desta comissão">${IC.link} Copiar link</button></div>${ADMIN ? presMembros(c) : ""}${grafico(UM() ? "Reuniões por mês" : "Reuniões por ano", mesesDe(c.chave), tps)}</div>` : ""}</div>`; }).join("") || `<div class="vz">Nenhuma comissão com esse nome ou membro.</div>`}
     <div class="lgc"><span>barra: reuniões do período por tipo —</span>${RTIP.map(([, t, cor]) => `<span><i style="background:${cor}"></i>${t}</span>`).join("")}<span>toque numa comissão para abrir os detalhes</span></div></div>`;
 
   // lista de deputados
@@ -946,6 +956,26 @@ function docDep() { const T = dadosDest(), o = T.dep.find((x) => slug(x.d) === D
 const capaDoc = (f, kick, nome, sub, av = "") => `<div class="dr-capa">${f ? `<div class="dr-cf" style="background-image:url('${e(f.img)}')"></div>` : ""}
   <div class="dr-cc">${av}${tipoTit(kick, nome)}<div class="dr-sub c">${sub}</div></div><div class="dr-pr">${PREDIO}</div>${f ? `<div class="dr-cred">${credFoto(f)}</div>` : ""}</div>`;
 const fotoDocDep = (o) => { const kc = [o.pres[0]?.c.chave, o.relTop?.[0], o.cargos[0]?.[0].c.chave].find((x) => x && fotoCom(x)); return kc ? fotoCom(kc) : null; };
+// proposições que passaram pela comissão (10/12/2026, pedido do usuário): a lista inteira no recorte de anos, no formato da
+// lista das pautas: número, autor, situação (virou lei, em tramitação, arquivada), mini resumo (só as em tramitação têm;
+// as arquivadas ficam só com a ementa, decisão do usuário), ementa, caminho pelas comissões e relator/voto nesta comissão.
+// Dados: dados/painel/comissoes-props/<chave>.json (consolidar.mjs), baixado só quando o relatório da comissão abre.
+const PROPC = {}; let PFIL = "todas";
+function propsCom(k) { const P = PROPC[k];
+  if (P === undefined) { PROPC[k] = null; fetch(`../dados/painel/comissoes-props/${k}.json?h=${Math.floor(Date.now() / 36e5)}`).then((r) => r.ok ? r.json() : { L: [] }).then((j) => { PROPC[k] = j.L || []; desenhar(); }).catch(() => { PROPC[k] = []; desenhar(); }); }
+  if (!P) return `<section class="dr-pl"><h3>Proposições que passaram pela comissão</h3><p class="dr-nt">Carregando a lista…</p></section>`;
+  const anos = anosSel(), L = P.filter((x) => !x.d || anos.includes(String(x.d).slice(0, 4)));
+  const ehLei = (x) => !!x.lei, trm = (x) => !x.arq && !x.lei, arq = (x) => x.arq && !x.lei;
+  const F = { todas: [L, "Todas"], lei: [L.filter(ehLei), "Viraram lei"], tram: [L.filter(trm), "Em tramitação"], arq: [L.filter(arq), "Arquivadas"] }, V = F[PFIL] ? PFIL : "todas", LV = F[V][0];
+  const aut = (a) => String(a || "").replace(/^(Deputad[oa]|Senhora?|Sr\.?|Sra\.?)\s+/i, "");
+  const chipC = (cam) => cam.map(([sg, st]) => `<span class="pp-cm${st === "ok" ? " ok" : st === "atual" ? " at" : ""}" title="${st === "ok" ? "deu parecer" : st === "atual" ? "está nesta comissão" : "não passou ou ainda vai"}">${e(sg)}${st === "ok" ? " ✓" : ""}</span>`).join("");
+  return `<section class="dr-pl"><h3>Proposições que passaram pela comissão</h3>
+    <p class="dr-p">${nf(L.length)} proposições ${anos.length > 1 ? "no período" : "em " + anos[0]}: <b>${nf(F.lei[0].length)}</b> viraram lei, <b>${nf(F.tram[0].length)}</b> seguem em tramitação e <b>${nf(F.arq[0].length)}</b> foram arquivadas sem virar lei.</p>
+    <div class="pp-fil">${Object.entries(F).map(([kk, [X, t]]) => `<button data-pf="${kk}" class="${kk === V ? "on" : ""}">${t} <small>${nf(X.length)}</small></button>`).join("")}</div>
+    <div class="pp-l">${LV.map((x) => `<div class="pp"><div class="pp-h"><span class="pp-c">${e(x.cod)}</span><span class="pp-a">${e(aut(x.a))}</span>${x.lei ? `<span class="pp-s lei">Virou lei${typeof x.lei === "string" ? " · " + br(x.lei) : ""}</span>` : x.arq ? `<span class="pp-s arq">Arquivada</span>` : `<span class="pp-s tr">Em tramitação</span>`}</div>
+      ${x.w ? `<div class="pp-w">${e(x.w)}</div>` : ""}<div class="pp-e"><b>Ementa</b>${e(x.e)}</div>
+      <div class="pp-f"><span class="pp-k">Comissões</span>${chipC(x.cam || [])}${x.rel ? `<span class="pp-r">Relator nesta comissão: <b>${e(x.rel)}</b>${x.v ? ` · ${e(x.v)}` : ""}</span>` : ""}</div></div>`).join("") || `<p class="dr-nt">Nenhuma proposição neste recorte.</p>`}</div>
+    <p class="dr-nt">Fonte: e-Legis (Comissões Permanentes), proposições em tramitação e arquivadas desta legislatura, pela data de distribuição ao relator. O resumo de uma linha existe só para as proposições em tramitação; nas arquivadas fica a ementa.</p></section>`; }
 // relatório completo de uma comissão (?doc=c-<chave>): mesmo padrão, só o que a comissão fez
 function docCom() { const T = dadosDest(), k = DOCD.slice(2), x = T.com.find((y) => y.c.chave === k);
   if (!x) return `<div class="vz">Relatório não encontrado.</div>`;
@@ -963,6 +993,7 @@ function docCom() { const T = dadosDest(), k = DOCD.slice(2), x = T.com.find((y)
   ${bloco("Reuniões", r.reun ? `<p class="dr-p">${nf(r.reun)} reuniões em ${e(per)}${tipos.length ? ` (${tipos.map(([n, q]) => `${nf(q)} ${n}`).join(", ")})` : ""}, cerca de ${horas(x.min)} de trabalho, pela duração média estimada para a comissão.</p>` : "")}
   ${bloco("Proposições", r.des || r.par ? `<p class="dr-p">${nf(r.des)} proposições designadas a relatores e ${nf(r.par)} pareceres votados${r.par ? `, ${Math.round(100 * r.fav / Math.max(1, r.par))}% favoráveis` : ""}${r.veto ? `; ${nf(r.veto)} análises de veto` : ""}${r.dias != null ? `. Em média, ${nf(r.dias)} dias entre a chegada da proposição e o parecer votado` : ""}.</p>` : "")}
   ${bloco("Relatorias dos membros", tab(["Membro", "Partido", "Recebidas para relatar", "Relatadas", "Em análise"], relMembros(c).map((o) => td([`${e(o.d)}${o.cg ? ` <small>${o.cg}</small>` : ""}`, e(o.p), nf(o.rc), nf(o.rl), nf(o.rc - o.rl)]))) + `<p class="dr-nt">Composição atual da comissão. Recebidas: proposições distribuídas ao membro como relator no período; relatadas: as que já têm o voto dele. Pedidos de vista não entram.</p>`)}
+  ${propsCom(k)}
   ${bloco("Eventos promovidos", ev.length ? tab(["Data", "Evento", "Cidade"], ev.map((y) => td([br(y.d), `<b>${e(y.tipo)}</b><small>${e(y.assunto)}</small>`, e((y.cidade || "").replace(/ - (SC|Sul)$/, ""))])), "ev") + (x.km ? `<p class="dr-nt">${nf(x.km)} km de estrada ida e volta a partir da ALESC (estimativa), o mesmo que ${kmFrase(x.km)}.</p>` : "") : "")}
   <div class="dr-rod"><b>Como os números são contados.</b> Reuniões: lista de presença das comissões no e-Legis; horas pela duração média estimada (Constituição e Justiça 1h45; Finanças e Tributação 1h; Trabalho e Educação 45 min; demais 30 min). Proposições e pareceres: e-Legis, em tramitação e arquivadas desde 2023. Relatores: pautas das reuniões. Eventos: planilha de eventos da ALESC. ${fotoCom(k) ? `Foto da capa: ${e(fotoCom(k).cred)}, acervo da Agência Alesc.` : ""}</div>
   <div class="dr-fpr">${PREDIO}</div>
@@ -1272,6 +1303,8 @@ document.addEventListener("click", (ev) => {
   const wa = t.closest("[data-wa]"); if (wa) { window.open("https://wa.me/?text=" + encodeURIComponent(convite(wa.dataset.wa)), "_blank", "noopener"); return; }
   const cl = t.closest("[data-cl]"); if (cl) { const u = linkDep(cl.dataset.cl); navigator.clipboard.writeText(u).then(() => { cl.classList.add("ok"); setTimeout(() => cl.classList.remove("ok"), 1600); }).catch(() => prompt("Copie o link:", u)); return; }
   const jm = t.closest("[data-jm]"); if (jm) { MUSD = { d: jm.dataset.jm }; janelaMusica(); return; }
+  const c3 = t.closest("[data-cl3]"); if (c3) { const u = linkRelCom(c3.dataset.cl3); navigator.clipboard.writeText(u).then(() => { c3.classList.add("ok"); c3.lastChild.textContent = " Link copiado"; setTimeout(() => desenhar(), 1600); }).catch(() => prompt("Copie o link:", u)); return; }
+  const pf = t.closest("[data-pf]"); if (pf) { PFIL = pf.dataset.pf; desenhar(); return; }
   const aj = t.closest("[data-aj]"); if (aj) { abrirAjuste(aj.dataset.aj); return; }
   if (AJD && !MUSD) { if (t.closest("[data-ajx]") || t.id === "jaj") { AJD = null; janelaAjuste(); return; }
     if (t.closest("[data-ajs]")) { gravaAjuste().then((ok) => { if (ok) { AJD = null; janelaAjuste(); } }); return; }
