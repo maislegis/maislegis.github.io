@@ -1,6 +1,6 @@
 {
  "_leia": "Mapa do site +LEGIS: a lista oficial do que existe, onde está e para onde vai. Fonte de verdade da organização. Quem mantém: o agente organizador-do-site (.claude/agents/organizador-do-site.md). Depois de editar, rodar: python3 ferramentas/mapa/gerar_mapa.py (confere com o código e gera ferramentas/mapa/mapa.html). Campos: status = pronto | construcao | prototipo | planejado | pausado; quem = visitante | cadastrado | gabinete (liberado pelo admin) | admin; arquivo + ancora = onde o item está no código (o gerador confere se o texto da âncora existe no arquivo); vai_para = mudança combinada com o usuário.",
- "atualizado": "08/12/2026",
+ "atualizado": "10/12/2026",
  "decisoes": [
   [
    "08/12/2026",
@@ -501,6 +501,18 @@
   [
    "08/12/2026",
    "Pauta compartilhada: modos da barra renomeados para Assessor e Votação; bloco Notas e pareceres dentro de cada item (só quem edita); comentários passam a ficar dentro do item; votação própria do veto; atalhos flutuantes de módulo e topo."
+  ],
+  [
+   "10/12/2026",
+   "Simulador eleitoral INATIVO (nada apagado): só o administrador abre o app; palpite, listas, grupos, duelos, loja/créditos, revisão e cadastro ficam pausados. Visitante só vê a tela de Entrar; conta sem equipe vê 'Acesso restrito à equipe do gabinete'."
+  ],
+  [
+   "10/12/2026",
+   "Eleições 2026, Ranking e Mesa exigem conta E equipe ativa de gabinete (ou administrador). SUPERA a decisão de 11/11/2026 (Eleições 2026 aberta ao visitante) e a de 04/11/2026 (Parlamentares público) — ambas ficam como históricas, superadas."
+  ],
+  [
+   "10/12/2026",
+   "Links públicos sem login continuam abertos (pauta, relatório das comissões, calculadora, indicar, gestor da lista, recursos)."
   ]
  ],
  "paginas": [
@@ -508,11 +520,11 @@
    "id": "app",
    "nome": "Simulador (área principal)",
    "url": "index.html",
-   "quem": "cadastrado",
-   "status": "pronto",
+   "quem": "admin",
+   "status": "pausado",
    "arquivo": "index.html",
    "ancora": "Simulador Eleitoral",
-   "nota": "Palpite eleitoral 2026, listas, grupos e duelos. Foco da fase eleitoral; depois da eleição vira porta de entrada. O link \"Sistema SimulaLEGIS\" do menu aparece só para administrador; o app continua abrindo por URL.",
+   "nota": "Simulador INATIVO desde 10/12/2026 (chave SIMULADOR_INATIVO em interface/00-estado.js; nada apagado). Só o administrador abre o app; o painel do administrador (Rotinas, Erros, migrações) continua pronto. Visitante e conta comum veem só a tela de Entrar ou o Acesso restrito.",
    "filhos": [
     {
      "nome": "Abertura e escolha do estado",
@@ -520,63 +532,71 @@
      "quem": "visitante",
      "arquivo": "interface/10-boot.js",
      "ancora": "renderLanding",
-     "nota": "Sem conta, toda entrada abre a tela de entrar ou se cadastrar (inclusive links compartilhados, que voltam depois do login). Logado vai para o Gabinete; com gabinete liberado, direto para o Gabinete (05/11/2026). Desde 03/12/2026 a página inicial depende do papel (gab_inicio, migração 139): administrador e quem tem papel ativo numa equipe abrem no Gabinete; quem não respondeu a pergunta do 1º acesso vai respondê-la; os demais abrem em Eleições 2026."
+     "nota": "Desde 10/12/2026 qualquer entrada sem conta abre só a tela de Entrar (e-mail/senha e Google; sem Criar conta nem botão voltar; convite ?conv= também cai no Entrar). Logado: administrador ou equipe ativa vai ao Gabinete; quem não respondeu a pergunta do 1º acesso vai a gabinete.html?primeiro=1; os demais veem \"Acesso restrito à equipe do gabinete\" (Pedir entrada num gabinete / Sair). Links com parâmetro do simulador só valem para o administrador. Dados dos outros 26 estados só descem para o administrador."
     },
     {
-     "nome": "Entrar, cadastro e perfil",
+     "nome": "Entrar e Acesso restrito (cadastro pausado)",
      "status": "pronto",
      "quem": "visitante",
      "arquivo": "interface/20-acesso.js",
-     "ancora": "renderTelaLogin"
+     "ancora": "renderTelaLogin",
+     "nota": "Entrar segue ativo; cadastro pausado em 10/12/2026. Nova tela Acesso restrito à equipe do gabinete (renderTelaAcessoRestrito)."
     },
     {
      "nome": "Painel principal (Lobby)",
-     "status": "pronto",
+     "status": "pausado",
      "quem": "cadastrado",
      "arquivo": "interface/30-painel.js",
-     "ancora": "renderPainelPrincipal"
+     "ancora": "renderPainelPrincipal",
+     "nota": "Inativo desde 10/12/2026, nada apagado."
     },
     {
      "nome": "Montar o palpite (Senador e Deputados)",
-     "status": "pronto",
+     "status": "pausado",
      "quem": "visitante",
      "arquivo": "interface/80-selecao.js",
-     "ancora": "faderDepHtml"
+     "ancora": "faderDepHtml",
+     "nota": "Inativo desde 10/12/2026, nada apagado."
     },
     {
      "nome": "Revisão e disputa das sobras",
-     "status": "pronto",
+     "status": "pausado",
      "quem": "visitante",
      "arquivo": "interface/90-revisao.js",
-     "ancora": "renderRevisaoDeposito"
+     "ancora": "renderRevisaoDeposito",
+     "nota": "Inativo desde 10/12/2026, nada apagado."
     },
     {
      "nome": "Minhas listas e compartilhar",
-     "status": "pronto",
+     "status": "pausado",
      "quem": "cadastrado",
      "arquivo": "interface/50-listas.js",
-     "ancora": "executarSalvarLista"
+     "ancora": "executarSalvarLista",
+     "nota": "Inativo desde 10/12/2026, nada apagado."
     },
     {
      "nome": "Grupos privados",
-     "status": "pronto",
+     "status": "pausado",
      "quem": "cadastrado",
      "arquivo": "interface/60-grupos.js",
-     "ancora": "montarComparacaoGrupo"
+     "ancora": "montarComparacaoGrupo",
+     "nota": "Inativo desde 10/12/2026, nada apagado."
     },
     {
      "nome": "Desafios 1×1 (duelos)",
-     "status": "pronto",
+     "status": "pausado",
      "quem": "cadastrado",
      "arquivo": "interface/70-duelos.js",
-     "ancora": "function"
+     "ancora": "function",
+     "nota": "Inativo desde 10/12/2026, nada apagado."
     },
     {
      "nome": "Carteira, loja e notificações",
-     "status": "pronto",
+     "status": "pausado",
      "quem": "cadastrado",
      "arquivo": "interface/30-painel.js",
-     "ancora": "carteira"
+     "ancora": "carteira",
+     "nota": "Inativo desde 10/12/2026, nada apagado."
     },
     {
      "nome": "Painel do administrador",
@@ -624,7 +644,8 @@
        "dados": "gab_admin_equipes / gab_admin_incluir (migração 139) + funções da equipe (migração 100)",
        "nota": "Todas as equipes de gabinete de uma vez: aprovar ou recusar pedidos, mudar papel (Responsável = gestor do gabinete), remover e incluir pessoa por e-mail."
       }
-     ]
+     ],
+     "nota": "Continua pronto, só administrador."
     }
    ]
   },
@@ -632,11 +653,11 @@
    "id": "parlamentares",
    "nome": "Eleições 2026",
    "url": "painel/novos.html",
-   "quem": "visitante",
+   "quem": "gabinete",
    "status": "pronto",
    "arquivo": "painel/novos.js",
    "ancora": "secAdministrativo",
-   "nota": "Consulta pública por parlamentar. Única página aberta antes do login (11/11/2026): o visitante que abre o endereço do site cai aqui. Legislativo e Administrativo pedem conta; valores em R$ pedem liberação.",
+   "nota": "Consulta por parlamentar. Desde 10/12/2026 exige conta E equipe ativa de gabinete (ou administrador); deixou de ser aberta ao visitante. Legislativo e Administrativo pedem conta; valores em R$ pedem liberação.",
    "filhos": [
     {
      "nome": "Blocos fechados e ordem por usuário (alças laterais)",
@@ -836,11 +857,11 @@
    "id": "ranking",
    "nome": "Ranking",
    "url": "painel/index.html",
-   "quem": "cadastrado",
+   "quem": "gabinete",
    "status": "pronto",
    "arquivo": "painel/index.html",
    "ancora": "Ranking dos candidatos",
-   "nota": "Ranking dos candidatos e mapa de Santa Catarina em pontos. É o painel que Eleições 2026 › Eleitoral embute."
+   "nota": "Ranking dos candidatos e mapa de Santa Catarina em pontos. É o painel que Eleições 2026 › Eleitoral embute. Desde 10/12/2026 exige conta e equipe ativa (ou administrador)."
   },
   {
    "id": "mesa",
@@ -850,7 +871,7 @@
    "status": "pronto",
    "arquivo": "painel/mesa.js",
    "ancora": "Jogo da ",
-   "nota": "Simulação da eleição da Mesa Diretora e das estruturas da Mesa."
+   "nota": "Simulação da eleição da Mesa Diretora e das estruturas da Mesa. Desde 10/12/2026 também passa pela trava de equipe (continua só administrador pela trava própria)."
   },
   {
    "id": "calculadora-comissoes",
@@ -1131,7 +1152,7 @@
    "status": "construcao",
    "arquivo": "painel/gabinete.js",
    "ancora": "const TITULOS",
-   "nota": "Página inicial de toda conta logada. Cada conta fica vinculada a um parlamentar. Não-admin vê só as funções públicas (Transparência SC, Outros deputados, Eleitoral, Legislativo, Administrativo público); Controle, Cotas, Indicar, Caderno e RH são só da equipe do gabinete (Responsável, Editor, Leitor).",
+   "nota": "Página inicial de toda conta logada. Cada conta fica vinculada a um parlamentar. Não-admin vê só as funções públicas (Transparência SC, Outros deputados, Eleitoral, Legislativo, Administrativo público); Controle, Cotas, Indicar, Caderno e RH são só da equipe do gabinete (Responsável, Editor, Leitor). Desde 10/12/2026 o \"Não\" da pergunta do 1º acesso e a tela \"Pedido enviado\" levam ao endereço do site (Acesso restrito), não mais a Eleições 2026.",
    "filhos": [
     {
      "nome": "Seu Gabinete · primeiro acesso",
