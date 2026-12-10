@@ -128,8 +128,12 @@ try { const TR = JSON.parse(readFileSync(join(RAIZ, "dados/painel/alesc-tramitac
     ["Tributos e finanças", /tribut|imposto|icms|ipva|fiscal|or[çc]ament|cr[ée]dito suplementar|fundo/i], ["Servidores", /servidor|cargo|carreira|remunera|vencimento|quadro de pessoal/i], ["Meio ambiente", /ambient|clim|res[íi]duo|[áa]gua|florest/i],
     ["Pessoas com deficiência", /defici[êe]ncia|autis|tea\b/i], ["Mulheres e família", /mulher|fam[íi]lia|g[êe]nero|gestant|m[ãa]es?\b/i], ["Trânsito e transporte", /tr[âa]nsito|rodovi|transporte|ve[íi]culo/i]];
   const temaDe = (e) => (TEMAS.find(([, re]) => re.test(e)) || ["Outros"])[0], DTEMA = {};
+  // relatorias dos membros (10/12/2026): por comissão e relator, as recebidas (distribuídas a ele) e as relatadas (com voto)
+  const RM = {};
   const DES = {}, DESD = {}; for (const p of TR.proposicoes) for (const c of p.comissoes || []) { const k = chaveDe(c.nome)[0]; if (!k) continue; const vistoP = new Set();
-    for (const r of c.relatores || []) { if (!r.dist || r.dist < "2023-02-01") continue; const ano = r.dist.slice(0, 4), id = ano + p.id;
+    // 10/12/2026: a linha com "v" é pedido de vista, não relatoria (antes contava como relatoria do deputado)
+    for (const r of c.relatores || []) { if (!r.dist || r.dist < "2023-02-01" || r.v) continue; const ano = r.dist.slice(0, 4), id = ano + p.id;
+      { const d0 = quem(r.relator), M = ((RM[k] = RM[k] || {})[d0] = RM[k][d0] || {}), Y = M[ano] = M[ano] || [new Set(), new Set()]; Y[0].add(p.id); if (r.voto || r.concl) Y[1].add(p.id); }
       if (!vistoP.has(id)) { vistoP.add(id); ((DES[k] = DES[k] || {})[ano] = DES[k][ano] || new Set()).add(p.id); }
       const d = quem(r.relator); (((DESD[d] = DESD[d] || {})[k] = DESD[d][k] || {})[ano] = DESD[d][k][ano] || new Set()).add(p.id);
       const tm = temaDe(p.ementa || ""), TD = ((DTEMA[d] = DTEMA[d] || {})[ano] = DTEMA[d][ano] || {}); (TD[tm] = TD[tm] || new Set()).add(p.id); } }
@@ -147,6 +151,7 @@ try { const TR = JSON.parse(readFileSync(join(RAIZ, "dados/painel/alesc-tramitac
   const med = (a) => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : Math.round((s[m - 1] + s[m]) / 2); };
   anual.designadas = Object.fromEntries(Object.entries(DES).map(([k, A]) => [k, Object.fromEntries(Object.entries(A).map(([a, st]) => [a, st.size]))]));
   anual.relatorias_temas = Object.fromEntries(Object.entries(DTEMA).map(([d, A]) => [d, Object.fromEntries(Object.entries(A).map(([a, T]) => [a, Object.fromEntries(Object.entries(T).map(([t, st]) => [t, st.size]))]))]));
+  anual.relatorias_membros = Object.fromEntries(Object.entries(RM).map(([k, M]) => [k, Object.fromEntries(Object.entries(M).map(([d, A]) => [d, Object.fromEntries(Object.entries(A).map(([a, [rc, rl]]) => [a, [rc.size, rl.size]]))]))]));
   anual.relatorias_elegis = Object.fromEntries(Object.entries(DESD).map(([d, C]) => [d, Object.fromEntries(Object.entries(C).map(([k, A]) => [k, Object.fromEntries(Object.entries(A).map(([a, st]) => [a, st.size]))]))]));
   anual.tramitacao = { gerado: TR.gerado, arquivadas_somadas: nArq, nota: nArq ? "proposições do e-Legis (não arquivadas e as arquivadas desde 01/02/2023)" : "proposições não arquivadas no e-Legis; as já arquivadas (inclusive as que viraram lei) não entram",
     comissoes: Object.fromEntries(Object.entries(T).map(([k, A]) => [k, Object.fromEntries(Object.entries(A).map(([ano, Y]) => [ano, { ...Y, dias: undefined, n_dias: Y.dias.length, media_dias: Y.dias.length ? Math.round(Y.dias.reduce((s, x) => s + x, 0) / Y.dias.length) : null, mediana_dias: med(Y.dias) }]))])) };

@@ -60,6 +60,7 @@ html{background:#E9ECEE}body{font-family:Inter,system-ui,sans-serif;color:#111;m
 .cc{border:1px solid #E6E8EA;border-radius:10px;padding:12px 14px;background:#F9FAFA}
 .cc h4{margin:0 0 8px;font-size:9.5px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:#6B7178}
 .rl{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:12.5px;align-items:center}.rl span{color:#6B7178;font-size:11px}
+.rmb .rl b small{font-weight:500;color:#6B7178;font-size:11px}.rmb .lgc{margin-top:4px}
 .rl .bb{grid-column:1/-1;height:5px;border-radius:999px;background:#E3E6E8;overflow:hidden;margin:0 0 6px}.rl .bb i{display:block;height:100%;background:#1FA83A}
 .chs{display:flex;flex-wrap:wrap;gap:5px}.ch{font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px;background:#fff;box-shadow:inset 0 0 0 1px #DCDFE2}
 .mb{font-size:12.5px;line-height:1.5;color:#222}.mb small{color:#6B7178}
@@ -315,6 +316,14 @@ const audAno = (a) => EV.filter((x) => x.st === "realizado" && ehAud(x) && x.d.s
 
 // tipos de reunião na barra de cada comissão (06/12/2026: a barra mostra a composição das reuniões, não a comparação com a maior)
 const RTIP = [["ordinaria", "ordinárias", "#8FC79C"], ["extraordinaria", "extraordinárias", "#D3ECD8"], ["conjunta", "conjuntas", "#4E9A62"]];   // a instalação não entra na contagem (06/12/2026)
+// relatorias dos membros atuais (10/12/2026, pedido do usuário: o enfoque principal da comissão): quantas proposições
+// cada membro recebeu para relatar e quantas já relatou (com voto), no recorte de anos. Fonte: relatorias_membros
+// (consolidar.mjs, e-Legis › Comissões a tramitar; pedidos de vista não contam). Substitui "Quem mais relatou" e
+// "Composição atual": a lista já mostra a composição, com o cargo e o partido de cada um.
+function relMembros(c) { const RM = D.relatorias_membros?.[c.chave] || {}, anos = anosSel(), PT = D.deputados_exercicio || {};
+  return [[c.presidente, "presidente"], [c.vice, "vice"], ...(c.membros || []).map((d) => [d, ""])].filter(([d]) => d && d !== "—").map(([d, cg]) => {
+    const A = RM[d] || {}; let rc = 0, rl = 0; anos.forEach((a) => { if (A[a]) { rc += A[a][0]; rl += A[a][1]; } }); return { d, cg, p: PT[d] || "", rc, rl }; })
+    .sort((a, b) => b.rc - a.rc || b.rl - a.rl); }
 // números de uma comissão no recorte (um ano ou a legislatura)
 function rec(c) {
   const anos = anosSel(), T = D.tramitacao?.comissoes?.[c.chave] || {};
@@ -392,7 +401,7 @@ function abaCom(qn) {
     ${LC.map(({ c, r }) => { const ab = ABE.has(c.chave);
       const tps = Object.entries(r.tipos).filter(([t, n]) => n && t !== "instalacao").map(([t, n]) => [n, ({ ordinaria: "ordinárias", extraordinaria: "extraordinárias", conjunta: "conjuntas", audiencia: "audiências públicas", instalacao: "instalação", outra: "outras" })[t]]);
       const mem = [c.presidente && `<b>${e(c.presidente)}</b> <small>pres.</small>`, c.vice && `${e(c.vice)} <small>vice</small>`, ...(c.membros || []).map(e)].filter(Boolean);
-      const mr = Math.max(1, r.rels[0]?.n || 1);
+      const RMb = relMembros(c), mr = Math.max(1, ...RMb.map((o) => o.rc));
       return `<div class="it itc${ab ? " ab" : ""}"><div class="gb" data-c="${c.chave}">
         <div class="nm wf">${fotoDe(c.presidente)}<span><b>${e(ab ? c.nome : curto(c.nome))}</b><small>Pres. ${e(c.presidente || "—")}</small></span></div>
         <div class="h1 rb"><div class="bar">${r.reun ? RTIP.map(([t, , cor]) => r.tipos[t] ? `<i style="width:${100 * r.tipos[t] / Math.max(1, r.reun)}%;background:${cor}" title="${nf(r.tipos[t])} ${RTIP.find((x) => x[0] === t)[1]}"></i>` : "").join("") : ""}</div><span>${nf(r.reun)}<small> reun.</small></span></div>
@@ -402,8 +411,8 @@ function abaCom(qn) {
         <div class="n">${nf(r.fila)}<small>em análise</small></div>
         <div class="hd">▾</div></div>
         ${ab ? `<div class="cp"><div class="cg">
-          <div class="cc"><h4>Quem mais relatou</h4>${r.rels.length ? `<div class="rl">${r.rels.slice(0, 6).map((o) => `<div>${e(o.d)} <span>${e(o.p)}</span></div><b>${nf(o.n)}</b><div class="bb"><i style="width:${Math.round(100 * o.n / mr)}%"></i></div>`).join("")}</div>` : `<div class="mb"><small>Nenhuma relatoria identificada nas pautas.</small></div>`}</div>
-          <div class="cc"><h4>Composição atual</h4><div class="mb">${mem.join(", ")}</div><h4 style="margin-top:12px">Partidos</h4><div class="chs">${Object.entries(c.partidos || {}).sort((a, b) => b[1] - a[1]).map(([p, n]) => `<span class="ch">${e(p)} ${n}</span>`).join("")}</div></div>
+          <div class="cc rmb"><h4>Relatorias dos membros</h4><div class="rl">${RMb.map((o) => `<div>${e(o.d)} <span>${e(o.p)}${o.cg ? ` · ${o.cg}` : ""}</span></div><b>${nf(o.rl)}<small>/${nf(o.rc)}</small></b><div class="bb"><i style="width:${Math.round(100 * o.rc / mr)}%;background:#C9E6CF"><i style="width:${o.rc ? Math.round(100 * o.rl / o.rc) : 0}%"></i></i></div>`).join("")}</div>
+            <div class="lgc"><span><i style="background:#43A047"></i>relatadas</span><span><i style="background:#C9E6CF"></i>recebidas para relatar</span></div></div>
           <div class="cc"><h4>Números ${UM() ? "de " + UM() : "do período"}</h4><div class="kv">
             <span>Reuniões</span><b>${nf(r.reun)}</b><span>Audiências públicas</span><b>${nf(r.tipos.audiencia)}</b><span>Eventos promovidos</span><b>${nf(r.eve)}</b><span>Designadas</span><b>${nf(r.des)}</b><span>Pareceres votados</span><b>${nf(r.par)}</b><span>Pareceres favoráveis</span><b>${nf(r.fav)}</b><span>Análises de veto</span><b>${nf(r.veto)}</b>
             <span>Em análise hoje</span><b>${nf(r.fila)}</b><span>Vistas (ativas)</span><b>${nf(r.vat)}</b><span>Diligências (ativas)</span><b>${nf(r.dat)}</b>${r.dias != null ? `<span>Dias até o parecer (x̄)</span><b>${nf(r.dias)}</b>` : ""}</div></div>
@@ -950,10 +959,10 @@ function docCom() { const T = dadosDest(), k = DOCD.slice(2), x = T.com.find((y)
     <div class="dr-meta"><b>Assembleia Legislativa de Santa Catarina</b><br>${e(per)} · dados até ${br(D.periodo.ate)}</div></div><div class="dr-regra"></div>
   ${capaDoc(fotoCom(k), prepCom(c.nome), restoCom(c.nome), `Relatório de atividades · ${e(perFrase())}`)}
   <div class="dr-tot">${[[r.reun, "Reuniões"], [x.min >= 120 ? Math.round(x.min / 60) : 0, "Horas de reunião"], [r.des, "Designadas"], [r.par, "Pareceres votados"], [x.ev, "Eventos"]].filter(([n]) => n).map(([n, t], i) => `<div${!i ? ' class="ok"' : ""}><b>${nf(n)}</b><span>${t}</span></div>`).join("")}</div>
-  ${bloco("Composição", `<p class="dr-p">${c.presidente ? `<b>Presidência:</b> ${e(c.presidente)}. ` : ""}${c.vice ? `<b>Vice-presidência:</b> ${e(c.vice)}. ` : ""}${(c.membros || []).length ? `<b>Membros:</b> ${(c.membros || []).map(e).join(", ")}.` : ""}</p><p class="dr-nt">Composição atual.</p>`)}
+
   ${bloco("Reuniões", r.reun ? `<p class="dr-p">${nf(r.reun)} reuniões em ${e(per)}${tipos.length ? ` (${tipos.map(([n, q]) => `${nf(q)} ${n}`).join(", ")})` : ""}, cerca de ${horas(x.min)} de trabalho, pela duração média estimada para a comissão.</p>` : "")}
   ${bloco("Proposições", r.des || r.par ? `<p class="dr-p">${nf(r.des)} proposições designadas a relatores e ${nf(r.par)} pareceres votados${r.par ? `, ${Math.round(100 * r.fav / Math.max(1, r.par))}% favoráveis` : ""}${r.veto ? `; ${nf(r.veto)} análises de veto` : ""}${r.dias != null ? `. Em média, ${nf(r.dias)} dias entre a chegada da proposição e o parecer votado` : ""}.</p>` : "")}
-  ${bloco("Quem mais relatou", r.rels.length ? tab(["Deputado", "Partido", "Matérias relatadas"], r.rels.slice(0, 12).map((o) => td([e(o.d), e(o.p || ""), nf(o.n)]))) : "")}
+  ${bloco("Relatorias dos membros", tab(["Membro", "Partido", "Recebidas para relatar", "Relatadas", "Em análise"], relMembros(c).map((o) => td([`${e(o.d)}${o.cg ? ` <small>${o.cg}</small>` : ""}`, e(o.p), nf(o.rc), nf(o.rl), nf(o.rc - o.rl)]))) + `<p class="dr-nt">Composição atual da comissão. Recebidas: proposições distribuídas ao membro como relator no período; relatadas: as que já têm o voto dele. Pedidos de vista não entram.</p>`)}
   ${bloco("Eventos promovidos", ev.length ? tab(["Data", "Evento", "Cidade"], ev.map((y) => td([br(y.d), `<b>${e(y.tipo)}</b><small>${e(y.assunto)}</small>`, e((y.cidade || "").replace(/ - (SC|Sul)$/, ""))])), "ev") + (x.km ? `<p class="dr-nt">${nf(x.km)} km de estrada ida e volta a partir da ALESC (estimativa), o mesmo que ${kmFrase(x.km)}.</p>` : "") : "")}
   <div class="dr-rod"><b>Como os números são contados.</b> Reuniões: lista de presença das comissões no e-Legis; horas pela duração média estimada (Constituição e Justiça 1h45; Finanças e Tributação 1h; Trabalho e Educação 45 min; demais 30 min). Proposições e pareceres: e-Legis, em tramitação e arquivadas desde 2023. Relatores: pautas das reuniões. Eventos: planilha de eventos da ALESC. ${fotoCom(k) ? `Foto da capa: ${e(fotoCom(k).cred)}, acervo da Agência Alesc.` : ""}</div>
   <div class="dr-fpr">${PREDIO}</div>
