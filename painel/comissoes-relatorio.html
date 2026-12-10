@@ -43,7 +43,8 @@ html{background:#E9ECEE}body{font-family:Inter,system-ui,sans-serif;color:#111;m
 /* títulos das colunas com ordenação (como os filtros da pauta) */
 .colh{display:grid;grid-template-columns:var(--g);gap:12px;align-items:center;padding:8px 14px;margin:14px 0 6px;border-bottom:1.5px solid #A9AEB3}
 .cf{font:800 10px Inter,system-ui,sans-serif;letter-spacing:.11em;text-transform:uppercase;color:#6B7178;background:none;border:1px solid transparent;border-radius:999px;padding:5px 9px;cursor:pointer;white-space:nowrap;justify-self:start}
-.cf.n{justify-self:end}.cf:hover{background:#F3F5F6}.cf.on{color:#1D2226;border-color:#7FA3D9;background:#fff}
+.cf.n{justify-self:end}.cf:hover{background:#F3F5F6}.cf.on{color:#1D2226;border-color:#7FA3D9;background:#fff}.cf i{font-style:normal}
+@media print{.cf,.cf.on{border-color:transparent!important;background:none!important;color:#6B7178!important}.cf-s{display:none}}
 /* barras cinza por comissão/deputado (como as reuniões da pauta) */
 .lst{--g:minmax(220px,1.6fr) minmax(140px,1.2fr) 80px 90px 80px 90px 26px}
 .lst.dep{--g:minmax(200px,1.6fr) minmax(120px,1.4fr) 90px 90px 26px}
@@ -345,7 +346,8 @@ const prgHtml = (tit, txt, partes, nota) => { const tot = Math.max(1, partes.red
   return `<div class="prg"><div class="prgh"><span>${tit}</span><div>${txt}</div></div><div class="trk">${partes.map(([, n, cor]) => `<i style="width:${100 * n / tot}%;background:${cor}"></i>`).join("")}</div>
     <div class="lg">${partes.map(([t, n, cor]) => `<span><i style="background:${cor}"></i>${t} <b>${nf(n)}</b></span>`).join("")}${nota ? `<span style="margin-left:auto;color:#9AA0A4">${nota}</span>` : ""}</div></div>`; };
 // título de coluna que ordena a lista (l = qual lista; clicar de novo inverte)
-const cf = (l, k, t, n, h = "") => { const O = ORDS[l]; return `<button class="cf${n ? " n" : ""}${O.k === k ? " on" : ""} ${h}" data-l="${l}" data-o="${k}">${t} ${O.k === k ? (O.d < 0 ? "▾" : "▴") : "▾"}</button>`; };
+const cf = (l, k, t, n, h = "") => { const O = ORDS[l]; return `<button class="cf${n ? " n" : ""}${O.k === k ? " on" : ""} ${h}" data-l="${l}" data-o="${k}">${t}<i class="cf-s"> ${O.k === k ? (O.d < 0 ? "▾" : "▴") : "▾"}</i></button>`; };
+// 10/12/2026 (regra do usuário: relatório impresso sem botões): na impressão o cabeçalho das colunas sai como texto simples
 const ordena = (L, l, K) => { const O = ORDS[l], f = K[O.k] || Object.values(K)[0]; return L.sort((a, b) => { const va = f(a), vb = f(b); return (typeof va === "string" ? va.localeCompare(vb, "pt-BR") : va - vb) * O.d; }); };
 const kpiHtml = (L) => `<div class="kpi">${L.map(([b, t, s]) => `<div><b>${b}</b><span>${t}</span><small>${s}</small></div>`).join("")}</div>`;
 const compHtml = (L, dica = "toque num ano para ver o painel dele") => `<div class="sec"><span>Comparação entre anos</span><span style="letter-spacing:0;text-transform:none;font-weight:600">${dica}</span></div>
@@ -606,9 +608,10 @@ const compFre = () => compHtml(FANOS.map((a) => { const X = FF.filter((x) => fAn
 function presMembros(c) { const PD = D.presenca?.por_deputado || {}, anos = anosSel();
   const L = Object.entries(PD).map(([d, C]) => { const o = { d, P: 0, J: 0, A: 0 }; for (const a of anos) { const v = C[c.chave]?.[a]; if (v) { o.P += v.P; o.J += v.J; o.A += v.A; } } o.n = o.P + o.J + o.A; return o; })
     .filter((o) => o.n), M = new Set([c.presidente, c.vice, ...(c.membros || [])]);
-  L.forEach((o) => { o.t = M.has(o.d); }); L.sort((a, b) => b.t - a.t || b.P / b.n - a.P / a.n || b.n - a.n);   // membros atuais primeiro; depois quem esteve na lista como suplente ou ex-membro
-  if (!L.length) return "";
-  return `<div class="cc pmb"><h4>Presença dos membros <small>visível só para o administrador</small></h4><div class="pml">${L.map((o, i) => `${!o.t && (!i || L[i - 1].t) ? `<div class="pms">Suplentes e ex-membros que constaram na lista</div>` : ""}<div${o.t ? "" : ' class="ps"'}><span>${e(o.d)}</span><div class="bar">${PCOR.map(([t, , cor]) => o[t] ? `<i style="width:${100 * o[t] / o.n}%;background:${cor}"></i>` : "").join("")}</div><b>${Math.round(100 * o.P / o.n)}%</b><small>${nf(o.P)}/${nf(o.n)}${o.J ? ` · ${nf(o.J)} just.` : ""}</small></div>`).join("")}</div>
+  // 10/12/2026 (pedido do usuário): só os membros atuais; suplentes e ex-membros que constaram na lista não aparecem
+  const LM = L.filter((o) => M.has(o.d)).sort((a, b) => b.P / b.n - a.P / a.n || b.n - a.n);
+  if (!LM.length) return "";
+  return `<div class="cc pmb"><h4>Presença dos membros <small>visível só para o administrador</small></h4><div class="pml">${LM.map((o) => `<div><span>${e(o.d)}</span><div class="bar">${PCOR.map(([t, , cor]) => o[t] ? `<i style="width:${100 * o[t] / o.n}%;background:${cor}"></i>` : "").join("")}</div><b>${Math.round(100 * o.P / o.n)}%</b><small>${nf(o.P)}/${nf(o.n)}${o.J ? ` · ${nf(o.J)} just.` : ""}</small></div>`).join("")}</div>
     <div class="lgc">${PCOR.map(([, t, cor]) => `<span><i style="background:${cor}"></i>${t}</span>`).join("")}</div></div>`; }
 
 // ── aba Desempenho (só dentro do sistema, 06/12/2026): presença nas reuniões e relatorias recebidas por deputado ──
