@@ -3106,5 +3106,11 @@ const MIGRACOES_INDEX = [
     "gab_papel"
    ]
   ]
+ },
+ {
+  "num": 149,
+  "arquivo": "migracao-149-fechar-funcoes-internas.sql",
+  "descricao": "Migração 149 — fechar funções internas que estavam abertas para qualquer pessoa (10/12/2026)",
+  "objetos": []
  }
 ];
