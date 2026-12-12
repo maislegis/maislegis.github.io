@@ -99,7 +99,7 @@ html{background:#E9ECEE}body{font-family:Inter,system-ui,sans-serif;color:#111;m
 .rpg{position:absolute;top:12px;left:14px;right:14px;display:flex;gap:4px}.rpg i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.3)}.rpg i.on{background:#fff}
 .rx{position:absolute;top:24px;right:12px;border:0;background:rgba(0,0,0,.2);color:#fff;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:14px;z-index:2}
 .rc{position:absolute;inset:60px 28px 70px;display:flex;flex-direction:column;justify-content:center;gap:12px}
-.rk{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;opacity:.85}.rb2{font-size:76px;line-height:.95;font-weight:800;letter-spacing:-.02em;word-break:break-word}.rb2.m{font-size:40px;line-height:1.05}
+.rk{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;opacity:.85}.rb2{font-size:76px;line-height:.95;font-weight:800;letter-spacing:-.02em;word-break:normal;overflow-wrap:normal;hyphens:none}.rb2.m{font-size:40px;line-height:1.05}
 /* trilha no tocador oficial e página do vídeo (07/12/2026) */
 .rcomeca{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);z-index:6;border:0;background:#fff;color:#111;font:800 16px Inter,system-ui,sans-serif;border-radius:999px;padding:14px 22px;box-shadow:0 10px 30px rgba(0,0,0,.3);animation:pulsa 1.6s ease-in-out infinite;cursor:pointer;white-space:nowrap}
 .rmini.pz{animation-play-state:paused}.rdl.am.ap{font-size:10px;font-weight:600;opacity:.6;text-decoration:none;margin-top:2px}.rcap-mus .am{display:block;margin-top:4px;padding:0;background:none;font-size:11px;font-weight:700;opacity:.8;text-decoration:underline}
@@ -1114,7 +1114,7 @@ function retro() { let ov = document.getElementById("retro"); if (!RETRO) { ov &
     <div class="rbt"><button data-rsom="1" class="${SOM.on ? "on" : SOM.convite ? "pulsa" : ""}" title="${SOM.on ? "Desligar a música" : "Ligar a música"}">${SOM.on ? "🔊" : "🔈"}</button><button data-rpz="1" title="${RETRO.pausa ? "Continuar" : "Pausar"}">${RETRO.pausa ? "▶" : "❚❚"}</button><button class="rx" data-rx="1" title="Fechar">✕</button></div>
     <div class="rc ${RETRO.dir < 0 ? "vt" : "vf"}">${corpoT}</div>${RETRO.espera ? `<button class="rcomeca" data-rcomeca="1">▶ Toque para começar${trilhaDe() ? ", com a sua trilha" : ""}</button>` : ""}<div class="rnav"><button data-rn="-1"${RI ? "" : " disabled"}>‹</button><span>${RI + 1} de ${S.length}</span><button data-rn="1"${RI < S.length - 1 ? "" : " disabled"}>›</button></div></div>`;
   if (RETRO.y != null && !RETRO.rolou) { ov.scrollIntoView({ block: "start", behavior: "smooth" }); RETRO.rolou = true; }
-  animaTela(ov, tp); clearTimeout(RETRO.tm);
+  cabeTexto(ov); animaTela(ov, tp); clearTimeout(RETRO.tm);
   if (SOM.on && TR.el && TR.el.paused && trilhaDe()) TR.el.play().catch(() => {});   // música continua entre as telas
   if (!RETRO.pausa && !RETRO.espera && RI < S.length - 1) RETRO.tm = setTimeout(() => { if (RETRO && !RETRO.pausa) { RI++; RETRO.dir = 1; retro(); } }, RDUR); }
 
@@ -1127,7 +1127,10 @@ let PRED_IMG = null;
 const predioBranco = () => PRED_IMG ? Promise.resolve(PRED_IMG) : new Promise((ok) => { const im = new Image(); im.onload = () => { const c = document.createElement("canvas"); c.width = im.width; c.height = im.height; const x = c.getContext("2d");
   x.drawImage(im, 0, 0); x.globalCompositeOperation = "source-in"; x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); PRED_IMG = c; ok(c); }; im.onerror = () => ok(null); im.src = PREDIO_PNG; });
 function vQuebra(cx, txt, max) { const L = []; let ln = ""; for (const w of String(txt).split(/\s+/)) { const t = ln ? ln + " " + w : w; if (cx.measureText(t).width > max && ln) { L.push(ln); ln = w; } else ln = t; } if (ln) L.push(ln); return L; }
-function vTexto(cx, txt, x, y, max, font, lh, cor = "#fff") { cx.font = font; cx.fillStyle = cor; const L = vQuebra(cx, txt, max); L.forEach((l, i) => cx.fillText(l, x, y + i * lh)); return y + L.length * lh; }
+function vTexto(cx, txt, x, y, max, font, lh, cor = "#fff") { cx.font = font;
+  // mesma regra das telas: se a palavra mais longa não cabe, a letra (e a entrelinha) diminuem até caber
+  const ws = String(txt).split(/\s+/), larga = () => Math.max(...ws.map((w) => cx.measureText(w).width)); let k = 1;
+  while (larga() > max && k > .4) { k *= .94; cx.font = font.replace(/(\d+(?:\.\d+)?)px/, (m, n) => (n * k).toFixed(1) + "px"); } lh *= k; cx.fillStyle = cor; const L = vQuebra(cx, txt, max); L.forEach((l, i) => cx.fillText(l, x, y + i * lh)); return y + L.length * lh; }
 function vFoto(cx, img, x, y, r) { cx.save(); cx.beginPath(); cx.arc(x, y, r + 8, 0, 7); cx.fillStyle = "rgba(255,255,255,.9)"; cx.fill(); cx.beginPath(); cx.arc(x, y, r, 0, 7); cx.clip();
   if (img) { const k = Math.max(2 * r / img.width, 2 * r / img.height); cx.drawImage(img, x - img.width * k / 2, y - img.height * k * .38, img.width * k, img.height * k); } else { cx.fillStyle = "#C9CDD1"; cx.fillRect(x - r, y - r, 2 * r, 2 * r); } cx.restore(); }
 // 12/12/2026: o vídeo segue o visual de story da retrospectiva (cores WR, número enorme na cor de destaque, selo
@@ -1333,6 +1336,10 @@ function musicaDesligar(lembrar = true) { if (TR.el) TR.el.pause(); if (SOM.g) s
 // ── movimento (07/12/2026): avanço automático como nos stories, números que sobem contando, entrada suave e confete
 // nas conquistas; quem prefere menos movimento (ajuste do sistema) vê tudo parado ──
 const RDUR = 7000, MENOS = matchMedia("(prefers-reduced-motion: reduce)").matches;
+// palavra inteira (12/12/2026): o texto grande nunca quebra no meio da palavra ("constitucionalid-ade"); se a palavra
+// mais longa não cabe na largura, a letra diminui aos poucos até caber (piso de 40% do tamanho original)
+function cabeTexto(ov) { ov.querySelectorAll(".rc .rb2, .rc .tt-n").forEach((el) => { el.style.fontSize = ""; const f0 = parseFloat(getComputedStyle(el).fontSize); let f = f0;
+  while (el.scrollWidth > el.clientWidth + 1 && f > f0 * .4) { f *= .94; el.style.fontSize = f + "px"; } }); }
 function animaTela(ov, tp) {
   if (MENOS) return;
   ov.querySelectorAll(".rb2").forEach((el) => { const m = el.textContent.trim().match(/^([\d.]+)(\s?(km|horas|h|min))?$/); if (!m) return;
