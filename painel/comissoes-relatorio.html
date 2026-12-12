@@ -826,7 +826,7 @@ function telasCom(x, T) { const { c, r } = x, nm = c.nome, S = [], per = rotulo(
 const ch = (k, t) => { t.ch = k; return t; };
 function telasDep(o, T, cru) { const S = [], per = rotulo(), ncom = Object.keys(o.relC).length, push = S.push.bind(S);
   S.push = (t) => push(ch(t[0] === "n" || t[0] === "tags" ? CHN[t[1]] || t[1] : t[0], t));
-  S.push(["capa", `Seus destaques nas comissões · ${per}`, o.d, o.p ? `${o.p} · Assembleia Legislativa de Santa Catarina` : "Assembleia Legislativa de Santa Catarina", o.tit[0] || "", o.d, o.mus]);
+  S.push(["capa", `Sua retrospectiva nas comissões · ${per}`, o.d, o.p ? `${o.p} · Assembleia Legislativa de Santa Catarina` : "Assembleia Legislativa de Santa Catarina", o.tit[0] || "", o.d, o.mus]);
   if (o.C[0]) S.push(["frase", "Em destaque", o.C[0][1], o.C[0][2]]);
   // horas de trabalho nas comissões (sem fração de presença)
   if (o.min >= 60) S.push(["n", "Horas de trabalho", horas(o.min), `dedicadas às reuniões das comissões em ${per}`, `o mesmo que ${umDec(o.min / 480)} expedientes de 8 horas${o.R.min && o.R.min <= 5 ? ` · o ${o.R.min}º maior tempo da Casa` : ""}`]);
@@ -853,7 +853,25 @@ function telasDep(o, T, cru) { const S = [], per = rotulo(), ncom = Object.keys(
   if (o.tit.length > 1) S.push(["tit", "Suas conquistas", "", "", "", o.tit.slice(0, 5)]);
   if (o.mus) S.push(["mus", "A trilha do seu biênio", o.mus[0], o.mus[1], o.mus[2]]);
   S.push(["fim", "Resumo", "", "Um biênio de trabalho nas comissões.", [o.min >= 60 && `${horas(o.min)} de trabalho`, o.rel && `${nf(o.rel)} relatorias`, o.pres.length && `presidência ${o.pres.map((x) => daCom(x.c)).join(" e ")}`, o.ev.length && `${nf(o.ev.length)} eventos`].filter(Boolean).join(" · "), o.d]);
-  S.push = push; return cru ? S : ajustar(o.d, S); }
+  S.push = push; return cru ? S : oito(ajustar(o.d, S), o); }
+// 12/12/2026 (pedido do usuário: a retrospectiva ficava repetitiva, com várias passagens pelo mesmo tema): no máximo 8
+// telas (capa e resumo incluídos). As do meio entram por ordem de importância; tela de tema (autoridade, causa, eventos,
+// frentes) que só repete um tema já mostrado sai, e a tela que repete o número da frase de abertura também sai.
+const PRIO = ["frase", "pres", "relatorias", "horas", "sociedade", "autoridade", "causa", "estrada", "causas", "presenca", "tit", "mus"];
+const DA_FRASE = { ev: "sociedade", frente: "causas", horas: "horas", km: "estrada", memb: "presenca", rel: "relatorias", var: "causa" };
+const DE_TEMA = new Set(["autoridade", "causa", "causas", "sociedade"]);
+const temasDe = (t) => { const x = [t[2], t[3], typeof t[4] === "string" ? t[4] : ""].join(" "); return TEMASJ.filter(([, re]) => re.test(x)).map(([n]) => n); };
+function oito(S, o) { if (S.length <= 8) return S;
+  const capa = S.find((t) => t[0] === "capa"), fim = S.find((t) => t[0] === "fim"), base = (t) => (t.ch || "").split(":")[0];
+  const meio = S.filter((t) => t !== capa && t !== fim).sort((a, b) => (PRIO.indexOf(base(a)) + 99) % 99 - (PRIO.indexOf(base(b)) + 99) % 99);
+  const vagas = 8 - !!capa - !!fim, usados = new Set(), fora = DA_FRASE[o.C[0]?.[4]], ok = [];
+  for (const t of meio) { if (ok.length >= vagas) break;
+    const tm = temasDe(t);
+    if (base(t) === fora) { tm.forEach((n) => usados.add(n)); continue; }
+    if (DE_TEMA.has(base(t)) && tm.some((n) => usados.has(n))) continue;
+    tm.forEach((n) => usados.add(n)); ok.push(t); }
+  const ord = new Map(S.map((t, i) => [t, i]));
+  return [capa, ...ok.sort((a, b) => ord.get(a) - ord.get(b)), fim].filter(Boolean); }
 const CHN = { "Horas de trabalho": "horas", "Relatorias": "relatorias", "Sua autoridade": "autoridade", "Sua causa": "causa", "Sua presença nas comissões": "presenca", "Com a sociedade": "sociedade", "Você puxou o coro": "sociedade", "Pé na estrada": "estrada", "Causas que você abraçou": "causas" };
 // aplica os ajustes do administrador: esconde a tela ou troca os textos (o que ficou em branco continua automático)
 function ajustar(d, S) { const A = AJUSTES[d]; if (!A) return S;
@@ -876,7 +894,7 @@ function abaDst(qn) { const T = dadosDest(); if (!DENTRO()) VD = "com";
         <div class="dcv"><button data-cv2="${e(o.d)}" title="Copia a mensagem personalizada com os links, para colar no WhatsApp"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Copiar mensagem</button><button data-cl="${e(o.d)}" class="dcl" title="Copia só o link da homenagem">${IC.link}</button><a href="${e(linkRel(o.d))}" target="_blank" rel="noopener" title="Relatório completo deste parlamentar">Relatório</a><a href="${e(linkVid(o.d))}" target="_blank" rel="noopener" title="Vídeo vertical para postar">Vídeo</a><button data-aj="${e(o.d)}" class="dmu" title="Ajustar os textos, a música e as telas da homenagem">✎ Ajustar homenagem</button></div></div>`).join("")}</div>
     ${(VD === "com" ? cardC : cardD).length ? "" : `<div class="vz">Nenhum cartão com esse nome.</div>`}`;
   const totMin = T.com.reduce((s, x) => s + x.min, 0), totKm = T.com.reduce((s, x) => s + x.km, 0);
-  return { tit: "Destaques", sub: "a retrospectiva de cada comissão e de cada deputado, com os números que mais marcaram o período. Toque num cartão.",
+  return { tit: "Retrospectiva", sub: "a retrospectiva de cada comissão e de cada deputado, com os números que mais marcaram o período. Toque num cartão.",
     topo: kpiHtml([[nf(Math.round(totMin / 60)), "Horas de reunião", "estimadas pela duração média de cada comissão"], [nf(T.com.filter((x) => x.r.reun).length), "Comissões", "com reuniões no período"], DENTRO() ? [nf(T.dep.length), "Deputados", "com relatoria, presidência ou evento"] : [nf(T.com.reduce((s, x) => s + x.ev, 0)), "Eventos", "promovidos pelas comissões"], [nf(totKm), "Km em eventos", "ida e volta a partir da ALESC"]]),
     seg: DENTRO() ? [["com", "Comissões"], ["dep", "Deputados"]] : [["com", "Comissões"]], vis: VD, busca: VD === "com" ? "Comissão ou presidente" : "Deputado ou partido", lista, comp: "",
     avia: `<b>Como os números são contados.</b> Os mesmos números das outras abas, no recorte de anos escolhido. <b>Horas de reunião</b>: reuniões × duração média estimada (Constituição e Justiça 1h45; Finanças e Tributação 1h; Trabalho, Administração e Serviço Público e Educação e Cultura 45 min; as demais 30 min). <b>Presidência</b>: composição atual da comissão. <b>Eventos requeridos</b>: o requerente registrado na planilha de eventos da ALESC. <b>Km</b>: distância estimada ida e volta da ALESC até a cidade do evento, com 30% a mais pelo traçado das estradas. <b>Temas</b>: classificação pela ementa da proposição. Uma tela só aparece quando o número existe. Os cartões dos deputados aparecem só para quem está logado no +LEGIS (os links individuais de cada deputado abrem para qualquer pessoa).${ADMIN ? " As horas de presença aparecem só para o administrador." : ""}` };
@@ -1265,7 +1283,7 @@ function desenhar() {
   document.getElementById("doc").innerHTML = `${EMB ? "" : `<div class="agua"><span>+LEGIS</span></div>
   <div class="cab"><div class="cab-pr">${PREDIO}</div><div class="ctit"><b>Coordenadoria das Comissões</b><span>Relatório de atividades (2022/26)</span></div>
     <div class="meta"><b>Assembleia Legislativa de Santa Catarina</b><br>dados até ${br(D.periodo.ate)} · fonte: e-Legis, relatórios anuais e planilhas da ALESC</div></div><div class="regra"></div>`}
-  <div class="abas">${[["com", "Comissões"], ["eve", "Eventos"], ["fre", "Frentes e fóruns parlamentares"], ["des", "Desempenho"], ["dst", "Destaques"]].filter(([k]) => SECS.includes(k)).map(([k, t]) => `<button data-s="${k}" class="${SEC === k ? "on" : ""}">${t}</button>`).join("")}</div>
+  <div class="abas">${[["com", "Comissões"], ["eve", "Eventos"], ["fre", "Frentes e fóruns parlamentares"], ["des", "Desempenho"], ["dst", "Retrospectiva"]].filter(([k]) => SECS.includes(k)).map(([k, t]) => `<button data-s="${k}" class="${SEC === k ? "on" : ""}">${t}</button>`).join("")}</div>
   <div class="anos"><span>${IC.cal}Anos</span>${D.anos.map((a) => `<button data-y="${a}" class="${ANOS.has(a) ? "on" : ""}">${ANOS.has(a) ? "✓ " : ""}${a}</button>`).join("")}<button data-y="leg" class="lg2${TODOS() ? " on" : ""}">Legislatura</button></div>
   ${miolo}
   <div class="pagfoot"><span>+LEGIS · Painel das comissões permanentes da ALESC</span><span>gerado em ${new Date().toLocaleDateString("pt-BR")}</span></div>`;
