@@ -749,7 +749,7 @@ const TEMASJ = [["Saúde", /sa[úu]de|hospital|m[ée]dic|doen[çc]a|c[âa]ncer|v
   ["Pessoas com deficiência", /defici[êe]ncia|autis|\btea\b|inclus/i], ["Mulheres e família", /mulher|fam[íi]lia|g[êe]nero|gestant|m[ãa]es?\b|feminin/i], ["Trânsito e transporte", /tr[âa]nsito|rodovi|transporte|ve[íi]culo|ferrovi|porto|aeroporto/i],
   ["Agricultura", /agr[íi]col|agro|rural|campo|leite|agricult|cooperativ/i], ["Esporte", /esport|futebol|atleta/i], ["Turismo", /turis/i], ["Juventude", /jovens?|juventude|crian[çc]a|adolescent/i]];
 const temaTxt = (t) => (TEMASJ.find(([, re]) => re.test(t || "")) || [null])[0];
-const DO = (t) => /^(Saúde|Educação|Segurança|Agricultura|Juventude)$/.test(t) ? "da " + t : /^(Turismo|Esporte|Meio ambiente|Trânsito e transporte)$/.test(t) ? "do " + t : /^(Animais|Servidores|Tributos e finanças|Pessoas com deficiência|Mulheres e família)$/.test(t) ? "dos " + t : "de " + t;
+const DO = (t) => /^(Saúde|Educação|Segurança|Agricultura|Juventude)$/.test(t) ? "da " + t : /^(Turismo|Esporte|Meio ambiente|Trânsito e transporte)$/.test(t) ? "do " + t : /^(Pessoas com deficiência|Mulheres e família)$/.test(t) ? "das " + t : /^(Animais|Servidores|Tributos e finanças)$/.test(t) ? "dos " + t : "de " + t;
 // trilha sonora: uma música para o ponto mais forte de cada deputado (só o nome; o botão abre a busca no YouTube)
 // trilha (07/12/2026, pedido do usuário: já tocando desde o início, no trecho mais conhecido, sem tocador na tela):
 // prévia oficial de 30 s da Apple Music (o trecho escolhido pela própria loja, em geral o refrão) + link para a faixa
@@ -814,14 +814,13 @@ function dadosDest() {
   // [peso (menor = mais forte), frase de efeito, explicação, selo curto, chave da trilha sonora]
   const hrs = (o) => o.min >= 120 ? ` e ${horas(o.min)} de trabalho nas reuniões das comissões, o mesmo que ${umDec(o.min / 480)} expedientes de 8 horas` : "";
   dep.forEach((o) => { const C = [], r = (k) => R[k](o);
-    o.mesa = cargoMesa(o.d);
-    if (o.mesa === "Presidente") C.push([0.5, "Você conduz a Assembleia Legislativa de Santa Catarina.", `Como Presidente no biênio ${MESA.bienio.join("–")}, você lidera a Mesa Diretora, que dirige os trabalhos do Plenário e a administração da Casa, e representa o Parlamento catarinense perante a sociedade e as instituições.`, "Presidente da ALESC", "mesa"]);
-    else if (o.mesa) C.push([1.6, "Você ajuda a conduzir a Assembleia.", `Como ${o.mesa} no biênio ${MESA.bienio.join("–")}, você integra a Mesa Diretora, que dirige os trabalhos do Plenário e a administração da Casa.`, `${o.mesa} da Mesa`, "mesa"]);
+    // 12/12/2026 (pedido do usuário): a homenagem é das comissões; o cargo na Mesa Diretora não entra mais como destaque nem conquista
+    o.mesa = null;
     if (r("rel") === 1) C.push([1, "Ninguém relatou tanto quanto você.", `${nf(o.rel)} proposições relatadas em ${per}: o maior volume de trabalho entre os ${N} deputados da Assembleia${hrs(o)}.`, "Maior volume de relatorias", "rel"]);
     else if (r("rel") && r("rel") <= 3) C.push([2, "Você está no pódio das relatorias.", `${nf(o.rel)} proposições relatadas em ${per}: o ${r("rel")}º maior volume de trabalho entre os ${N} deputados${hrs(o)}.`, `${r("rel")}º em relatorias`, "rel"]);
     else if (r("rel") && r("rel") <= 10) C.push([4, "Você está entre os que mais trabalham nas comissões.", `${nf(o.rel)} proposições relatadas em ${per}, no grupo dos 10 deputados que mais relataram${hrs(o)}.`, "Top 10 em relatorias", "rel"]);
     // autoridade no assunto da comissão: preside, ou é quem mais relata nela
-    o.pres.forEach((x) => { if (x.r.reun) C.push([x.r.reun < 5 ? 6.5 : 1.8, `Quando o assunto é ${AREA[x.c.chave] || curto(x.c.nome).toLowerCase()}, você é autoridade em Santa Catarina.`,
+    o.pres.forEach((x) => { if (x.r.reun) C.push([x.r.reun < 5 ? 3 : 1.8, `Quando o assunto é ${AREA[x.c.chave] || curto(x.c.nome).toLowerCase()}, você é autoridade em Santa Catarina.`,
       `À frente ${daCom(x.c)}, você conduziu ${pl(x.r.reun, "reunião", "reuniões")} em ${per}${x.r.par ? ` e ${pl(x.r.par, "parecer votado", "pareceres votados")}` : ""}${o.min >= 60 ? `; somando as comissões, foram ${horas(Math.max(o.min, x.min))} de trabalho` : ""}, colaborando e trazendo para a mesa as principais pautas do setor.`, `Presidência · ${curto(x.c.nome)}`, COMTEMA[x.c.chave] || "pres"]); });
     if (o.relTop && COMR[o.relTop[0]]?.d === o.d && o.relTop[1] >= 5 && !o.pres.some((x) => x.c.chave === o.relTop[0])) { const c = COMN[o.relTop[0]];
       C.push([1.5, `Quando o assunto é ${AREA[c.chave] || curto(c.nome).toLowerCase()}, você é autoridade.`, `${cap1(COMF[c.chave] || "uma comissão permanente da Assembleia")}. Foram ${nf(o.relTop[1])} proposições ${daCom(c)} com o seu parecer em ${per}: o tema tem a sua assinatura.`, `Autoridade em ${curto(c.nome)}`, COMTEMA[c.chave] || "rel"]); }
@@ -871,7 +870,7 @@ function telasCom(x, T) { const { c, r } = x, nm = c.nome, S = [], per = rotulo(
   return S; }
 // ordem das telas (10/12/2026, pedido do usuário): capa (selo e trilha), em destaque, horas, relatorias, autoridade e causa,
 // presidência, presença nas comissões, com a sociedade e pé na estrada (só acima de 5.000 km), causas que abraçou (frentes e o
-// projeto de lei de autoria em destaque), conquistas, trilha e resumo. A tela própria da Mesa Diretora saiu (a Mesa continua
+// projeto de lei de autoria em destaque), conquistas, trilha e resumo. A Mesa Diretora saiu de toda a homenagem em 12/12/2026 (antes continuava
 // como conquista e no destaque). Cada tela tem uma chave (t.ch) para os ajustes do administrador (retro_ajustes, migração 150).
 const ch = (k, t) => { t.ch = k; return t; };
 function telasDep(o, T, cru) { const S = [], per = rotulo(), ncom = Object.keys(o.relC).length, push = S.push.bind(S);
