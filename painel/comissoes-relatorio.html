@@ -129,7 +129,7 @@ button.rdl{border:0;font-family:inherit;cursor:pointer}
 .jm{background:#fff;border-radius:18px;width:min(560px,100%);padding:18px 20px 16px;box-shadow:0 20px 60px rgba(0,0,0,.3);font-size:14px}.jm-h{display:flex;justify-content:space-between;align-items:center}.jm-h b{font-size:17px}.jm-h button{border:0;background:#F1F3F4;width:32px;height:32px;border-radius:50%;cursor:pointer}
 .jm-a{color:#3F454B;margin:8px 0}#jmf{display:flex;gap:6px;margin:8px 0 10px}#jmf input{flex:1;font:16px Inter,system-ui,sans-serif;border:1px solid #DCDFE2;border-radius:999px;padding:10px 14px}#jmf button,.jm-e,.jm-v{font:700 13px Inter,system-ui,sans-serif;border:0;border-radius:999px;padding:9px 14px;background:#1D2226;color:#fff;cursor:pointer}
 .jm-r{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid #EEF0F1}.jm-r img{width:44px;height:44px;border-radius:8px;background:#EEF0F1}.jm-r span{display:flex;flex-direction:column;min-width:0}.jm-r small{color:#6B7178;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.jm-r button[data-jmp]{border:0;background:#F1F3F4;width:36px;height:36px;border-radius:50%;cursor:pointer}.jm-n{font-size:12px;color:#6B7178;margin:10px 0 6px}.jm-p{background:#F6F7F8;border-radius:14px;padding:10px 12px;margin:6px 0 10px}.jm-p audio{width:100%}.jm-pi{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 4px;font-size:13px}.jm-pi span{flex:1;min-width:180px}.jm-p small{font-size:12px;color:#6B7178}.jm-v{background:#fff;color:#111;box-shadow:inset 0 0 0 1px #DCDFE2}
+.jm-r button[data-jmp]{border:0;background:#F1F3F4;width:36px;height:36px;border-radius:50%;cursor:pointer}.jm-n{font-size:12px;color:#6B7178;margin:10px 0 6px}.jm-er{background:#FDECEC;color:#8A1C1C;border-radius:12px;padding:10px 12px;font-weight:700;font-size:13px;margin:6px 0}.jm-ok{background:#E8F5EC;color:#14532D;border-radius:12px;padding:8px 12px;font-weight:700;font-size:13px;margin:6px 0}.jm-p{background:#F6F7F8;border-radius:14px;padding:10px 12px;margin:6px 0 10px}.jm-p audio{width:100%}.jm-pi{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 4px;font-size:13px}.jm-pi span{flex:1;min-width:180px}.jm-p small{font-size:12px;color:#6B7178}.jm-v{background:#fff;color:#111;box-shadow:inset 0 0 0 1px #DCDFE2}
 #bSalva,#bComp{font:700 13px Inter,system-ui,sans-serif;border:0;border-radius:999px;padding:10px 18px;cursor:pointer;background:#1D2226;color:#fff}#bComp{background:#1FA83A}
 .vd .tt{margin:8px 0 6px}.dr-p.c,.dr-nt.c{text-align:center;text-align-last:center}.vd-prev{display:flex;justify-content:center;margin:14px 0}.vd-prev canvas{width:min(300px,70vw);height:auto;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
 #bVid:disabled{opacity:.8;cursor:default}
@@ -1226,19 +1226,29 @@ const carregaTrilhas = () => Promise.all([fetch(SB_URL + "/rest/v1/retro_trilhas
   fetch(SB_URL + "/rest/v1/retro_ajustes?select=parlamentar,itens", { headers: { apikey: SB_KEY } })
   .then((r) => r.ok ? r.json() : []).then((L) => { AJUSTES = {}; (L || []).forEach((x) => { AJUSTES[x.parlamentar] = x.itens || {}; }); }).catch(() => {})]);
 const tokenSessao = () => { try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^sb-.*-auth-token$/.test(k)) { const v = JSON.parse(localStorage.getItem(k) || "null"); return v?.access_token || v?.currentSession?.access_token || null; } } } catch (x) {} return null; };
+// sessão vencida (12/12/2026): o token do +LEGIS dura 1 hora; antes de gravar, renova com o refresh_token guardado
+// (o mesmo que o supabase-js faria) e devolve o token novo — antes a gravação dava 401 e parecia não fazer nada
+async function tokenValido() { try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (!/^sb-.*-auth-token$/.test(k)) continue;
+    const v = JSON.parse(localStorage.getItem(k) || "null"), ses = v?.currentSession || v; if (!ses?.access_token) return null;
+    if (ses.expires_at && ses.expires_at * 1000 > Date.now() + 60000) return ses.access_token; if (!ses.refresh_token) return ses.access_token;
+    const r = await fetch(SB_URL + "/auth/v1/token?grant_type=refresh_token", { method: "POST", headers: { apikey: SB_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ refresh_token: ses.refresh_token }) });
+    if (!r.ok) return null; const n = await r.json(); if (!n.access_token) return null;
+    Object.assign(ses, { access_token: n.access_token, refresh_token: n.refresh_token || ses.refresh_token, expires_in: n.expires_in, expires_at: n.expires_at || Math.floor(Date.now() / 1000) + (n.expires_in || 3600), user: n.user || ses.user });
+    localStorage.setItem(k, JSON.stringify(v)); return n.access_token; } } catch (x) {} return null; }
 let MUSD = null;   // janela de troca de música: { d, q, res, toca }
 const TOCA = { el: null };
 function janelaMusica() { let j = document.getElementById("jmus"); if (!MUSD) { j?.remove(); TOCA.el?.pause(); return; }
   if (!j) { j = document.createElement("div"); j.id = "jmus"; document.body.appendChild(j); }
   const atual = TRILHA_ESC[MUSD.d] ? `${TRILHA_ESC[MUSD.d].musica} · ${TRILHA_ESC[MUSD.d].artista}` : (dadosDest().dep.find((x) => x.d === MUSD.d)?.mus || []).slice(0, 2).join(" · ");
   j.innerHTML = `<div class="jm"><div class="jm-h"><b>Trilha de ${e(MUSD.d)}</b><button data-jmx="1" title="Fechar">✕</button></div>
+    ${MUSD.erro ? `<p class="jm-er">${e(MUSD.erro)}</p>` : ""}${MUSD.salvando ? `<p class="jm-ok">Salvando…</p>` : ""}
     <p class="jm-a">Agora: <b>${e(atual)}</b></p>${(() => { const tr = trilhaAtualDe(MUSD.d); if (!tr) return ""; const ini = tr.inicio || 0;
       return `<div class="jm-p"><audio id="jmaud" controls preload="auto" src="${e(tr.previa)}"></audio><div class="jm-pi"><span>A homenagem começa em <b>0:${String(ini).padStart(2, "0")}</b> do trecho</span>
       <button data-jmi="1" class="jm-e">Começar neste ponto</button>${ini ? `<button data-jmi="0" class="jm-v">Voltar ao começo</button>` : ""}</div><small>Ouça, pause no ponto que você quer (o refrão, por exemplo) e toque em “Começar neste ponto”.</small></div>`; })()}
     <form id="jmf"><input id="jmq" value="${e(MUSD.q || "")}" placeholder="Música e artista (ex.: O Leãozinho Caetano Veloso)" autocomplete="off"><button>Buscar</button></form>
     <div class="jm-l">${MUSD.carregando ? `<p class="jm-a">Buscando…</p>` : (MUSD.res || []).map((r, i) => `<div class="jm-r"><img src="${e(r.artworkUrl60 || "")}" alt=""><span><b>${e(r.trackName)}</b><small>${e(r.artistName)} · ${e(r.collectionName || "")}</small></span>
       <button data-jmp="${i}" title="Ouvir o trecho">${MUSD.toca === i ? "❚❚" : "▶"}</button><button data-jme="${i}" class="jm-e">Escolher</button></div>`).join("") || (MUSD.res ? `<p class="jm-a">Nada encontrado. Tente o nome da música e do artista.</p>` : "")}</div>
-    <p class="jm-n">O trecho que toca é a prévia oficial de 30 segundos da Apple Music, em geral a parte mais conhecida da música.${MUSD.erro ? `<br><b>${e(MUSD.erro)}</b>` : ""}</p>
+    <p class="jm-n">O trecho que toca é a prévia oficial de 30 segundos da Apple Music, em geral a parte mais conhecida da música.</p>
     ${TRILHA_ESC[MUSD.d] ? `<button data-jmr="1" class="jm-v">Voltar à música sugerida</button>` : ""}</div>`;
   const q = document.getElementById("jmq"); if (q && !MUSD.res) q.focus(); }
 // trilha atual do deputado (a escolhida ou a sugerida) com a prévia e o segundo de início (migração 152)
@@ -1248,9 +1258,11 @@ async function buscaMusica(q) { MUSD.q = q; MUSD.carregando = true; MUSD.res = n
   try { const r = await fetch("https://itunes.apple.com/search?" + new URLSearchParams({ term: q, country: "BR", entity: "song", limit: "8" })).then((x) => x.json()); MUSD.res = (r.results || []).filter((x) => x.previewUrl); }
   catch (x) { MUSD.res = []; MUSD.erro = "Não foi possível buscar agora."; }
   MUSD.carregando = false; janelaMusica(); }
-async function gravaMusica(dado) { const tk = tokenSessao(); if (!tk) { MUSD.erro = "Entre no +LEGIS para trocar a música."; return janelaMusica(); }
+async function gravaMusica(dado) { MUSD.erro = ""; const tk = await tokenValido(); if (!tk) { MUSD.erro = "Sua sessão no +LEGIS venceu: entre de novo no sistema e volte aqui para trocar a música."; return janelaMusica(); }
+  MUSD.salvando = true; janelaMusica();
   const r = await fetch(SB_URL + "/rest/v1/retro_trilhas" + (dado ? "" : "?parlamentar=eq." + encodeURIComponent(MUSD.d)), { method: dado ? "POST" : "DELETE",
     headers: { apikey: SB_KEY, Authorization: "Bearer " + tk, "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" }, body: dado ? JSON.stringify(dado) : undefined }).catch(() => null);
+  MUSD.salvando = false;
   if (!r || !r.ok) { MUSD.erro = r && (r.status === 401 || r.status === 403) ? "Só o administrador pode trocar a música (entre de novo no +LEGIS se a sessão venceu)." : "Não foi possível salvar agora."; return janelaMusica(); }
   await carregaTrilhas(); MUSD = null; janelaMusica(); desenhar(); if (AJD) janelaAjuste(); }
 
@@ -1263,7 +1275,7 @@ const CAMPOS = { capa: [["k", "Linha de cima"], ["b", "Nome"], ["t", "Linha do p
   n: [["k", "Rótulo"], ["b", "Número ou título grande"], ["t", "Frase"], ["s", "Linha de baixo"]], tags: [["k", "Rótulo"], ["b", "Título grande"], ["t", "Frase"], ["s", "Linha de baixo"]],
   tit: [["k", "Rótulo"], ["lista", "Selos (um por linha)"]], mus: [["k", "Rótulo"]], fim: [["k", "Rótulo"], ["t", "Frase"], ["s", "Linha de baixo"]] };
 const hdr = (tk) => ({ apikey: SB_KEY, Authorization: "Bearer " + tk, "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" });
-async function abrirAjuste(d) { AJD = { d, notas: {} }; janelaAjuste(); const tk = tokenSessao(); if (!tk) return;
+async function abrirAjuste(d) { AJD = { d, notas: {} }; janelaAjuste(); const tk = await tokenValido(); if (!tk) return;
   const L = await fetch(SB_URL + "/rest/v1/retro_notas?select=notas&parlamentar=eq." + encodeURIComponent(d), { headers: hdr(tk) }).then((r) => r.ok ? r.json() : []).catch(() => []);
   if (AJD && AJD.d === d) { AJD.notas = L[0]?.notas || {}; janelaAjuste(); } }
 function janelaAjuste() { let j = document.getElementById("jaj"); if (!AJD) { j?.remove(); return; }
@@ -1292,7 +1304,7 @@ function leAjuste() { const T = dadosDest(), o = T.dep.find((x) => x.d === AJD.d
       if (v && v !== String(t[{ k: 1, b: 2, t: 3, s: 4 }[f]] ?? "")) a[f] = v; });
     if (Object.keys(a).length) itens[k] = a; });
   return { itens, notas }; }
-async function gravaAjuste(trocar) { const tk = tokenSessao(); if (!tk) { AJD.erro = "Entre no +LEGIS para ajustar a homenagem."; return janelaAjuste(); }
+async function gravaAjuste(trocar) { const tk = await tokenValido(); if (!tk) { AJD.erro = "Sua sessão no +LEGIS venceu: entre de novo no sistema e volte aqui para ajustar a homenagem."; return janelaAjuste(); }
   let { itens, notas } = leAjuste(); if (trocar) itens = trocar(itens); AJD.salvando = true; AJD.erro = null; janelaAjuste();
   const q = "?parlamentar=eq." + encodeURIComponent(AJD.d), vazio = (x) => !Object.keys(x).length;
   const vai = (tab, corpo) => fetch(SB_URL + "/rest/v1/" + tab + (corpo ? "" : q), { method: corpo ? "POST" : "DELETE", headers: hdr(tk), body: corpo ? JSON.stringify(corpo) : undefined }).catch(() => null);
