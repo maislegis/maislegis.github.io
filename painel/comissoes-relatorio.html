@@ -158,6 +158,39 @@ button.rdl{border:0;font-family:inherit;cursor:pointer}
 .rnav{position:absolute;left:0;right:0;bottom:18px;display:flex;align-items:center;justify-content:center;gap:16px;font-size:12px;font-weight:700;opacity:.9}
 .rnav button{border:0;background:rgba(255,255,255,.18);color:#fff;width:36px;height:36px;border-radius:50%;font-size:20px;cursor:pointer}.rnav button:disabled{opacity:.3;cursor:default}
 @media print{#retro{display:none}}
+/* visual de story (12/12/2026, aprovado no protótipo prototipos/retro-wrapped): cada tela com uma cor forte (WR), número
+   enorme na cor de destaque, formas em movimento, prédio da ALESC ao fundo e a foto no centro de um disco de vinil */
+.rbox{background:var(--bg,#1D2226)!important;color:var(--fg,#fff)}
+.rbox .rc{z-index:1}.rbox .rpr,.rbox .rpr.fr{color:var(--fg);opacity:.13}.rbox .rft{opacity:.12;mix-blend-mode:luminosity}
+.rbox .rpg i{background:color-mix(in srgb,var(--fg) 28%,transparent)}.rbox .rpg i.on,.rbox .rpg i.cur::after{background:var(--fg)}
+.rbox .rbt button,.rbox .rnav button,.rbox .rx{background:color-mix(in srgb,var(--fg) 14%,transparent);color:var(--fg)}.rbox .rnav{color:var(--fg)}
+.rbox .rk,.rbox .ri-k{font-size:12px;font-weight:800;letter-spacing:.16em;opacity:1}
+.rbox .rb2{font-size:112px;font-weight:900;letter-spacing:-.055em;line-height:.86;color:var(--ac)}.rbox .rb2.m{font-size:46px;letter-spacing:-.035em;line-height:.98}
+.rbox .rq{font-size:40px;font-weight:900;letter-spacing:-.035em;line-height:1}.rbox .rq.m{font-size:31px!important}
+.rbox .rt{font-size:19px;font-weight:700;line-height:1.25}.rbox .rsub{font-weight:600;opacity:.9;border-top:1.5px solid color-mix(in srgb,var(--fg) 25%,transparent);text-align:justify;text-align-last:left}
+.rbox .rtg span{background:color-mix(in srgb,var(--fg) 13%,transparent);font-size:14px;font-weight:800;padding:7px 12px}.rbox .rtg span:first-child{background:var(--ac);color:var(--ai)}
+.rbox .rtg em{opacity:1;font-weight:900}
+.rbox .rtt>div{background:var(--ac);color:var(--ai);font-size:19px;border-radius:14px}.rbox .rtt>div:nth-child(odd){transform:rotate(-1.5deg)}.rbox .rtt>div:nth-child(even){transform:rotate(1.2deg)}
+.rbox .rcap-mus,.rbox .rdl{background:color-mix(in srgb,var(--fg) 14%,transparent);color:var(--fg)}
+.rbox .tt.cl .tt-k{color:var(--fg);opacity:.9}.rbox .tt.cl .tt-n{color:var(--fg);font-size:44px;font-weight:900;letter-spacing:-.02em}.rbox .tt.cl .tt-n.l{font-size:32px}.rbox .tt.cl .tt-r{background:var(--fg);opacity:.5}
+.rbox .ri-n{color:var(--fg);font-size:38px;font-weight:900}.rbox .ri-bt{background:var(--fg);color:var(--bg)}
+.rls{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}.rls li{display:flex;align-items:center;gap:12px;font-size:16px;font-weight:800;line-height:1.12}
+.rls b{font-size:26px;font-weight:900;width:30px;flex:none;letter-spacing:-.04em}.rls em{font-style:normal;font-size:9.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;background:var(--ac);color:var(--ai);border-radius:999px;padding:3px 8px;margin-left:auto;flex:none}
+.rvin{position:relative;width:240px;height:240px;flex:none;align-self:center}
+.rvin>i{position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle,#141416 0 2px,#232327 2px 4px);box-shadow:0 14px 34px rgba(0,0,0,.35);animation:gira 5s linear infinite}
+.rvin>i::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 30deg,rgba(255,255,255,.16) 45deg,transparent 60deg 210deg,rgba(255,255,255,.12) 225deg,transparent 240deg)}
+.rvin .av.xl{position:absolute;left:50%;top:50%;width:172px;height:172px;margin:-86px 0 0 -86px;box-shadow:0 0 0 5px var(--bg)}.rvin .av.xl b{font-size:44px}
+.rbox .rc>.av.xl{width:150px;height:150px;align-self:flex-start}
+.rfm{position:absolute;pointer-events:none;z-index:0}
+.rwk{display:flex;flex-direction:column;align-items:flex-start;gap:6px}.rwk b{font-size:42px;font-weight:900;letter-spacing:-.045em;line-height:1;background:var(--fg);color:var(--bg);padding:6px 12px 8px;border-radius:10px;transform:rotate(-2.5deg);transform-origin:left}
+.rwk span{font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}.ri-c .rwk{align-items:center}.ri-c .rwk b{transform-origin:center}
+.tt.sk .tt-k,.tt.sk .tt-r{display:none}
+.rfm.f0{right:-55px;top:38%;width:150px;height:150px;border-radius:50%;background:var(--ac);opacity:.22}
+.rfm.f1{right:-60px;bottom:110px;width:190px;height:190px;border-radius:30px;background:var(--ac);opacity:.16;transform:rotate(18deg)}
+.rfm.f2{right:-50px;top:46px;width:170px;height:170px;border-radius:50%;border:6px dashed var(--ac);opacity:.55;animation:gira 14s linear infinite}
+.rfm.f3{right:-26px;top:70px;width:120px;height:120px;background:var(--ac);opacity:.2;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);animation:flut 5s ease-in-out infinite}
+@keyframes flut{50%{transform:translateY(-10px) rotate(8deg)}}
+@media (prefers-reduced-motion:reduce){.rvin>i,.rfm{animation:none!important}}
 /* tipografia dos destaques e relatórios (06/12/2026): estrutura das peças da Assembleia, sem a marca oficial */
 .tt{font-family:Montserrat,Inter,system-ui,sans-serif;text-align:center}.tt-k{font-weight:400;font-size:20px;letter-spacing:.03em;text-transform:uppercase;color:#4A5056}
 .tt-r{display:block;height:2px;width:min(380px,82%);margin:7px auto 10px;background:linear-gradient(90deg,#A9AEB3,#1FA83A)}
@@ -682,6 +715,10 @@ let FOTO = {}, RETRO = null, RI = 0, VD = "com";
 const nk = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim();
 const inic = (n) => String(n || "").split(/\s+/).filter((w) => w.length > 2).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "·";
 const fotoDe = (n, cls = "") => { const f = FOTO[nk(n)]; return `<span class="av ${cls}"><b>${e(inic(n))}</b>${f ? `<img src="../dados/fotos/${e(f)}" alt="" loading="lazy" onerror="this.remove()">` : ""}</span>`; };
+// duração de um evento pelo horário da planilha ("13h às 17h", "7h30min às 12h30min"); sem horário de fim, 3 horas
+const durEv = (h) => { const hr = (x) => { const m = String(x).match(/(\d{1,2})\s*h\s*(\d{1,2})?/i); return m ? +m[1] + (+m[2] || 0) / 60 : null; };
+  const pt = String(h || "").split(/\s(?:às|ás|as|a|até|-|–)\s/i); if (pt.length < 2) return 180; const a = hr(pt[0]), b = hr(pt[1]); return a != null && b != null && b > a ? Math.round((b - a) * 60) : 180; };
+const juntaE = (L) => L.length > 1 ? L.slice(0, -1).join(", ") + " e " + L.at(-1) : L[0] || "";
 const horas = (m) => m >= 90 ? `${nf(Math.round(m / 60))} horas` : `${nf(m)} minutos`;
 const umDec = (x) => x.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
 const kmFrase = (km) => { const v = km / 40075, ch = km / 550;
@@ -751,9 +788,16 @@ function dadosDest() {
     o.cargos = com.filter((x) => x.c.presidente === d || x.c.vice === d || (x.c.membros || []).includes(d)).map((x) => [x, x.c.presidente === d ? "presidente" : x.c.vice === d ? "vice-presidente" : "membro"]);
     o.ev = EVR.filter((x) => x.req && mesmo(x.req, d)).sort((a, b) => a.d.localeCompare(b.d)); o.aud = o.ev.filter(ehAud).length; o.km = o.ev.reduce((s, x) => s + (x.km || 0), 0);
     o.cid = new Set(o.ev.filter((x) => x.cidade && !x.sede).map((x) => x.cidade)).size;
+    // 12/12/2026 (pedido do usuário): eventos entram nas horas de atividade de comissão (os que requereu e os da comissão
+    // que preside), pelo horário da planilha; autoria: proposições dele que tramitaram nas comissões no recorte
+    o.evMin = [...o.ev, ...EVR.filter((x) => o.pres.some((y) => y.c.chave === x.chave) && !(x.req && mesmo(x.req, d)))].reduce((s, x) => s + durEv(x.h), 0);
+    { const AL = Object.entries(AUT).filter(([k]) => mesmo(k, d) || nk(d).endsWith(" " + nk(k))).flatMap(([, L]) => L).filter((p) => anos.includes((String(p[0]).match(/\/(\d{4})$/) || [])[1]));
+      const tc = {}; AL.forEach((p) => { if (p[2]) tc[p[2]] = (tc[p[2]] || 0) + 1; });
+      o.aut = { n: AL.length, coms: new Set(AL.flatMap((p) => p[1])).size, tem: Object.entries(tc).sort((a, b) => b[1] - a[1]), ple: AL.filter((p) => p[3] === "rf" || p[3] === "lei").length }; }
     const uniq = (L) => { const v = new Set(); return L.filter((x) => { const k = nk(x.nome); if (v.has(k)) return false; v.add(k); return true; }); };   // a planilha repete algumas frentes
     o.fc = uniq(FF.filter((x) => x.coord && mesmo(x.coord, d))); const fcK = new Set(o.fc.map((x) => nk(x.nome))); o.fm = uniq(FF.filter((x) => !fcK.has(nk(x.nome)) && !(x.coord && mesmo(x.coord, d)) && (x.membros || []).some((m) => mesmo(m, d))));
     for (const [k, Y] of Object.entries(PD[d] || {})) for (const a of anos) if (Y[a]) { o.P += Y[a].P; o.L += Y[a].P + Y[a].J + Y[a].A; o.min += Y[a].P * durDe(k); }
+    o.atv = o.min + o.evMin;
     o.presR = o.pres.reduce((s, x) => s + x.r.reun, 0);
     const conta = (L, f) => { const c = {}; L.forEach((x) => { const t = f(x); if (t) c[t] = (c[t] || 0) + 1; }); return Object.entries(c).sort((a, b) => b[1] - a[1]); };
     o.evTem = conta(o.ev, (x) => temaTxt(x.assunto + " " + x.tipo)); o.frTem = conta([...o.fc, ...o.fc, ...o.fc, ...o.fm], (x) => temaTxt(x.nome));
@@ -807,6 +851,12 @@ function dadosDest() {
   return { com, dep: dep.sort((a, b) => b.pt - a.pt), TEM, COMR, N, PLD: D.projetos_destaque || {} };
 }
 // telas da retrospectiva: [cor, rótulo, número grande, frase, comparação]
+// cores das telas da retrospectiva (12/12/2026, pedido do usuário: visual de story, cores fortes e números enormes):
+// [fundo, texto, destaque, texto sobre o destaque]; a última é sempre a do resumo
+const WR = [["#FF4FA3", "#1B0B2E", "#1B0B2E", "#FF4FA3"], ["#FFE14D", "#111111", "#111111", "#FFE14D"], ["#B3123C", "#FFFFFF", "#C4F042", "#3A0614"], ["#C4F042", "#0E2A14", "#0E2A14", "#C4F042"],
+  ["#7B2CF5", "#FFFFFF", "#FFB4E1", "#2B0A5E"], ["#FF6B2C", "#1A0A02", "#1A0A02", "#FF6B2C"], ["#18C3B0", "#062B27", "#062B27", "#18C3B0"], ["#1E3264", "#FFFFFF", "#FFE14D", "#1E3264"], ["#0F6B3A", "#FFFFFF", "#FFE14D", "#0B3A20"]];
+const WFIM = ["#141416", "#FFFFFF", "#FF4FA3", "#141416"];
+const corTela = (i, n) => i === n - 1 && n > 1 ? WFIM : WR[i % WR.length];
 const RCOR = [["#0E5A2A", "#1FA83A"], ["#123E8C", "#2F6FDB"], ["#3B2A7A", "#7A5CE0"], ["#7A3E06", "#E39A1E"], ["#0F3D3E", "#1E9E95"], ["#5C1A3A", "#C8457F"]];
 function telasCom(x, T) { const { c, r } = x, nm = c.nome, S = [], per = rotulo();
   S.push(["capa", prepCom(nm), restoCom(nm), `Retrospectiva ${per} · Assembleia Legislativa de Santa Catarina`, c.presidente ? `Presidência: ${c.presidente}` : "", c.presidente]);
@@ -829,13 +879,18 @@ function telasDep(o, T, cru) { const S = [], per = rotulo(), ncom = Object.keys(
   S.push(["capa", `Sua retrospectiva nas comissões · ${per}`, o.d, o.p ? `${o.p} · Assembleia Legislativa de Santa Catarina` : "Assembleia Legislativa de Santa Catarina", o.tit[0] || "", o.d, o.mus]);
   if (o.C[0]) S.push(["frase", "Em destaque", o.C[0][1], o.C[0][2]]);
   // horas de trabalho nas comissões (sem fração de presença)
-  if (o.min >= 60) S.push(["n", "Horas de trabalho", horas(o.min), `dedicadas às reuniões das comissões em ${per}`, `o mesmo que ${umDec(o.min / 480)} expedientes de 8 horas${o.R.min && o.R.min <= 5 ? ` · o ${o.R.min}º maior tempo da Casa` : ""}`]);
+  if (o.atv >= 60) S.push(["n", "Atividades de comissão", horas(o.atv), `em atividades de comissão em ${per}`, `reuniões, audiências públicas, seminários e encontros das comissões · o mesmo que ${nf(Math.max(1, Math.round(o.atv / 480)))} expedientes de 8 horas`]);
   if (o.rel) { const r = o.R.rel; S.push(["n", "Relatorias", nf(o.rel), r === 1 ? "proposições relatadas: o maior volume de trabalho da Assembleia" : r && r <= 5 ? "proposições relatadas: um dos 5 maiores volumes de trabalho da Assembleia" : r && r <= 10 ? "proposições relatadas: entre os 10 deputados que mais relataram" : "proposições passaram pelas suas mãos como relator",
     `${ncom > 1 ? `em ${nf(ncom)} comissões · ` : ""}${UTEIS() / o.rel >= 1 ? `uma a cada ${umDec(UTEIS() / o.rel)} dias úteis` : `${umDec(o.rel / UTEIS())} por dia útil`}`]); }
   if (o.relTop && o.relTop[1] >= 3) { const c = COMN[o.relTop[0]];
     S.push(["n", "Sua autoridade", cap1(AREA[c.chave] || curto(c.nome)), `${cap1(COMF[c.chave] || "comissão permanente da Assembleia")}.`, `${nf(o.relTop[1])} proposições ${daCom(c)} com o seu parecer`]); }
   if (o.temTop && o.temTop[1] >= 3) S.push(["n", "Sua causa", o.temTop[0], T.TEM[o.temTop[0]]?.d === o.d ? "o tema que tem a sua assinatura nas leis" : "foi o tema que mais passou pelas suas mãos", `${nf(o.temTop[1])} proposições${o.nT > 1 ? ` · ${nf(o.nT)} temas diferentes no total` : ""}`]);
   o.pres.forEach((x) => { if (x.r.reun) push(ch("pres:" + x.c.chave, ["n", "Presidência", nf(x.r.reun), `${x.r.reun === 1 ? "reunião conduzida" : "reuniões conduzidas"} por você à frente ${daCom(x.c)}`, `${x.r.par ? `${pl(x.r.par, "parecer votado", "pareceres votados")} · ` : ""}trazendo para a mesa as pautas de ${AREA[x.c.chave] || "seu setor"}`])); });
+  // 12/12/2026 (pedido do usuário): as proposições de autoria que tramitaram nas comissões e os temas de maior enfoque
+  if (o.aut && o.aut.n >= 2) { const tt = o.aut.tem.slice(0, 4), lw = (t) => t.toLowerCase();
+    S.push(["tags", "Suas proposições", nf(o.aut.n), `proposições suas tramitaram em ${pl(o.aut.coms, "comissão", "comissões")}`,
+      [tt.length && `Destaque para ${lw(tt[0][0])}: é o tema que mais aparece nos projetos que você apresentou${tt.length > 1 ? `, seguido de ${juntaE(tt.slice(1).map(([t]) => lw(t)))}` : ""}.`, o.aut.ple && `${nf(o.aut.ple)} ${o.aut.ple === 1 ? "já foi aprovada" : "já foram aprovadas"} em Plenário.`].filter(Boolean).join(" "),
+      tt.map(([t, n]) => [t, nf(n)])]); }
   if (o.cargos.length) S.push(["tags", "Sua presença nas comissões", nf(o.cargos.length), o.cargos.length > 1 ? "comissões permanentes em que você atua" : "comissão permanente em que você atua", "", o.cargos.map(([x, cg]) => [curto(x.c.nome), cg !== "membro" ? cg : ""])]);
   // eventos: poucos → o tema em destaque; muitos → a quantidade
   if (o.ev.length) { const t = o.evTem[0]?.[0];
@@ -853,18 +908,18 @@ function telasDep(o, T, cru) { const S = [], per = rotulo(), ncom = Object.keys(
   if (o.tit.length > 1) S.push(["tit", "Suas conquistas", "", "", "", o.tit.slice(0, 5)]);
   if (o.mus) S.push(["mus", "A trilha do seu biênio", o.mus[0], o.mus[1], o.mus[2]]);
   S.push(["fim", "Resumo", "", "Um biênio de trabalho nas comissões.", [o.min >= 60 && `${horas(o.min)} de trabalho`, o.rel && `${nf(o.rel)} relatorias`, o.pres.length && `presidência ${o.pres.map((x) => daCom(x.c)).join(" e ")}`, o.ev.length && `${nf(o.ev.length)} eventos`].filter(Boolean).join(" · "), o.d]);
-  S.push = push; return cru ? S : oito(ajustar(o.d, S), o); }
-// 12/12/2026 (pedido do usuário: a retrospectiva ficava repetitiva, com várias passagens pelo mesmo tema): no máximo 8
+  S.push = push; return cru ? S : dezTelas(ajustar(o.d, S), o); }
+// 12/12/2026 (pedido do usuário: a retrospectiva ficava repetitiva, com várias passagens pelo mesmo tema): no máximo 10
 // telas (capa e resumo incluídos). As do meio entram por ordem de importância; tela de tema (autoridade, causa, eventos,
 // frentes) que só repete um tema já mostrado sai, e a tela que repete o número da frase de abertura também sai.
-const PRIO = ["frase", "pres", "relatorias", "horas", "sociedade", "autoridade", "causa", "estrada", "causas", "presenca", "tit", "mus"];
+const PRIO = ["frase", "pres", "relatorias", "horas", "autoria", "tit", "presenca", "estrada", "sociedade", "autoridade", "causa", "causas", "mus"];
 const DA_FRASE = { ev: "sociedade", frente: "causas", horas: "horas", km: "estrada", memb: "presenca", rel: "relatorias", var: "causa" };
 const DE_TEMA = new Set(["autoridade", "causa", "causas", "sociedade"]);
 const temasDe = (t) => { const x = [t[2], t[3], typeof t[4] === "string" ? t[4] : ""].join(" "); return TEMASJ.filter(([, re]) => re.test(x)).map(([n]) => n); };
-function oito(S, o) { if (S.length <= 8) return S;
+function dezTelas(S, o) { if (S.length <= 10) return S;
   const capa = S.find((t) => t[0] === "capa"), fim = S.find((t) => t[0] === "fim"), base = (t) => (t.ch || "").split(":")[0];
   const meio = S.filter((t) => t !== capa && t !== fim).sort((a, b) => (PRIO.indexOf(base(a)) + 99) % 99 - (PRIO.indexOf(base(b)) + 99) % 99);
-  const vagas = 8 - !!capa - !!fim, usados = new Set(), fora = DA_FRASE[o.C[0]?.[4]], ok = [];
+  const vagas = 10 - !!capa - !!fim, usados = new Set(), fora = DA_FRASE[o.C[0]?.[4]], ok = [];
   for (const t of meio) { if (ok.length >= vagas) break;
     const tm = temasDe(t);
     if (base(t) === fora) { tm.forEach((n) => usados.add(n)); continue; }
@@ -872,7 +927,7 @@ function oito(S, o) { if (S.length <= 8) return S;
     tm.forEach((n) => usados.add(n)); ok.push(t); }
   const ord = new Map(S.map((t, i) => [t, i]));
   return [capa, ...ok.sort((a, b) => ord.get(a) - ord.get(b)), fim].filter(Boolean); }
-const CHN = { "Horas de trabalho": "horas", "Relatorias": "relatorias", "Sua autoridade": "autoridade", "Sua causa": "causa", "Sua presença nas comissões": "presenca", "Com a sociedade": "sociedade", "Você puxou o coro": "sociedade", "Pé na estrada": "estrada", "Causas que você abraçou": "causas" };
+const CHN = { "Atividades de comissão": "horas", "Suas proposições": "autoria", "Horas de trabalho": "horas", "Relatorias": "relatorias", "Sua autoridade": "autoridade", "Sua causa": "causa", "Sua presença nas comissões": "presenca", "Com a sociedade": "sociedade", "Você puxou o coro": "sociedade", "Pé na estrada": "estrada", "Causas que você abraçou": "causas" };
 // aplica os ajustes do administrador: esconde a tela ou troca os textos (o que ficou em branco continua automático)
 function ajustar(d, S) { const A = AJUSTES[d]; if (!A) return S;
   return S.filter((t) => !A[t.ch]?.oculto).map((t) => { const a = A[t.ch]; if (!a) return t; const n = ch(t.ch, [...t]);
@@ -910,6 +965,7 @@ const linkRel = (n) => new URL(`../d/${slug(n)}/relatorio/${ehBienio() ? "" : "?
 const linkVid = (n) => new URL(`../d/${slug(n)}/video/${ehBienio() ? "" : "?ano=" + anoParam()}`, location.href).href;
 const linkRelCom = (k) => new URL(`comissoes-relatorio.html?doc=c-${k}&ano=${anoParam()}`, location.href).href;
 // convite (06/12/2026): mensagem + link da retrospectiva (dinâmica) + link do relatório completo do biênio
+let AUT = {};   // proposições de autoria de cada deputado (dados/painel/comissoes-autoria.json, ferramentas/comissoes/autoria.mjs)
 let TRAT = {};   // tratamento na mensagem (dados/painel/tratamento.json): Deputado ou Deputada
 const perMsg = () => ehBienio() || (anosSel().length === 2 && +anosSel()[1] === +anosSel()[0] + 1) ? `no biênio ${anosSel()[0]}/${anosSel()[1].slice(2)}` : perFrase();
 // mensagem para copiar e colar na conversa com o parlamentar (texto combinado com o usuário em 07/12/2026)
@@ -1033,10 +1089,14 @@ function retroExtra(id, T) { const k = id.slice(2);
 function retro() { let ov = document.getElementById("retro"); if (!RETRO) { ov && ov.remove(); return; }
   if (!ov) { ov = document.createElement("div"); ov.id = "retro"; document.body.appendChild(ov); }
   if (RETRO.y != null) { ov.classList.add("emb"); ov.style.top = Math.max(0, RETRO.y) + "px"; }
-  const S = RETRO.S, t = S[RI], [a, b] = RCOR[RI % RCOR.length], [tp, kick, big, txt, sub, extra] = t;
+  const S = RETRO.S, t = S[RI], [a, b] = RCOR[RI % RCOR.length], [tp, kick, big, txt, sub, extra] = t, [wb, wf, wa, wi] = corTela(RI, S.length), WST = `--bg:${wb};--fg:${wf};--ac:${wa};--ai:${wi}`;
   const mus = t[6];
-  const corpoT = tp === "capa" ? `${fotoDe(extra, "xl")}${tipoTit(kick, big, "cl")}<div class="rt">${e(txt)}</div>${sub ? `<div class="rsub">★ ${e(sub)}</div>` : ""}${mus ? `<div class="rcap-mus"><i class="rmini${SOM.on ? "" : " pz"}"></i><span><small>Trilha do seu biênio</small><b>${e(mus[0])}</b> · ${e(mus[1])}${ITM[mus[0]] ? `<a class="rdl am" href="${e(linkSpot(mus[0], mus[1]))}" target="_blank" rel="noopener">ouvir completa no Spotify</a><a class="rdl am ap" href="${e(ITM[mus[0]][1])}" target="_blank" rel="noopener">prévia: Apple Music</a>` : ""}</span></div>` : ""}`
+  const vinil = (n) => `<div class="rvin"><i></i>${fotoDe(n, "xl")}</div>`;
+  // "Retrospectiva" em destaque, como um selo (12/12/2026, pedido do usuário)
+  const selo = (k) => { const m = String(k).match(/^Sua retrospectiva (.+?)(?: · (.+))?$/); return m ? `<div class="rwk"><b>Retrospectiva</b><span>${e(m[1])}${m[2] ? ` · ${e(m[2])}` : ""}</span></div>` : ""; };
+  const corpoT = tp === "capa" ? (selo(kick) ? `${selo(kick)}${vinil(extra)}${tipoTit("", big, "cl sk")}` : `${vinil(extra)}${tipoTit(kick, big, "cl")}`) + `<div class="rt">${e(txt)}</div>${sub ? `<div class="rsub">★ ${e(sub)}</div>` : ""}${mus ? `<div class="rcap-mus"><i class="rmini${SOM.on ? "" : " pz"}"></i><span><small>Trilha do seu biênio</small><b>${e(mus[0])}</b> · ${e(mus[1])}${ITM[mus[0]] ? `<a class="rdl am" href="${e(linkSpot(mus[0], mus[1]))}" target="_blank" rel="noopener">ouvir completa no Spotify</a><a class="rdl am ap" href="${e(ITM[mus[0]][1])}" target="_blank" rel="noopener">prévia: Apple Music</a>` : ""}</span></div>` : ""}`
     : tp === "frase" ? `<div class="rk">${e(kick)}</div><div class="rq${String(big).length > 60 ? " m" : ""}">${e(big)}</div><div class="rt">${e(txt)}</div>`
+    : tp === "tags" && t.ch === "presenca" ? `<div class="rk">${e(kick)}</div><div class="rq">${e(big)} ${e(txt)}.</div><ol class="rls">${(extra || []).map(([n, c], i) => `<li><b>${i + 1}</b><span>${e(n)}</span>${c ? `<em>${e(c)}</em>` : ""}</li>`).join("")}</ol>`
     : tp === "tags" ? `<div class="rk">${e(kick)}</div><div class="rb2${String(big).length > 9 ? " m" : ""}">${e(big)}</div><div class="rt">${e(txt)}</div><div class="rtg">${(extra || []).map(([n, c]) => `<span>${e(n)}${c ? `<em>${e(c)}</em>` : ""}</span>`).join("")}</div>${sub ? `<div class="rsub">${e(sub)}</div>` : ""}`
     : tp === "mus" ? `<div class="rk">${e(kick)}</div><div class="rdisc"><i></i></div><div class="rb2 m">${e(big)}</div><div class="rt">${e(txt)}</div><div class="rsub">${e(sub)}</div>${ITM[big] ? `<a class="rdl" href="${e(linkSpot(big, txt))}" target="_blank" rel="noopener">Ouvir completa no Spotify ›</a><a class="rdl am ap" href="${e(ITM[big][1])}" target="_blank" rel="noopener">prévia: Apple Music</a>` : ""}`
     : tp === "rank" ? `<div class="rk">${e(kick)}</div><div class="rrk">${extra.map(([n, v], i) => `<div>${fotoDe(n)}<span><b>${i + 1}. ${e(n)}</b><small>${e(v)}</small></span></div>`).join("")}</div>`
@@ -1045,12 +1105,12 @@ function retro() { let ov = document.getElementById("retro"); if (!RETRO) { ov &
     : `<div class="rk">${e(kick)}</div><div class="rb2${String(big).length > 9 ? " m" : ""}">${e(big)}</div><div class="rt">${e(txt)}</div>${sub ? `<div class="rsub">${e(sub)}</div>` : ""}`;
   const leve = tp === "capa" || tp === "fim", F = RETRO.foto;
   if (RETRO.espera) { const m0 = S[0][6], nome = S[0][2];
-    ov.innerHTML = `<div class="rbox rintro" data-rcomeca="1" style="--a:${a};--b:${b}"><div class="rpr">${PREDIO}</div><button class="rx" data-rx="1" title="Fechar" style="position:absolute;top:24px;right:12px">✕</button>
-      <div class="ri-c"><div class="ri-k">${e(S[0][1])}</div>${fotoDe(S[0][5], "xl")}<div class="ri-n">${e(nome)}</div>
-      ${m0 && ITM[m0[0]] ? `<div class="ri-disco"><i></i></div><div class="ri-m">Trilha: <b>${e(m0[0])}</b> · ${e(m0[1])}</div>` : ""}
+    ov.innerHTML = `<div class="rbox rintro" data-rcomeca="1" style="--a:${a};--b:${b};${WST}"><div class="rpr">${PREDIO}</div><span class="rfm f0"></span><button class="rx" data-rx="1" title="Fechar" style="position:absolute;top:24px;right:12px">✕</button>
+      <div class="ri-c">${selo(S[0][1]) || `<div class="ri-k">${e(S[0][1])}</div>`}${vinil(S[0][5])}<div class="ri-n">${e(nome)}</div>
+      ${m0 && ITM[m0[0]] ? `<div class="ri-m">Trilha: <b>${e(m0[0])}</b> · ${e(m0[1])}</div>` : ""}
       <div class="ri-bt">▶ Toque para abrir${m0 && ITM[m0[0]] ? " com a música" : ""}</div></div></div>`;
     return; }
-  ov.innerHTML = `<div class="rbox" style="--a:${a};--b:${b}">${leve && F ? `<div class="rft" style="background-image:url('${e(F.img)}')"></div><div class="rcr">${credFoto(F)}</div>` : ""}<div class="rpr${leve ? "" : " fr"}">${PREDIO}</div><div class="rpg${RETRO.pausa || RETRO.espera ? " pz" : ""}">${S.map((_, i) => `<i class="${i < RI ? "on" : i === RI ? "cur" : ""}" style="--d:${RDUR}ms"></i>`).join("")}</div>
+  ov.innerHTML = `<div class="rbox" style="--a:${a};--b:${b};${WST}"><span class="rfm f${RI % 4}"></span>${leve && F ? `<div class="rft" style="background-image:url('${e(F.img)}')"></div><div class="rcr">${credFoto(F)}</div>` : ""}<div class="rpr${leve ? "" : " fr"}">${PREDIO}</div><div class="rpg${RETRO.pausa || RETRO.espera ? " pz" : ""}">${S.map((_, i) => `<i class="${i < RI ? "on" : i === RI ? "cur" : ""}" style="--d:${RDUR}ms"></i>`).join("")}</div>
     <div class="rbt"><button data-rsom="1" class="${SOM.on ? "on" : SOM.convite ? "pulsa" : ""}" title="${SOM.on ? "Desligar a música" : "Ligar a música"}">${SOM.on ? "🔊" : "🔈"}</button><button data-rpz="1" title="${RETRO.pausa ? "Continuar" : "Pausar"}">${RETRO.pausa ? "▶" : "❚❚"}</button><button class="rx" data-rx="1" title="Fechar">✕</button></div>
     <div class="rc ${RETRO.dir < 0 ? "vt" : "vf"}">${corpoT}</div>${RETRO.espera ? `<button class="rcomeca" data-rcomeca="1">▶ Toque para começar${trilhaDe() ? ", com a sua trilha" : ""}</button>` : ""}<div class="rnav"><button data-rn="-1"${RI ? "" : " disabled"}>‹</button><span>${RI + 1} de ${S.length}</span><button data-rn="1"${RI < S.length - 1 ? "" : " disabled"}>›</button></div></div>`;
   if (RETRO.y != null && !RETRO.rolou) { ov.scrollIntoView({ block: "start", behavior: "smooth" }); RETRO.rolou = true; }
@@ -1377,7 +1437,7 @@ document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && !RETRO
   const h = "?h=" + Math.floor(Date.now() / 36e5), js = (u) => fetch(u + h).then((r) => r.json());
   try { [D, EV, FF] = await Promise.all([js("../dados/painel/alesc-comissoes-anual.json"), js("../dados/painel/alesc-eventos.json").then((x) => (() => { const vk = new Set(); return (x.eventos || []).filter((v) => { if (/itinerante/i.test(v.tipo || "")) return false;
       // linha repetida na planilha (06/12/2026): mesmo dia, horário, assunto, comissão, cidade e situação conta uma vez só
-      const k = [v.d, v.h, v.assunto, v.chave, v.org, v.cidade, v.st].join("|"); if (vk.has(k)) return false; vk.add(k); return true; }); })()).catch(() => []), js("../dados/painel/frentes-foruns.json").then((x) => x.itens || []).catch(() => [])]);
+      const k = [v.d, v.h, v.assunto, v.chave, v.org, v.cidade, v.st].join("|"); if (vk.has(k)) return false; vk.add(k); return true; }); })()).catch(() => []), js("../dados/painel/frentes-foruns.json").then((x) => x.itens || []).catch(() => []), js("../dados/painel/comissoes-autoria.json").then((x) => { AUT = x.D || {}; }).catch(() => {})]);
     carregaTrilhas().then(() => desenhar());
     js("../dados/painel/tratamento.json").then((x) => { TRAT = x; }).catch(() => {});
     js("../dados/painel/mesa-diretora.json").then((x) => { MESA = x; desenhar(); }).catch(() => {});

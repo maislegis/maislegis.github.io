@@ -4,6 +4,7 @@
 // "DEPUTADO <relator>"; cada matéria conta uma vez por relator e comissão (ela volta à pauta até ser votada).
 import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync, rmSync } from "node:fs";
 import { projetosDestaque } from "./projeto-destaque.mjs";
+import { gerarAutoria } from "./autoria.mjs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 const AQUI = dirname(fileURLToPath(import.meta.url)), RAIZ = join(AQUI, "../.."), CACHE = join(AQUI, "_cache");
@@ -185,7 +186,8 @@ try { const TR = JSON.parse(readFileSync(join(RAIZ, "dados/painel/alesc-tramitac
         (PC[k] = PC[k] || []).push({ id: p.id, cod: codF(p.cod), e: p.ementa || "", w: RSM[p.id]?.w || RSM[p.id]?.m || undefined, a: p.autoria || "", cam, rel: r0 ? quem(r0.relator) || r0.relator : undefined,
           v: r0?.voto || c.parecer?.res || undefined, d: d || p.entrada || undefined, lei: leiT ? leiT.d || true : undefined, arq: arq ? 1 : undefined, sit: arq ? undefined : p.situacao || undefined }); } }
     const dirP = join(RAIZ, "dados/painel/comissoes-props"); mkdirSync(dirP, { recursive: true });
-    for (const [k, L] of Object.entries(PC)) { L.sort((x, y) => String(y.d || "").localeCompare(String(x.d || ""))); writeFileSync(join(dirP, k + ".json"), JSON.stringify({ gerado: new Date().toISOString(), n: L.length, L })); } }
+    for (const [k, L] of Object.entries(PC)) { L.sort((x, y) => String(y.d || "").localeCompare(String(x.d || ""))); writeFileSync(join(dirP, k + ".json"), JSON.stringify({ gerado: new Date().toISOString(), n: L.length, L })); }
+    gerarAutoria(RAIZ); }   // 12/12/2026: autoria de cada deputado (retrospectiva › Suas proposições)
    // 10/12/2026: projeto de autoria em destaque (homenagem › Causas que abraçou)
   anual.estoque = { gerado: CT.gerado, comissoes: Object.fromEntries([...new Set([...Object.keys(E), ...Object.keys(VA), ...Object.keys(DA)])].map((k) => { const o = E[k] || { total: 0, mais90: 0, dias: [], por_ano: {} }; return [k, { total: o.total, mais90: o.mais90, mediana_dias: med(o.dias), por_ano: o.por_ano, vistas_ativas: VA[k] || 0, diligencias_ativas: DA[k] || 0 }]; })) };
 } catch (e) { console.log("tramitação: " + e.message); }
