@@ -907,7 +907,7 @@ function telasDep(o, T, cru) { const S = [], per = rotulo(), ncom = Object.keys(
   else if (PLd) S.push(["tags", "Causas que você abraçou", PLd.cod, PLd.resumo, PLd.total_autoria > 1 ? `${nf(PLd.total_autoria)} projetos de lei de sua autoria em tramitação` : "projeto de lei de sua autoria", []]);
   if (o.tit.length > 1) S.push(["tit", "Suas conquistas", "", "", "", o.tit.slice(0, 5)]);
   if (o.mus) S.push(["mus", "A trilha do seu biênio", o.mus[0], o.mus[1], o.mus[2]]);
-  S.push(["fim", "Resumo", "", "Um biênio de trabalho nas comissões.", [o.min >= 60 && `${horas(o.min)} de trabalho`, o.rel && `${nf(o.rel)} relatorias`, o.pres.length && `presidência ${o.pres.map((x) => daCom(x.c)).join(" e ")}`, o.ev.length && `${nf(o.ev.length)} eventos`].filter(Boolean).join(" · "), o.d]);
+  S.push(["fim", "Resumo", "", "Um biênio de trabalho nas comissões.", [o.atv >= 60 && `${horas(o.atv)} em atividades de comissão`, o.rel && `${nf(o.rel)} relatorias`, o.aut?.n >= 2 && `${nf(o.aut.n)} proposições suas nas comissões`, o.pres.length && `presidência ${o.pres.map((x) => daCom(x.c)).join(" e ")}`, o.ev.length && `${nf(o.ev.length)} eventos`].filter(Boolean).join(" · "), o.d]);
   S.push = push; return cru ? S : dezTelas(ajustar(o.d, S), o); }
 // 12/12/2026 (pedido do usuário: a retrospectiva ficava repetitiva, com várias passagens pelo mesmo tema): no máximo 10
 // telas (capa e resumo incluídos). As do meio entram por ordem de importância; tela de tema (autoridade, causa, eventos,
