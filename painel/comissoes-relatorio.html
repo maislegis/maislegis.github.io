@@ -123,7 +123,7 @@ button.rdl{border:0;font-family:inherit;cursor:pointer}
 .aj-t b{flex:1;font-size:15px}.aj-m{font-size:11px;font-weight:700;color:#0E5A2A;background:#E3F3E7;border-radius:999px;padding:2px 8px}.aj-o{font-size:12px;font-weight:600;color:#3F454B;display:flex;gap:4px;align-items:center;cursor:pointer}
 .aj-c{display:flex;flex-direction:column;gap:3px;margin-top:8px}.aj-c span{font-size:11px;font-weight:700;color:#6B7178;text-transform:uppercase;letter-spacing:.03em}
 .aj-c input,.aj-c textarea{font:15px Inter,system-ui,sans-serif;border:1px solid #DCDFE2;border-radius:10px;padding:8px 10px;resize:vertical;width:100%;box-sizing:border-box}
-.aj-n textarea{background:#FFFBEA;border-color:#EFE1A6}.aj-mu{font-size:13px;margin:8px 0 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.aj-r{margin-top:8px}
+.aj-n textarea{background:#FFFBEA;border-color:#EFE1A6}.aj-mu{font-size:13px;margin:8px 0 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#F6F7F8;border-radius:14px;padding:10px 12px}.aj-mu span{flex:1;min-width:180px}.aj-r{margin-top:8px}
 .aj-b{display:flex;justify-content:flex-end;gap:8px;position:sticky;bottom:-16px;background:#fff;padding:12px 0 4px}
 #jmus{position:fixed;inset:0;z-index:80;background:rgba(10,12,14,.55);display:flex;align-items:flex-start;justify-content:center;padding:60px 16px;overflow:auto}
 .jm{background:#fff;border-radius:18px;width:min(560px,100%);padding:18px 20px 16px;box-shadow:0 20px 60px rgba(0,0,0,.3);font-size:14px}.jm-h{display:flex;justify-content:space-between;align-items:center}.jm-h b{font-size:17px}.jm-h button{border:0;background:#F1F3F4;width:32px;height:32px;border-radius:50%;cursor:pointer}
@@ -1274,11 +1274,11 @@ function janelaAjuste() { let j = document.getElementById("jaj"); if (!AJD) { j?
     return `<label class="aj-c"><span>${rot}</span>${longo ? `<textarea data-f="${f}" rows="${f === "lista" ? 4 : 2}" placeholder="${e(auto)}">${e(v || auto)}</textarea>` : `<input data-f="${f}" value="${e(v || auto)}" placeholder="${e(auto)}">`}</label>`; };
   j.innerHTML = `<div class="jm aj"><div class="jm-h"><b>Homenagem de ${e(AJD.d)}</b><button data-ajx="1" title="Fechar">✕</button></div>
     <p class="jm-a">Cada tela já vem com o texto do sistema. Ajuste o que quiser, esconda o que não deve aparecer ou volte ao automático. O que você salvar vale para todos que abrirem o link da homenagem e para o vídeo. A indicação fica só para a equipe.</p>
+    ${(() => { const tr = trilhaAtualDe(AJD.d); return tr ? `<div class="aj-mu"><span>🎵 Trilha: <b>${e(tr.musica)}</b> · ${e(tr.artista)}${tr.inicio ? ` · começa em 0:${String(tr.inicio).padStart(2, "0")}` : ""}</span><button data-jm="${e(AJD.d)}" class="jm-e">Ouvir, trocar ou marcar o início</button></div>` : ""; })()}
     ${S.map((t, i) => { const a = A[t.ch] || {}, mexido = Object.keys(a).length > 0;
       return `<div class="aj-i${a.oculto ? " off" : ""}" data-ch="${e(t.ch)}"><div class="aj-t"><em>${i + 1}</em><b>${e(t[1] || "")}</b>${mexido ? `<span class="aj-m">ajustado</span>` : ""}
         <label class="aj-o"><input type="checkbox" data-f="oculto"${a.oculto ? " checked" : ""}> Esconder</label></div>
         <div class="aj-cs">${(CAMPOS[t[0]] || CAMPOS.n).map((c) => campo(t, a, c)).join("")}
-        ${t[0] === "mus" ? `<p class="aj-mu">Música: <b>${e(t[2])}</b> · ${e(t[3])} <button data-jm="${e(AJD.d)}" class="jm-v">Trocar música</button></p>` : ""}
         <label class="aj-c aj-n"><span>Indicação (só para a equipe)</span><textarea data-f="nota" rows="2" placeholder="Ex.: conferir esse número com o gabinete">${e(AJD.notas[t.ch] || "")}</textarea></label>
         ${mexido ? `<button data-ajr="${e(t.ch)}" class="jm-v aj-r">Voltar ao automático</button>` : ""}</div></div>`; }).join("")}
     ${AJD.erro ? `<p class="jm-n"><b>${e(AJD.erro)}</b></p>` : ""}
