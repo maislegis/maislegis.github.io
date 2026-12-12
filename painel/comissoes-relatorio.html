@@ -1130,32 +1130,56 @@ function vQuebra(cx, txt, max) { const L = []; let ln = ""; for (const w of Stri
 function vTexto(cx, txt, x, y, max, font, lh, cor = "#fff") { cx.font = font; cx.fillStyle = cor; const L = vQuebra(cx, txt, max); L.forEach((l, i) => cx.fillText(l, x, y + i * lh)); return y + L.length * lh; }
 function vFoto(cx, img, x, y, r) { cx.save(); cx.beginPath(); cx.arc(x, y, r + 8, 0, 7); cx.fillStyle = "rgba(255,255,255,.9)"; cx.fill(); cx.beginPath(); cx.arc(x, y, r, 0, 7); cx.clip();
   if (img) { const k = Math.max(2 * r / img.width, 2 * r / img.height); cx.drawImage(img, x - img.width * k / 2, y - img.height * k * .38, img.width * k, img.height * k); } else { cx.fillStyle = "#C9CDD1"; cx.fillRect(x - r, y - r, 2 * r, 2 * r); } cx.restore(); }
+// 12/12/2026: o vídeo segue o visual de story da retrospectiva (cores WR, número enorme na cor de destaque, selo
+// Retrospectiva, foto no centro de um disco de vinil girando, prédio da ALESC ao fundo na cor do texto)
+const PRED_COR = {};
+const predioCor = (cor) => { if (!PRED_IMG) return null; if (PRED_COR[cor]) return PRED_COR[cor]; const c = document.createElement("canvas"); c.width = PRED_IMG.width; c.height = PRED_IMG.height;
+  const x = c.getContext("2d"); x.drawImage(PRED_IMG, 0, 0); x.globalCompositeOperation = "source-in"; x.fillStyle = cor; x.fillRect(0, 0, c.width, c.height); return (PRED_COR[cor] = c); };
+const vAl = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
 function vTela(cx, t, i, n, k, img, nome) {   // k: 0→1 dentro da tela (para a contagem)
-  const [tp, kick, big, txt, sub, extra] = t, [a, b] = RCOR[i % RCOR.length], X = 96, M = VW - 2 * X;
-  const g = cx.createLinearGradient(VW, 0, 0, VH); g.addColorStop(0, b); g.addColorStop(.65, a); cx.fillStyle = g; cx.fillRect(0, 0, VW, VH);
-  if (PRED_IMG) { const h = VW * PRED_IMG.height / PRED_IMG.width; cx.save(); cx.globalAlpha = tp === "capa" || tp === "fim" ? .22 : .09; cx.drawImage(PRED_IMG, 0, VH - h - 30, VW, h); cx.restore(); }
-  for (let j = 0; j < n; j++) { cx.fillStyle = j <= i ? "rgba(255,255,255,.95)" : "rgba(255,255,255,.3)"; const w = (VW - 120 - (n - 1) * 8) / n; cx.fillRect(60 + j * (w + 8), 56, j === i ? w * Math.min(1, k) : w, 7); }
+  const [tp, kick, big, txt, sub, extra] = t, [wb, wf, wa, wi] = corTela(i, n), X = 96, M = VW - 2 * X;
+  cx.fillStyle = wb; cx.fillRect(0, 0, VW, VH);
+  // forma de destaque (círculo, quadrado girado, anel tracejado ou estrela), como na tela
+  cx.save(); cx.fillStyle = vAl(wa, .2); cx.strokeStyle = vAl(wa, .55); const f = i % 4;
+  if (f === 0) { cx.beginPath(); cx.arc(VW + 40, VH * .42, 220, 0, 7); cx.fill(); }
+  else if (f === 1) { cx.translate(VW - 40, VH - 520); cx.rotate(.32); cx.beginPath(); cx.roundRect(-200, -200, 400, 400, 60); cx.fill(); }
+  else if (f === 2) { cx.translate(VW - 20, 330); cx.rotate(k * 1.2); cx.lineWidth = 14; cx.setLineDash([26, 30]); cx.beginPath(); cx.arc(0, 0, 230, 0, 7); cx.stroke(); }
+  else { cx.translate(VW - 80, 360); cx.rotate(Math.sin(k * 6) * .14); cx.beginPath(); [[0, -170], [42, -42], [170, 0], [42, 42], [0, 170], [-42, 42], [-170, 0], [-42, -42]].forEach(([a, b], j) => j ? cx.lineTo(a, b) : cx.moveTo(a, b)); cx.closePath(); cx.fill(); }
+  cx.restore();
+  const pr = predioCor(wf); if (pr) { const h = VW * pr.height / pr.width; cx.save(); cx.globalAlpha = .13; cx.drawImage(pr, -40, VH - h - 40, VW + 80, h * (VW + 80) / VW); cx.restore(); }
+  for (let j = 0; j < n; j++) { const w = (VW - 120 - (n - 1) * 8) / n; cx.fillStyle = vAl(wf, .28); cx.fillRect(60 + j * (w + 8), 56, w, 7); if (j <= i) { cx.fillStyle = wf; cx.fillRect(60 + j * (w + 8), 56, j === i ? w * Math.min(1, k) : w, 7); } }
   cx.textBaseline = "alphabetic"; let y = 520;
-  const rot = (s) => { cx.font = "800 30px Inter, sans-serif"; cx.fillStyle = "rgba(255,255,255,.85)"; cx.fillText(String(s).toUpperCase().split("").join(String.fromCharCode(8202)), X, y); y += 70; };
-  if (tp === "capa" || tp === "fim") { vFoto(cx, img, X + 130, 400, 130); y = 640;
-    if (tp === "capa") { cx.font = "400 34px Montserrat, Inter, sans-serif"; cx.fillStyle = "rgba(255,255,255,.88)"; y = vTexto(cx, String(kick).toUpperCase(), X, y, M, "400 34px Montserrat, Inter, sans-serif", 44, "rgba(255,255,255,.88)");
-      cx.fillStyle = "rgba(189,240,199,.9)"; cx.fillRect(X, y - 16, M * .7, 4); y += 70; y = vTexto(cx, String(big).toUpperCase(), X, y, M, "800 92px Montserrat, Inter, sans-serif", 98);
-      y = vTexto(cx, txt, X, y + 20, M, "600 40px Inter, sans-serif", 52) + 20; if (sub) y = vTexto(cx, "★ " + sub, X, y + 10, M, "500 34px Inter, sans-serif", 46, "rgba(255,255,255,.9)");
-      if (t[6]) { y += 50; cx.fillStyle = "rgba(0,0,0,.2)"; cx.beginPath(); cx.roundRect(X, y - 50, M, 110, 24); cx.fill(); vTexto(cx, "♪ Trilha: " + t[6][0] + " · " + t[6][1], X + 30, y + 18, M - 60, "700 32px Inter, sans-serif", 40); } }
-    else { rot(kick + " · " + rotulo()); y = vTexto(cx, txt, X, y + 20, M, "800 64px Inter, sans-serif", 74); y = vTexto(cx, sub, X, y + 20, M, "500 38px Inter, sans-serif", 50, "rgba(255,255,255,.92)"); } }
-  else if (tp === "frase") { y = 560; rot(kick); y = vTexto(cx, big, X, y + 20, M, `800 ${String(big).length > 60 ? 66 : 80}px Inter, sans-serif`, String(big).length > 60 ? 76 : 90); vTexto(cx, txt, X, y + 40, M, "600 42px Inter, sans-serif", 56); }
-  else if (tp === "tit") { y = 560; rot(kick); (extra || []).forEach((x) => { cx.fillStyle = "rgba(255,255,255,.14)"; cx.font = "800 46px Inter, sans-serif"; const L = vQuebra(cx, "★ " + x, M - 60); cx.beginPath(); cx.roundRect(X, y - 56, M, L.length * 58 + 40, 26); cx.fill(); vTexto(cx, "★ " + x, X + 30, y, M - 60, "800 46px Inter, sans-serif", 58); y += L.length * 58 + 62; }); }
-  else if (tp === "mus") { y = 520; rot(kick); cx.save(); cx.translate(X + 130, y + 120); cx.rotate(k * 6); for (let r = 130; r > 20; r -= 6) { cx.beginPath(); cx.arc(0, 0, r, 0, 7); cx.fillStyle = r % 12 ? "#141414" : "#222"; cx.fill(); } cx.beginPath(); cx.arc(0, 0, 46, 0, 7); cx.fillStyle = "#7FD38F"; cx.fill(); cx.restore();
-    y += 340; y = vTexto(cx, big, X, y, M, "800 84px Inter, sans-serif", 92); y = vTexto(cx, txt, X, y + 10, M, "600 44px Inter, sans-serif", 56); vTexto(cx, sub, X, y + 30, M, "500 36px Inter, sans-serif", 48, "rgba(255,255,255,.88)"); }
-  else { y = 560; rot(kick); const m = String(big).match(/^([\d.]+)(.*)$/); let gr = String(big);
+  const rot = (s) => { cx.font = "800 30px Inter, sans-serif"; cx.fillStyle = wf; cx.fillText(String(s).toUpperCase().split("").join(String.fromCharCode(8202)), X, y); y += 80; };
+  const pilula = (tx, x, yy, w, cheia) => { cx.fillStyle = cheia ? wa : vAl(wf, .13); cx.beginPath(); cx.roundRect(x, yy - 46, w, 66, 33); cx.fill(); cx.fillStyle = cheia ? wi : wf; cx.fillText(tx, x + 26, yy); };
+  const vinil = (cxX, cyY, R) => { cx.save(); cx.translate(cxX, cyY); cx.rotate(k * 5); for (let r = R; r > 0; r -= 6) { cx.beginPath(); cx.arc(0, 0, r, 0, 7); cx.fillStyle = (r / 6) % 2 ? "#141416" : "#232327"; cx.fill(); }
+    cx.fillStyle = "rgba(255,255,255,.1)"; [[.5, .9], [3.6, 4]].forEach(([a, b]) => { cx.beginPath(); cx.moveTo(0, 0); cx.arc(0, 0, R, a, b); cx.closePath(); cx.fill(); }); cx.restore();
+    cx.save(); cx.beginPath(); cx.arc(cxX, cyY, R * .72 + 10, 0, 7); cx.fillStyle = wb; cx.fill(); cx.restore(); vFoto(cx, img, cxX, cyY, R * .72); };
+  if (tp === "capa") { const m = String(kick).match(/^Sua retrospectiva (.+?)(?: · (.+))?$/);
+    y = 230; if (m) { cx.save(); cx.translate(X, y); cx.rotate(-.045); cx.font = "900 104px Inter, sans-serif"; const w = cx.measureText("Retrospectiva").width + 56; cx.fillStyle = wf; cx.beginPath(); cx.roundRect(0, -96, w, 128, 22); cx.fill(); cx.fillStyle = wb; cx.fillText("Retrospectiva", 28, 0); cx.restore();
+      y += 100; cx.font = "800 32px Inter, sans-serif"; cx.fillStyle = wf; cx.fillText((m[1] + (m[2] ? " · " + m[2] : "")).toUpperCase().split("").join(String.fromCharCode(8202)), X, y); y += 40; }
+    else y = vTexto(cx, String(kick).toUpperCase(), X, y, M, "800 32px Inter, sans-serif", 42, wf);
+    vinil(VW / 2, y + 330, 300); y += 760;
+    y = vTexto(cx, String(big).toUpperCase(), X, y, M, "900 112px Inter, sans-serif", 112, wf);
+    y = vTexto(cx, txt, X, y + 16, M, "700 40px Inter, sans-serif", 52, wf) + 10; if (sub) y = vTexto(cx, "★ " + sub, X, y + 10, M, "700 34px Inter, sans-serif", 46, wf);
+    if (t[6]) { y += 46; cx.font = "800 32px Inter, sans-serif"; const tx = "♪ " + t[6][0] + " · " + t[6][1], w = Math.min(M, cx.measureText(tx).width + 60); cx.fillStyle = vAl(wf, .14); cx.beginPath(); cx.roundRect(X, y - 50, w, 76, 38); cx.fill(); cx.fillStyle = wf; cx.fillText(tx, X + 30, y); } }
+  else if (tp === "fim") { vFoto(cx, img, X + 130, 400, 130); y = 640; rot(kick + " · " + rotulo()); y = vTexto(cx, txt, X, y + 30, M, "900 84px Inter, sans-serif", 88, wa); y = vTexto(cx, sub, X, y + 30, M, "600 38px Inter, sans-serif", 50, wf); }
+  else if (tp === "frase") { y = 520; rot(kick); y = vTexto(cx, big, X, y + 40, M, `900 ${String(big).length > 60 ? 74 : 92}px Inter, sans-serif`, String(big).length > 60 ? 80 : 96, wf); vTexto(cx, txt, X, y + 50, M, "600 42px Inter, sans-serif", 56, wf); }
+  else if (tp === "tit") { y = 520; rot(kick); (extra || []).forEach((x, j) => { cx.font = "800 46px Inter, sans-serif"; const L = vQuebra(cx, "★ " + x, M - 60), h = L.length * 58 + 40; cx.save(); cx.translate(X + M / 2, y - 56 + h / 2); cx.rotate(j % 2 ? .02 : -.026); cx.fillStyle = wa; cx.beginPath(); cx.roundRect(-M / 2, -h / 2, M, h, 26); cx.fill(); cx.restore();
+    vTexto(cx, "★ " + x, X + 30, y, M - 60, "800 46px Inter, sans-serif", 58, wi); y += h + 22; }); }
+  else if (tp === "mus") { y = 520; rot(kick); vinil(X + 160, y + 140, 160); y += 380; y = vTexto(cx, big, X, y, M, "900 84px Inter, sans-serif", 92, wa); y = vTexto(cx, txt, X, y + 10, M, "700 44px Inter, sans-serif", 56, wf); vTexto(cx, sub, X, y + 30, M, "500 36px Inter, sans-serif", 48, wf); }
+  else if (tp === "tags" && t.ch === "presenca") { y = 480; rot(kick); y = vTexto(cx, `${big} ${txt}.`, X, y + 30, M, "900 76px Inter, sans-serif", 80, wf) + 40;
+    (extra || []).forEach(([nm, c], j) => { cx.font = "900 56px Inter, sans-serif"; cx.fillStyle = wf; cx.fillText(String(j + 1), X, y); const L = vQuebra(cx, nm, M - 300); cx.font = "800 40px Inter, sans-serif"; L.forEach((l, q) => cx.fillText(l, X + 90, y - 6 + q * 46));
+      if (c) { cx.font = "800 24px Inter, sans-serif"; const w = cx.measureText(c.toUpperCase()).width + 34; cx.fillStyle = wa; cx.beginPath(); cx.roundRect(X + M - w, y - 36, w, 44, 22); cx.fill(); cx.fillStyle = wi; cx.fillText(c.toUpperCase(), X + M - w + 17, y - 6); }
+      y += Math.max(1, L.length) * 46 + 34; }); }
+  else { y = 520; rot(kick); const m = String(big).match(/^([\d.]+)(.*)$/); let gr = String(big);
     if (m) { const alvo = +m[1].replace(/\./g, ""); gr = nf(Math.round(alvo * (1 - Math.pow(1 - Math.min(1, k * 1.6), 3)))) + m[2]; }
-    const fs = gr.length > 9 ? 96 : 200; y = vTexto(cx, gr, X, y + fs * .75, M, `800 ${fs}px Inter, sans-serif`, fs * 1.02); y = vTexto(cx, txt, X, y + 30, M, "700 46px Inter, sans-serif", 58);
-    if (tp === "tags" && extra && extra.length) { y += 30; cx.font = "700 34px Inter, sans-serif"; let x = X; extra.forEach(([nm, c]) => { const tx = nm + (c ? " · " + c : ""), w = Math.min(M, cx.measureText(tx).width + 48); if (x + w > X + M) { x = X; y += 76; } cx.fillStyle = "rgba(255,255,255,.16)"; cx.beginPath(); cx.roundRect(x, y - 44, w, 62, 31); cx.fill(); cx.fillStyle = "#fff"; cx.fillText(tx.length > 48 ? tx.slice(0, 46) + "…" : tx, x + 24, y); x += w + 14; }); y += 40; }
-    if (sub) { cx.fillStyle = "rgba(255,255,255,.28)"; cx.fillRect(X, y + 6, M, 2); vTexto(cx, sub, X, y + 66, M, "500 36px Inter, sans-serif", 48, "rgba(255,255,255,.9)"); } }
-  cx.font = "700 28px Inter, sans-serif"; cx.fillStyle = "rgba(255,255,255,.75)"; cx.fillText("+LEGIS · " + nome, X, VH - 70); }
+    const fs = gr.length > 12 ? 104 : gr.length > 6 ? 170 : 300; y = vTexto(cx, gr, X, y + fs * .78, M, `900 ${fs}px Inter, sans-serif`, fs * .92, wa); y = vTexto(cx, txt, X, y + 40, M, "800 50px Inter, sans-serif", 60, wf);
+    if (tp === "tags" && extra && extra.length) { y += 40; cx.font = "800 34px Inter, sans-serif"; let x = X; extra.forEach(([nm, c], j) => { const tx = nm + (c ? "  " + c : ""), w = Math.min(M, cx.measureText(tx).width + 52); if (x + w > X + M) { x = X; y += 80; } pilula(tx.length > 48 ? tx.slice(0, 46) + "…" : tx, x, y, w, !j); x += w + 14; }); y += 44; }
+    if (sub) { cx.fillStyle = vAl(wf, .28); cx.fillRect(X, y + 6, M, 3); vTexto(cx, sub, X, y + 66, M, "600 36px Inter, sans-serif", 48, wf); } }
+  cx.font = "800 28px Inter, sans-serif"; cx.fillStyle = vAl(wf, .8); cx.fillText("+LEGIS · " + nome, X, VH - 70); }
 async function gravaVideo(o, aviso) {
   const T = dadosDest(), S = telasDep(o, T).map((t) => t[0] === "fim" ? t : t), cv = document.createElement("canvas"); cv.width = VW; cv.height = VH; const cx = cv.getContext("2d");
-  try { await Promise.all(["800 92px Montserrat", "400 34px Montserrat", "800 80px Inter", "600 40px Inter"].map((f) => document.fonts.load(f))); } catch (x) {}
+  try { await Promise.all(["900 104px Inter", "800 80px Inter", "600 40px Inter"].map((f) => document.fonts.load(f))); } catch (x) {}
   await predioBranco();
   const img = await new Promise((ok) => { const f = FOTO[nk(o.d)]; if (!f) return ok(null); const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = "../dados/fotos/" + f; });
   const tipos = ["video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm"], mime = tipos.find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
