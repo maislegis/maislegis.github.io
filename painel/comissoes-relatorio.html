@@ -1338,7 +1338,8 @@ function musicaDesligar(lembrar = true) { if (TR.el) TR.el.pause(); if (SOM.g) s
 const RDUR = 7000, MENOS = matchMedia("(prefers-reduced-motion: reduce)").matches;
 // palavra inteira (12/12/2026): o texto grande nunca quebra no meio da palavra ("constitucionalid-ade"); se a palavra
 // mais longa não cabe na largura, a letra diminui aos poucos até caber (piso de 40% do tamanho original)
-function cabeTexto(ov) { ov.querySelectorAll(".rc .rb2, .rc .tt-n").forEach((el) => { el.style.fontSize = ""; const f0 = parseFloat(getComputedStyle(el).fontSize); let f = f0;
+function cabeTexto(ov) { ov.querySelectorAll(".rc .rb2, .rc .tt-n").forEach((el) => { el.style.fontSize = ""; if (/\d/.test(el.textContent)) el.style.fontVariantNumeric = "tabular-nums";   // como na contagem dos números
+  const f0 = parseFloat(getComputedStyle(el).fontSize); let f = f0;
   while (el.scrollWidth > el.clientWidth + 1 && f > f0 * .4) { f *= .94; el.style.fontSize = f + "px"; } }); }
 function animaTela(ov, tp) {
   if (MENOS) return;
