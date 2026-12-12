@@ -3146,5 +3146,16 @@ const MIGRACOES_INDEX = [
     "retro_notas_admin"
    ]
   ]
+ },
+ {
+  "num": 152,
+  "arquivo": "migracao-152-retro-trilhas-inicio.sql",
+  "descricao": "Migração 152 (12/12/2026): segundo em que a trilha começa na retrospectiva e no vídeo de cada deputado.",
+  "objetos": [
+   [
+    "column",
+    "retro_trilhas.inicio"
+   ]
+  ]
  }
 ];
