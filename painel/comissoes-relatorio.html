@@ -240,7 +240,7 @@ body.dr-modo .doc{max-width:860px}
 .dr-nt{font-size:10px;color:#6B7178;margin-top:5px}
 .dr-tm{display:grid;gap:5px}.dr-tm div{display:grid;grid-template-columns:170px 1fr 40px;gap:8px;align-items:center;font-size:11px}.dr-tm i{display:block;height:8px;border-radius:4px;background:#1FA83A}.dr-tm b{text-align:right}
 .dr-rod{font-size:9.5px;color:#6B7178;margin-top:20px}.dr-pe{display:flex;justify-content:space-between;font-size:9px;color:#9AA0A4;border-top:.5px solid #DCDFE2;margin-top:12px;padding-top:6px}
-.dr-acao{display:flex;gap:10px;justify-content:center;margin-top:22px}.dr-acao button,.dr-acao a{font:700 13px Inter,system-ui,sans-serif;border:0;border-radius:999px;padding:10px 18px;cursor:pointer;text-decoration:none;background:#1D2226;color:#fff}.dr-acao a{background:#fff;color:#111;box-shadow:inset 0 0 0 1px #DCDFE2}
+.dr-acao{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:22px}.dr-acao button,.dr-acao a{font:700 13px Inter,system-ui,sans-serif;border:0;border-radius:999px;padding:10px 18px;cursor:pointer;text-decoration:none;background:#1D2226;color:#fff}.dr-acao a,.dr-acao button.sec{background:#fff;color:#111;box-shadow:inset 0 0 0 1px #DCDFE2}
 @media print{.dr-acao{display:none}body.dr-modo .doc{box-shadow:none;padding:0 8px;max-width:none;overflow:visible}@page{size:A4;margin:14mm 12mm}}
 @media (max-width:640px){.dr-tot{grid-template-columns:repeat(2,1fr)}.dr-dst{grid-template-columns:1fr}.dr-tm div{grid-template-columns:110px 1fr 34px}}
 .pmb{margin:12px 0}.pmb h4 small{font-weight:600;letter-spacing:0;text-transform:none;color:#8A9096;margin-left:6px}
@@ -1177,21 +1177,28 @@ function vTela(cx, t, i, n, k, img, nome) {   // k: 0→1 dentro da tela (para a
     if (tp === "tags" && extra && extra.length) { y += 40; cx.font = "800 34px Inter, sans-serif"; let x = X; extra.forEach(([nm, c], j) => { const tx = nm + (c ? "  " + c : ""), w = Math.min(M, cx.measureText(tx).width + 52); if (x + w > X + M) { x = X; y += 80; } pilula(tx.length > 48 ? tx.slice(0, 46) + "…" : tx, x, y, w, !j); x += w + 14; }); y += 44; }
     if (sub) { cx.fillStyle = vAl(wf, .28); cx.fillRect(X, y + 6, M, 3); vTexto(cx, sub, X, y + 66, M, "600 36px Inter, sans-serif", 48, wf); } }
   cx.font = "800 28px Inter, sans-serif"; cx.fillStyle = vAl(wf, .8); cx.fillText("+LEGIS · " + nome, X, VH - 70); }
-async function gravaVideo(o, aviso) {
+async function gravaVideo(o, aviso, comSom) {
   const T = dadosDest(), S = telasDep(o, T).map((t) => t[0] === "fim" ? t : t), cv = document.createElement("canvas"); cv.width = VW; cv.height = VH; const cx = cv.getContext("2d");
+  // com a música (12/12/2026): a prévia da trilha entra no vídeo pelo Web Audio; o contexto nasce aqui, ainda no toque (o iPhone exige)
+  const mu = comSom ? S[0]?.[6] : null, uMus = mu && ITM[mu[0]] ? ITM[mu[0]][0] : null, ac = uMus ? new (window.AudioContext || window.webkitAudioContext)() : null; if (ac) ac.resume().catch(() => {});
+  let buf = null; if (ac) { try { buf = await ac.decodeAudioData(await (await fetch(uMus)).arrayBuffer()); } catch (x) { throw new Error("não foi possível carregar a música; tente de novo ou grave sem música"); } }
   try { await Promise.all(["900 104px Inter", "800 80px Inter", "600 40px Inter"].map((f) => document.fonts.load(f))); } catch (x) {}
   await predioBranco();
   const img = await new Promise((ok) => { const f = FOTO[nk(o.d)]; if (!f) return ok(null); const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = "../dados/fotos/" + f; });
-  const tipos = ["video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm"], mime = tipos.find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
+  const tipos = (buf ? ["video/mp4;codecs=avc1,mp4a.40.2", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus"] : []).concat(["video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm"]), mime = tipos.find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
   if (!mime) throw new Error("este navegador não grava vídeo; tente no Chrome ou no Safari atualizados");
-  const st = cv.captureStream(30), rec = new MediaRecorder(st, { mimeType: mime, videoBitsPerSecond: 6e6 }), partes = []; rec.ondataavailable = (ev) => ev.data.size && partes.push(ev.data);
-  const fim = new Promise((ok) => { rec.onstop = ok; }); rec.start(500); const t0 = performance.now(), tot = S.length * VT;
+  const st = cv.captureStream(30); let fonte = null, ganho = null;
+  if (buf) { const dst = ac.createMediaStreamDestination(); ganho = ac.createGain(); fonte = ac.createBufferSource(); fonte.buffer = buf; fonte.loop = true; fonte.connect(ganho).connect(dst); dst.stream.getAudioTracks().forEach((tr) => st.addTrack(tr)); }
+  const rec = new MediaRecorder(st, { mimeType: mime, videoBitsPerSecond: 6e6 }), partes = []; rec.ondataavailable = (ev) => ev.data.size && partes.push(ev.data);
+  const fim = new Promise((ok) => { rec.onstop = ok; }); const tot = S.length * VT;
+  if (fonte) { const a0 = ac.currentTime, g = ganho.gain; g.setValueAtTime(0, a0); g.linearRampToValueAtTime(.9, a0 + .8); g.setValueAtTime(.9, a0 + tot / 1000 - 1.6); g.linearRampToValueAtTime(0, a0 + tot / 1000); fonte.start(a0); }
+  rec.start(500); const t0 = performance.now();
   await new Promise((ok) => { const quadro = () => { const t = performance.now() - t0; if (t >= tot) return ok(); const i = Math.min(S.length - 1, Math.floor(t / VT)), k = (t - i * VT) / VT;
     vTela(cx, S[i], i, S.length, k, img, o.d);
     if (k * VT < VFADE && i > 0) { cx.globalAlpha = 1 - k * VT / VFADE; vTela(cx, S[i - 1], i - 1, S.length, 1, img, o.d); cx.globalAlpha = 1; }
     aviso && aviso(i + 1, S.length); requestAnimationFrame(quadro); }; quadro(); });
-  rec.stop(); await fim; const blob = new Blob(partes, { type: mime.split(";")[0] }), ext = mime.includes("mp4") ? "mp4" : "webm";
-  VBLOB = { blob, nome: `retrospectiva-${slug(o.d)}-${anosSel().join("-")}.${ext}` };
+  rec.stop(); await fim; if (fonte) { try { fonte.stop(); } catch (x) {} ac.close().catch(() => {}); } const blob = new Blob(partes, { type: mime.split(";")[0] }), ext = mime.includes("mp4") ? "mp4" : "webm";
+  VBLOB = { blob, nome: `retrospectiva-${slug(o.d)}-${anosSel().join("-")}${buf ? "" : "-sem-musica"}.${ext}` };
   return ext; }
 // salvar e compartilhar o vídeo gravado: sempre por um toque (o iPhone só baixa ou abre o compartilhamento assim)
 let VBLOB = null;
@@ -1200,10 +1207,11 @@ async function compartilhaVideo() { if (!VBLOB) return; const f = new File([VBLO
 // página do vídeo (?video=<nome>): prévia, botão de gravar e baixar
 let VIDD = null;
 function telaVideo() { const T = dadosDest(), o = T.dep.find((x) => slug(x.d) === VIDD); if (!o) return `<div class="vz">Deputado não encontrado.</div>`;
+  const m0v = (() => { const m = telasDep(o, T)[0]?.[6]; return m && ITM[m[0]] ? m : null; })();
   return `<div class="dr vd">${seletorPer()}<div class="dr-cab"><div><div class="dr-wm">+<span>LEGIS</span></div><div class="dr-wms">Painel das comissões</div></div><div class="dr-meta"><b>Assembleia Legislativa de Santa Catarina</b><br>${e(rotulo())}</div></div><div class="dr-regra"></div>
-  ${tipoTit("Vídeo para postar", o.d)}<p class="dr-p c">A sua retrospectiva nas comissões em vídeo vertical, no formato de story, sem som (para você escolher a música na rede social). O vídeo é gravado agora, no seu aparelho: leva cerca de ${Math.round(telasDep(o, T).length * VT / 1000)} segundos.</p>
+  ${tipoTit("Vídeo para postar", o.d)}<p class="dr-p c">A sua retrospectiva nas comissões em vídeo vertical, no formato de story. ${m0v ? `Pode sair com a trilha do seu biênio (<b>${e(m0v[0])}</b> · ${e(m0v[1])}) ou sem música, para você escolher a música na própria rede social.` : "Sai sem som, para você escolher a música na própria rede social."} O vídeo é gravado agora, no seu aparelho: leva cerca de ${Math.round(telasDep(o, T).length * VT / 1000)} segundos.</p>
   <div class="vd-prev"><canvas id="vprev" width="${VW}" height="${VH}"></canvas></div>
-  <div class="dr-acao"><button id="bVid">Gravar e baixar o vídeo</button><a href="${e(linkDep(o.d))}">Ver a retrospectiva ›</a></div><p class="dr-nt c" id="vst"></p>
+  <div class="dr-acao">${m0v ? `<button id="bVid" data-som="1">🎵 Gravar com a música</button><button id="bVid0" class="sec" data-som="0">Gravar sem música</button>` : `<button id="bVid" data-som="0">Gravar e baixar o vídeo</button>`}<a href="${e(linkDep(o.d))}">Ver a retrospectiva ›</a></div><p class="dr-nt c" id="vst"></p>
   <div class="dr-fpr">${PREDIO}</div></div>`; }
 function prevVideo() { const cv = document.getElementById("vprev"); if (!cv) return; const T = dadosDest(), o = T.dep.find((x) => slug(x.d) === VIDD); if (!o) return; const S = telasDep(o, T);
   const f = FOTO[nk(o.d)], go = (img) => predioBranco().then(() => vTela(cv.getContext("2d"), S[0], 0, S.length, 1, img, o.d)); if (!f) return go(null); const im = new Image(); im.onload = () => go(im); im.onerror = () => go(null); im.src = "../dados/fotos/" + f; }
@@ -1421,12 +1429,12 @@ document.addEventListener("click", (ev) => {
     if (t.closest("#jmus")) return; }
   const cv2 = t.closest("[data-cv2]"); if (cv2) { const tx = convite(cv2.dataset.cv2); navigator.clipboard.writeText(tx).then(() => { const o = cv2.textContent; cv2.textContent = "✓ Mensagem copiada"; setTimeout(() => { cv2.textContent = o; }, 2000); }).catch(() => prompt("Copie a mensagem:", tx)); return; }
   const rt = t.closest("[data-rt]"); if (rt) { abrirRetro(rt.dataset.rt, rt.closest(".dcard") || rt); return; }
-  if (t.closest("#bVid")) { const b = t.closest("#bVid"), st = document.getElementById("vst"), o = dadosDest().dep.find((x) => slug(x.d) === VIDD); if (!o || b.disabled) return; b.disabled = true;
-    gravaVideo(o, (i, n) => { b.textContent = `Gravando… tela ${i} de ${n}`; }).then((ext) => { b.textContent = "✓ Vídeo pronto"; b.hidden = true;
+  if (t.closest("#bVid,#bVid0")) { const b = t.closest("#bVid,#bVid0"), b0 = b.textContent, outro = document.querySelector(b.id === "bVid" ? "#bVid0" : "#bVid"), st = document.getElementById("vst"), o = dadosDest().dep.find((x) => slug(x.d) === VIDD); if (!o || b.disabled) return; b.disabled = true; if (outro) outro.hidden = true;
+    gravaVideo(o, (i, n) => { b.textContent = `Gravando… tela ${i} de ${n}`; }, b.dataset.som === "1").then((ext) => { b.textContent = "✓ Vídeo pronto"; b.hidden = true;
       const pode = navigator.canShare && navigator.canShare({ files: [new File([VBLOB.blob], VBLOB.nome, { type: VBLOB.blob.type })] });
       b.insertAdjacentHTML("afterend", `<button id="bSalva">⬇ Salvar o vídeo</button>${pode ? `<button id="bComp">Compartilhar ou salvar nas fotos</button>` : ""}`);
       st.textContent = ext === "mp4" ? "Pronto: toque para salvar o vídeo (MP4) ou compartilhar direto nas redes." : "Pronto: toque para salvar (formato WebM; se a rede social não aceitar, grave pelo Safari ou pelo Chrome atualizado)."; })
-      .catch((x) => { b.disabled = false; b.textContent = "Gravar e baixar o vídeo"; st.textContent = "Não foi possível gravar: " + (x.message || x); }); return; }
+      .catch((x) => { b.disabled = false; b.textContent = b0; if (outro) outro.hidden = false; st.textContent = "Não foi possível gravar: " + (x.message || x); }); return; }
   if (t.closest("#bSalva")) { salvaVideo(); return; }
   if (t.closest("#bComp")) { compartilhaVideo(); return; }
   if (t.closest(".rdl")) return;
