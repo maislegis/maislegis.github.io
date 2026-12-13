@@ -580,7 +580,7 @@ function encResumo() { const el = document.getElementById("encres"); if (!el) re
   el.innerHTML = ST_ALL.filter((o) => n[o[0]]).map(([s, t]) => `<span class="eb e-${s} on">${n[s]} ${t.toLowerCase()}</span>`).join(""); }
 const qn = (n) => n + (n === 1 ? " proposição" : " proposições");
 let BUSCA = "";
-const sem = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const sem = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f\u02dc\u02c6\u00b4\u00a8`^~]/g, "").toLowerCase();   // também o acento solto ("napole˜ao" acha Napoleão)
 const nk = (t) => sem(t).replace(/^((dra?|dep|deputad[oa])\.?\s+)+/, "").replace(/\s+/g, " ").trim(); // "Dr. Vicente Caropreso" = "Vicente Caropreso"
 // busca: só o número da proposição (com ou sem zeros e tipo) e os termos da ementa e do resumo
 const numeros = (n) => { const m = String(n || "").match(/^(\S+)\s+0*(\d+)\/(\d{4})/); return m ? [n, `${m[1]} ${m[2]}/${m[3]}`, `${m[1]} ${m[2]}`, `${m[2]}/${m[3]}`].join(" | ") : String(n || ""); };
@@ -892,11 +892,14 @@ function ligar() { const doc = document.getElementById("doc"), bar = doc;
   // busca: quem tem a palavra vai para o topo da fila (redesenha mantendo o foco no campo)
   // digitação (02/12/2026): não redesenha no meio de um acento (composição do teclado) e devolve o próprio campo, com o cursor
   // no mesmo lugar — antes o campo era recriado a cada letra e perdia acentos e pontuação
-  let tb = null; const buscar = (inp) => { clearTimeout(tb); tb = setTimeout(() => { if (BUSCA === inp.value) return; const a = inp.selectionStart, b = inp.selectionEnd; BUSCA = inp.value; desenhar();
+  // acento no Mac (13/12/2026): o "~" seguido de "a" fica em composição até virar "ã"; se a tela fosse redesenhada no meio
+  // (pela espera da letra anterior), o campo perdia a composição e ficava "˜a". Enquanto compõe, a busca espera.
+  let tb = null, compondo = false; const buscar = (inp) => { clearTimeout(tb); tb = setTimeout(() => { if (compondo || BUSCA === inp.value) return; const a = inp.selectionStart, b = inp.selectionEnd; BUSCA = inp.value; desenhar();
     const novo = document.getElementById("busca"); if (novo && novo !== inp) novo.replaceWith(inp); inp.focus(); try { inp.setSelectionRange(a, b); } catch (_) {} }, 350); };
   doc.addEventListener("input", (ev) => { if (ev.target.id !== "busca" || ev.isComposing) return; buscar(ev.target); });
   doc.addEventListener("input", (ev) => { const q = ev.target.closest("[data-xq]"); if (!q) return; const f = q.closest(".xadd"); f.querySelector(".xl").innerHTML = xLista(f.dataset.xg, q.value); });
-  doc.addEventListener("compositionend", (ev) => { if (ev.target.id === "busca") buscar(ev.target); });
+  doc.addEventListener("compositionstart", (ev) => { if (ev.target.id === "busca") { compondo = true; clearTimeout(tb); } });
+  doc.addEventListener("compositionend", (ev) => { if (ev.target.id === "busca") { compondo = false; buscar(ev.target); } });
   doc.addEventListener("keydown", (ev) => { if (ev.target.id === "busca" && ev.key === "Enter") { ev.preventDefault(); clearTimeout(tb); tb = null; buscar(ev.target); } });
   // notas e pareceres do item: salva 1,2 s depois de parar de digitar, ou ao sair do campo
   const tnp = new Map(); const salvarNp = async (t) => { const pj = t.closest(".pj"), k = pj.dataset.k, nt = pj.querySelector('[data-np="nt"]').value, pr = pj.querySelector('[data-np="pr"]').value, o = (ENC[k] || {}).np || {};
