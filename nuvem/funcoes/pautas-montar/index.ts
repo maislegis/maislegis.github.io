@@ -4,6 +4,7 @@
 // Lê dados/painel/pautas-montar.json NO GITHUB PAGES (gerado e publicado por ferramentas/pautas/montar.mjs com o mesmo
 // código do botão Montar) e grava em gab_pautas só as pautas cuja fonte ainda não existe. Não recebe dados de quem chama:
 // só importa o arquivo do próprio site, então chamar de novo não faz mal (nada duplica, nada é alterado nem apagado).
+// 14/12/2026: aceita também as pautas manuais (PDF enviado pela Coordenadoria, guardado em dados/painel/pautas-manuais/ no site).
 // REGRA DE OURO (06/12/2026): 1 chamada por noite quando há pauta nova; 2–80 KB por pauta (~12 MB/ano no banco); sem cron.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 const ARQ = "https://maislegis.github.io/dados/painel/pautas-montar.json";
@@ -15,7 +16,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   try {
     const r = await fetch(ARQ + "?t=" + Date.now()); if (!r.ok) return resp({ erro: "arquivo indisponível (" + r.status + ")" }, 502);
-    const J = await r.json(), L = (J.L || []).filter((w: any) => w && w.tipo === "pauta" && /^https:\/\/portalelegis\.alesc\.sc\.gov\.br\//.test(w.fonte || "")).slice(0, 40);
+    const J = await r.json(), L = (J.L || []).filter((w: any) => w && w.tipo === "pauta" && /^https:\/\/(portalelegis\.alesc\.sc\.gov\.br\/|maislegis\.github\.io\/dados\/painel\/pautas-manuais\/)/.test(w.fonte || "")).slice(0, 40);
     const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     const { data: ja, error: e1 } = await sb.from("gab_pautas").select("fonte").eq("tipo", "pauta").in("fonte", L.map((w: any) => w.fonte));
     if (e1) return resp({ erro: e1.message }, 500);
