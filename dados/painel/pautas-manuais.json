@@ -11,6 +11,16 @@
       },
       "reuniao": "REUNIÃO CONJUNTA",
       "so_admin": true
+    },
+    {
+      "d": "2026-12-15",
+      "h": "10:30",
+      "t": "Reunião Extraordinária da Comissão de Finanças e Tributação",
+      "pauta": {
+        "t": "Pauta da 12ª Reunião Extraordinária",
+        "u": "https://maislegis.github.io/dados/painel/pautas-manuais/cft-extraordinaria-2026-12-15.pdf"
+      },
+      "reuniao": "12ª REUNIÃO EXTRAORDINÁRIA"
     }
   ]
 }
