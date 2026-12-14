@@ -83,7 +83,7 @@ html{background:#E9ECEE}body{font-family:Inter,system-ui,sans-serif;color:#111;m
 .dcard{position:relative;text-align:left;border:0;border-radius:18px;padding:18px 18px 16px;min-height:220px;display:flex;flex-direction:column;gap:6px;cursor:pointer;color:#fff;font:inherit;
   background:radial-gradient(120% 90% at 100% 0%,var(--b),var(--a));box-shadow:0 6px 18px rgba(0,0,0,.12);transition:transform .15s}
 .dcard.br{background:#fff;color:#111;box-shadow:inset 0 0 0 1px #DCDFE2;padding:0;gap:0;min-height:0}.dcard.br .dt{background:#F1F3F4;color:#1D2226}
-.dca{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:6px;padding:18px 18px 10px;flex:1}.dca .av{margin-bottom:6px;box-shadow:0 0 0 2px #E4E7E9}.dca:focus-visible{outline:2px solid #2F6FDB;border-radius:18px}
+.dca{all:unset;cursor:pointer;color:inherit;text-decoration:none;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;padding:18px 18px 10px;flex:1}.dca .av{margin-bottom:6px;box-shadow:0 0 0 2px #E4E7E9}.dca:focus-visible{outline:2px solid #2F6FDB;border-radius:18px}
 .dcv{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 14px 14px}.dcv [data-cv2]{grid-column:1/-1}.dcv button{flex:1;white-space:nowrap;font:700 12px Inter,system-ui,sans-serif;border:0;border-radius:999px;padding:8px 10px;cursor:pointer;background:#fff;color:#111;box-shadow:inset 0 0 0 1px #DCDFE2}
 .dcv a{flex:1;text-align:center;text-decoration:none;font:700 12px Inter,system-ui,sans-serif;border-radius:999px;padding:8px 8px;background:#fff;color:#111;box-shadow:inset 0 0 0 1px #DCDFE2;white-space:nowrap}
 .dcv button[data-cv2]{background:#1D2226;color:#fff;box-shadow:none;flex:1.4}
@@ -976,8 +976,8 @@ function abaDst(qn) { const T = dadosDest(); if (!DENTRO()) VD = "com";
       const fc = fotoCom(x.c.chave);
       return `<button class="dcard" data-rt="c:${e(x.c.chave)}" style="--a:${a};--b:${b}${fc ? `;--f:url('${e(fc.img)}')` : ""}">${fotoDe(x.c.presidente, "g")}<span class="dk">Comissão</span><b>${e(x.c.nome.replace(/^Comissão (de |da |do |dos |das )/, ""))}</b>
         <span class="dn"><em>${nf(x.r.reun)}</em> reuniões${x.r.par ? ` · <em>${nf(x.r.par)}</em> pareceres` : ""}${x.ev ? ` · <em>${nf(x.ev)}</em> eventos` : ""}</span><span class="dv">Ver retrospectiva ›</span></button>`; }).join("")
-    : cardD.map((o) => `<div class="dcard br"><button class="dca" data-rt="d:${e(o.d)}">${fotoDe(o.d, "g")}<span class="dk">${e(o.p || "Deputado(a)")}</span><b>${e(o.d)}</b>
-        ${o.tit[0] ? `<span class="dt">★ ${e(o.tit[0])}</span>` : ""}<span class="dn">${[o.rel && `<em>${nf(o.rel)}</em> relatorias`, o.pres.length && `presidente`, o.ev.length && `<em>${nf(o.ev.length)}</em> eventos`].filter(Boolean).join(" · ")}</span><span class="dv">Ver retrospectiva ›</span></button>
+    : cardD.map((o) => `<div class="dcard br"><a class="dca" href="${e(linkPag(o.d))}"${EMB ? ` target="_blank" rel="noopener"` : ""} title="Abrir o painel de ${e(o.d)}">${fotoDe(o.d, "g")}<span class="dk">${e(o.p || "Deputado(a)")}</span><b>${e(o.d)}</b>
+        ${o.tit[0] ? `<span class="dt">★ ${e(o.tit[0])}</span>` : ""}<span class="dn">${[o.rel && `<em>${nf(o.rel)}</em> relatorias`, o.pres.length && `presidente`, o.ev.length && `<em>${nf(o.ev.length)}</em> eventos`].filter(Boolean).join(" · ")}</span><span class="dv">Abrir o painel ›</span></a>
         <div class="dcv"><button data-cv2="${e(o.d)}" title="Copia a mensagem personalizada com os links, para colar no WhatsApp"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Copiar mensagem</button><button data-cl="${e(o.d)}" class="dcl" title="Copia só o link da homenagem">${IC.link}</button><a href="${e(linkRel(o.d))}" target="_blank" rel="noopener" title="Relatório completo deste parlamentar">Relatório</a><a href="${e(linkVid(o.d))}" target="_blank" rel="noopener" title="Vídeo vertical para postar">Vídeo</a><button data-aj="${e(o.d)}" class="dmu" title="Ajustar os textos, a música e as telas da homenagem">✎ Ajustar homenagem</button></div></div>`).join("")}</div>
     ${(VD === "com" ? cardC : cardD).length ? "" : `<div class="vz">Nenhum cartão com esse nome.</div>`}`;
   const totMin = T.com.reduce((s, x) => s + x.min, 0), totKm = T.com.reduce((s, x) => s + x.km, 0);
@@ -1056,7 +1056,6 @@ function docDep() { const T = dadosDest(), o = T.dep.find((x) => slug(x.d) === D
   ${capaDoc(fotoDocDep(o), "Relatório de atuação nas comissões", o.d, `${o.p ? e(o.p) + " · " : ""}deputado(a) estadual · ${e(perFrase())}`, fotoDe(o.d, "xl"))}
   ${o.tit.length ? `<div class="dr-selos c">${o.tit.slice(0, 5).map((t) => `<span>★ ${e(t)}</span>`).join("")}</div>` : ""}
   <div class="dr-tot">${[[o.rel, "Relatorias"], [o.cargos.length, "Comissões"], [o.presR, "Reuniões presididas"], [o.ev.length, "Eventos requeridos"], [o.fc.length + o.fm.length, "Frentes e fóruns"]].filter(([n]) => n).map(([n, t], i) => `<div${!i ? ' class="ok"' : ""}><b>${nf(n)}</b><span>${t}</span></div>`).join("")}</div>
-  ${bloco("Em destaque", o.C.length ? `<div class="dr-dst">${o.C.slice(0, 4).map((c) => `<div><b>${e(c[1])}</b><p>${e(c[2])}</p></div>`).join("")}</div>` : "")}
   ${bloco("Comissões em que atua", o.cargos.length ? tab(["Comissão", "Cargo", "Reuniões da comissão", "Suas relatorias"], o.cargos.map(([x, cg]) => td([e(x.c.nome), cg, x.r.reun ? nf(x.r.reun) : "—", o.relC[x.c.chave] ? nf(o.relC[x.c.chave]) : "—"]))) + `<p class="dr-nt">Composição atual das comissões permanentes.</p>` : "")}
   ${bloco("Presidência", o.pres.filter((x) => x.r.reun).map((x) => `<p class="dr-p">À frente da ${e(x.c.nome)}, conduziu <b>${nf(x.r.reun)} reuniões</b> em ${e(per)} (cerca de ${horas(x.min)}), com <b>${nf(x.r.des)}</b> proposições distribuídas a relatores e <b>${nf(x.r.par)}</b> pareceres votados${x.ev ? `; a comissão promoveu ${nf(x.ev)} eventos` : ""}.</p>`).join(""))}
   ${bloco("Relatorias por comissão", relCom.length ? tab(["Comissão", ...anos, "Total"], [...relCom.map(([k, v]) => td([e(COMN[k] ? COMN[k].nome : k), ...v.map(nf), `<b>${nf(v.reduce((s, x) => s + x, 0))}</b>`])), td(["<b>Total</b>", ...anos.map((_, i) => `<b>${nf(relCom.reduce((s, [, v]) => s + v[i], 0))}</b>`), `<b>${nf(o.rel)}</b>`])]) + `<p class="dr-nt">Proposições distribuídas ao deputado como relator, pela data da distribuição (e-Legis).</p>` : "")}
@@ -1489,7 +1488,7 @@ function pagMemb(o) { const R = quadrosMembro(o);
   <div class="dr-tot">${[[R.Q.length, "Comissões"], [R.pres, "Reuniões com presença"], [R.rc, "Relatorias recebidas"], [R.rl, "Pareceres dados"], [o.ev.length, "Eventos requeridos"]].filter(([n], i) => n || i === 0).map(([n, t], i) => `<div${!i ? ' class="ok"' : ""}><b>${nf(n)}</b><span>${t}</span></div>`).join("")}</div>
   ${R.html}${NOTA_QM}`; }
 function pagDep() { const T = dadosDest(), o = T.dep.find((x) => slug(x.d) === PAGD); if (!o) return `<div class="vz">Parlamentar não encontrado.</div>`;
-  // 13/12/2026 (pedido do usuário): a retrospectiva vira um botão no alto, à direita; logo abaixo do "Em destaque" vem o
+  // 14/12/2026: sem o "Em destaque" (pedido do usuário). 13/12/2026 (pedido do usuário): a retrospectiva vira um botão no alto, à direita; logo abaixo vem o
   // relatório; quem preside tem o interruptor Presidente | Membro (os dois relatórios), os demais só o de membro
   const pres = o.pres[0]; if (!pres || !["pres", "memb"].includes(VPAG)) VPAG = pres ? "pres" : "memb";
   return `<div class="dr">
@@ -1498,7 +1497,6 @@ function pagDep() { const T = dadosDest(), o = T.dep.find((x) => slug(x.d) === P
   <div class="pg-cap">${fotoDe(o.d, "xl")}<div class="pg-cn">${tipoTit("Relatório de atividades nas comissões", o.d)}<div class="dr-sub">${o.p ? e(o.p) + " · " : ""}${e(perFrase())}${pres ? ` · presidente da ${e(pres.c.nome)}` : ""}</div></div>
     <button class="pg-rt" data-rt="d:${e(o.d)}" title="Assistir à retrospectiva animada (dá para baixar o vídeo por ela)">▶ Retrospectiva</button></div>
   <div class="pg-bar">${pagPer()}</div>
-  ${o.C.length ? `<section class="dr-b"><h3>Em destaque</h3><div class="dr-dst">${o.C.slice(0, 4).map((c) => `<div><b>${e(c[1])}</b><p>${e(c[2])}</p></div>`).join("")}</div></section>` : ""}
   ${pres ? `<div class="pg-bar pg-sw2"><div class="dr-per"><span>Relatório</span><button data-vp="pres" class="${VPAG === "pres" ? "on" : ""}">Presidente · ${e(curto(pres.c.nome))}</button><button data-vp="memb" class="${VPAG === "memb" ? "on" : ""}">Membro</button></div></div>` : ""}
   ${VPAG === "pres" ? pagPres(pres) : pagMemb(o)}
   <div class="dr-pe"><span>Coordenadoria das Comissões · ${e(o.d)}</span><span>gerado em ${new Date().toLocaleDateString("pt-BR")}</span></div>
