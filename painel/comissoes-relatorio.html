@@ -1472,13 +1472,19 @@ function pagPres(x) { const { c, r } = x, k = c.chave, per = rotulo(), ev = evRe
 // relatorias recebidas/relatadas e a lista dos pareceres — proposição, resumo, voto e a etiqueta da situação — para ele recordar
 // o que relatou. Usado na página do parlamentar (Como membro) e no relatório de atuação (d/<nome>/relatorio/).
 function quadrosMembro(o) { const anos = anosSel(), PD = D.presenca?.por_deputado?.[o.d] || {}, T = dadosDest();
-  const ks = [...new Set([...o.cargos.map(([x]) => x.c.chave), ...Object.keys(o.relC)])].filter((k) => COMN[k]);
+  const ks = [...new Set([...o.cargos.map(([x]) => x.c.chave), ...Object.keys(o.relC), ...Object.keys(PD).filter((k) => anos.some((a) => PD[k]?.[a]?.P))])].filter((k) => COMN[k]);
   const Q = ks.map((k) => { const x = T.com.find((y) => y.c.chave === k), cg = (o.cargos.find(([y]) => y.c.chave === k) || [])[1] || "", P = pagProps(k);
-    const minhas = P ? P.filter((y) => y.rel && mesmo(y.rel, o.d) && (!y.d || anos.includes(String(y.d).slice(0, 4)))) : null;
+    // 14/12/2026 (conferência lógica): conta TODA distribuição a ele (campo rs: todos os relatores), não só a do relator que votou;
+    // o voto mostrado é o DELE; se outro relator votou depois, aparece "relatoria redistribuída"
+    // conta no ano da PRIMEIRA distribuição a ele (mesma regra do consolidar.mjs); o voto é o dele em qualquer data
+    const meu = (y) => { const r = (y.rs || (y.rel ? [[y.rel, y.d, y.v]] : [])).filter(([n]) => mesmo(n, o.d)); if (!r.length) return [];
+      const d1 = r.map((x) => x[1]).filter(Boolean).sort()[0]; return !d1 || anos.includes(String(d1).slice(0, 4)) ? r : []; };
+    const minhas = P ? P.map((y) => { const r = meu(y); if (!r.length) return null; const v = r.map((x) => x[2]).find(Boolean);
+      return { ...y, v, sub: !v && (y.rs || []).some(([n, , vv]) => vv && !mesmo(n, o.d)) }; }).filter(Boolean) : null;
     const m = relMembros(x.c).find((y) => y.d === o.d) || { rc: minhas ? minhas.length : (o.relC[k] || 0), rl: minhas ? minhas.filter((y) => y.v).length : 0 };
     const pres = anos.reduce((s, a) => s + (PD[k]?.[a]?.P || 0), 0);
     return { x, cg, m, pres, minhas }; }).sort((a, b) => (b.cg === "presidente") - (a.cg === "presidente") || !!b.cg - !!a.cg || b.m.rc - a.m.rc);
-  const it = (y) => `<div class="pp"><div class="pp-h"><span class="pp-c">${e(y.cod)}</span>${pagEtq(y)}${y.v ? `<span class="pp-a">${e(y.v)}</span>` : !y.lei && !y.arq ? `<span class="pp-a">aguardando o parecer</span>` : ""}</div>${y.w ? `<div class="pp-w">${e(y.w)}</div>` : `<div class="pp-e">${e(y.e)}</div>`}</div>`;
+  const it = (y) => `<div class="pp"><div class="pp-h"><span class="pp-c">${e(y.cod)}</span>${pagEtq(y)}${y.v ? `<span class="pp-a">${e(y.v)}</span>` : y.sub ? `<span class="pp-a">relatoria redistribuída</span>` : !y.lei && !y.arq ? `<span class="pp-a">aguardando o parecer</span>` : ""}</div>${y.w ? `<div class="pp-w">${e(y.w)}</div>` : `<div class="pp-e">${e(y.e)}</div>`}</div>`;
   const html = Q.map(({ x, cg, m, pres, minhas }) => { const lei = minhas ? minhas.filter((y) => y.lei).length : 0;
     return `<section class="pg-c"><div class="pg-ch"><b>${e(x.c.nome)}</b><span class="pg-cg${cg === "presidente" ? " p" : ""}">${cg || "relatorias"}</span></div>
     <div class="pg-n"><div><b>${nf(x.r.reun)}</b><span>reuniões da comissão</span></div>${pres ? `<div><b>${nf(pres)}</b><span>reuniões com a sua presença</span></div>` : ""}<div><b>${nf(m.rc)}</b><span>relatorias recebidas</span></div><div><b>${nf(m.rl)}</b><span>pareceres dados</span></div>${lei ? `<div><b>${nf(lei)}</b><span>já viraram lei</span></div>` : ""}</div>
@@ -1504,7 +1510,8 @@ function pagDep() { const T = dadosDest(), o = T.dep.find((x) => slug(x.d) === P
   <div class="dr-pe"><span>Coordenadoria das Comissões · ${e(o.d)}</span><span>gerado em ${new Date().toLocaleDateString("pt-BR")}</span></div>
   <div class="dr-acao"><button onclick="window.print()">Baixar em PDF</button></div></div>`; }
 
-function desenhar() {
+let CONF = false;   // ?conferir=1: a tela da conferência não é redesenhada por cima
+function desenhar() { if (CONF) return;
   if (PAGD && !VIDD && !DOCD) { document.body.classList.add("dr-modo"); document.getElementById("doc").innerHTML = pagDep(); return; }
   if (VIDD) { document.body.classList.add("dr-modo"); document.getElementById("doc").innerHTML = telaVideo(); setTimeout(prevVideo, 50); return; }
   if (DOCD) { document.body.classList.add("dr-modo"); document.getElementById("doc").innerHTML = DOCD.startsWith("c-") ? docCom() : docDep(); return; }
@@ -1633,6 +1640,8 @@ document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && !RETRO
   ANOS = new Set(ini); VIS = s.VIS === "dep" ? "dep" : "com";
   SEC = SECS.includes(sc) ? sc : SECS.includes(s.SEC) ? s.SEC : "com"; VE = s.VE === "mes" ? "mes" : "com"; VF = s.VF === "dep" ? "dep" : "fre";
   if (rs || DOCD || VIDD) { if (!q) ANOS = new Set(BIENIO()); SEC = "dst"; }
+  // conferência lógica dos relatórios (14/12/2026): ?conferir=1 — página interna, usada antes de gerar os PDFs
+  if (P.has("conferir")) { CONF = true; document.body.classList.add("dr-modo"); await new Promise((ok, no) => { const sc2 = document.createElement("script"); sc2.src = "comissoes-conferir.js?v=" + Date.now(); sc2.onload = ok; sc2.onerror = no; document.head.appendChild(sc2); }); await telaConferir(); return; }
   desenhar();
   if (rs) await carregaTrilhas();   // a trilha escolhida já vale na abertura pelo link
   if (rs && !P.has("p")) { const o = dadosDest().dep.find((x) => slug(x.d) === rs); if (o) { RETRO = { S: telasDep(o, dadosDest()), dep: o.d, y: null, convite: true, ...retroExtra("d:" + o.d, dadosDest()), espera: true }; RI = 0; retro();

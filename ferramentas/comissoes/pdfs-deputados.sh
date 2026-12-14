@@ -9,6 +9,9 @@ CH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 python3 -m http.server 8766 --bind 127.0.0.1 >/dev/null 2>&1 &
 SRV=$!
 sleep 1
+# 14/12/2026: conferência lógica antes (painel/comissoes-relatorio.html?conferir=1); com ERRO, os PDFs não saem
+CF=$("$CH" --headless=new --virtual-time-budget=40000 --dump-dom "http://127.0.0.1:8766/painel/comissoes-relatorio.html?conferir=1" 2>/dev/null | grep -o 'data-erros="[0-9]*"' | grep -o '[0-9]*')
+if [ "$CF" != "0" ]; then kill $SRV; echo "Conferência lógica com erro (${CF:-sem resposta}): abra painel/comissoes-relatorio.html?conferir=1. Nenhum PDF gerado."; exit 1; fi
 n=0
 for dir in d/*/; do s=$(basename "$dir")
   "$CH" --headless=new --no-pdf-header-footer --virtual-time-budget=8000 --print-to-pdf="d/$s/relatorio-comissoes-$BI.pdf" "http://127.0.0.1:8766/painel/comissoes-relatorio.html?doc=$s" 2>/dev/null && n=$((n+1))
