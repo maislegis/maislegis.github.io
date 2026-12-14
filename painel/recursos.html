@@ -330,7 +330,7 @@ function focoLista() { const S = new Set(); [2024, 2025, 2026, 2027].forEach((a)
 // "Todos": o contexto total (todas as emendas de todos os autores). Lentes de voto, Top 3 e R$ × voto não têm sentido aí e
 // ficam apagados; a Relação abre por região fechada (são milhares de emendas) e ganha a coluna Autor.
 const TODOS = "Todos", todosOn = () => FOCO_AT === TODOS, rpvOn = () => !todosOn();
-let relAbT = new Set(), relJu = new Set();   // relJu (14/12/2026): emendas com a justificação aberta na Relação
+let relAbT = new Set(), relJu = new Set(), JUS = null;   // relJu (14/12/2026): emendas com a justificação aberta na Relação
 async function compPublico() { await cidCarregar([2023, 2024, 2025, 2026, 2027]);
   const M = await (await fetch(CID_NOMES)).json(), dp = M.dp.map((x) => x.slice()), nomes = { ...M.nomes };
   const idx = (n) => { if (n in nomes) return nomes[n]; if (/^bancada/i.test(na(n))) return (nomes[n] = -1); let k = dp.findIndex((x) => na(x[0]) === na(n)); if (k < 0) { dp.push([n, "", null]); k = dp.length - 1; } return (nomes[n] = k); };
@@ -344,12 +344,14 @@ function topsDe(d) { const o = {}; Object.keys(C.md).forEach((a) => { o[a] = {};
 async function focoAplicar() { const nome = FOCO, d = nome && nome !== TODOS ? C.dp.findIndex((x) => x[0] === nome) : -1;
   if (!nome || (nome !== TODOS && (d < 0 || d === P0.eu))) { FOCO = null; FOCO_AT = null; L = P0.L; D.top = P0.top; D.dep = P0.dep; D.v26 = P0.v26; D.v22 = P0.v22; C.eu = P0.eu; desenhar(); return; }
   $("#pfoco").insertAdjacentHTML("beforeend", `<small class="pcar">carregando as emendas de ${esc(nome)}…</small>`);
-  try { await cidCarregar([2023, 2024, 2025, 2026, 2027]); if (!EST) EST = await (await fetch(EST_URL)).json(); }
+  try { await cidCarregar([2023, 2024, 2025, 2026, 2027]); if (!EST) EST = await (await fetch(EST_URL)).json();
+    // justificação do Espelho (14/12/2026): arquivo público com as do Dep. Napoleão Bernardes (2026 do Portal, 2027 do SOE)
+    if (!JUS) JUS = await fetch("../dados/painel/emendas-justificativas.json?v=20261214").then((r) => r.json()).then((j) => j.J || {}).catch(() => ({})); }
   catch (e) { FOCO = FOCO_AT; aviso("Não foi possível carregar os dados públicos agora."); desenhar(); return; }
   if (FOCO !== nome) return;
   const tudo = nome === TODOS, EXT = new Map(((P0 && P0.L) || []).filter((x) => x.n).map((x) => [x.ano + "-" + x.n, x])); L = [];
   [2023, 2024, 2025, 2026, 2027].forEach((a) => (CID.anos[a] || []).forEach((x) => { const au = cidAutor(x.dep); if (!tudo && au !== d) return;
-    L.push({ ano: x.ano, n: x.n, mi: x.mi, mun: x.mi < 0 ? x.mun || "Estado" : D.mun[x.mi][0], reg: x.mi < 0 ? (/,/.test(x.mun || "") ? "Vários municípios" : "Estadual") : D.mun[x.mi][1] || "—", obj: x.obj, fun: x.fun, mod: x.mod, v: x.v, ori: x.ori, st: x.sg, sg: x.sg, ben: (EXT.get(x.ano + "-" + x.n) || {}).ben || x.ben || "", doc: x.doc || (EXT.get(x.ano + "-" + x.n) || {}).doc || "", ju: (EXT.get(x.ano + "-" + x.n) || {}).ju || "", lid: [], aut: typeof au === "number" ? C.dp[au][0] : x.dep }); }));
+    L.push({ ano: x.ano, n: x.n, mi: x.mi, mun: x.mi < 0 ? x.mun || "Estado" : D.mun[x.mi][0], reg: x.mi < 0 ? (/,/.test(x.mun || "") ? "Vários municípios" : "Estadual") : D.mun[x.mi][1] || "—", obj: x.obj, fun: x.fun, mod: x.mod, v: x.v, ori: x.ori, st: x.sg, sg: x.sg, ben: (EXT.get(x.ano + "-" + x.n) || {}).ben || x.ben || "", doc: x.doc || (EXT.get(x.ano + "-" + x.n) || {}).doc || "", ju: (EXT.get(x.ano + "-" + x.n) || {}).ju || (typeof au === "number" && /napole[aã]o bernardes/i.test(C.dp[au][0] || "") && JUS && JUS[x.ano + "-" + x.n]) || "", lid: [], aut: typeof au === "number" ? C.dp[au][0] : x.dep }); }));
   if (tudo) { D.top = {}; D.dep = { u: "Todos os deputados", p: "" }; D.v26 = []; D.v22 = []; C.eu = -1; FOCO_AT = TODOS; if (lente !== "v") lente = "v"; E.delete("selos"); desenhar(); return; }
   const nf = String(C.dp[d][2] || "").match(/estadual\/(\d+)\.jpg/), c = EST && EST.c.find((x) => nf ? x.n === nf[1] : na(x.u) === na(nome));
   D.top = topsDe(d); D.dep = { u: C.dp[d][0], p: C.dp[d][1] || (c ? c.p : "") }; D.v26 = c ? c.v : []; D.v22 = c ? c.v22 || [] : []; C.eu = d; FOCO_AT = nome; desenhar(); }
