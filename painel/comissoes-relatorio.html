@@ -970,8 +970,17 @@ const linkRelCom = (k) => new URL(`comissoes-relatorio.html?doc=c-${k}&ano=${ano
 let AUT = {};   // proposições de autoria de cada deputado (dados/painel/comissoes-autoria.json, ferramentas/comissoes/autoria.mjs)
 let TRAT = {};   // tratamento na mensagem (dados/painel/tratamento.json): Deputado ou Deputada
 const perMsg = () => ehBienio() || (anosSel().length === 2 && +anosSel()[1] === +anosSel()[0] + 1) ? `no biênio ${anosSel()[0]}/${anosSel()[1].slice(2)}` : perFrase();
-// mensagem para copiar e colar na conversa com o parlamentar (texto combinado com o usuário em 07/12/2026)
-const convite = (n) => `Olá, ${TRAT[n] || "Deputado"} ${n}!\n\nPreparei uma dinâmica de retrospectiva para retratar a sua jornada nas Comissões ${perMsg()}:\n\n${linkDep(n)}\n\nTambém separei o relatório executivo, caso seja pertinente:\n\n${linkRel(n)}\n\nEspero que goste.\n\nObrigado por toda a parceria e confiança.`;
+// mensagem para copiar e colar na conversa com o parlamentar. 13/12/2026 (texto do usuário): agradecimento da Coordenadoria
+// das Comissões pelo biênio, com a retrospectiva e os relatórios (o da comissão que preside, se presidir, e o da atuação dele);
+// os PDFs vão em anexo, pela pasta gerada para o envio
+const convite = (n) => { const p = D.comissoes.find((c) => c.presidente === n), R = p ? "s relatórios" : " relatório";
+  return [`Olá, ${TRAT[n] || "Deputado"} ${n}!`, "",
+    `Em nome da Coordenadoria das Comissões, agradeço pela parceria e pelo trabalho realizado${p ? "" : " nas comissões"} ${perMsg()}${p ? `, em especial na condução da ${p.nome}` : ""}.`, "",
+    "Fiz questão de preparar os relatórios e uma breve retrospectiva sobre esse período.", "",
+    `• Retrospectiva: ${linkDep(n)}`, "",
+    "• Painel dos relatórios:", ...(p ? [`- ${p.nome}: ${linkRelCom(p.chave)}`] : []), `- Sua atuação nas comissões: ${linkRel(n)}`, "",
+    `${p ? "Seguem" : "Segue"} também, em anexo, o${R} em PDF. No painel, dá para ver o detalhamento de cada ano ou do biênio completo.`, "",
+    "Muito obrigado pela parceria e confiança!", "", "Coordenadoria das Comissões · ALESC"].join("\n"); };
 
 // ── identidade dos destaques e relatórios (06/12/2026): estrutura tipográfica (rótulo fino, régua, nome em caixa alta
 // pesada, em Montserrat) e o prédio da Assembleia em linhas — desenho próprio, sem a marca oficial da ALESC ──
