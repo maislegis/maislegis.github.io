@@ -222,6 +222,7 @@ html,body{overflow-x:hidden}@supports (overflow:clip){html,body{overflow-x:clip}
 .nvb{display:flex;align-items:center;gap:8px;margin-top:18px;padding-top:14px;border-top:1px solid var(--lin2)}.nvb .bt{white-space:nowrap}.nvb>span{margin-right:auto;color:var(--ter);font-size:12.5px}.nvb .ok{background:#1D2226;border-color:#1D2226;color:#fff}.nvb .ok[disabled]{opacity:.45;cursor:default}
 .nvok{text-align:center;padding:10px 0 4px}.nvok .big{font:800 19px Inter,sans-serif;margin:6px 0}.nvok p{color:var(--sec);font-size:13px;margin:4px 0 14px}.nvok code{display:block;word-break:break-all;background:#F4F6F5;border-radius:10px;padding:10px 12px;font:600 12px ui-monospace,Menlo,monospace;color:var(--sec);margin:0 0 14px}.nvok .bt{white-space:nowrap}.nvok .bt svg{width:15px;height:15px}.nvok .ok{background:#1D2226;border-color:#1D2226;color:#fff}.nvok .nvbt{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 @media (max-width:640px){.nvgr{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}.nvgr .l2,.nvgr .lr{grid-column:1/-1}}
+.ctl{font-size:12px;color:#6B7178;margin-top:4px}.ctl button{all:unset;cursor:pointer;font-weight:700;color:#1D2226;text-decoration:underline;text-underline-offset:2px}
 </style></head><body>
 <div id="app"><div class="vz">Carregando a pauta da semana…</div></div>
 <script src="zoom-salas.js?cb=5"></script>
@@ -414,7 +415,7 @@ function documento() { let I = R.filter((r) => ST.rs.has(chave(r))), todos = fal
     <div class="noprint" style="display:flex;gap:8px;justify-content:center;margin-top:20px"><button class="bt k" onclick="window.print()">Baixar em PDF</button><button class="bt" data-link="2">🔗 Copiar o link desta pauta</button><button class="bt" data-editar="1">‹ Voltar e editar</button></div></div>`; }
 
 function desenhar() { urlAtual(false); const app = document.getElementById("app"); GL = document.getElementById("gl2")?.scrollTop || 0;
-  app.innerHTML = `<div class="top"><div><div class="wm">+<span>LEGIS</span></div><div class="wms">Pautas das comissões · ALESC</div>${ATU ? `<div class="atu">Atualizada em ${new Date(ATU).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).replace(",", " às")}</div>` : ""}</div>
+  app.innerHTML = `<div class="top"><div><div class="wm">+<span>LEGIS</span></div><div class="wms">Pautas das comissões · ALESC</div>${ATU ? `<div class="atu">Atualizada em ${new Date(ATU).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).replace(",", " às")}</div>` : ""}${ST.doc ? "" : `<div class="ctl">${UID ? `${ADM ? "Administrador · " : "Conectado · "}<button data-sair="1">Sair</button>` : `<button data-entrar="1">Entrar</button>`}</div>`}</div>
 ${ST.doc ? "" : `<div class="tt tt2"><div class="tt-k">Monte a sua</div><i class="tt-r"></i><div class="tt-n">Pauta da semana</div></div>`}</div>
     ${ST.doc ? documento() : tela()}`;
   // rolagem do seletor (07/12/2026): cada clique redesenha a tela; antes o seletor voltava ao início e girava até a semana
@@ -464,6 +465,8 @@ document.addEventListener("click", async (ev) => { const t = ev.target;
   if (t.closest("[data-fecha]")) { ST.od = ""; desenhar(); return; }
   const f = t.closest("[data-foco]"); if (f && !f.disabled && !t.closest(".pn.on")) { ST.foco = f.dataset.foco; desenhar(); return; }
   const ab = t.closest("[data-ab]"); if (ab) { const k = ab.dataset.ab; ST.ab.has(k) ? ST.ab.delete(k) : ST.ab.add(k); desenhar(); return; }
+  if (t.closest("[data-entrar]")) { try { localStorage.setItem("sl_volta", location.href); localStorage.setItem("sl_volta_em", String(Date.now())); } catch (_) {} location.href = location.pathname.replace(/\/painel\/.*$/, "/") + "?entrar=1"; return; }
+  if (t.closest("[data-sair]")) { (async () => { try { if (SBC) await SBC.auth.signOut(); } catch (_) {} location.reload(); })(); return; }
   if (t.closest("[data-todas]") || t.closest("[data-nenhuma]")) { const marca = !!t.closest("[data-todas]"); R.filter((r) => seg(r.d) === ST.foco).forEach((r) => { const k = chave(r); (r.itens || []).filter((i) => i.id).forEach((i) => marca ? ST.ms.add(i.id) : ST.ms.delete(i.id)); marca ? ST.rs.add(k) : ST.rs.delete(k); }); desenhar(); return; }
   if (t.closest("[data-semdep]")) { ST.dep = ""; ST.papel = "todos"; ST.rs.clear(); ST.ms.clear(); aplicaDep(); desenhar(); return; }
   if (t.closest("[data-qa]")) { ST.qa = true; desenhar(); focoQ(); return; }
