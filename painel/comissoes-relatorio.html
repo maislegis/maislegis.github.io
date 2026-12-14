@@ -325,6 +325,8 @@ body.emb{background:transparent}body.emb .doc{margin:0 auto;box-shadow:none}
 .pg-n{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin:12px 0}.pg-n div{background:#F7F8F9;border-radius:10px;padding:9px 10px}.pg-n b{display:block;font:800 20px Montserrat,Inter,sans-serif;color:#1F8A3B}.pg-n span{font-size:11px;color:#6B7178}
 .pg-d summary{cursor:pointer;font:700 12.5px Inter,sans-serif;color:#3F454B;margin:4px 0 8px}.pg-d summary small{color:#9AA0A4}
 @media(max-width:560px){.pg-cap{flex-direction:column;text-align:center}.pg-cap .tt,.pg-cap .dr-sub{text-align:center}}
+/* 14/12/2026 (pedido do usuário): no impresso, cada comissão do relatório de membro começa numa página nova */
+@media print{.pg-c+.pg-c{break-before:page}}
 @media print{.dr-qm{break-inside:auto}.pg-bar,.pg-play{display:none}.pg-d summary{list-style:none}.pg-c{break-inside:auto}}
 /* botões da página do vídeo padronizados (13/12/2026): mesma altura, mesma letra; o "sem música" é o mesmo botão em branco */
 .vd-ac button{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 22px;font:700 14px Inter,system-ui,sans-serif;white-space:nowrap;letter-spacing:0;text-transform:none}
