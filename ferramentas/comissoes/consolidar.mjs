@@ -157,9 +157,15 @@ try { const TR = JSON.parse(readFileSync(join(RAIZ, "dados/painel/alesc-tramitac
       if (m[2]) return `Parecer ${minus(m[2])} · ${res}`;
       if (m[4]) return `Parecer pela ${minus(m[4])} do veto · ${res}`;
       if (m[6]) return `Voto vista ${minus(m[6])} · ${res}`;
-      if (/Dilig/i.test(s)) return "Diligência solicitada";
-      if (/Encaminhamento/i.test(s) || /encaminhamento/i.test(o)) return `Parecer pelo encaminhamento · ${/rejeitad/i.test(o) ? "rejeitado" : "aprovado"}`;
-      if (/Requerimento/i.test(s)) return `Requerimento · ${res}`;
+      // 14/12/2026 (usuário): não existe "parecer pelo encaminhamento" — o parecer é sempre favorável (admissibilidade) ou
+      // contrário; o que manda a matéria adiante para outra comissão foi aprovado, então é favorável
+      if (/Encaminhamento/i.test(s) || /encaminhamento/i.test(o)) return `Parecer favorável · ${/rejeitad/i.test(o) ? "rejeitado" : "aprovado"}`;
+      // requerimentos do relator não são parecer: diligência, apensamento, tramitação conjunta
+      const ap = /REJEITADO/.test(s) ? "rejeitad" : "aprovad";
+      if (/Dilig/i.test(s) || /dilig[eê]ncia/i.test(o)) return `Requerimento de diligência${/interna/i.test(o) ? " interna" : /externa/i.test(o) ? " externa" : /mesa/i.test(o) ? " à Mesa" : ""} · ${ap}o`;
+      if (/apensa/i.test(o)) return `Requerimento de apensamento · ${ap}o`;
+      if (/conjunta/i.test(o)) return `Requerimento de tramitação conjunta · ${ap}o`;
+      if (/Requerimento/i.test(s)) return `Requerimento · ${ap}o`;
       return `Parecer · ${res}`; };
     const deQuem = (o) => { const m = String(o || "").match(/(?:Dep\.?|Deputad[oa])\s+(.+?)\s+(?:aprovad|rejeitad|pelo|pela|por)\b/i); return m ? quem(m[1]) || null : null; };
     // resultado da relatoria r na comissão c: a votação da comissão entre a distribuição e a conclusão (a que cita o relator, se houver)
@@ -168,11 +174,13 @@ try { const TR = JSON.parse(readFileSync(join(RAIZ, "dados/painel/alesc-tramitac
       // comissão, apensação, arquivamento) — não houve parecer votado
       if (!E.length) return r.concl && !r.voto ? "Relatoria encerrada sem votação na comissão" : null; const fim = r.concl || "9999", dentro = E.filter((t) => t.d <= fim), eu = quem(r.relator) || r.relator;
       if (r.concl && !dentro.length) return "Relatoria redistribuída";   // concluída sem votação na comissão: passou a outro relator
-      const t = dentro.find((x) => deQuem(x.obs) === eu) || dentro.find((x) => x.d === r.concl) || dentro.at(-1) || E.find((x) => deQuem(x.obs) === eu) || E[0];
-      const rt = rotRes(t), dq = deQuem(t.obs); return rt && dq && dq !== eu ? `${rt} · parecer do Dep. ${dq}` : rt; };
+      // o parecer (ou voto vista) vem antes dos requerimentos: o relator pode pedir diligência e depois dar o parecer
+      const ehP = (x) => /^(Parecer|Voto vista|Aprovado$|Rejeitado$)/i.test(x.sit) || /Encaminhamento/i.test(x.sit), DP = dentro.filter(ehP);
+      const t = DP.find((x) => deQuem(x.obs) === eu) || DP.find((x) => x.d === r.concl) || DP.at(-1) || dentro.find((x) => deQuem(x.obs) === eu) || dentro.at(-1) || E.filter(ehP).find((x) => deQuem(x.obs) === eu) || E[0];
+      const rt = rotRes(t), dq = deQuem(t.obs); return rt && dq && dq !== eu ? `${rt} · ${/^Requerimento/.test(rt) ? "pedido do" : /^Voto vista/.test(rt) ? "voto do" : "parecer do"} Dep. ${dq}` : rt; };
     // parecer de fato votado pela comissão (não conta a relatoria que passou a outro relator ou foi encerrada por despacho)
     const rotRel = (p, c, r) => r.voto || r.concl ? resultado(p, c, r) || r.voto || c.parecer?.res || "Parecer dado" : undefined;
-    const votou = (p, c, r) => { const x = rotRel(p, c, r); return !!x && !/^Relatoria (redistribuída|encerrada)/.test(x); };
+    const votou = (p, c, r) => { const x = rotRel(p, c, r); return !!x && !/^(Relatoria (redistribuída|encerrada)|Requerimento)/.test(x); };
   // relatorias dos membros (10/12/2026): por comissão e relator, as recebidas (distribuídas a ele) e as relatadas (com voto)
   const RM = {};
   const DES = {}, DESD = {}; for (const p of TR.proposicoes) for (const c of p.comissoes || []) { const k = chaveDe(c.nome)[0]; if (!k) continue; const vistoP = new Set();

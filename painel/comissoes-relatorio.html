@@ -1030,10 +1030,10 @@ let TRAT = {};   // tratamento na mensagem (dados/painel/tratamento.json): Deput
 const perMsg = () => ehBienio() || (anosSel().length === 2 && +anosSel()[1] === +anosSel()[0] + 1) ? `no biênio ${anosSel()[0]}/${anosSel()[1].slice(2)}` : perFrase();
 // mensagem para copiar e colar na conversa com o parlamentar. 13/12/2026 (texto do usuário): agradecimento da Coordenadoria
 // das Comissões pelo biênio, com a retrospectiva e os relatórios (o da comissão que preside, se presidir, e o da atuação dele);
-// os PDFs vão em anexo, pela pasta gerada para o envio
+// os PDFs vão em anexo, pela pasta gerada para o envio. 14/12/2026 (usuário): "A Coordenadoria das Comissões agradece…" (3ª pessoa)
 const convite = (n) => { const p = D.comissoes.find((c) => c.presidente === n);
   return [`Olá, ${TRAT[n] || "Deputado"} ${n}!`, "",
-    `Em nome da Coordenadoria das Comissões, agradeço pela parceria e pelo trabalho realizado${p ? "" : " nas comissões"} ${perMsg()}${p ? `, em especial na condução da ${p.nome}` : ""}.`, "",
+    `A Coordenadoria das Comissões agradece pela parceria e pelo trabalho realizado${p ? "" : " nas comissões"} ${perMsg()}${p ? `, em especial na condução da ${p.nome}` : ""}.`, "",
     `Para marcar essa passagem, preparamos ${p ? "os relatórios" : "o relatório"} de atividade e uma breve retrospectiva desse período.`, "",
     `• Retrospectiva: ${linkDep(n)}`, "",
     "Painel dos relatórios:", ...(p ? [`- ${p.nome}: ${linkRelCom(p.chave)}`, ""] : []), `- Sua atuação nas comissões: ${linkRel(n)}`, "",
@@ -1609,7 +1609,7 @@ const pagEtq = (x) => x.lei ? `<span class="pp-s lei"${typeof x.lei === "string"
 // o que o relator fez nesta comissão: voto, pedido de vista, relatoria redistribuída (com a data) ou desde quando ela aguarda na comissão
 // 14/12/2026: o rótulo do relator vem com o resultado da votação na comissão (consolidar.mjs); "Relatoria redistribuída" e
 // "Relatoria encerrada sem votação na comissão" não são parecer dado
-const ehParecer = (v) => !!v && !/^Relatoria (redistribuída|encerrada)/.test(v);
+const ehParecer = (v) => !!v && !/^(Relatoria (redistribuída|encerrada)|Requerimento)/.test(v);   // requerimento (diligência, apensamento…) não é parecer
 const votoP = (y, dep) => { const vi = (y.vi || []).length ? ` · pedido de vista: ${y.vi.map((n) => "Dep. " + e(n)).join(", ")}` : "";
   if (y.v && (y.pv ?? ehParecer(y.v)) || y.v && !y.sub) return `<span class="pp-a">${e(y.v)}${vi}</span>`;
   if (y.sub) { const meu = (y.rs || []).filter(([n]) => mesmo(n, dep)).map((r) => r[1]).sort()[0] || "", o = (y.rs || []).filter(([n, , vv]) => ehParecer(vv) && !mesmo(n, dep)).sort((a, b) => String(a[1]).localeCompare(String(b[1])))[0];
