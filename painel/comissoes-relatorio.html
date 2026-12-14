@@ -76,7 +76,7 @@ html{background:#E9ECEE}body{font-family:Inter,system-ui,sans-serif;color:#111;m
 /* fotos em círculo (06/12/2026): inicial por baixo, a foto cobre quando existe */
 .av{position:relative;flex:0 0 auto;width:38px;height:38px;border-radius:50%;overflow:hidden;background:#C9CDD1;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px rgba(255,255,255,.85)}
 .av b{font-size:12px;font-weight:800;color:#3F454B}.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 18%}
-.av.rav-p{background:#fff;color:#0E2A47}.av.rav-p .predio{width:82%}.av.g{width:64px;height:64px}.av.g b{font-size:18px}.av.xl{width:112px;height:112px;box-shadow:0 0 0 4px rgba(255,255,255,.9)}.av.xl b{font-size:30px}
+.av.rav-p{background:#fff;color:#0E2A47}.rmundo{display:block;width:min(56%,230px);margin:14px auto 0;color:var(--fg)}.rmundo .rbus{transform-origin:120px 120px;animation:rgir 6s linear infinite}.rmundo .rmc{animation:rcon 9s linear infinite}@keyframes rgir{to{transform:rotate(360deg)}}@keyframes rcon{to{transform:translateX(-140px)}}@media (prefers-reduced-motion:reduce){.rmundo .rbus,.rmundo .rmc{animation:none}}.av.rav-p .predio{width:82%}.av.g{width:64px;height:64px}.av.g b{font-size:18px}.av.xl{width:112px;height:112px;box-shadow:0 0 0 4px rgba(255,255,255,.9)}.av.xl b{font-size:30px}
 .nm.wf{display:flex;align-items:center;gap:11px}.nm.wf>span{min-width:0;display:flex;flex-direction:column}
 /* aba Destaques: cartões e retrospectiva */
 .dcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:6px 0 18px}
@@ -937,12 +937,14 @@ function telasGeral(T) { const S = [], per = rotulo(), pc = (a, b) => Math.round
   const t = T.com.reduce((s, x) => { s.reun += x.r.reun; s.des += x.r.des; s.par += x.r.par; s.fav += x.r.fav; s.min += x.min; return s; }, { reun: 0, des: 0, par: 0, fav: 0, min: 0 });
   const EVC = evCom(), nAud = EVC.filter(ehAud).length, nSem = EVC.filter(ehSem).length, km = EVC.reduce((s, x) => s + (x.km || 0), 0);
   const cid = new Set(EVC.filter((x) => x.cidade).map((x) => x.cidade)).size, fora = EVC.filter((x) => !x.sede), foraC = somaPor(fora, (x) => x.cidade), longe = [...EVC].sort((a, b) => (b.km || 0) - (a.km || 0))[0];
-  const ffN = FF.filter((x) => ANOS.has(fAno(x))).length, nRel = new Set(), PR = D.props_resumo || {};
+  const ffN = FF.filter((x) => ANOS.has(fAno(x))).length, ffL = FF.filter((x) => /^\d{4}$/.test(fAno(x)) && fAno(x) >= D.anos[0]).length, nRel = new Set(), PR = D.props_resumo || {};
   Object.values(D.relatorias_membros || {}).forEach((RM) => Object.entries(RM).forEach(([d, A]) => { if (anosSel().some((a) => (A[a] || [])[1])) nRel.add(d); }));
   const nP = anosSel().reduce((s, a) => s + ((PR[a] || [])[0] || 0), 0), nL = anosSel().reduce((s, a) => s + ((PR[a] || [])[1] || 0), 0);
   const by = (f) => [...T.com].sort((a, b) => f(b) - f(a))[0], ativa = by((x) => x.r.reun), evT = by((x) => x.r.eve), audT = by((x) => x.r.tipos.audiencia), desT = by((x) => x.r.des);
   const rap = T.com.filter((x) => x.r.dias != null && x.r.dN >= 5).sort((a, b) => a.r.dias - b.r.dias)[0];
-  S.push(["capa", `Retrospectiva das comissões · ${per}`, "Comissões permanentes", `${nf(T.com.length)} comissões · Assembleia Legislativa de Santa Catarina`, "20ª Legislatura · Coordenadoria das Comissões", "", ["Tocando em Frente", "Almir Sater e Renato Teixeira", "para quem toca as causas em frente"]]);
+  // 14/12/2026 (pedido do usuário): a capa diz que o trabalho é do biênio
+  const an = anosSel(), bi = an.length === 2 ? `Biênio ${an[0]}/${an[1].slice(2)}` : per;
+  S.push(["capa", `Retrospectiva das comissões · ${bi}`, "Comissões permanentes", `${bi} · ${nf(T.com.length)} comissões · Assembleia Legislativa de Santa Catarina`, "20ª Legislatura · Coordenadoria das Comissões", "", ["Tocando em Frente", "Almir Sater e Renato Teixeira", "para quem toca as causas em frente"]]);
   if (t.reun) S.push(["n", "Reuniões", nf(t.reun), `reuniões realizadas em ${per}`, t.min >= H_MIN ? `≈ ${horas(t.min)} de trabalho em reunião${expedientes(t.min) ? ` · ${expedientes(t.min)}` : ""}` : ""]);
   if (t.des) S.push(["n", "Proposições", nf(t.des), "proposições distribuídas a relatores", nRel.size ? `${nf(nRel.size)} deputados relataram matérias nas comissões` : ""]);
   if (t.par) S.push(["n", "Pareceres", nf(t.par), "pareceres votados nas comissões", `${pc(t.fav, t.par)}% favoráveis`]);
@@ -950,8 +952,10 @@ function telasGeral(T) { const S = [], per = rotulo(), pc = (a, b) => Math.round
   if (nL) S.push(["n", "Viraram norma", nf(nL), "proposições que passaram pelas comissões foram aprovadas", `leis, resoluções e emendas constitucionais · de ${nf(nP)} proposições analisadas no período`]);
   if (EVC.length) S.push(["n", "Com a sociedade", nf(EVC.length), "eventos promovidos pelas comissões", `${nf(nAud)} audiências públicas · ${nf(nSem)} seminários, fóruns e palestras`]);
   if (cid) S.push(["n", "Pelo estado", nf(cid), `municípios catarinenses receberam eventos das comissões`, [fora.length && `${nf(fora.length)} eventos fora da sede`, foraC[0] && `mais em ${foraC[0][0]} (${nf(foraC[0][1])})`, longe && longe.km && `o mais distante: ${longe.cidade}, a ${nf(Math.round(longe.km / 2))} km da capital`].filter(Boolean).join(" · ")]);
-  if (km) S.push(["n", "Pé na estrada", `${nf(km)} km`, "rodados indo aos eventos (ida e volta)", `o mesmo que ${kmFrase(km)}`]);
-  if (ffN) S.push(["n", "Frentes e fóruns", nf(ffN), "frentes e fóruns parlamentares criados", "causas acompanhadas de perto pela Assembleia"]);
+  // 14/12/2026 (pedido do usuário): ilustração de um ônibus dando a volta num mini mundo
+  if (km) { const tk = ["n", "Pé na estrada", `${nf(km)} km`, "rodados indo aos eventos (ida e volta)", `o mesmo que ${kmFrase(km)}`]; tk.ilu = "mundo"; S.push(tk); }
+  // frentes e fóruns: a soma da legislatura em destaque (pedido do usuário, 14/12/2026)
+  if (ffL) S.push(["n", "Frentes e fóruns", nf(ffL), "frentes e fóruns parlamentares na 20ª Legislatura", `${ffN ? `${nf(ffN)} criados em ${per} · ` : ""}causas acompanhadas de perto pela Assembleia`]);
   S.push(["tit", "Destaques", "", "", "", [ativa && ativa.r.reun && `${curto(ativa.c.nome)}: mais reuniões (${nf(ativa.r.reun)})${desT === ativa && desT.r.des ? ` e mais proposições (${nf(desT.r.des)})` : ""}`, desT && desT !== ativa && desT.r.des && `${curto(desT.c.nome)}: mais proposições (${nf(desT.r.des)})`,
     rap && `${curto(rap.c.nome)}: parecer mais rápido (${nf(rap.r.dias)} dias)`, evT && evT.r.eve && `${curto(evT.c.nome)}: mais eventos (${nf(evT.r.eve)})`, audT && audT.r.tipos.audiencia && audT !== evT && `${curto(audT.c.nome)}: mais audiências públicas (${nf(audT.r.tipos.audiencia)})`].filter(Boolean).slice(0, 5)]);
   S.push(["fim", "Resumo", "", "Comissões permanentes", `${nf(t.reun)} reuniões · ${nf(t.par)} pareceres · ${nf(EVC.length)} eventos. A Coordenadoria das Comissões agradece pela parceria e pelo trabalho realizado.`, ""]);
@@ -1307,6 +1311,12 @@ function docGeral() {
   return html.replace(/\s*Esta aba e a presença[^.]*\./g, "").replace(/<span[^>]*>\s*(toque|barra:)[^<]*<\/span>/g, "").replace(/toque num ano para ver o painel dele/g, "").replace(/\s*\+LEGIS/g, "");
 }
 
+// mini mundo com um ônibus dando a volta (tela "Pé na estrada" da retrospectiva geral, 14/12/2026)
+const TERRA = `<path d="M8 52c10-14 30-16 38-6s-2 22 8 30-6 20-20 14S-2 66 8 52z"/><path d="M62 30c12-6 30-2 34 8s-8 14-18 12-24-12-16-20z"/><path d="M74 78c10-4 22 4 20 16s-14 22-22 14-8-26 2-30z"/><path d="M104 56c8-6 22-2 26 6s-6 14-14 12-18-10-12-18z"/>`;
+const MUNDO = `<svg class="rmundo" viewBox="0 0 240 240" aria-hidden="true"><circle cx="120" cy="120" r="102" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="3" stroke-dasharray="6 9"/>
+  <defs><clipPath id="rmcl"><circle cx="120" cy="120" r="70"/></clipPath></defs><circle cx="120" cy="120" r="74" fill="#fff" fill-opacity=".9"/><circle cx="120" cy="120" r="70" fill="#4FA3E0"/>
+  <g clip-path="url(#rmcl)"><g class="rmc" fill="#7CC576">${[50, 190, 330].map((x) => `<g transform="translate(${x} 70)">${TERRA}</g>`).join("")}</g></g>
+  <g class="rbus"><g transform="translate(120 18)"><rect x="-22" y="-12" width="44" height="20" rx="5" fill="#F5C518" stroke="#1d1d1f" stroke-width="2"/><rect x="-17" y="-8" width="9" height="7" rx="1.5" fill="#1d1d1f"/><rect x="-5" y="-8" width="9" height="7" rx="1.5" fill="#1d1d1f"/><rect x="7" y="-8" width="11" height="7" rx="1.5" fill="#1d1d1f"/><circle cx="-12" cy="9" r="4.5" fill="#1d1d1f"/><circle cx="12" cy="9" r="4.5" fill="#1d1d1f"/></g></g></svg>`;
 // a retrospectiva em telas (toque à direita avança, à esquerda volta; setas do teclado; Esc fecha)
 function abrirRetro(id, el) { const T = dadosDest(), k = id.slice(2);
   if (id[0] === "g") { RETRO = { S: telasGeral(T), dep: "geral", y: EMB && el ? el.getBoundingClientRect().top + window.scrollY - 30 : null, ...retroExtra(id, T) }; RI = 0; if (somQuer()) musicaLigar(); retro(); return; }
@@ -1336,7 +1346,7 @@ function retro() { let ov = document.getElementById("retro"); if (!RETRO) { ov &
     : tp === "rank" ? `<div class="rk">${e(kick)}</div><div class="rrk">${extra.map(([n, v], i) => `<div>${fotoDe(n)}<span><b>${i + 1}. ${e(n)}</b><small>${e(v)}</small></span></div>`).join("")}</div>`
     : tp === "tit" ? `<div class="rk">${e(kick)}</div><div class="rtt">${extra.map((x) => `<div>★ ${e(x)}</div>`).join("")}</div>`
     : tp === "fim" ? `${extra ? fotoDe(extra, "xl") : avP}<div class="rk">${e(kick)} · ${e(rotulo())}</div><div class="rb2 m">${e(txt)}</div><div class="rt">${e(sub)}</div>${RETRO.vid ? `<a class="rdl" href="${e(RETRO.vid)}" target="_blank" rel="noopener">🎬 Baixar o vídeo para postar</a>` : ""}<div class="rsub">+LEGIS · Painel das comissões da ALESC</div>`
-    : `<div class="rk">${e(kick)}</div><div class="rb2${String(big).length > 9 ? " m" : ""}">${e(big)}</div><div class="rt">${e(txt)}</div>${sub ? `<div class="rsub">${e(sub)}</div>` : ""}`;
+    : `<div class="rk">${e(kick)}</div><div class="rb2${String(big).length > 9 ? " m" : ""}">${e(big)}</div><div class="rt">${e(txt)}</div>${sub ? `<div class="rsub">${e(sub)}</div>` : ""}${t.ilu === "mundo" ? MUNDO : ""}`;
   const leve = tp === "capa" || tp === "fim", F = RETRO.foto;
   if (RETRO.espera) { const m0 = S[0][6], nome = S[0][2];
     ov.innerHTML = `<div class="rbox rintro" data-rcomeca="1" style="--a:${a};--b:${b};${WST}"><div class="rpr">${PREDIO}</div><span class="rfm f0"></span><button class="rx" data-rx="1" title="Fechar" style="position:absolute;top:24px;right:12px">✕</button>
@@ -1413,8 +1423,20 @@ function vTela(cx, t, i, n, k, img, nome) {   // k: 0→1 dentro da tela (para a
     if (m) { const alvo = +m[1].replace(/\./g, ""); gr = nf(Math.round(alvo * (1 - Math.pow(1 - Math.min(1, k * 1.6), 3)))) + m[2]; }
     const fs = gr.length > 12 ? 104 : gr.length > 6 ? 170 : 300; y = vTexto(cx, gr, X, y + fs * .78, M, `900 ${fs}px Inter, sans-serif`, fs * .92, wa); y = vTexto(cx, txt, X, y + 40, M, "800 50px Inter, sans-serif", 60, wf);
     if (tp === "tags" && extra && extra.length) { y += 40; cx.font = "800 34px Inter, sans-serif"; let x = X; extra.forEach(([nm, c], j) => { const tx = nm + (c ? "  " + c : ""), w = Math.min(M, cx.measureText(tx).width + 52); if (x + w > X + M) { x = X; y += 80; } pilula(tx.length > 48 ? tx.slice(0, 46) + "…" : tx, x, y, w, !j); x += w + 14; }); y += 44; }
-    if (sub) { cx.fillStyle = vAl(wf, .28); cx.fillRect(X, y + 6, M, 3); vTexto(cx, sub, X, y + 66, M, "600 36px Inter, sans-serif", 48, wf); } }
+    if (sub) { cx.fillStyle = vAl(wf, .28); cx.fillRect(X, y + 6, M, 3); y = vTexto(cx, sub, X, y + 66, M, "600 36px Inter, sans-serif", 48, wf); }
+    if (t.ilu === "mundo") vMundo(cx, VW / 2, Math.min(VH - 430, Math.max(y + 360, 1330)), k, wf); }
   cx.font = "800 28px Inter, sans-serif"; cx.fillStyle = vAl(wf, .8); cx.fillText("+LEGIS · " + nome, X, VH - 70); }
+// o mini mundo no vídeo: o ônibus dá uma volta inteira por tela e os continentes correm por baixo
+function vMundo(cx, x0, y0, k, wf) { const R = 210, O = 300, s = R / 70;
+  cx.save(); cx.strokeStyle = vAl(wf, .45); cx.lineWidth = 9; cx.setLineDash([18, 26]); cx.beginPath(); cx.arc(x0, y0, O, 0, 7); cx.stroke(); cx.setLineDash([]);
+  cx.fillStyle = "rgba(255,255,255,.9)"; cx.beginPath(); cx.arc(x0, y0, R + 12, 0, 7); cx.fill(); cx.fillStyle = "#4FA3E0"; cx.beginPath(); cx.arc(x0, y0, R, 0, 7); cx.fill();
+  cx.save(); cx.beginPath(); cx.arc(x0, y0, R, 0, 7); cx.clip(); cx.translate(x0 - 120 * s, y0 - 120 * s); cx.scale(s, s); cx.fillStyle = "#7CC576";
+  const dx = -((k * 1.4) % 1) * 140; [50, 190, 330].forEach((x) => { cx.save(); cx.translate(x + dx, 70); String(TERRA).match(/d="[^"]+"/g).forEach((d) => cx.fill(new Path2D(d.slice(3, -1)))); cx.restore(); }); cx.restore();
+  cx.translate(x0, y0); cx.rotate(k * Math.PI * 2); cx.translate(0, -O); cx.scale(2.6, 2.6);
+  const rr = (x, y, w, h, r, c) => { cx.fillStyle = c; cx.beginPath(); cx.roundRect(x, y, w, h, r); cx.fill(); };
+  rr(-22, -12, 44, 20, 5, "#F5C518"); cx.strokeStyle = "#1d1d1f"; cx.lineWidth = 2; cx.beginPath(); cx.roundRect(-22, -12, 44, 20, 5); cx.stroke();
+  rr(-17, -8, 9, 7, 1.5, "#1d1d1f"); rr(-5, -8, 9, 7, 1.5, "#1d1d1f"); rr(7, -8, 11, 7, 1.5, "#1d1d1f");
+  cx.fillStyle = "#1d1d1f"; [-12, 12].forEach((x) => { cx.beginPath(); cx.arc(x, 9, 4.5, 0, 7); cx.fill(); }); cx.restore(); }
 let VDEP = null;
 function janelaVideo() { document.getElementById("vdl")?.remove(); const o = oDep(VDEP); if (!o) return;
   const m = telasDe(o, dadosDest())[0]?.[6], com = m && ITM[m[0]] ? m : null, n = telasDe(o, dadosDest()).length;
