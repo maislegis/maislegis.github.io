@@ -776,6 +776,7 @@ const fotoDe = (n, cls = "") => { const f = FOTO[nk(n)]; return `<span class="av
 const durEv = (h) => { const hr = (x) => { const m = String(x).match(/(\d{1,2})\s*h\s*(\d{1,2})?/i); return m ? +m[1] + (+m[2] || 0) / 60 : null; };
   const pt = String(h || "").split(/\s(?:às|ás|as|a|até|-|–)\s/i); if (pt.length < 2) return 180; const a = hr(pt[0]), b = hr(pt[1]); return a != null && b != null && b > a ? Math.round((b - a) * 60) : 180; };
 const juntaE = (L) => L.length > 1 ? L.slice(0, -1).join(", ") + " e " + L.at(-1) : L[0] || "";
+const H_MIN = 360;   // 14/12/2026 (pedido do usuário): menos de 6 horas não é destacado nos relatórios
 const horas = (m) => m >= 90 ? `${nf(Math.round(m / 60))} horas` : `${nf(m)} minutos`;
 const umDec = (x) => x.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
 const kmFrase = (km) => { const v = km / 40075, ch = km / 550;
@@ -869,7 +870,7 @@ function dadosDest() {
   const per = rotulo();
   // conquistas (reescritas em 07/12/2026): autoridade no tema e horas de trabalho, sem comparar com os outros membros;
   // [peso (menor = mais forte), frase de efeito, explicação, selo curto, chave da trilha sonora]
-  const hrs = (o) => o.min >= 120 ? ` e ${horas(o.min)} de trabalho nas reuniões das comissões, o mesmo que ${umDec(o.min / 480)} expedientes de 8 horas` : "";
+  const hrs = (o) => o.min >= H_MIN ? ` e ${horas(o.min)} de trabalho nas reuniões das comissões, o mesmo que ${umDec(o.min / 480)} expedientes de 8 horas` : "";
   dep.forEach((o) => { const C = [], r = (k) => R[k](o);
     // 12/12/2026 (pedido do usuário): a homenagem é das comissões; o cargo na Mesa Diretora não entra mais como destaque nem conquista
     o.mesa = null;
@@ -878,7 +879,7 @@ function dadosDest() {
     else if (r("rel") && r("rel") <= 10) C.push([4, "Você está entre os que mais trabalham nas comissões.", `${nf(o.rel)} proposições relatadas em ${per}, no grupo dos 10 deputados que mais relataram${hrs(o)}.`, "Top 10 em relatorias", "rel"]);
     // autoridade no assunto da comissão: preside, ou é quem mais relata nela
     o.pres.forEach((x) => { if (x.r.reun) C.push([x.r.reun < 5 ? 3 : 1.8, `Quando o assunto é ${AREA[x.c.chave] || curto(x.c.nome).toLowerCase()}, você é autoridade em Santa Catarina.`,
-      `À frente ${daCom(x.c)}, você conduziu ${pl(x.r.reun, "reunião", "reuniões")} em ${per}${x.r.par ? ` e ${pl(x.r.par, "parecer votado", "pareceres votados")}` : ""}${o.min >= 60 ? `; somando as comissões, foram ${horas(Math.max(o.min, x.min))} de trabalho` : ""}, colaborando e trazendo para a mesa as principais pautas do setor.`, `Presidência · ${curto(x.c.nome)}`, COMTEMA[x.c.chave] || "pres"]); });
+      `À frente ${daCom(x.c)}, você conduziu ${pl(x.r.reun, "reunião", "reuniões")} em ${per}${x.r.par ? ` e ${pl(x.r.par, "parecer votado", "pareceres votados")}` : ""}${o.min >= H_MIN ? `; somando as comissões, foram ${horas(Math.max(o.min, x.min))} de trabalho` : ""}, colaborando e trazendo para a mesa as principais pautas do setor.`, `Presidência · ${curto(x.c.nome)}`, COMTEMA[x.c.chave] || "pres"]); });
     if (o.relTop && COMR[o.relTop[0]]?.d === o.d && o.relTop[1] >= 5 && !o.pres.some((x) => x.c.chave === o.relTop[0])) { const c = COMN[o.relTop[0]];
       C.push([1.5, `Quando o assunto é ${AREA[c.chave] || curto(c.nome).toLowerCase()}, você é autoridade.`, `${cap1(COMF[c.chave] || "uma comissão permanente da Assembleia")}. Foram ${nf(o.relTop[1])} proposições ${daCom(c)} com o seu parecer em ${per}: o tema tem a sua assinatura.`, `Autoridade em ${curto(c.nome)}`, COMTEMA[c.chave] || "rel"]); }
     Object.entries(TEM).forEach(([t, x]) => { if (x.d === o.d && x.n >= 3) C.push([2.5, `Em ${t}, a sua assinatura está nas leis.`, `${pl(x.n, `proposição ${DO(t)} relatada`, `proposições ${DO(t)} relatadas`)} por você em ${per}.`, `Referência em ${t}`, t]); });
@@ -916,7 +917,7 @@ const corTela = (i, n) => i === n - 1 && n > 1 ? WFIM : WR[i % WR.length];
 const RCOR = [["#0E5A2A", "#1FA83A"], ["#123E8C", "#2F6FDB"], ["#3B2A7A", "#7A5CE0"], ["#7A3E06", "#E39A1E"], ["#0F3D3E", "#1E9E95"], ["#5C1A3A", "#C8457F"]];
 function telasCom(x, T) { const { c, r } = x, nm = c.nome, S = [], per = rotulo();
   S.push(["capa", prepCom(nm), restoCom(nm), `Retrospectiva ${per} · Assembleia Legislativa de Santa Catarina`, c.presidente ? `Presidência: ${c.presidente}` : "", c.presidente]);
-  if (r.reun) S.push(["n", "Reuniões", nf(r.reun), `reuniões realizadas em ${per}`, `≈ ${horas(x.min)} de trabalho em reunião${expedientes(x.min) ? ` · ${expedientes(x.min)}` : ""}`]);
+  if (r.reun) S.push(["n", "Reuniões", nf(r.reun), `reuniões realizadas em ${per}`, x.min >= H_MIN ? `≈ ${horas(x.min)} de trabalho em reunião${expedientes(x.min) ? ` · ${expedientes(x.min)}` : ""}` : ""]);
   if (r.des) S.push(["n", "Proposições", nf(r.des), `proposições designadas a relatores`, r.par ? `${nf(r.par)} pareceres votados · ${Math.round(100 * r.fav / Math.max(1, r.par))}% favoráveis` : ""]);
   if (r.par && UTEIS()) { const h = UTEIS() * 8 * 60 / r.par; S.push(["n", "No ritmo", h >= 90 ? `${umDec(h / 60)} h` : `${Math.round(h)} min`, "um parecer votado a cada", `no expediente de 8 horas, em ${nf(UTEIS())} dias úteis`]); }
   if (r.rels.length) S.push(["rank", "Quem mais relatou", "", "", "", r.rels.slice(0, 3).map((o) => [o.d, `${nf(o.n)} matérias`])]);
@@ -935,7 +936,7 @@ function telasDep(o, T, cru) { const S = [], per = rotulo(), ncom = Object.keys(
   S.push(["capa", `Sua retrospectiva nas comissões · ${per}`, o.d, o.p ? `${o.p} · Assembleia Legislativa de Santa Catarina` : "Assembleia Legislativa de Santa Catarina", o.tit[0] || "", o.d, o.mus]);
   if (o.C[0]) S.push(["frase", "Em destaque", o.C[0][1], o.C[0][2]]);
   // horas de trabalho nas comissões (sem fração de presença)
-  if (o.atv >= 60) S.push(["n", "Atividades de comissão", horas(o.atv), `em atividades de comissão em ${per}`, `reuniões, audiências públicas, seminários e encontros das comissões · o mesmo que ${nf(Math.max(1, Math.round(o.atv / 480)))} expedientes de 8 horas`]);
+  if (o.atv >= H_MIN) S.push(["n", "Atividades de comissão", horas(o.atv), `em atividades de comissão em ${per}`, `reuniões, audiências públicas, seminários e encontros das comissões · o mesmo que ${nf(Math.max(1, Math.round(o.atv / 480)))} expedientes de 8 horas`]);
   if (o.rel) { const r = o.R.rel; S.push(["n", "Relatorias", nf(o.rel), r === 1 ? "proposições relatadas: o maior volume de trabalho da Assembleia" : r && r <= 5 ? "proposições relatadas: um dos 5 maiores volumes de trabalho da Assembleia" : r && r <= 10 ? "proposições relatadas: entre os 10 deputados que mais relataram" : "proposições passaram pelas suas mãos como relator",
     `${ncom > 1 ? `em ${nf(ncom)} comissões · ` : ""}${UTEIS() / o.rel >= 1 ? `uma a cada ${umDec(UTEIS() / o.rel)} dias úteis` : `${umDec(o.rel / UTEIS())} por dia útil`}`]); }
   if (o.relTop && o.relTop[1] >= 3) { const c = COMN[o.relTop[0]];
@@ -963,7 +964,7 @@ function telasDep(o, T, cru) { const S = [], per = rotulo(), ncom = Object.keys(
   else if (PLd) S.push(["tags", "Causas que você abraçou", PLd.cod, PLd.resumo, PLd.total_autoria > 1 ? `${nf(PLd.total_autoria)} projetos de lei de sua autoria em tramitação` : "projeto de lei de sua autoria", []]);
   if (o.tit.length > 1) S.push(["tit", "Suas conquistas", "", "", "", o.tit.slice(0, 5)]);
   if (o.mus) S.push(["mus", "A trilha do seu biênio", o.mus[0], o.mus[1], o.mus[2]]);
-  S.push(["fim", "Resumo", "", "Um biênio de trabalho nas comissões.", [o.atv >= 60 && `${horas(o.atv)} em atividades de comissão`, o.rel && `${nf(o.rel)} relatorias`, o.aut?.n >= 2 && `${nf(o.aut.n)} proposições suas nas comissões`, o.pres.length && `presidência ${o.pres.map((x) => daCom(x.c)).join(" e ")}`, o.fc.length && `coordenação de ${pl(o.fc.length, "frente parlamentar", "frentes parlamentares")}`, o.ev.length && `${nf(o.ev.length)} eventos`].filter(Boolean).join(" · "), o.d]);
+  S.push(["fim", "Resumo", "", "Um biênio de trabalho nas comissões.", [o.atv >= H_MIN && `${horas(o.atv)} em atividades de comissão`, o.rel && `${nf(o.rel)} relatorias`, o.aut?.n >= 2 && `${nf(o.aut.n)} proposições suas nas comissões`, o.pres.length && `presidência ${o.pres.map((x) => daCom(x.c)).join(" e ")}`, o.fc.length && `coordenação de ${pl(o.fc.length, "frente parlamentar", "frentes parlamentares")}`, o.ev.length && `${nf(o.ev.length)} eventos`].filter(Boolean).join(" · "), o.d]);
   S.push = push; return cru ? S : dezTelas(ajustar(o.d, S), o); }
 // 12/12/2026 (pedido do usuário: a retrospectiva ficava repetitiva, com várias passagens pelo mesmo tema): no máximo 10
 // telas (capa e resumo incluídos). As do meio entram por ordem de importância; tela de tema (autoridade, causa, eventos,
@@ -1083,7 +1084,7 @@ function docDep() { const T = dadosDest(), o = T.dep.find((x) => slug(x.d) === D
   ${o.tit.length ? `<div class="dr-selos c">${o.tit.slice(0, 5).map((t) => `<span>★ ${e(t)}</span>`).join("")}</div>` : ""}
   <div class="dr-tot">${[[o.rel, "Relatorias"], [o.cargos.length, "Comissões"], [o.presR, "Reuniões presididas"], [o.ev.length, "Eventos requeridos"], [o.fc.length + o.fm.length, "Frentes e fóruns"]].filter(([n]) => n).map(([n, t], i) => `<div${!i ? ' class="ok"' : ""}><b>${nf(n)}</b><span>${t}</span></div>`).join("")}</div>
   ${bloco("Comissões em que atua", o.cargos.length ? tab(["Comissão", "Cargo", "Reuniões da comissão", "Suas relatorias"], o.cargos.map(([x, cg]) => td([e(x.c.nome), cg, x.r.reun ? nf(x.r.reun) : "—", o.relC[x.c.chave] ? nf(o.relC[x.c.chave]) : "—"]))) + `<p class="dr-nt">Composição atual das comissões permanentes.</p>` : "")}
-  ${bloco("Presidência", o.pres.filter((x) => x.r.reun).map((x) => `<p class="dr-p">À frente da ${e(x.c.nome)}, conduziu <b>${nf(x.r.reun)} reuniões</b> em ${e(per)} (cerca de ${horas(x.min)}), com <b>${nf(x.r.des)}</b> proposições distribuídas a relatores e <b>${nf(x.r.par)}</b> pareceres votados${x.ev ? `; a comissão promoveu ${nf(x.ev)} eventos` : ""}.</p>`).join(""))}
+  ${bloco("Presidência", o.pres.filter((x) => x.r.reun).map((x) => `<p class="dr-p">À frente da ${e(x.c.nome)}, conduziu <b>${nf(x.r.reun)} reuniões</b> em ${e(per)}${x.min >= H_MIN ? ` (cerca de ${horas(x.min)})` : ""}, com <b>${nf(x.r.des)}</b> proposições distribuídas a relatores e <b>${nf(x.r.par)}</b> pareceres votados${x.ev ? `; a comissão promoveu ${nf(x.ev)} eventos` : ""}.</p>`).join(""))}
   ${bloco("Relatorias por comissão", relCom.length ? tab(["Comissão", ...anos, "Total"], [...relCom.map(([k, v]) => td([e(COMN[k] ? COMN[k].nome : k), ...v.map(nf), `<b>${nf(v.reduce((s, x) => s + x, 0))}</b>`])), td(["<b>Total</b>", ...anos.map((_, i) => `<b>${nf(relCom.reduce((s, [, v]) => s + v[i], 0))}</b>`), `<b>${nf(o.rel)}</b>`])]) + `<p class="dr-nt">Proposições distribuídas ao deputado como relator, pela data da distribuição (e-Legis).</p>` : "")}
   ${(() => { const R = quadrosMembro(o); return R.Q.length ? `<section class="dr-b dr-qm"><h3>Atuação em cada comissão</h3>${R.html}${NOTA_QM}</section>` : ""; })()}
   ${bloco("Temas das relatorias", temas.length ? `<div class="dr-tm">${temas.map(([t, n]) => `<div><span>${e(t)}</span><i style="width:${Math.round(100 * n / temas[0][1])}%"></i><b>${nf(n)}</b></div>`).join("")}</div><p class="dr-nt">Classificação pela ementa; as proposições sem tema definido não entram.</p>` : "")}
@@ -1142,9 +1143,9 @@ function docCom(k0, emb) { const T = dadosDest(), k = k0 || DOCD.slice(2), x = T
   <div class="dr-cab"><div><div class="dr-org">Coordenadoria das Comissões</div></div>
     <div class="dr-meta"><b>Assembleia Legislativa de Santa Catarina</b><br>${e(per)} · dados até ${br(D.periodo.ate)}</div></div><div class="dr-regra"></div>`}
   ${capaDoc(fotoCom(k), prepCom(c.nome), restoCom(c.nome), `Relatório de atividades · ${e(perFrase())}`)}
-  <div class="dr-tot">${[[r.reun, "Reuniões"], [x.min >= 120 ? Math.round(x.min / 60) : 0, "Horas de reunião"], [r.des, "Designadas"], [r.par, "Pareceres votados"], [x.ev, "Eventos"]].filter(([n]) => n).map(([n, t], i) => `<div${!i ? ' class="ok"' : ""}><b>${nf(n)}</b><span>${t}</span></div>`).join("")}</div>
+  <div class="dr-tot">${[[r.reun, "Reuniões"], [x.min >= H_MIN ? Math.round(x.min / 60) : 0, "Horas de reunião"], [r.des, "Designadas"], [r.par, "Pareceres votados"], [x.ev, "Eventos"]].filter(([n]) => n).map(([n, t], i) => `<div${!i ? ' class="ok"' : ""}><b>${nf(n)}</b><span>${t}</span></div>`).join("")}</div>
 
-  ${bloco("Reuniões", r.reun ? `<p class="dr-p">${nf(r.reun)} reuniões em ${e(per)}${tipos.length ? ` (${tipos.map(([n, q]) => `${nf(q)} ${n}`).join(", ")})` : ""}, cerca de ${horas(x.min)} de trabalho, pela duração média estimada para a comissão.</p>` : "")}
+  ${bloco("Reuniões", r.reun ? `<p class="dr-p">${nf(r.reun)} reuniões em ${e(per)}${tipos.length ? ` (${tipos.map(([n, q]) => `${nf(q)} ${q === 1 ? n.replace(/s$/, "") : n}`).join(", ")})` : ""}${x.min >= H_MIN ? `, cerca de ${horas(x.min)} de trabalho, pela duração média estimada para a comissão` : ""}.</p>` : "")}
   ${bloco("Proposições", r.des || r.par ? `<p class="dr-p">${nf(r.des)} proposições designadas a relatores e ${nf(r.par)} pareceres votados${r.par ? `, ${Math.round(100 * r.fav / Math.max(1, r.par))}% favoráveis` : ""}${r.veto ? `; ${nf(r.veto)} análises de veto` : ""}${r.dias != null ? `. Em média, ${nf(r.dias)} dias entre a chegada da proposição e o parecer votado` : ""}.</p>` : "")}
   ${bloco("Relatorias dos membros", tab(["Membro", "Partido", "Recebidas para relatar", "Relatadas", "Em análise"], relMembros(c).map((o) => td([`${e(o.d)}${o.cg ? ` <small>${o.cg}</small>` : ""}`, e(o.p), nf(o.rc), nf(o.rl), nf(o.rc - o.rl)]))) + `<p class="dr-nt">Composição atual da comissão. Recebidas: proposições distribuídas ao membro como relator no período; relatadas: as que já têm o voto dele. Pedidos de vista não entram.</p>`)}
   ${propsCom(k)}
@@ -1617,8 +1618,8 @@ const pagTab = (cab, L) => `<table class="dr-t"><thead><tr>${cab.map((h, i) => `
 const pagTd = (v) => `<tr>${v.map((z, i) => `<td${i ? ' class="n"' : ""}>${z}</td>`).join("")}</tr>`;
 function pagPres(x) { const { c, r } = x, k = c.chave, per = rotulo(), ev = evReal().filter((y) => y.chave === k).sort((a, b) => a.d.localeCompare(b.d)), tipos = RTIP.filter(([t]) => r.tipos[t]).map(([t, n]) => [n, r.tipos[t]]);
   return `<div class="pg-tit"><small>Presidência · relatório de atividades</small><b>${e(c.nome)}</b></div>
-  <div class="dr-tot">${[[r.reun, "Reuniões conduzidas"], [x.min >= 120 ? Math.round(x.min / 60) : 0, "Horas de reunião"], [r.des, "Designadas"], [r.par, "Pareceres votados"], [x.ev, "Eventos"]].filter(([n]) => n).map(([n, t], i) => `<div${!i ? ' class="ok"' : ""}><b>${nf(n)}</b><span>${t}</span></div>`).join("")}</div>
-  ${r.reun ? `<section class="dr-b"><h3>Reuniões</h3><p class="dr-p">${nf(r.reun)} reuniões em ${e(per)}${tipos.length ? ` (${tipos.map(([n, q]) => `${nf(q)} ${n}`).join(", ")})` : ""}, cerca de ${horas(x.min)} de trabalho, pela duração média estimada para a comissão.</p></section>` : ""}
+  <div class="dr-tot">${[[r.reun, "Reuniões conduzidas"], [x.min >= H_MIN ? Math.round(x.min / 60) : 0, "Horas de reunião"], [r.des, "Designadas"], [r.par, "Pareceres votados"], [x.ev, "Eventos"]].filter(([n]) => n).map(([n, t], i) => `<div${!i ? ' class="ok"' : ""}><b>${nf(n)}</b><span>${t}</span></div>`).join("")}</div>
+  ${r.reun ? `<section class="dr-b"><h3>Reuniões</h3><p class="dr-p">${nf(r.reun)} reuniões em ${e(per)}${tipos.length ? ` (${tipos.map(([n, q]) => `${nf(q)} ${q === 1 ? n.replace(/s$/, "") : n}`).join(", ")})` : ""}${x.min >= H_MIN ? `, cerca de ${horas(x.min)} de trabalho, pela duração média estimada para a comissão` : ""}.</p></section>` : ""}
   ${r.des || r.par ? `<section class="dr-b"><h3>Proposições</h3><p class="dr-p">${nf(r.des)} proposições designadas a relatores e ${nf(r.par)} pareceres votados${r.par ? `, ${Math.round(100 * r.fav / Math.max(1, r.par))}% favoráveis` : ""}${r.dias != null ? `. Em média, ${nf(r.dias)} dias entre a chegada da proposição e o parecer votado` : ""}.</p></section>` : ""}
   <section class="dr-b"><h3>Relatorias dos membros</h3>${pagTab(["Membro", "Partido", "Recebidas", "Relatadas", "Em análise"], relMembros(c).map((m) => pagTd([`${e(m.d)}${m.cg ? ` <small>${m.cg}</small>` : ""}`, e(m.p), nf(m.rc), nf(m.rl), nf(m.rc - m.rl)])))}</section>
   ${propsCom(k)}
@@ -1627,6 +1628,8 @@ function pagPres(x) { const { c, r } = x, k = c.chave, per = rotulo(), ev = evRe
 // com o cargo, as reuniões da comissão, as reuniões de que participou (presença registrada; só o número, sem faltas), as
 // relatorias recebidas/relatadas e a lista dos pareceres — proposição, resumo, voto e a etiqueta da situação — para ele recordar
 // o que relatou. Usado na página do parlamentar (Como membro) e no relatório de atuação (d/<nome>/relatorio/).
+// quantas reuniões da comissão têm lista de presença no e-Legis no recorte (a maior lista entre os deputados, ano a ano)
+const listasCom = (k, anos) => anos.reduce((s, a) => s + Math.max(0, ...Object.values(D.presenca?.por_deputado || {}).map((v) => { const y = v[k]?.[a]; return y ? y.P + y.J + y.A : 0; })), 0);
 function quadrosMembro(o) { const anos = anosSel(), PD = D.presenca?.por_deputado?.[o.d] || {}, T = dadosDest();
   const ks = [...new Set([...o.cargos.map(([x]) => x.c.chave), ...Object.keys(o.relC), ...Object.keys(PD).filter((k) => anos.some((a) => PD[k]?.[a]?.P))])].filter((k) => COMN[k]);
   const Q = ks.map((k) => { const x = T.com.find((y) => y.c.chave === k), cg = (o.cargos.find(([y]) => y.c.chave === k) || [])[1] || "", P = pagProps(k);
@@ -1638,7 +1641,9 @@ function quadrosMembro(o) { const anos = anosSel(), PD = D.presenca?.por_deputad
     const minhas = P ? P.map((y) => { const r = meu(y); if (!r.length) return null; const v = r.map((x) => x[2]).find(Boolean);
       return { ...y, v, sub: !v && (y.rs || []).some(([n, , vv]) => vv && !mesmo(n, o.d)) }; }).filter(Boolean) : null;
     const m = relMembros(x.c).find((y) => y.d === o.d) || { rc: minhas ? minhas.length : (o.relC[k] || 0), rl: minhas ? minhas.filter((y) => y.v).length : 0 };
-    const pres = anos.reduce((s, a) => s + (PD[k]?.[a]?.P || 0), 0);
+    // 14/12/2026 (caso Sergio Motta, Pessoa Idosa): o e-Legis não tem a lista de presença de todas as reuniões de algumas
+    // comissões (Pessoa Idosa 2025: 1 lista para 5 reuniões); aí o número sairia menor que a presença real e não é mostrado
+    const pres = listasCom(k, anos) >= x.r.reun ? anos.reduce((s, a) => s + (PD[k]?.[a]?.P || 0), 0) : 0;
     return { x, cg, m, pres, minhas }; }).sort((a, b) => (b.cg === "presidente") - (a.cg === "presidente") || !!b.cg - !!a.cg || b.m.rc - a.m.rc);
   const it = (y) => `<div class="pp"><div class="pp-h">${y.d ? `<span class="pp-dt">${br(y.d)}</span>` : ""}<span class="pp-c">${e(y.cod)}</span>${pagEtq(y)}${votoP(y, o.d)}</div>${y.w ? `<div class="pp-w">${e(y.w)}</div>` : `<div class="pp-e">${e(y.e)}</div>`}</div>`;
   const html = Q.map(({ x, cg, m, pres, minhas }) => { const lei = minhas ? minhas.filter((y) => y.lei).length : 0;
@@ -1646,7 +1651,7 @@ function quadrosMembro(o) { const anos = anosSel(), PD = D.presenca?.por_deputad
     <div class="pg-n"><div><b>${nf(x.r.reun)}</b><span>reuniões da comissão</span></div>${pres ? `<div><b>${nf(pres)}</b><span>reuniões com a sua presença</span></div>` : ""}<div><b>${nf(m.rc)}</b><span>relatorias recebidas</span></div><div><b>${nf(m.rl)}</b><span>pareceres dados</span></div>${lei ? `<div><b>${nf(lei)}</b><span>já viraram lei</span></div>` : ""}</div>
     ${minhas === null ? `<p class="dr-nt">Carregando os pareceres…</p>` : minhas.length ? `<details class="pg-d" open><summary>Proposições que relatou nesta comissão <small>${nf(minhas.length)}</small></summary>${ppCab([["d", "Data"], ["cod", "Proposição"], ["sit", "Situação"]])}<div class="pp-l">${ordP(minhas).map(it).join("")}</div></details>` : `<p class="dr-nt">Nenhuma relatoria nesta comissão no período.</p>`}</section>`; }).join("");
   return { Q, html, rc: Q.reduce((s, q) => s + q.m.rc, 0), rl: Q.reduce((s, q) => s + q.m.rl, 0), pres: Q.reduce((s, q) => s + q.pres, 0) }; }
-const NOTA_QM = `<p class="dr-nt">Comissões permanentes de que é membro (composição atual) e aquelas em que relatou no período. Reuniões com a sua presença: lista de presença do e-Legis. Relatorias recebidas: proposições distribuídas como relator; pareceres dados: as que já têm o voto. Pedidos de vista não entram. Situação de cada proposição pelo e-Legis.</p>`;
+const NOTA_QM = `<p class="dr-nt">Comissões permanentes de que é membro (composição atual) e aquelas em que relatou no período. Reuniões com a sua presença: lista de presença do e-Legis; não aparece quando o e-Legis não tem a lista de todas as reuniões da comissão. Relatorias recebidas: proposições distribuídas como relator; pareceres dados: as que já têm o voto. Pedidos de vista não entram. Situação de cada proposição pelo e-Legis.</p>`;
 function pagMemb(o) { const R = quadrosMembro(o);
   return `<div class="pg-tit"><small>Atuação como membro</small><b>${nf(R.Q.length)} ${R.Q.length === 1 ? "comissão permanente" : "comissões permanentes"}</b></div>
   <div class="dr-tot">${[[R.Q.length, "Comissões"], [R.pres, "Reuniões com presença"], [R.rc, "Relatorias recebidas"], [R.rl, "Pareceres dados"], [o.ev.length, "Eventos requeridos"]].filter(([n], i) => n || i === 0).map(([n, t], i) => `<div${!i ? ' class="ok"' : ""}><b>${nf(n)}</b><span>${t}</span></div>`).join("")}</div>
