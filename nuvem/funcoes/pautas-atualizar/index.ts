@@ -26,7 +26,7 @@ async function ler() {
     for (const c of cards) { const hs = [...c.matchAll(/(\d{2}:\d{2})/g)].map((x) => x[1]), d = iso((c.match(/\d{2}\/\d{2}\/\d{4}/) || [])[0] || ""), t = limpa((c.match(/<h6 class="mb-1">([\s\S]*?)<\/h6>/) || [])[1] || "");
       const pa = c.match(/href="(\/comissoes-permanentes\/agenda\/anexo\/[^"]+)"[^>]*><strong>([^<]+)/);
       const coms = [...t.matchAll(/Comiss[ãa]o (?:de |da |do |dos |das )[A-ZÁÉÍÓÚÂÊÔÃÕÇ][^,]*?(?=,| e Comiss|$)/g)].map((x) => x[0].trim());
-      if (d) R.push({ d, h: hs[0] || null, t, local: limpa((c.match(/Local:\s*([\s\S]*?)<\/p>/) || [])[1] || "") || null, com: coms, pauta: pa ? { t: limpa(pa[2]), u: EL + pa[1] } : null }); }
+      if (d) R.push({ d, h: hs[0] || null, t, local: limpa((c.match(/Local:\s*([\s\S]*?)<\/p>/) || [])[1] || "") || null, com: coms, pauta: pa ? { t: limpa(pa[2]), u: EL + pa[1] } : null, canc: /badge bg-danger[^>]*>\s*Cancelad/i.test(c) ? 1 : undefined }); }   // cancelada (14/12/2026)
     if (cards.length < 10) break; await espera(500); }
   await Promise.all(R.filter((r) => r.pauta).map(async (r) => {
     try { const buf = new Uint8Array(await (await pegar(r.pauta.u)).arrayBuffer()), doc = await getDocumentProxy(buf); let txt = "";

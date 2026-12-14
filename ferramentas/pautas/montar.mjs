@@ -19,7 +19,7 @@ const ler = (f) => JSON.parse(fs.readFileSync(path.join(RAIZ, f), "utf8"));
 // --arquivo=CAMINHO: monta a partir de outro arquivo no mesmo formato (ex.: pautas passadas juntadas do histórico do git)
 const ARQ = (process.argv.find((x) => x.startsWith("--arquivo=")) || "").slice(10);
 const prev = ARQ ? JSON.parse(fs.readFileSync(ARQ, "utf8")) : ler("dados/painel/pautas-previstas.json");
-const cand = (prev.R || []).filter((r) => r.pauta && r.pauta.u && (r.itens || []).length);
+const cand = (prev.R || []).filter((r) => r.pauta && r.pauta.u && (r.itens || []).length && !r.canc);   // reunião cancelada não é montada (14/12/2026)
 // 08/12/2026: também a Ordem do Dia do Plenário (dados/painel/ordem-do-dia.json, ferramentas/pautas/ordem-do-dia.mjs). Antes ela
 // só virava documento quando alguém da equipe abria a aba no Gabinete; agora a rotina monta com o mesmo código (ptrOdSync).
 // Só sessões ainda não montadas; a conferência continua sendo aplicada pelo Gabinete.

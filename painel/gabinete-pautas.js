@@ -223,7 +223,7 @@ function ptrCapa(L) { const W = new Map(); L.forEach((x) => { const wk = ptrSeg(
   const dw = new Date(ptrHoje() + "T12:00:00").getDay(), base = dw >= 4 || dw === 0 ? soma(cur, 7) : cur;
   if (!PTR.foco || !W.has(PTR.foco)) PTR.foco = W.has(base) ? base : (sem.find((w) => w >= base) || sem.find((w) => w > cur) || sem[sem.length - 1]);
   const wk = PTR.foco, iw = sem.indexOf(wk); PTR.GRP = {};
-  const pend = (refs) => refs.filter((x) => x.r && x.r.pauta && (x.r.itens || []).length && !PTS.L.some((p) => p.fonte === x.r.pauta.u)).length;
+  const pend = (refs) => refs.filter((x) => x.r && !x.r.canc && x.r.pauta && (x.r.itens || []).length && !PTS.L.some((p) => p.fonte === x.r.pauta.u)).length;
   const bts = (k, refs) => { PTR.GRP[k] = refs; if (!refs.length) return ""; const nm = pend(refs);
     return `<span class="ptgb"><button data-grp="${k}" data-gac="zoom" title="Copiar os convites do Zoom de todas as reuniões">Zoom</button><span class="ptlkw"><button data-grp="${k}" data-gac="links" title="Copiar a mensagem com os links das pautas"${PTR.lkm === k ? ' class="on"' : ""}>🔗 Links ▾</button>${PTR.lkm === k ? `<span class="ptlkm"><button data-grp="${k}" data-gac="links-com">Só com pauta definida</button><button data-grp="${k}" data-gac="links-todas">Todas as reuniões<i>as sem pauta abrem quando ela sair</i></button></span>` : ""}</span>${nm ? `<button data-grp="${k}" data-gac="montar" title="Montar de uma vez as pautas que ainda não foram montadas">Montar ${nm === 1 ? "a pendente" : "as " + nm}</button>` : ""}</span>`; };
   // desfoque progressivo (06/12/2026): a semana em foco no centro; as vizinhas aparecem dos lados, mais apagadas e
@@ -264,7 +264,7 @@ async function ptrGrupo(k, ac, btn) { const refs = ((PTR.GRP || {})[k] || []).fi
     if (!J.length) { alert("Nenhuma dessas reuniões tem pauta definida ainda. Use \"Todas as reuniões\" para mandar os links que abrem quando a pauta sair."); return; }
     const T = [`Pautas das comissões · ${rot}`, ""].concat(J.map((i) => [i.R.t, `🗓️ ${zoomData(i.R.d)} · 🕔 ${zoomHora(i.R.h)}${i.R.local ? " · 📍 " + i.R.local : ""}`, i.link ? i.link : (i.fixo ? i.fixo + "\n(pauta ainda não publicada; o link abre quando ela sair)" : "Pauta ainda não divulgada"), ""].join("\n")));
     return copia(T.join("\n").trim(), `Mensagem com ${J.length} ${J.length === 1 ? "reunião" : "reuniões"} copiada`); }
-  if (ac === "montar") { const pend = refs.filter((x) => x.r && x.r.pauta && (x.r.itens || []).length && !PTS.L.some((p) => p.fonte === x.r.pauta.u)).map((x) => x.r);
+  if (ac === "montar") { const pend = refs.filter((x) => x.r && !x.r.canc && x.r.pauta && (x.r.itens || []).length && !PTS.L.some((p) => p.fonte === x.r.pauta.u)).map((x) => x.r);
     if (!pend.length || !confirm(`Montar ${pend.length} ${pend.length === 1 ? "pauta" : "pautas"} (${rot})?\n\nCada uma vira um documento no formato do sistema, com link, organizado por relator.`)) return;
     btn.disabled = true; let ok = 0;
     for (const r of pend) { try { const est = (r.com && r.com[0]) || ""; PTR.M = Object.assign({ tipo: "pauta", estrutura: "", data: "", hora: "", titulo: "", tituloEd: false, sub: "", fonte: null, origem: "manual" }, ptrDeLeitura(r, { estrutura: ptrEstDe(r, est), data: r.d, hora: r.h || "", sub: [r.reuniao, r.local].filter(Boolean).join(" · "), fonte: r.pauta.u, origem: "importada", reuniao: { t: r.t, local: r.local || "", d: r.d, h: r.h || "" } }));
@@ -276,7 +276,9 @@ function ptrDesenhar() { const R = document.getElementById("ptrC"); if (!R) retu
   const ab = (k, t, n) => `<button class="ptra${PTR.aba === k ? " on" : ""}" data-ptraba="${k}">${t}<small>${n}</small></button>`;
   // cartão (02/12/2026, 3ª versão): situação em selo colorido · nome forte e data embaixo · andamento (Ordem do Dia) · Abrir + menu Links
   const card = (p) => { const od = ptrEhOD(p), cons = ptrEhCons(p), conf = od && /conferida/.test(p.subtitulo || ""), pa = p.tipo === "pauta", d = diaDe(p), hj = ptrHoje();
-    const [k, rot] = p.tipo === "lista" ? ["lis", "Lista"] : conf ? ["ok", "Conferida"] : d === hj ? ["hoje", od ? "Hoje · em andamento" : "Hoje"] : d < hj ? (od ? ["pend", "Aguarda conferência"] : ["feita", "Realizada"]) : ["prev", "Prevista"];
+    // cancelada (14/12/2026): a agenda da ALESC marca a reunião com o selo "Cancelado" — etiqueta bordô
+    const canc = pa && p.fonte && ((PTR.prev && PTR.prev.R) || []).some((y) => y.canc && y.pauta && y.pauta.u === p.fonte);
+    const [k, rot] = canc ? ["canc", "Cancelada"] : p.tipo === "lista" ? ["lis", "Lista"] : conf ? ["ok", "Conferida"] : d === hj ? ["hoje", od ? "Hoje · em andamento" : "Hoje"] : d < hj ? (od ? ["pend", "Aguarda conferência"] : ["feita", "Realizada"]) : ["prev", "Prevista"];
     const pt = String(p.titulo || "").split(" · "), nome = cons ? "Consolidada do dia" : pt[0], quando2 = cons ? (p.subtitulo || "").replace(/^.*?·\s*(\d+ sessões).*$/, "$1") : pt.slice(1).join(" · ") || new Date(p.criado_em).toLocaleDateString("pt-BR");
     const q = p.quadros || [], tot = +((q[0] || [])[0]) || p.ids.length, fe = od ? +((q[2] || [])[0]) || 0 : null;
     const menu = PTR.menu === p.id ? `<div class="ptmn">${pa ? `<small>Links do documento</small><button data-ptlk="o" data-tk="${ptEsc(p.token)}">Original<i>limpo, sem anotações</i></button>${od ? `<button data-ptlk="r" data-tk="${ptEsc(p.token)}"${conf ? "" : ' class="off"'}>Resultado<i>${conf ? "com o resultado conferido" : "disponível depois da conferência"}</i></button>` : `<button data-ptlk="a" data-tk="${ptEsc(p.token)}">Com anotações<i>cópia com as marcações de agora</i></button>`}
@@ -289,7 +291,7 @@ function ptrDesenhar() { const R = document.getElementById("ptrC"); if (!R) retu
   if (PTR.aba === "prev") { const ok = V.filter((r) => r.pauta && (r.itens || []).length);
     corpo = `<p class="ptrdica">Reuniões de comissão das próximas 2 semanas na agenda da ALESC. As que já têm pauta divulgada vêm lidas por relator; <b>Montar</b> transforma no formato do sistema.</p>${ptrAtuHtml()}
     ${V.length ? ptrSemanas((PTR.V = V).map((r, vi) => ({ d: r.d, h: r.h, r, html: (() => { const ja = r.pauta && PTS.L.find((p) => p.fonte === r.pauta.u), n = (r.itens || []).length, g = (r.grupos || []).length;
-      return `<div class="prv${r.pauta && n ? "" : " sem"}"><span class="prvd"><b>${ptrDia(r.d)}</b>${ptrHora(r.h)}</span><span class="prvt"><b>${ptEsc((r.com && r.com.length ? r.com.join(" e ") : r.t))}</b><small>${ptEsc(r.reuniao || r.t)}${r.local ? " · " + ptEsc(r.local) : ""}</small></span>
+      return `<div class="prv${r.pauta && n ? "" : " sem"}${r.canc ? " canc" : ""}"><span class="prvd"><b>${ptrDia(r.d)}</b>${ptrHora(r.h)}</span><span class="prvt"><b>${ptEsc((r.com && r.com.length ? r.com.join(" e ") : r.t))}${r.canc ? ` <span class="pcx">Cancelada</span>` : ""}</b><small>${ptEsc(r.reuniao || r.t)}${r.local ? " · " + ptEsc(r.local) : ""}</small></span>
         <span class="prvn">${r.pauta ? (n ? `${n} ${n === 1 ? "matéria" : "matérias"}${g ? ` · ${g} ${g === 1 ? "relator" : "relatores"}` : ""}` : r.erro ? "não foi possível ler" : "sem matérias") : "pauta ainda não divulgada"}</span>
         <span class="ptb">${r.pauta ? `<a href="${ptEsc(r.pauta.u)}" target="_blank" rel="noopener">PDF</a>` : ""}${typeof ZOOM_IC !== "undefined" ? `<button class="tv" data-ptrzi="${vi}" title="Copiar o convite do Zoom da sala da reunião">${ZOOM_IC}</button><a class="tv yt" href="${YT_ALESC}" target="_blank" rel="noopener" title="Assistir no canal da ALESC no YouTube">${YT_IC}</a>` : ""}${ja ? `<button data-ptabre="${ptEsc(ja.token)}">Abrir</button><button data-ptcop="${ptEsc(ja.token)}">Copiar link</button>` : r.pauta && n ? `<button class="ok" data-ptrmonta="${ptEsc(r.pauta.u)}">Montar</button>` : ""}</span></div>`; })() })), "prvl") : `<p class="rh-nt">Nenhuma reunião de comissão marcada nas próximas 2 semanas.</p>`}
     ${ok.length ? "" : ""}`; }
@@ -301,10 +303,10 @@ function ptrDesenhar() { const R = document.getElementById("ptrC"); if (!R) retu
   const hoje = new Date().toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" });
   PTR.PV = ((PTR.prev && PTR.prev.R) || []).filter((r) => r.d >= hoje && !(r.pauta && PTS.L.some((p) => p.fonte === r.pauta.u)));
   const cardPrev = (r, i) => { const n = (r.itens || []).length;
-    return `<div class="ptc ptc3 k-prev prvc"><div class="pth"><span class="pst">${r.pauta && n ? "Prevista · a montar" : r.pauta ? "Prevista · sem matérias lidas" : "Prevista · pauta não divulgada"}</span></div>
+    return `<div class="ptc ptc3 ${r.canc ? "k-canc" : "k-prev"} prvc"><div class="pth"><span class="pst">${r.canc ? "Cancelada" : r.pauta && n ? "Prevista · a montar" : r.pauta ? "Prevista · sem matérias lidas" : "Prevista · pauta não divulgada"}</span></div>
       <b class="ptt">${ptEsc((r.com && r.com.length ? r.com.join(" e ") : r.t))}</b><small class="ptd">${r.d.split("-").reverse().join("/")}${r.h ? ", " + ptrHora(r.h) : ""}${r.local ? " · " + ptEsc(r.local) : ""}</small>
       <small class="ptq">${n ? `${n} ${n === 1 ? "matéria" : "matérias"}` : ptEsc(r.reuniao || "")}</small>
-      <div class="ptf">${r.pauta && n ? `<button data-ptrmonta="${ptEsc(r.pauta.u)}">Montar</button>` : ""}${r.pauta ? `<a class="ptfa" href="${ptEsc(r.pauta.u)}" target="_blank" rel="noopener">PDF</a>` : ""}${typeof ZOOM_IC !== "undefined" ? `<button data-ptrzp="${i}" title="Copiar o convite do Zoom da sala da reunião">Zoom</button>` : ""}</div></div>`; };
+      <div class="ptf">${r.pauta && n && !r.canc ? `<button data-ptrmonta="${ptEsc(r.pauta.u)}">Montar</button>` : ""}${r.pauta ? `<a class="ptfa" href="${ptEsc(r.pauta.u)}" target="_blank" rel="noopener">PDF</a>` : ""}${typeof ZOOM_IC !== "undefined" ? `<button data-ptrzp="${i}" title="Copiar o convite do Zoom da sala da reunião">Zoom</button>` : ""}</div></div>`; };
   const calendario = () => { const L = P.map((p) => ({ d: diaDe(p), h: quando(p).toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" }), p, html: card(p) }))
       .concat(PTR.PV.map((r, i) => ({ d: r.d, h: r.h || "99:99", r, html: cardPrev(r, i) })));
     if (!L.length) return `<p class="rh-nt">Nenhuma pauta ainda.</p>`; return ptrCapa(L);
@@ -539,6 +541,8 @@ async function ptrAbrir() { const R = document.getElementById("ptrC"); if (!R ||
 .ptr .prv.sem{ opacity:.62; } .ptr .prvd{ display:grid; font-size:11.5px; color:var(--ter); } .ptr .prvd b{ font-size:12.5px; color:var(--texto); text-transform:capitalize; }
 .ptr .prvt{ display:grid; gap:2px; min-width:0; } .ptr .prvt b{ font-size:13px; color:var(--texto); line-height:1.3; } .ptr .prvt small{ font-size:11.5px; color:var(--ter); }
 .ptr .prvn{ font-size:12px; color:var(--sec); white-space:nowrap; }
+.ptr .pcx{ display:inline-block; vertical-align:1px; margin-left:6px; font:700 10.5px Inter,system-ui,sans-serif; padding:2px 9px; border-radius:999px; background:#7A1F2B; color:#fff; } .ptr .prv.canc{ opacity:.8; }
+.ptr .k-canc .pst{ background:#7A1F2B; color:#fff; }
 .ptr .ptb a,.ptr .ptb button{ font:600 11.5px Inter,system-ui,sans-serif; background:none; border:1px solid var(--linha2); color:var(--sec); border-radius:999px; padding:4px 10px; cursor:pointer; text-decoration:none; }
 .ptr .ptrdia{ display:flex; align-items:baseline; gap:10px; margin:16px 0 8px; padding-bottom:6px; border-bottom:1px solid var(--linha); } .ptr .ptrdia:first-of-type{ margin-top:4px; }
 .ptr .ptrdia b{ font-size:13px; font-weight:800; color:var(--texto); text-transform:capitalize; } .ptr .ptrdia small{ font-size:11.5px; color:var(--ter); }

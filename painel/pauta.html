@@ -278,6 +278,7 @@ span.pb{cursor:default}.pb.lkel{width:auto;height:auto;display:inline-flex;place
 .colh{grid-template-columns:62px minmax(0,1fr) auto!important;border-bottom:0!important;border-top:1.5px solid #A9AEB3;margin:12px 0 2px!important;padding:8px 8px 4px!important}
 .colh>span:first-child{grid-column:auto!important;justify-self:start;white-space:nowrap}.colh .cf{padding:4px 0!important}.colh>span:first-child .cf{letter-spacing:.05em}
 .colh .cfe{gap:6px}.colh .cfs{justify-content:flex-end}
+.cxl{display:inline-block;margin:0 0 8px;padding:3px 12px;border-radius:999px;background:#7A1F2B;color:#fff;font:700 12px Inter,system-ui,sans-serif;letter-spacing:.02em}
 </style></head>
 <body>
 
@@ -296,6 +297,10 @@ function chips(c) { const fl = Object.fromEntries((c.fluxo || []).map(([s, st]) 
 // emendas (08/12/2026): as pautas montadas pelo botão "Montar" e pela rotina não traziam emendas. Sem o campo no item,
 // vale a leitura noturna do e-Legis (ferramentas/pautas/emendas.mjs → dados/painel/alesc-emendas.json), pelo id da proposição.
 let EMD = null;
+// reunião cancelada (14/12/2026, pedido do usuário): a agenda do e-Legis marca "Cancelado"; a rotina guarda canc nas previstas
+let CANC = [];
+fetch("../dados/painel/pautas-previstas.json?h=" + Math.floor(Date.now() / 6e5)).then((r) => (r.ok ? r.json() : null)).then((j) => { CANC = ((j && j.R) || []).filter((x) => x.canc); if (CANC.length && P && document.querySelector(".tit")) desenhar(); }).catch(() => {});
+function ehCanc() { const u = P && P.reuniao; return CANC.some((x) => (P.fonte && x.pauta && x.pauta.u === P.fonte) || (u && x.d === u.d && (x.h || "") === (u.h || "") && x.t === u.t)); }
 fetch("../dados/painel/alesc-emendas.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((j) => { EMD = j; if (j && document.querySelector(".pj")) desenhar(); }).catch(() => {});
 function emDe(c) { const v = EMD && c.id && EMD.P[c.id]; if (!v) return undefined;
   return v.E.map(([a, t, d, o, doc, rs]) => [a || "Autor não identificado no documento", t, d ? d.split("-").reverse().join("/") : "", o, doc, String(rs || "").replace(/^(ia|tx):/, "")]); }
@@ -625,7 +630,7 @@ function desenhar() { const C00 = todos(), C0 = C00.filter((c) => flPassa(c)), s
   const sub0 = String(P.subtitulo || "").split(/(?<=\.)\s/)[0], sub = sub0.length <= 90 ? sub0 : ""; // só a identificação curta da reunião
   document.getElementById("doc").innerHTML = `<div class="agua"><span>+LEGIS</span></div>
   <div class="cab"><div class="cabl">${voltaSemana()}<div><div class="wm">${LOGO_ML}</div><div class="wms">Gabinete · Processo legislativo</div></div></div><div class="meta">gerado em ${br(P.gerado)} · fonte: e-Legis (ALESC)</div></div><div class="regra"></div>
-  <div class="tit">${e(P.titulo)}</div>${sub ? `<div class="sub">${e(sub)}</div>` : ""}
+  ${ehCanc() ? `<div class="cxl">Reunião cancelada</div>` : ""}<div class="tit">${e(P.titulo)}</div>${sub ? `<div class="sub">${e(sub)}</div>` : ""}
   ${so ? `<div class="sec1">Resumo</div>` : `<div class="topo"><span class="tgl"></span></div>`}${so ? "" : progresso(semAbertura(C0), true)}<div id="acoes" class="acoes"></div>${so ? "" : colCab(C00)}${cards}${notasHtml()}${so ? "" : `<div class="legf"><b>Legenda das comissões</b><span><span class="cm ok">CCJ ✓</span> já deu parecer</span><span><span class="cm at">CCJ</span> está nesta comissão</span><span><span class="cm">CCJ</span> ainda vai</span></div>`}
   <div class="pagfoot"><span><b>+LEGIS</b> · documento gerado pelo app · fonte: e-Legis (ALESC), exposições de motivos e emendas apresentadas</span><span>${br(P.gerado)}</span></div>
   <p class="avia"><b>Aviso legal.</b> Os resumos e as análises deste documento foram elaborados com o auxílio de inteligência artificial, a partir de informações públicas da Assembleia Legislativa, e têm caráter exclusivamente informativo e auxiliar. Não substituem a leitura dos textos oficiais, não constituem parecer técnico ou jurídico e podem conter imprecisões. A conferência, a revisão e o uso das informações são de inteira responsabilidade de quem utilizar este documento, não cabendo ao +LEGIS nem ao Gabinete responsabilidade por decisões ou atos praticados com base em seu conteúdo.</p>`;
