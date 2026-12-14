@@ -1,5 +1,5 @@
 {
-  "_nota": "Pautas enviadas pela Coordenadoria antes de a ALESC publicar na agenda (14/12/2026). A rotina da meia-noite (ferramentas/pautas/previstas.mjs) usa a pauta daqui só enquanto a reunião da agenda estiver sem pauta; a hora é sempre a da agenda.",
+  "_nota": "Pautas enviadas pela Coordenadoria antes de a ALESC publicar na agenda (14/12/2026). A rotina da meia-noite (ferramentas/pautas/previstas.mjs) usa a pauta daqui só enquanto a reunião da agenda estiver sem pauta; a hora é sempre a da agenda. so_admin: a capa só mostra a pauta ao administrador (até ele liberar).",
   "M": [
     {
       "d": "2026-12-15",
@@ -9,7 +9,8 @@
         "t": "Pauta da Reunião Conjunta - CCJ, CFT, CTASP e CEC",
         "u": "https://maislegis.github.io/dados/painel/pautas-manuais/conjunta-2026-12-15.pdf"
       },
-      "reuniao": "REUNIÃO CONJUNTA"
+      "reuniao": "REUNIÃO CONJUNTA",
+      "so_admin": true
     }
   ]
 }

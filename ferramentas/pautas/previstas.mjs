@@ -47,7 +47,7 @@ if (!R.length) { log("agenda da ALESC veio vazia: arquivo anterior mantido, nada
 // pautas manuais (14/12/2026, pedido do usuário): pauta enviada pela Coordenadoria antes de a ALESC publicar na agenda
 // (dados/painel/pautas-manuais.json, PDF guardado no site). Só entra na reunião da agenda (mesmo dia, hora e título) que
 // ainda está sem pauta; quando a ALESC publicar a dela, a da agenda vale.
-for (const m of ((ler("dados/painel/pautas-manuais.json") || {}).M || [])) { const r = R.find((x) => x.d === m.d && x.h === m.h && x.t === m.t && !x.pauta); if (r) { r.pauta = m.pauta; r.manual = m.reuniao || 1; } }
+for (const m of ((ler("dados/painel/pautas-manuais.json") || {}).M || [])) { const r = R.find((x) => x.d === m.d && x.h === m.h && x.t === m.t && !x.pauta); if (r) { r.pauta = m.pauta; r.manual = m.reuniao || 1; if (m.so_admin) r.soAdm = 1; } }
 
 // 2) cada pauta: PDF → texto → relatores e matérias → ligação com o banco do painel
 const T = ler("dados/painel/alesc-comissoes-tram.json") || { L: [] }, IDX = new Map(T.L.map((x) => [`${x.tipo}|${+x.num}|${x.ano}`, x.id]));
@@ -76,6 +76,8 @@ if ((semResumo.size || semMini.size) && !process.argv.includes("--sem-ia")) {
   catch (e) { log("IA local: " + String(e.message).slice(0, 120)); } }
 
 // 4) grava e publica se mudou (ignora a hora)
+// pauta manual só do administrador (14/12/2026): fica em pautaAdm/itensAdm; a capa só a mostra para quem é admin
+for (const r of R) if (r.soAdm && r.pauta) { r.pautaAdm = r.pauta; r.itensAdm = r.itens || []; r.pauta = null; delete r.itens; delete r.soAdm; }
 const D = { fonte: "ALESC — agenda das comissões permanentes (portalelegis.alesc.sc.gov.br) e PDF de cada pauta", gerado: new Date().toISOString(), de: dia(desde), ate: dia(ate), R };
 const antes = (() => { const a = ler(SAIDA); return a ? JSON.stringify({ ...a, gerado: 0, de: 0 }) : ""; })();
 fs.writeFileSync(path.join(RAIZ, SAIDA), JSON.stringify(D));
