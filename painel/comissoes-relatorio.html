@@ -339,10 +339,9 @@ body.emb{background:transparent}body.emb .doc{margin:0 auto;box-shadow:none}
 #vdl{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}
 .vdl-c{position:relative;background:#fff;border-radius:16px;padding:22px 20px 16px;max-width:440px;width:100%;font:13px/1.5 Inter,system-ui,sans-serif;color:#1D2226}.vdl-c>b{font:800 17px Montserrat,Inter,sans-serif;display:block;margin-bottom:6px}.vdl-c p{margin:0 0 4px}
 .vdl-x{position:absolute;top:10px;right:10px;border:0;background:#F1F3F4;border-radius:50%;width:30px;height:30px;cursor:pointer}
-/* 13/12/2026 (pedido do usuário): relatórios com a logo do +LEGIS no cabeçalho e a marca-d'água ao centro de cada folha */
-.dr-wm .logo-ml{height:26px!important}
-.dr-mda{display:none}
-@media print{.dr-mda{display:block;position:fixed;top:50%;left:50%;width:72%;transform:translate(-50%,-50%) rotate(-24deg);opacity:.045;z-index:0;pointer-events:none}.dr>*{position:relative;z-index:1}.dr>.dr-mda{position:fixed;z-index:0}}
+/* 13/12/2026 (regra do usuário): relatórios impressos sem a logo e sem a marca-d'água do +LEGIS */
+@media print{.agua{display:none!important}}
+.dr-org{font:800 13px Montserrat,Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#1D2226;line-height:1.2}
 </style>
 <script src="../marca/logo.js?cb=2"></script>
 </head><body><script>if (new URLSearchParams(location.search).has("embed")) document.body.classList.add("emb");</script>
@@ -1052,7 +1051,7 @@ function docDep() { const T = dadosDest(), o = T.dep.find((x) => slug(x.d) === D
   const bloco = (t, h) => h ? `<section class="dr-b"><h3>${t}</h3>${h}</section>` : "";
   return `<div class="dr">
   ${seletorPer()}
-  <div class="dr-cab"><div><div class="dr-wm">${typeof LOGO_ML !== "undefined" ? LOGO_ML : "+<span>LEGIS</span>"}</div>${typeof LOGO_ML_SRC !== "undefined" ? `<img class="dr-mda" src="${LOGO_ML_SRC}" alt="">` : ""}<div class="dr-wms">Painel das comissões</div></div>
+  <div class="dr-cab"><div><div class="dr-org">Coordenadoria das Comissões</div></div>
     <div class="dr-meta"><b>Assembleia Legislativa de Santa Catarina</b><br>${e(per)} · dados até ${br(D.periodo.ate)}</div></div><div class="dr-regra"></div>
   ${capaDoc(fotoDocDep(o), "Relatório de atuação nas comissões", o.d, `${o.p ? e(o.p) + " · " : ""}deputado(a) estadual · ${e(perFrase())}`, fotoDe(o.d, "xl"))}
   ${o.tit.length ? `<div class="dr-selos c">${o.tit.slice(0, 5).map((t) => `<span>★ ${e(t)}</span>`).join("")}</div>` : ""}
@@ -1067,7 +1066,7 @@ function docDep() { const T = dadosDest(), o = T.dep.find((x) => slug(x.d) === D
   ${bloco("Frentes e fóruns parlamentares", o.fc.length + o.fm.length ? tab(["Frente ou fórum", "Papel", "Criação"], [...o.fc.map((x) => td([e(x.nome), "coordenação", e(x.dt || "")])), ...o.fm.map((x) => td([e(x.nome), "membro", e(x.dt || "")]))]) + `<p class="dr-nt">Nesta legislatura.</p>` : "")}
   <div class="dr-rod"><b>Como os números são contados.</b> Relatorias e pareceres: e-Legis (Comissões Permanentes), proposições em tramitação e arquivadas desde 2023. Reuniões: lista de presença das comissões no e-Legis; horas estimadas pela duração média de cada comissão. Eventos: planilha de eventos da ALESC, pelo requerente registrado. Frentes e fóruns: planilha de frentes e fóruns parlamentares da ALESC.${fotoDocDep(o) ? ` Foto da capa: ${e(fotoDocDep(o).cred)}, acervo da Agência Alesc.` : ""}</div>
   <div class="dr-fpr">${PREDIO}</div>
-  <div class="dr-pe"><span>+LEGIS · Relatório de atuação nas comissões · ${e(o.d)}</span><span>gerado em ${new Date().toLocaleDateString("pt-BR")}</span></div>
+  <div class="dr-pe"><span>Coordenadoria das Comissões · Relatório de atuação nas comissões · ${e(o.d)}</span><span>gerado em ${new Date().toLocaleDateString("pt-BR")}</span></div>
   <div class="dr-acao"><button onclick="window.print()">Baixar em PDF</button><a href="${e(linkDep(o.d))}">Ver a retrospectiva ›</a><a href="${e(linkVid(o.d))}">🎬 Baixar vídeo</a></div>
 </div>`; }
 // capa dos relatórios: foto da Agência Alesc bem clara ao fundo (com crédito), título tipográfico e o prédio em linhas
@@ -1108,7 +1107,7 @@ function docCom() { const T = dadosDest(), k = DOCD.slice(2), x = T.com.find((y)
   const ev = evReal().filter((y) => y.chave === k).sort((a, b) => a.d.localeCompare(b.d));
   const tipos = RTIP.filter(([t]) => r.tipos[t]).map(([t, n]) => [n, r.tipos[t]]);
   return `<div class="dr">${seletorPer()}
-  <div class="dr-cab"><div><div class="dr-wm">${typeof LOGO_ML !== "undefined" ? LOGO_ML : "+<span>LEGIS</span>"}</div>${typeof LOGO_ML_SRC !== "undefined" ? `<img class="dr-mda" src="${LOGO_ML_SRC}" alt="">` : ""}<div class="dr-wms">Painel das comissões</div></div>
+  <div class="dr-cab"><div><div class="dr-org">Coordenadoria das Comissões</div></div>
     <div class="dr-meta"><b>Assembleia Legislativa de Santa Catarina</b><br>${e(per)} · dados até ${br(D.periodo.ate)}</div></div><div class="dr-regra"></div>
   ${capaDoc(fotoCom(k), prepCom(c.nome), restoCom(c.nome), `Relatório de atividades · ${e(perFrase())}`)}
   <div class="dr-tot">${[[r.reun, "Reuniões"], [x.min >= 120 ? Math.round(x.min / 60) : 0, "Horas de reunião"], [r.des, "Designadas"], [r.par, "Pareceres votados"], [x.ev, "Eventos"]].filter(([n]) => n).map(([n, t], i) => `<div${!i ? ' class="ok"' : ""}><b>${nf(n)}</b><span>${t}</span></div>`).join("")}</div>
@@ -1120,7 +1119,7 @@ function docCom() { const T = dadosDest(), k = DOCD.slice(2), x = T.com.find((y)
   ${bloco("Eventos promovidos", ev.length ? tab(["Data", "Evento", "Cidade"], ev.map((y) => td([br(y.d), `<b>${e(y.tipo)}</b><small>${e(y.assunto)}</small>`, e((y.cidade || "").replace(/ - (SC|Sul)$/, ""))])), "ev") + (x.km ? `<p class="dr-nt">${nf(x.km)} km de estrada ida e volta a partir da ALESC (estimativa), o mesmo que ${kmFrase(x.km)}.</p>` : "") : "")}
   <div class="dr-rod"><b>Como os números são contados.</b> Reuniões: lista de presença das comissões no e-Legis; horas pela duração média estimada (Constituição e Justiça 1h45; Finanças e Tributação 1h; Trabalho e Educação 45 min; demais 30 min). Proposições e pareceres: e-Legis, em tramitação e arquivadas desde 2023. Relatores: pautas das reuniões. Eventos: planilha de eventos da ALESC. ${fotoCom(k) ? `Foto da capa: ${e(fotoCom(k).cred)}, acervo da Agência Alesc.` : ""}</div>
   <div class="dr-fpr">${PREDIO}</div>
-  <div class="dr-pe"><span>+LEGIS · Relatório de atividades · ${e(c.nome)}</span><span>gerado em ${new Date().toLocaleDateString("pt-BR")}</span></div>
+  <div class="dr-pe"><span>Coordenadoria das Comissões · Relatório de atividades · ${e(c.nome)}</span><span>gerado em ${new Date().toLocaleDateString("pt-BR")}</span></div>
   <div class="dr-acao"><button onclick="window.print()">Baixar em PDF</button></div>
 </div>`; }
 
@@ -1266,7 +1265,7 @@ async function compartilhaVideo() { if (!VBLOB) return; const f = new File([VBLO
 let VIDD = null;
 function telaVideo() { const T = dadosDest(), o = T.dep.find((x) => slug(x.d) === VIDD); if (!o) return `<div class="vz">Deputado não encontrado.</div>`;
   const m0v = (() => { const m = telasDep(o, T)[0]?.[6]; return m && ITM[m[0]] ? m : null; })();
-  return `<div class="dr vd"><a class="vd-volta" href="${e(linkPag(o.d))}">‹ Voltar ao painel ${o.d.length > 22 ? "" : "de " + e(o.d)}</a>${seletorPer()}<div class="dr-cab"><div><div class="dr-wm">${typeof LOGO_ML !== "undefined" ? LOGO_ML : "+<span>LEGIS</span>"}</div>${typeof LOGO_ML_SRC !== "undefined" ? `<img class="dr-mda" src="${LOGO_ML_SRC}" alt="">` : ""}<div class="dr-wms">Painel das comissões</div></div><div class="dr-meta"><b>Assembleia Legislativa de Santa Catarina</b><br>${e(rotulo())}</div></div><div class="dr-regra"></div>
+  return `<div class="dr vd"><a class="vd-volta" href="${e(linkPag(o.d))}">‹ Voltar ao painel ${o.d.length > 22 ? "" : "de " + e(o.d)}</a>${seletorPer()}<div class="dr-cab"><div><div class="dr-org">Coordenadoria das Comissões</div></div><div class="dr-meta"><b>Assembleia Legislativa de Santa Catarina</b><br>${e(rotulo())}</div></div><div class="dr-regra"></div>
   ${tipoTit("Baixar vídeo", o.d)}<p class="dr-p c">A sua retrospectiva nas comissões em vídeo vertical, no formato de story. ${m0v ? `Pode sair com a trilha do seu biênio (<b>${e(m0v[0])}</b> · ${e(m0v[1])}) ou sem música, para você escolher a música na própria rede social.` : "Sai sem som, para você escolher a música na própria rede social."} O vídeo é gravado agora, no seu aparelho: leva cerca de ${Math.round(telasDep(o, T).length * VT / 1000)} segundos.</p>
   <div class="vd-prev"><canvas id="vprev" width="${VW}" height="${VH}"></canvas></div>
   <div class="dr-acao vd-ac">${m0v ? `<button id="bVid" data-som="1">🎵 Baixar com a música</button><button id="bVid0" class="b2" data-som="0">Baixar sem música</button>` : `<button id="bVid" data-som="0">Baixar o vídeo</button>`}</div><p class="dr-nt c" id="vst"></p>
@@ -1494,7 +1493,7 @@ function pagDep() { const T = dadosDest(), o = T.dep.find((x) => slug(x.d) === P
   // relatório; quem preside tem o interruptor Presidente | Membro (os dois relatórios), os demais só o de membro
   const pres = o.pres[0]; if (!pres || !["pres", "memb"].includes(VPAG)) VPAG = pres ? "pres" : "memb";
   return `<div class="dr">
-  <div class="dr-cab"><div><div class="dr-wm">${typeof LOGO_ML !== "undefined" ? LOGO_ML : "+<span>LEGIS</span>"}</div>${typeof LOGO_ML_SRC !== "undefined" ? `<img class="dr-mda" src="${LOGO_ML_SRC}" alt="">` : ""}<div class="dr-wms">Coordenadoria das Comissões</div></div>
+  <div class="dr-cab"><div><div class="dr-org">Coordenadoria das Comissões</div></div>
     <div class="dr-meta"><b>Assembleia Legislativa de Santa Catarina</b><br>${e(rotulo())} · dados até ${br(D.periodo.ate)}</div></div><div class="dr-regra"></div>
   <div class="pg-cap">${fotoDe(o.d, "xl")}<div class="pg-cn">${tipoTit("Relatório de atividades nas comissões", o.d)}<div class="dr-sub">${o.p ? e(o.p) + " · " : ""}${e(perFrase())}${pres ? ` · presidente da ${e(pres.c.nome)}` : ""}</div></div>
     <button class="pg-rt" data-rt="d:${e(o.d)}" title="Assistir à retrospectiva animada (dá para baixar o vídeo por ela)">▶ Retrospectiva</button></div>
@@ -1502,7 +1501,7 @@ function pagDep() { const T = dadosDest(), o = T.dep.find((x) => slug(x.d) === P
   ${o.C.length ? `<section class="dr-b"><h3>Em destaque</h3><div class="dr-dst">${o.C.slice(0, 4).map((c) => `<div><b>${e(c[1])}</b><p>${e(c[2])}</p></div>`).join("")}</div></section>` : ""}
   ${pres ? `<div class="pg-bar pg-sw2"><div class="dr-per"><span>Relatório</span><button data-vp="pres" class="${VPAG === "pres" ? "on" : ""}">Presidente · ${e(curto(pres.c.nome))}</button><button data-vp="memb" class="${VPAG === "memb" ? "on" : ""}">Membro</button></div></div>` : ""}
   ${VPAG === "pres" ? pagPres(pres) : pagMemb(o)}
-  <div class="dr-pe"><span>+LEGIS · Coordenadoria das Comissões · ${e(o.d)}</span><span>gerado em ${new Date().toLocaleDateString("pt-BR")}</span></div>
+  <div class="dr-pe"><span>Coordenadoria das Comissões · ${e(o.d)}</span><span>gerado em ${new Date().toLocaleDateString("pt-BR")}</span></div>
   <div class="dr-acao"><button onclick="window.print()">Baixar em PDF</button></div></div>`; }
 
 function desenhar() {
@@ -1517,7 +1516,7 @@ function desenhar() {
   <div class="abas">${[["com", "Comissões"], ["eve", "Eventos"], ["fre", "Frentes e fóruns parlamentares"], ["des", "Desempenho"], ["dst", "Retrospectiva"]].filter(([k]) => SECS.includes(k)).map(([k, t]) => `<button data-s="${k}" class="${SEC === k ? "on" : ""}">${t}</button>`).join("")}</div>
   <div class="anos"><span>${IC.cal}Anos</span>${D.anos.map((a) => `<button data-y="${a}" class="${ANOS.has(a) ? "on" : ""}">${ANOS.has(a) ? "✓ " : ""}${a}</button>`).join("")}<button data-y="leg" class="lg2${TODOS() ? " on" : ""}">Legislatura</button></div>
   ${miolo}
-  <div class="pagfoot"><span>+LEGIS · Painel das comissões permanentes da ALESC</span><span>gerado em ${new Date().toLocaleDateString("pt-BR")}</span></div>`;
+  <div class="pagfoot"><span>Painel das comissões permanentes da ALESC</span><span>gerado em ${new Date().toLocaleDateString("pt-BR")}</span></div>`;
   const q = document.getElementById("q"); if (q && BUSCA) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
 }
 
