@@ -27,15 +27,20 @@ while pg <= tot:
     t = get(B + f"presenca?inicio=2023-01-01&fim={FIM}&page={pg}"); x = plain(re.sub(r"<script.*?</script>|<style.*?</style>", "", t, flags=re.S))
     m = re.search(r"Exibindo \d+ - \d+ de ([\d.]+)", x)
     if m: tot = -(-int(m[1].replace(".", "")) // 10)
-    ids = list(dict.fromkeys(re.findall(r'href="/comissoes-permanentes/presenca/reuniao/(\w+)"', t)))
+    # 14/12/2026: as reuniões mais antigas vêm com o link "/presenca/<id>" (sem "reuniao/"); antes elas eram ignoradas
+    ids = list(dict.fromkeys(re.findall(r'href="/comissoes-permanentes/presenca/((?:reuniao/)?\w{5,})"', t)))
     itens = re.findall(r"(\d+)ª Reunião de (Comissão \w+|[^0-9]*?) (Comiss.*?) (\d\d)/(\d\d)/(\d{4}) · (\d\d:\d\d) Presença", x)
     if len(itens) != len(ids): print("aviso: página", pg, len(itens), "reuniões e", len(ids), "links", file=sys.stderr)
     for i, (n, tipo, com, d, mth, a, h) in enumerate(itens):
-        if i < len(ids): R.append({"id": ids[i], "n": int(n), "tipo": tipo.replace("Comissão ", "").lower(), "com": com, "d": f"{a}-{mth}-{d}", "h": h})
+        if i < len(ids): R.append({"id": ids[i].replace("reuniao/", ""), "n": int(n), "tipo": tipo.replace("Comissão ", "").lower(), "com": com, "d": f"{a}-{mth}-{d}", "h": h})
     pg += 1; time.sleep(0.5)
 novos = 0
 for r in R:
-    if r["id"] in ant and ant[r["id"]].get("m"): r["m"] = ant[r["id"]]["m"]; continue
-    r["m"] = membros(get(B + "presenca/reuniao/" + r["id"])); novos += 1; time.sleep(0.4)
+    # 14/12/2026 (conferência com o e-Legis): a Coordenadoria lança/corrige presença DEPOIS da reunião (Pessoa Idosa 2025 estava
+    # "todos ausentes" e hoje está preenchida; faltas viram justificadas). Por isso a presença é baixada de novo quando a lista
+    # ainda não tem nenhum presente ou a reunião é dos últimos 60 dias; as demais vêm do cache
+    rec = r["d"] >= (datetime.date.fromisoformat(FIM) - datetime.timedelta(days=60)).isoformat()
+    if r["id"] in ant and ant[r["id"]].get("m") and not rec and any(s == "P" for _, s in ant[r["id"]]["m"]): r["m"] = ant[r["id"]]["m"]; continue
+    r["m"] = membros(get(B + "presenca/" + (r["id"] if r["id"].startswith("reuniao/") else ("reuniao/" if len(r["id"]) < 12 else "") + r["id"]))); novos += 1; time.sleep(0.4)
 json.dump({"fonte": B + "presenca", "gerado": datetime.datetime.now().isoformat(timespec="seconds"), "reunioes": R}, open(SAI, "w"), ensure_ascii=False)
 print(f"ok: {len(R)} reuniões ({novos} detalhes novos) → {SAI}")
