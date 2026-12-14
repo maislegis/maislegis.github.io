@@ -49,7 +49,10 @@ if (!R.length) { log("agenda da ALESC veio vazia: arquivo anterior mantido, nada
 // pautas manuais (14/12/2026, pedido do usuário): pauta enviada pela Coordenadoria antes de a ALESC publicar na agenda
 // (dados/painel/pautas-manuais.json, PDF guardado no site). Só entra na reunião da agenda (mesmo dia, hora e título) que
 // ainda está sem pauta; quando a ALESC publicar a dela, a da agenda vale.
-for (const m of ((ler("dados/painel/pautas-manuais.json") || {}).M || [])) { const r = R.find((x) => x.d === m.d && x.h === m.h && x.t === m.t && !x.pauta); if (r) { r.pauta = m.pauta; r.manual = m.reuniao || 1; if (m.so_admin) r.soAdm = 1; } }
+// nova (14/12/2026, pedido do usuário): reunião que não está na agenda (as outras combinações do calendário de tramitação
+// conjunta da Coordenadoria) entra como reunião própria, com dia, hora e local do arquivo — se a ALESC publicar uma igual, vale a dela.
+for (const m of ((ler("dados/painel/pautas-manuais.json") || {}).M || [])) { if (m.nova && m.d >= dia(desde) && !R.some((x) => x.d === m.d && x.h === m.h && x.t === m.t)) R.push({ d: m.d, h: m.h, t: m.t, local: m.local || null, com: [], pauta: null, nova: 1 });
+  const r = R.find((x) => x.d === m.d && x.h === m.h && x.t === m.t && !x.pauta); if (r) { r.pauta = m.pauta; r.manual = m.reuniao || 1; if (m.so_admin) r.soAdm = 1; } }
 
 // 2) cada pauta: PDF → texto → relatores e matérias → ligação com o banco do painel
 const T = ler("dados/painel/alesc-comissoes-tram.json") || { L: [] }, IDX = new Map(T.L.map((x) => [`${x.tipo}|${+x.num}|${x.ano}`, x.id]));

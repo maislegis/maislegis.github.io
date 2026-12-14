@@ -1,26 +1,62 @@
 {
-  "_nota": "Pautas enviadas pela Coordenadoria antes de a ALESC publicar na agenda (14/12/2026). A rotina da meia-noite (ferramentas/pautas/previstas.mjs) usa a pauta daqui só enquanto a reunião da agenda estiver sem pauta; a hora é sempre a da agenda. so_admin: a capa só mostra a pauta ao administrador (até ele liberar).",
-  "M": [
-    {
-      "d": "2026-12-15",
-      "h": "09:30",
-      "t": "Reunião Conjunta das Comissões de Constituição e Justiça; Finanças e Tributação; Trabalho, Administração e Serviço Público e Educação e Cultura",
-      "pauta": {
-        "t": "Pauta da Reunião Conjunta - CCJ, CFT, CTASP e CEC",
-        "u": "https://maislegis.github.io/dados/painel/pautas-manuais/conjunta-2026-12-15.pdf"
-      },
-      "reuniao": "REUNIÃO CONJUNTA",
-      "so_admin": true
-    },
-    {
-      "d": "2026-12-15",
-      "h": "10:30",
-      "t": "Reunião Extraordinária da Comissão de Finanças e Tributação",
-      "pauta": {
-        "t": "Pauta da 12ª Reunião Extraordinária",
-        "u": "https://maislegis.github.io/dados/painel/pautas-manuais/cft-extraordinaria-2026-12-15.pdf"
-      },
-      "reuniao": "12ª REUNIÃO EXTRAORDINÁRIA"
-    }
-  ]
+ "_nota": "Pautas enviadas pela Coordenadoria antes de a ALESC publicar na agenda (14/12/2026). A rotina da meia-noite (ferramentas/pautas/previstas.mjs) usa a pauta daqui só enquanto a reunião da agenda estiver sem pauta; a hora é sempre a da agenda. so_admin: a capa só mostra a pauta ao administrador (até ele liberar). nova: a reunião não está na agenda da ALESC (ex.: as outras combinações do calendário de tramitação conjunta) e entra como reunião própria, com o dia, a hora e o local daqui.",
+ "M": [
+  {
+   "d": "2026-12-15",
+   "h": "09:30",
+   "t": "Reunião Conjunta das Comissões de Constituição e Justiça; Finanças e Tributação; Trabalho, Administração e Serviço Público e Educação e Cultura",
+   "pauta": {
+    "t": "Pauta da Reunião Conjunta - CCJ, CFT, CTASP e CEC",
+    "u": "https://maislegis.github.io/dados/painel/pautas-manuais/conjunta-2026-12-15.pdf"
+   },
+   "reuniao": "REUNIÃO CONJUNTA",
+   "so_admin": true
+  },
+  {
+   "d": "2026-12-15",
+   "h": "10:30",
+   "t": "Reunião Extraordinária da Comissão de Finanças e Tributação",
+   "pauta": {
+    "t": "Pauta da 12ª Reunião Extraordinária",
+    "u": "https://maislegis.github.io/dados/painel/pautas-manuais/cft-extraordinaria-2026-12-15.pdf"
+   },
+   "reuniao": "12ª REUNIÃO EXTRAORDINÁRIA"
+  },
+  {
+   "d": "2026-12-15",
+   "h": "09:30",
+   "t": "Reunião Conjunta das Comissões de Constituição e Justiça; Finanças e Tributação e Trabalho, Administração e Serviço Público",
+   "local": "Plenário Deputado Osni Régis",
+   "pauta": {
+    "t": "Pauta da Reunião Conjunta - CCJ, CFT e CTASP",
+    "u": "https://maislegis.github.io/dados/painel/pautas-manuais/conjunta-ccj-cft-ctasp-2026-12-15.pdf"
+   },
+   "reuniao": "REUNIÃO CONJUNTA",
+   "nova": true
+  },
+  {
+   "d": "2026-12-15",
+   "h": "09:30",
+   "t": "Reunião Conjunta das Comissões de Finanças e Tributação; Trabalho, Administração e Serviço Público e Educação e Cultura",
+   "local": "Plenário Deputado Osni Régis",
+   "pauta": {
+    "t": "Pauta da Reunião Conjunta - CFT, CTASP e CEC",
+    "u": "https://maislegis.github.io/dados/painel/pautas-manuais/conjunta-cft-ctasp-cec-2026-12-15.pdf"
+   },
+   "reuniao": "REUNIÃO CONJUNTA",
+   "nova": true
+  },
+  {
+   "d": "2026-12-15",
+   "h": "09:30",
+   "t": "Reunião Conjunta das Comissões de Finanças e Tributação e Trabalho, Administração e Serviço Público",
+   "local": "Plenário Deputado Osni Régis",
+   "pauta": {
+    "t": "Pauta da Reunião Conjunta - CFT e CTASP",
+    "u": "https://maislegis.github.io/dados/painel/pautas-manuais/conjunta-cft-ctasp-2026-12-15.pdf"
+   },
+   "reuniao": "REUNIÃO CONJUNTA",
+   "nova": true
+  }
+ ]
 }

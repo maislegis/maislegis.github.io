@@ -614,6 +614,7 @@ async function atualizarAgora() { if (LENDO || !SBC) return; LENDO = true; desen
     // 09/12/2026: a leitura ao vivo vai só de hoje em diante; os dias anteriores continuam vindo do arquivo do site
     // (antes ela substituía tudo e, depois da meia-noite, os links do dia anterior sumiam)
     const de = data.de || hojeS, man = R.filter((r) => r.manual), viva = (data.R || []).filter((r) => r.d && r.d >= de).map((v) => (!v.pauta && man.find((m) => m.d === v.d && m.h === v.h && m.t === v.t)) || v);   // a pauta manual não some no Atualizar
+    viva.push(...man.filter((m) => m.nova && m.d >= de && !viva.some((v) => v.d === m.d && v.h === m.h && v.t === m.t)));   // reunião nova da Coordenadoria (14/12/2026)
     R = R.filter((r) => !r.plen && !r.usr && r.d < de).concat(viva, montaPlenario(ODG), MINHAS); ATU = data.gerado || new Date().toISOString();
     try { localStorage.setItem("psAtu", JSON.stringify({ g: ATU, de, R: viva })); } catch (_) {}
     const F = [...new Set(R.filter((r) => r.pauta && r.pauta.u && !LK[r.pauta.u]).map((r) => r.pauta.u))].slice(0, 200);
@@ -632,7 +633,7 @@ const CARREGOU = Date.now(); addEventListener("pageshow", (ev) => { if (ev.persi
     // (antes ela sumia ao sair e voltar: a página recarregava o arquivo da última rotina, sem as pautas divulgadas depois)
     // 14/12/2026: a pauta enviada pela Coordenadoria (manual, do arquivo do site) entra também sobre a leitura guardada neste
     // aparelho — antes, quem tinha tocado em Atualizar antes de ela ser lançada continuava vendo a reunião "aguardando"
-    try { const L = JSON.parse(localStorage.getItem("psAtu") || "null"); if (L && L.de && L.g > ATU && Date.now() - new Date(L.g) < 2 * 864e5) { const man = R.filter((r) => r.manual); R = R.filter((r) => r.d < L.de).concat(L.R.map((v) => (!v.pauta && man.find((m) => m.d === v.d && m.h === v.h && m.t === v.t)) || v)); ATU = L.g; } else if (L) localStorage.removeItem("psAtu"); } catch (_) {} R = R.concat(montaPlenario(OD)); (TR.L || []).concat(TR.F || []).forEach((x) => T.set(x.id, x)); TRJ = TR; COMS = A.comissoes || [];
+    try { const L = JSON.parse(localStorage.getItem("psAtu") || "null"); if (L && L.de && L.g > ATU && Date.now() - new Date(L.g) < 2 * 864e5) { const man = R.filter((r) => r.manual); const LV = L.R.map((v) => (!v.pauta && man.find((m) => m.d === v.d && m.h === v.h && m.t === v.t)) || v); LV.push(...man.filter((m) => m.nova && m.d >= L.de && !LV.some((v) => v.d === m.d && v.h === m.h && v.t === m.t))); R = R.filter((r) => r.d < L.de).concat(LV); ATU = L.g; } else if (L) localStorage.removeItem("psAtu"); } catch (_) {} R = R.concat(montaPlenario(OD)); (TR.L || []).concat(TR.F || []).forEach((x) => T.set(x.id, x)); TRJ = TR; COMS = A.comissoes || [];
     DEPS = Object.keys(A.deputados_exercicio || {}).sort((a, b) => a.localeCompare(b, "pt-BR"));
     const F = [...new Set(R.filter((r) => (r.pauta || r.pautaAdm || {}).u).map((r) => (r.pauta || r.pautaAdm).u))].slice(0, 200);
     try { const q = await fetch(SB + "/rest/v1/rpc/pautas_links", { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_fontes: F }) }); if (q.ok) LK = (await q.json()) || {}; } catch (x) {} }

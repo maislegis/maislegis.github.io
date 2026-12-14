@@ -190,7 +190,9 @@ const ptrAtuHtml = () => `<div class="ptratu"><span>Agenda da ALESC lida em <b>$
 // 14/12/2026: a leitura ao vivo do e-Legis não conhece as pautas enviadas pela Coordenadoria (dados/painel/pautas-manuais.json,
 // que a rotina põe no arquivo do site): elas entram na reunião ainda sem pauta, como na Pauta da semana
 function ptrComManuais(viva, arq) { const man = ((arq && arq.R) || []).filter((r) => r.manual);
-  viva.R = (viva.R || []).map((v) => (!v.pauta && man.find((m) => m.d === v.d && m.h === v.h && m.t === v.t)) || v); return viva; }
+  viva.R = (viva.R || []).map((v) => (!v.pauta && man.find((m) => m.d === v.d && m.h === v.h && m.t === v.t)) || v);
+  // reunião nova da Coordenadoria (não está na agenda da ALESC): entra junto com a leitura ao vivo
+  viva.R = viva.R.concat(man.filter((m) => m.nova && (!viva.de || m.d >= viva.de) && !viva.R.some((v) => v.d === m.d && v.h === m.h && v.t === m.t))); return viva; }
 async function ptrAtualizar() { if (PTR.lendo) return; PTR.lendo = true; ptrDesenhar();
   try { const { data, error } = await supabaseClient.functions.invoke("pautas-atualizar", { body: { parlamentar: PARL.n } });
     if (error || !data || data.erro) { let msg = (data && data.erro) || (error && error.message) || "sem resposta"; try { const c = error && error.context && (await error.context.json()); if (c && c.erro) msg = c.erro; } catch (_) {} throw new Error(msg); }
