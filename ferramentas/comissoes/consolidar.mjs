@@ -174,6 +174,8 @@ try { const TR = JSON.parse(readFileSync(join(RAIZ, "dados/painel/alesc-tramitac
   // dados/painel/comissoes-props/<chave>.json (só é baixado quando o relatório daquela comissão abre).
   { const SIGN = Object.fromEntries((CT.coms || []).map(([n, sg]) => [chaveDe(n)[0], sg]));
     let RSM = {}; try { RSM = JSON.parse(readFileSync(join(RAIZ, "dados/painel/alesc-comissoes-resumos.json"), "utf8")).R || {}; } catch (e) {}
+    // 13/12/2026: número da norma (a observação do trâmite "Transformado em Lei" traz "Lei nº 20.118, de 01/12/2026"), para a etiqueta do relatório impresso
+    const normaDe = (t) => { const m = String(t.obs || "").match(/(Lei Complementar|Lei|Emenda Constitucional)\s*n?[º°o.]*\s*([\d.]+)/i); return m ? `${m[1]} nº ${m[2]}` : undefined; };
     const codF = (c) => { const m = String(c || "").match(/^(\w+)\.?\/0*(\d+)\/(\d{4})$/); return m ? `${m[1]} ${m[2]}/${m[3]}` : String(c || ""); };
     const PC = {};
     for (const p of TR.proposicoes) { const cs = (p.comissoes || []).map((c) => ({ c, k: chaveDe(c.nome)[0] })).filter((x) => x.k); if (!cs.length) continue;
@@ -184,7 +186,7 @@ try { const TR = JSON.parse(readFileSync(join(RAIZ, "dados/painel/alesc-tramitac
         if (!((d && d >= "2023-02-01") || (!d && (p.entrada || "") >= "2023-02-01"))) continue;
         const r0 = R.find((r) => r.voto || r.concl) || R[0];
         (PC[k] = PC[k] || []).push({ id: p.id, cod: codF(p.cod), e: p.ementa || "", w: RSM[p.id]?.w || RSM[p.id]?.m || undefined, a: p.autoria || "", cam, rel: r0 ? quem(r0.relator) || r0.relator : undefined,
-          v: r0?.voto || c.parecer?.res || undefined, d: d || p.entrada || undefined, lei: leiT ? leiT.d || true : undefined, arq: arq ? 1 : undefined, sit: arq ? undefined : p.situacao || undefined }); } }
+          v: r0?.voto || c.parecer?.res || undefined, d: d || p.entrada || undefined, lei: leiT ? leiT.d || true : undefined, ln: leiT ? normaDe(leiT) : undefined, arq: arq ? 1 : undefined, sit: arq ? undefined : p.situacao || undefined }); } }
     const dirP = join(RAIZ, "dados/painel/comissoes-props"); mkdirSync(dirP, { recursive: true });
     for (const [k, L] of Object.entries(PC)) { L.sort((x, y) => String(y.d || "").localeCompare(String(x.d || ""))); writeFileSync(join(dirP, k + ".json"), JSON.stringify({ gerado: new Date().toISOString(), n: L.length, L })); }
     gerarAutoria(RAIZ); }   // 12/12/2026: autoria de cada deputado (retrospectiva › Suas proposições)
