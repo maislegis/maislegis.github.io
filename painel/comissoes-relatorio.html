@@ -309,6 +309,9 @@ body.emb{background:transparent}body.emb .doc{margin:0 auto;box-shadow:none}
   .lst.eve{--g:minmax(0,1fr) 58px 18px}.lst.eve .h1,.lst.eve .h2,.lst.eve .h3{display:none}.lst.fre{--g:minmax(0,1fr) 58px 18px}.lst.fre .h1,.lst.fre .h2{display:none}.lst.fdep{--g:minmax(0,1fr) 70px 18px}.lst.fdep .h1,.lst.fdep .h2{display:none}.cg2{grid-template-columns:1fr}.abas button{padding:9px 12px;font-size:12.5px}}
 @media print{html,body{background:#fff;padding:0}.abas,.anos{display:none!important}.quebra{border:0;margin:0;padding:0}.pr-sel .resumo,.pr-sel .comp,.pr-sel .avia,.pr-sel .lgc,.pr-sel .it:not(.ab){display:none!important}.doc{box-shadow:none;padding:0;max-width:none}.ferr,.hd{display:none!important}.gb{break-inside:avoid}.cp{break-inside:avoid}.it .cp{display:block!important}}
 @media print{.itc .gb{break-after:avoid-page}.itc.ab{break-inside:avoid-page}.itc.ab+.itc{break-before:page}}
+/* 13/12/2026: na impressão o Chrome não aplica a máscara do prédio (saía um bloco verde) e as seções longas pulavam inteiras
+   para a página seguinte, deixando meia folha em branco: no papel o prédio vai como imagem e as seções podem quebrar */
+@media print{.predio{-webkit-mask:none!important;mask:none!important;background:url(../marca/predio-alesc-linhas.png) center/contain no-repeat!important;opacity:.28}.dr-b{break-inside:auto}.dr-b h3{break-after:avoid-page}.dr-fpr{display:none}}
 </style>
 <script src="../marca/logo.js?cb=2"></script>
 </head><body><script>if (new URLSearchParams(location.search).has("embed")) document.body.classList.add("emb");</script>
