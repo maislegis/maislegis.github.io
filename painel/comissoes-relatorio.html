@@ -1628,8 +1628,11 @@ function pagPres(x) { const { c, r } = x, k = c.chave, per = rotulo(), ev = evRe
 // com o cargo, as reuniões da comissão, as reuniões de que participou (presença registrada; só o número, sem faltas), as
 // relatorias recebidas/relatadas e a lista dos pareceres — proposição, resumo, voto e a etiqueta da situação — para ele recordar
 // o que relatou. Usado na página do parlamentar (Como membro) e no relatório de atuação (d/<nome>/relatorio/).
-// quantas reuniões da comissão têm lista de presença no e-Legis no recorte (a maior lista entre os deputados, ano a ano)
-const listasCom = (k, anos) => anos.reduce((s, a) => s + Math.max(0, ...Object.values(D.presenca?.por_deputado || {}).map((v) => { const y = v[k]?.[a]; return y ? y.P + y.J + y.A : 0; })), 0);
+// a comissão tem lista de presença no e-Legis para (quase) todas as reuniões, em cada ano do biênio? Uma reunião a menos
+// é tolerada (a reunião conjunta às vezes não tem lista própria); abaixo de 80% em algum ano, a presença do membro
+// não é mostrada em nenhum recorte (assim 2025 + 2026 continua batendo com o biênio)
+const listasOk = (k) => { const c = D.comissoes.find((y) => y.chave === k), PD = Object.values(D.presenca?.por_deputado || {});
+  return BIENIO().every((a) => { const r = c?.anos?.[a]?.reunioes?.total || 0, l = Math.max(0, ...PD.map((v) => { const y = v[k]?.[a]; return y ? y.P + y.J + y.A : 0; })); return !r || l >= 0.8 * r; }); };
 function quadrosMembro(o) { const anos = anosSel(), PD = D.presenca?.por_deputado?.[o.d] || {}, T = dadosDest();
   const ks = [...new Set([...o.cargos.map(([x]) => x.c.chave), ...Object.keys(o.relC), ...Object.keys(PD).filter((k) => anos.some((a) => PD[k]?.[a]?.P))])].filter((k) => COMN[k]);
   const Q = ks.map((k) => { const x = T.com.find((y) => y.c.chave === k), cg = (o.cargos.find(([y]) => y.c.chave === k) || [])[1] || "", P = pagProps(k);
@@ -1643,7 +1646,7 @@ function quadrosMembro(o) { const anos = anosSel(), PD = D.presenca?.por_deputad
     const m = relMembros(x.c).find((y) => y.d === o.d) || { rc: minhas ? minhas.length : (o.relC[k] || 0), rl: minhas ? minhas.filter((y) => y.v).length : 0 };
     // 14/12/2026 (caso Sergio Motta, Pessoa Idosa): o e-Legis não tem a lista de presença de todas as reuniões de algumas
     // comissões (Pessoa Idosa 2025: 1 lista para 5 reuniões); aí o número sairia menor que a presença real e não é mostrado
-    const pres = listasCom(k, anos) >= x.r.reun ? anos.reduce((s, a) => s + (PD[k]?.[a]?.P || 0), 0) : 0;
+    const pres = listasOk(k) ? anos.reduce((s, a) => s + (PD[k]?.[a]?.P || 0), 0) : 0;
     return { x, cg, m, pres, minhas }; }).sort((a, b) => (b.cg === "presidente") - (a.cg === "presidente") || !!b.cg - !!a.cg || b.m.rc - a.m.rc);
   const it = (y) => `<div class="pp"><div class="pp-h">${y.d ? `<span class="pp-dt">${br(y.d)}</span>` : ""}<span class="pp-c">${e(y.cod)}</span>${pagEtq(y)}${votoP(y, o.d)}</div>${y.w ? `<div class="pp-w">${e(y.w)}</div>` : `<div class="pp-e">${e(y.e)}</div>`}</div>`;
   const html = Q.map(({ x, cg, m, pres, minhas }) => { const lei = minhas ? minhas.filter((y) => y.lei).length : 0;
