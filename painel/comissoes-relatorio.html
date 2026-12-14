@@ -1480,7 +1480,7 @@ function pagDep() { const T = dadosDest(), o = T.dep.find((x) => slug(x.d) === P
   <div class="pg-bar"><div class="dr-per pg-sw">${ab.map(([k, t]) => `<button data-vp="${k}" class="${VPAG === k ? "on" : ""}">${e(t)}</button>`).join("")}</div>${pagPer()}</div>
   ${VPAG === "pres" ? pagPres(pres) : VPAG === "memb" ? pagMemb(o) : pagRet(o)}
   <div class="dr-pe"><span>+LEGIS · Coordenadoria das Comissões · ${e(o.d)}</span><span>gerado em ${new Date().toLocaleDateString("pt-BR")}</span></div>
-  <div class="dr-acao"><button onclick="window.print()">Baixar em PDF</button></div></div>`; }
+  ${VPAG === "ret" ? "" : `<div class="dr-acao"><button onclick="window.print()">Baixar em PDF</button></div>`}</div>`; }   // na capa (Retrospectiva) não há o que imprimir
 
 function desenhar() {
   if (PAGD && !VIDD && !DOCD) { document.body.classList.add("dr-modo"); document.getElementById("doc").innerHTML = pagDep(); return; }
