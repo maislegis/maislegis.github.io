@@ -187,7 +187,8 @@ try { const TR = JSON.parse(readFileSync(join(RAIZ, "dados/painel/alesc-tramitac
   { const SIGN = { agricultura: "CAG", idoso: "CDPI", relacoes: "CRI", ...Object.fromEntries((CT.coms || []).map(([n, sg]) => [chaveDe(n)[0], sg])) };   // 14/12/2026: a lista de siglas do estoque só traz as comissões com matéria parada hoje
     let RSM = {}; try { RSM = JSON.parse(readFileSync(join(RAIZ, "dados/painel/alesc-comissoes-resumos.json"), "utf8")).R || {}; } catch (e) {}
     // 13/12/2026: número da norma (a observação do trâmite "Transformado em Lei" traz "Lei nº 20.118, de 01/12/2026"), para a etiqueta do relatório impresso
-    const normaDe = (t) => { const m = String(t.obs || "").match(/(Lei Complementar|Lei|Emenda Constitucional|Resolução)\s*n?[º°o.]*\s*([\d.]+)/i); return m ? `${m[1]} nº ${m[2]}` : undefined; };
+    const normaDe = (t) => { const m = String(t.obs || "").match(/(Lei Complementar|Lei|Emenda Constitucional|Resolução)\s*n?[º°o.]*\s*([\d.]+)(?:,?\s*de\s*(\d{1,2})\/(\d{1,2})\/(\d{4}))?/i);
+      return m ? `${m[1]} nº ${m[2]}${m[5] ? `, de ${m[3].padStart(2, "0")}/${m[4].padStart(2, "0")}/${m[5]}` : ""}` : undefined; };   // 14/12/2026: com a data da norma (não a do trâmite)
     // 14/12/2026 (conferência por amostra, pedido do usuário): o que aconteceu DEPOIS das comissões — norma gerada (lei, resolução,
     // emenda constitucional), veto (total/parcial, a mensagem MSV e se foi mantido) e a fase atual de quem segue em tramitação
     const NORMA = /Transformad[oa] em Lei|Promulgad|Resultou na Resolu|Resultou em Emenda Constitucional/i;
