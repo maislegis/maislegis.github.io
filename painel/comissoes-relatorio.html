@@ -344,7 +344,7 @@ body.emb{background:transparent}body.emb .doc{margin:0 auto;box-shadow:none}
 .vdl-x{position:absolute;top:10px;right:10px;border:0;background:#F1F3F4;border-radius:50%;width:30px;height:30px;cursor:pointer}
 /* relatório geral do biênio (?doc=geral, 14/12/2026) */
 .gr-capa{min-height:980px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:20px;padding:30px 0}
-.gr-capa .tt-n{font-size:34px}.gr-cpr{width:420px;max-width:80%;filter:brightness(0);opacity:.22}.gr-loc{font-size:12px;color:#3F454B;text-align:center;margin-top:10px}
+.gr-capa{position:relative}.gr-cpe{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:40px;flex-wrap:wrap;font-size:10.5px;color:#5B6670;text-align:center}.gr-cpe div{display:flex;flex-direction:column;gap:1px}.gr-cpe small{font-size:8px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#8A9096}.gr-cpe .gr-loc{flex-basis:100%;margin-top:4px;font-size:10px;color:#6B7178}.gr-capa .tt-n{font-size:34px}.gr-cpr{width:420px;max-width:80%;filter:brightness(0);opacity:.22}.gr-loc{font-size:12px;color:#3F454B;text-align:center;margin-top:10px}
 .gr-ass{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:26px;width:100%;max-width:620px}.gr-ass div{display:flex;flex-direction:column;align-items:center;gap:3px;border-top:1px solid #A9AEB3;padding-top:8px}
 .gr-ass small{font-size:9.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#6B7178}.gr-ass b{font:800 14px Montserrat,Inter,sans-serif;color:#1D2226}
 .gr-pg,.gr-com{margin-top:44px;padding-top:30px;border-top:1px dashed #DCDFE2}.gr-com>.dr{font-size:12px}
@@ -1187,8 +1187,7 @@ function docGeral() {
     ${tipoTit("Coordenadoria das Comissões", `Relatório · Biênio ${bi}`)}
     <div class="dr-sub c">Atividades das comissões permanentes, eventos, frentes e fóruns parlamentares · 20ª Legislatura</div>
     <img class="gr-cpr" src="${PREDIO_PNG}" alt="">
-    <div class="gr-ass">${GR_DIR.map(([c, n]) => `<div><small>${c}</small><b>${n}</b></div>`).join("")}</div>
-    <div class="gr-loc">Florianópolis · ${mesAno}</div></section>`;
+    <div class="gr-cpe">${GR_DIR.map(([c, n]) => `<div><small>${c}</small><span>${n}</span></div>`).join("")}<div class="gr-loc">Florianópolis · ${mesAno}</div></div></section>`;
 
   // contracapa: Mesa, direção e composição das comissões (só texto)
   const mesa = MESA && anos.some((a) => MESA.bienio.includes(a)) ? MESA.membros : [];
@@ -1196,7 +1195,7 @@ function docGeral() {
   const contra = `<section class="gr-pg gr-cc">
     <div class="dr-org c">Assembleia Legislativa do Estado de Santa Catarina</div><div class="gr-cc-s">20ª Legislatura · ${sessTxt} · ${anos.join("–")}</div>
     ${mesa.length ? `<h3 class="gr-h3">Mesa Diretora · Biênio ${bi}</h3><div class="gr-kv">${mesa.map(([c, n]) => `<span>${e(c)}</span><b>${TRAT[n] || "Deputado"} ${e(n)}</b>`).join("")}</div>` : ""}
-    <h3 class="gr-h3">Diretoria Legislativa</h3><div class="gr-kv">${GR_DIR.map(([c, n]) => `<span>${c}</span><b>${n}</b>`).join("")}</div>
+
     <h3 class="gr-h3">Composição das comissões permanentes</h3>
     <div class="gr-comp">${C.map((c) => `<p><b>${e(c.nome)}</b><br>Presidente: ${e(c.presidente || "—")}${c.vice && c.vice !== "—" ? `<br>Vice-Presidente: ${e(c.vice)}` : ""}${(c.membros || []).length ? `<br>Membros: ${e(nomes(c.membros))}` : ""}</p>`).join("")}</div>
     <p class="dr-nt">Composição em ${mesAno}, conforme o e-Legis. Total de ${nf(C.length)} comissões permanentes.</p></section>`;
@@ -1213,7 +1212,7 @@ function docGeral() {
   // I · comissões permanentes (o relatório de cada uma) e comissões mistas
   const mistas = EVC.filter((x) => gkEv(x) === "Comissões mistas").sort((a, b) => a.d.localeCompare(b.d));
   const parte1 = subcapa("I", "Comissões permanentes", `Atividades das comissões permanentes ${bi}`, `Relatório de cada uma das ${nf(C.length)} comissões permanentes: reuniões, proposições, relatorias dos membros, proposições que passaram pela comissão e eventos promovidos.`)
-    + C.map((c) => `<section class="gr-com">${docCom(c.chave, true)}</section>`).join("")
+    + [...T.com].sort((a, b) => b.r.reun - a.r.reun || a.c.nome.localeCompare(b.c.nome)).map((x) => `<section class="gr-com">${docCom(x.c.chave, true)}</section>`).join("")
     + (mistas.length ? `<section class="gr-com"><div class="dr">${capaDoc(null, "Comissões", "Mistas", `Atividades · ${e(perFrase())}`)}
       <p class="dr-p">Além das comissões permanentes, a Coordenadoria das Comissões apoiou os trabalhos de comissões mistas, que reúnem membros de mais de uma comissão para tratar de um tema específico. No período, foram ${nf(mistas.length)} ${mistas.length === 1 ? "audiência pública" : "audiências públicas"}:</p>
       <section class="dr-b"><h3>Eventos promovidos</h3>${evTab(mistas)}</section></div></section>` : "");
@@ -1628,11 +1627,11 @@ function pagPres(x) { const { c, r } = x, k = c.chave, per = rotulo(), ev = evRe
 // com o cargo, as reuniões da comissão, as reuniões de que participou (presença registrada; só o número, sem faltas), as
 // relatorias recebidas/relatadas e a lista dos pareceres — proposição, resumo, voto e a etiqueta da situação — para ele recordar
 // o que relatou. Usado na página do parlamentar (Como membro) e no relatório de atuação (d/<nome>/relatorio/).
-// a comissão tem lista de presença no e-Legis para (quase) todas as reuniões, em cada ano do biênio? Uma reunião a menos
-// é tolerada (a reunião conjunta às vezes não tem lista própria); abaixo de 80% em algum ano, a presença do membro
-// não é mostrada em nenhum recorte (assim 2025 + 2026 continua batendo com o biênio)
-const listasOk = (k) => { const c = D.comissoes.find((y) => y.chave === k), PD = Object.values(D.presenca?.por_deputado || {});
-  return BIENIO().every((a) => { const r = c?.anos?.[a]?.reunioes?.total || 0, l = Math.max(0, ...PD.map((v) => { const y = v[k]?.[a]; return y ? y.P + y.J + y.A : 0; })); return !r || l >= 0.8 * r; }); };
+// 14/12/2026 (casos Sergio Motta/Pessoa Idosa e Marcius Machado/Bem-Estar Animal): o e-Legis tem reuniões com a lista de
+// presença aberta e NINGUÉM marcado presente (presença não lançada: 11 no biênio). Elas contam como reunião da comissão, mas
+// não entram na presença de ninguém — então o quadro diz de quantas reuniões com presença lançada é o número, em vez de
+// parecer falta. Aqui: quantas reuniões da comissão têm presença lançada no recorte (a maior lista entre os deputados).
+const listasCom = (k, anos) => anos.reduce((s, a) => s + Math.max(0, ...Object.values(D.presenca?.por_deputado || {}).map((v) => { const y = v[k]?.[a]; return y ? y.P + y.J + y.A : 0; })), 0);
 function quadrosMembro(o) { const anos = anosSel(), PD = D.presenca?.por_deputado?.[o.d] || {}, T = dadosDest();
   const ks = [...new Set([...o.cargos.map(([x]) => x.c.chave), ...Object.keys(o.relC), ...Object.keys(PD).filter((k) => anos.some((a) => PD[k]?.[a]?.P))])].filter((k) => COMN[k]);
   const Q = ks.map((k) => { const x = T.com.find((y) => y.c.chave === k), cg = (o.cargos.find(([y]) => y.c.chave === k) || [])[1] || "", P = pagProps(k);
@@ -1644,17 +1643,16 @@ function quadrosMembro(o) { const anos = anosSel(), PD = D.presenca?.por_deputad
     const minhas = P ? P.map((y) => { const r = meu(y); if (!r.length) return null; const v = r.map((x) => x[2]).find(Boolean);
       return { ...y, v, sub: !v && (y.rs || []).some(([n, , vv]) => vv && !mesmo(n, o.d)) }; }).filter(Boolean) : null;
     const m = relMembros(x.c).find((y) => y.d === o.d) || { rc: minhas ? minhas.length : (o.relC[k] || 0), rl: minhas ? minhas.filter((y) => y.v).length : 0 };
-    // 14/12/2026 (caso Sergio Motta, Pessoa Idosa): o e-Legis não tem a lista de presença de todas as reuniões de algumas
-    // comissões (Pessoa Idosa 2025: 1 lista para 5 reuniões); aí o número sairia menor que a presença real e não é mostrado
-    const pres = listasOk(k) ? anos.reduce((s, a) => s + (PD[k]?.[a]?.P || 0), 0) : 0;
-    return { x, cg, m, pres, minhas }; }).sort((a, b) => (b.cg === "presidente") - (a.cg === "presidente") || !!b.cg - !!a.cg || b.m.rc - a.m.rc);
+    // 14/12/2026: presença lançada no e-Legis (ver listasCom)
+    const pres = anos.reduce((s, a) => s + (PD[k]?.[a]?.P || 0), 0), lis = listasCom(k, anos);
+    return { x, cg, m, pres, lis, minhas }; }).sort((a, b) => (b.cg === "presidente") - (a.cg === "presidente") || !!b.cg - !!a.cg || b.m.rc - a.m.rc);
   const it = (y) => `<div class="pp"><div class="pp-h">${y.d ? `<span class="pp-dt">${br(y.d)}</span>` : ""}<span class="pp-c">${e(y.cod)}</span>${pagEtq(y)}${votoP(y, o.d)}</div>${y.w ? `<div class="pp-w">${e(y.w)}</div>` : `<div class="pp-e">${e(y.e)}</div>`}</div>`;
-  const html = Q.map(({ x, cg, m, pres, minhas }) => { const lei = minhas ? minhas.filter((y) => y.lei).length : 0;
+  const html = Q.map(({ x, cg, m, pres, lis, minhas }) => { const lei = minhas ? minhas.filter((y) => y.lei).length : 0;
     return `<section class="pg-c"><div class="pg-ch"><b>${e(x.c.nome)}</b><span class="pg-cg${cg === "presidente" ? " p" : ""}">${cg || "relatorias"}</span></div>
-    <div class="pg-n"><div><b>${nf(x.r.reun)}</b><span>reuniões da comissão</span></div>${pres ? `<div><b>${nf(pres)}</b><span>reuniões com a sua presença</span></div>` : ""}<div><b>${nf(m.rc)}</b><span>relatorias recebidas</span></div><div><b>${nf(m.rl)}</b><span>pareceres dados</span></div>${lei ? `<div><b>${nf(lei)}</b><span>já viraram lei</span></div>` : ""}</div>
+    <div class="pg-n"><div><b>${nf(x.r.reun)}</b><span>reuniões da comissão</span></div>${pres ? `<div><b>${nf(pres)}</b><span>reuniões com a sua presença${lis < x.r.reun ? `, de ${nf(lis)} com presença lançada no e-Legis` : ""}</span></div>` : ""}<div><b>${nf(m.rc)}</b><span>relatorias recebidas</span></div><div><b>${nf(m.rl)}</b><span>pareceres dados</span></div>${lei ? `<div><b>${nf(lei)}</b><span>já viraram lei</span></div>` : ""}</div>
     ${minhas === null ? `<p class="dr-nt">Carregando os pareceres…</p>` : minhas.length ? `<details class="pg-d" open><summary>Proposições que relatou nesta comissão <small>${nf(minhas.length)}</small></summary>${ppCab([["d", "Data"], ["cod", "Proposição"], ["sit", "Situação"]])}<div class="pp-l">${ordP(minhas).map(it).join("")}</div></details>` : `<p class="dr-nt">Nenhuma relatoria nesta comissão no período.</p>`}</section>`; }).join("");
   return { Q, html, rc: Q.reduce((s, q) => s + q.m.rc, 0), rl: Q.reduce((s, q) => s + q.m.rl, 0), pres: Q.reduce((s, q) => s + q.pres, 0) }; }
-const NOTA_QM = `<p class="dr-nt">Comissões permanentes de que é membro (composição atual) e aquelas em que relatou no período. Reuniões com a sua presença: lista de presença do e-Legis; não aparece quando o e-Legis não tem a lista de todas as reuniões da comissão. Relatorias recebidas: proposições distribuídas como relator; pareceres dados: as que já têm o voto. Pedidos de vista não entram. Situação de cada proposição pelo e-Legis.</p>`;
+const NOTA_QM = `<p class="dr-nt">Comissões permanentes de que é membro (composição atual) e aquelas em que relatou no período. Reuniões com a sua presença: lista de presença do e-Legis; quando o e-Legis não lançou a presença de alguma reunião (lista sem nenhum presente), o quadro diz de quantas reuniões com presença lançada é o número. Relatorias recebidas: proposições distribuídas como relator; pareceres dados: as que já têm o voto. Pedidos de vista não entram. Situação de cada proposição pelo e-Legis.</p>`;
 function pagMemb(o) { const R = quadrosMembro(o);
   return `<div class="pg-tit"><small>Atuação como membro</small><b>${nf(R.Q.length)} ${R.Q.length === 1 ? "comissão permanente" : "comissões permanentes"}</b></div>
   <div class="dr-tot">${[[R.Q.length, "Comissões"], [R.pres, "Reuniões com presença"], [R.rc, "Relatorias recebidas"], [R.rl, "Pareceres dados"], [o.ev.length, "Eventos requeridos"]].filter(([n], i) => n || i === 0).map(([n, t], i) => `<div${!i ? ' class="ok"' : ""}><b>${nf(n)}</b><span>${t}</span></div>`).join("")}</div>
