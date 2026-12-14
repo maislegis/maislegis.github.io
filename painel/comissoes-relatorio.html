@@ -342,6 +342,24 @@ body.emb{background:transparent}body.emb .doc{margin:0 auto;box-shadow:none}
 #vdl{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}
 .vdl-c{position:relative;background:#fff;border-radius:16px;padding:22px 20px 16px;max-width:440px;width:100%;font:13px/1.5 Inter,system-ui,sans-serif;color:#1D2226}.vdl-c>b{font:800 17px Montserrat,Inter,sans-serif;display:block;margin-bottom:6px}.vdl-c p{margin:0 0 4px}
 .vdl-x{position:absolute;top:10px;right:10px;border:0;background:#F1F3F4;border-radius:50%;width:30px;height:30px;cursor:pointer}
+/* relatório geral do biênio (?doc=geral, 14/12/2026) */
+.gr-capa{min-height:980px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:20px;padding:30px 0}
+.gr-capa .tt-n{font-size:34px}.gr-cpr{width:420px;max-width:80%;filter:brightness(0);opacity:.22}.gr-loc{font-size:12px;color:#3F454B;text-align:center;margin-top:10px}
+.gr-ass{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:26px;width:100%;max-width:620px}.gr-ass div{display:flex;flex-direction:column;align-items:center;gap:3px;border-top:1px solid #A9AEB3;padding-top:8px}
+.gr-ass small{font-size:9.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#6B7178}.gr-ass b{font:800 14px Montserrat,Inter,sans-serif;color:#1D2226}
+.gr-pg,.gr-com{margin-top:44px;padding-top:30px;border-top:1px dashed #DCDFE2}.gr-com>.dr{font-size:12px}
+.gr-sub{min-height:900px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;margin-top:44px;border-top:1px dashed #DCDFE2}
+.gr-num{font:800 12px Montserrat,Inter,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#1FA83A}.gr-sub .dr-sub{max-width:520px}.gr-spr{width:320px;filter:brightness(0);opacity:.18;margin-top:10px}.dr-pl h3,.pp-g{break-after:avoid-page}
+.dr-org.c{text-align:center}.gr-cc-s{text-align:center;font-size:11.5px;color:#3F454B;margin:4px 0 22px}
+.gr-h3{font-size:9.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#6B7178;margin:20px 0 8px;padding-bottom:5px;border-bottom:1.5px solid #A9AEB3}
+.gr-kv{display:grid;grid-template-columns:200px 1fr;gap:5px 14px;font-size:12px}.gr-kv span{color:#6B7178}
+.gr-comp{columns:2;column-gap:28px;font-size:11px;line-height:1.5}.gr-comp p{margin:0 0 10px;break-inside:avoid;text-align:left}.gr-comp b{font-size:11.5px}
+.gr-h1{margin:0 0 14px;padding-bottom:8px;border-bottom:2px solid #A9AEB3}.gr-h1 b{display:block;font:800 21px Montserrat,Inter,sans-serif;color:#1D2226}.gr-h1 span{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#6B7178}
+.gr .ano button{pointer-events:none}.gr .gb{cursor:default}.gr .hd{display:none}
+.gmaps{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}.gmap{border:1px solid #E3E6E8;border-radius:12px;padding:10px 12px;break-inside:avoid}
+.gmh{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:6px}.gmh b{font:800 12.5px Montserrat,Inter,sans-serif}.gmh span{font-size:10.5px;color:#6B7178}.gmap .msvg{width:100%;height:auto}.gmap .mleg{margin-top:6px}
+.gr-evc{margin-top:22px}.gr-fim .tt{margin:0 auto 16px;text-align:center}.gr-fim .gr-ass{margin:30px auto 0}
+@media print{.gr-capa{min-height:262mm;break-after:page;padding:0}.gr-sub{min-height:262mm;margin:0;border:0;break-before:page;break-after:page}.gr-pg,.gr-com{break-before:page;margin:0;padding:0;border:0}.gr-evc{break-inside:auto}.gr .lst .it{break-inside:avoid}}
 /* 13/12/2026 (regra do usuário): relatórios impressos sem a logo e sem a marca-d'água do +LEGIS */
 @media print{.agua{display:none!important}}
 .dr-org{font:800 13px Montserrat,Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#1D2226;line-height:1.2}
@@ -589,41 +607,44 @@ function caminhos() {
   return MPATH;
 }
 const mesoDe = (n) => (SCB?.mun.find((m) => m.n === n) || {}).meso;
-function mapaEv(L0) {
+function mapaEv(L0, o = {}) { const MT_ = o.tipo ?? MTIPO, MM_ = o.modo ?? MMODO, MC_ = o.com ?? MCOM, MS_ = o.mini ? null : MSEL;
   const P = caminhos(); if (!P) return `<div class="mapa vz">Carregando o mapa…</div>`;
   // 3 faixas fixas por quantidade (05/12/2026): 1 evento · 2 a 5 · 6 ou mais
   const N = {}, niv = (c) => !N[c] ? -1 : N[c] === 1 ? 0 : N[c] <= 5 ? 1 : 2;
-  const tf = { aud: ehAud, sem: ehSem, out: (x) => !ehAud(x) && !ehSem(x) }[MTIPO];
-  const L = L0.filter((x) => (!tf || tf(x)) && (MMODO === "com" || !MCOM || gkEv(x) === MCOM));
+  const tf = { aud: ehAud, sem: ehSem, out: (x) => !ehAud(x) && !ehSem(x) }[MT_];
+  const L = L0.filter((x) => (!tf || tf(x)) && (MM_ === "com" || !MC_ || gkEv(x) === MC_));
   const top3 = somaPor(L, gkEv).filter(([k]) => COMN[k]).slice(0, 3), cor3 = Object.fromEntries(top3.map(([k], i) => [k, CORES3[i]]));
-  const DOM = {}; if (MMODO === "com") { const T = {}; L.forEach((x) => { if (!x.cidade) return; const o = T[x.cidade] = T[x.cidade] || {}; const k = gkEv(x); o[k] = (o[k] || 0) + 1; });
+  const DOM = {}; if (MM_ === "com") { const T = {}; L.forEach((x) => { if (!x.cidade) return; const o = T[x.cidade] = T[x.cidade] || {}; const k = gkEv(x); o[k] = (o[k] || 0) + 1; });
     for (const [c, o] of Object.entries(T)) DOM[c] = Object.entries(o).sort((a, b) => b[1] - a[1] || (cor3[b[0]] ? 1 : 0) - (cor3[a[0]] ? 1 : 0))[0][0]; }
-  const corDe = (c) => MMODO === "com" ? (DOM[c] ? (cor3[DOM[c]] || OUTRA) : "#E4E7E9") : (niv(c) < 0 ? "#E4E7E9" : RAMPA[niv(c)]);
+  const corDe = (c) => MM_ === "com" ? (DOM[c] ? (cor3[DOM[c]] || OUTRA) : "#E4E7E9") : (niv(c) < 0 ? "#E4E7E9" : RAMPA[niv(c)]);
   L.forEach((x) => { if (x.cidade) N[x.cidade] = (N[x.cidade] || 0) + 1; });
   const ord = Object.entries(N).sort((a, b) => b[1] - a[1]), pos = {}; ord.forEach(([c], i) => { pos[c] = i; });
   const floripa = SCB.mun.find((m) => m.n === "Florianópolis"), [fx, fy] = P.pj([floripa.lon, floripa.lat]);
   const coms = somaPor(L0, gkEv);
   const nm = { "": "Todos", aud: "Audiências", sem: "Seminários", out: "Outros" };
   const meso = somaPor(L, (x) => x.cidade && mesoDe(x.cidade)), mxM = Math.max(1, ...meso.map((m) => m[1]));
-  const sel = MSEL && N[MSEL] ? L.filter((x) => x.cidade === MSEL).sort((a, b) => b.d.localeCompare(a.d)) : null;
+  const sel = MS_ && N[MS_] ? L.filter((x) => x.cidade === MS_).sort((a, b) => b.d.localeCompare(a.d)) : null;
   const faixa = (i) => { const a = ord.filter(([c]) => niv(c) === i).map(([, n]) => n); if (!a.length) return ""; const lo = Math.min(...a), hi = Math.max(...a), q = a.length;
     return `${lo === hi ? lo : lo + " a " + hi} evento${hi > 1 ? "s" : ""} · ${q} município${q > 1 ? "s" : ""}`; };
-  return `<div class="mapa"><div class="mcol">
-    <svg class="msvg" viewBox="-4 -4 ${P.W + 8} ${P.H + 8}" role="img" aria-label="Mapa de Santa Catarina com os municípios que receberam eventos">
-      ${SCB.mun.map((m, i) => { return `<path d="${P.d[i]}" data-m="${e(m.n)}" fill="${corDe(m.n)}" class="${MSEL === m.n ? "sel" : ""}"/>`; }).join("")}
+  const svg = `<svg class="msvg" viewBox="-4 -4 ${P.W + 8} ${P.H + 8}" role="img" aria-label="Mapa de Santa Catarina com os municípios que receberam eventos">
+      ${SCB.mun.map((m, i) => { return `<path d="${P.d[i]}" data-m="${e(m.n)}" fill="${corDe(m.n)}" class="${MS_ === m.n ? "sel" : ""}"/>`; }).join("")}
       <circle cx="${fx}" cy="${fy}" r="5" class="msede"/><text x="${+fx - 9}" y="${+fy + 4}" class="mrot" text-anchor="end">ALESC</text>
-    </svg></div><div class="mlado">
-    <div class="grh"><span>Eventos pelo estado</span></div><div class="mtot"><b>${nf(L.length)}</b> eventos em <b>${nf(ord.length)}</b> municípios</div>
-    <div class="mfil"><div class="mseg mmodo">${[["qtd", "Quantidade"], ["com", "Por comissão"]].map(([k, t]) => `<button data-mm="${k}" class="${MMODO === k ? "on" : ""}">${t}</button>`).join("")}</div></div>
-    <div class="mfil"><div class="mseg">${Object.entries(nm).map(([k, t]) => `<button data-mt="${k}" class="${MTIPO === k ? "on" : ""}">${t}</button>`).join("")}</div>
-      ${MMODO === "com" ? "" : `<div class="dd"><button class="mpl" id="bMcom">${MCOM ? e(nomeGk(MCOM)) : "Todas as comissões"} ▾</button>${MDD ? `<div class="ddp mdd"><button data-mc="" class="${!MCOM ? "on" : ""}">Todas as comissões<small>${nf(L0.length)}</small></button>${coms.map(([k, n]) => `<button data-mc="${e(k)}" class="${MCOM === k ? "on" : ""}">${e(nomeGk(k))}<small>${nf(n)}</small></button>`).join("")}</div>` : ""}</div>`}</div>
-    <div class="mleg">${MMODO === "com" ? (() => { const q = (k) => Object.values(DOM).filter((d) => d === k).length, out = Object.values(DOM).filter((d) => !cor3[d]).length;
+    </svg>`;
+  const leg = `<div class="mleg">${MM_ === "com" ? (() => { const q = (k) => Object.values(DOM).filter((d) => d === k).length, out = Object.values(DOM).filter((d) => !cor3[d]).length;
       return top3.map(([k, n], i) => `<div><i style="background:${CORES3[i]}"></i><span><b class="mlc">${e(nomeGk(k))}</b> · ${nf(n)} eventos · lidera em ${nf(q(k))} município${q(k) === 1 ? "" : "s"}</span><b></b></div>`).join("")
-        + `<div><i style="background:${OUTRA}"></i><span>outra comissão lidera · ${nf(out)} município${out === 1 ? "" : "s"}</span><b></b></div><div><i style="background:#E4E7E9"></i><span>sem evento no recorte</span><b></b></div></div>`; })() : `${[2, 1, 0].filter((i) => faixa(i)).map((i) => `<div><i style="background:${RAMPA[i]}"></i><span>${faixa(i)}</span><b></b></div>`).join("")}<div><i style="background:#E4E7E9"></i><span>sem evento no recorte</span><b></b></div></div>`}
+        + `<div><i style="background:${OUTRA}"></i><span>outra comissão lidera · ${nf(out)} município${out === 1 ? "" : "s"}</span><b></b></div><div><i style="background:#E4E7E9"></i><span>sem evento no recorte</span><b></b></div></div>`; })() : `${[2, 1, 0].filter((i) => faixa(i)).map((i) => `<div><i style="background:${RAMPA[i]}"></i><span>${faixa(i)}</span><b></b></div>`).join("")}<div><i style="background:#E4E7E9"></i><span>sem evento no recorte</span><b></b></div></div>`}`;
+  if (o.mini) return `<div class="gmap"><div class="gmh"><b>${e(o.tit)}</b><span>${nf(L.length)} eventos · ${nf(ord.length)} municípios</span></div>${svg}${leg}</div>`;
+  return `<div class="mapa"><div class="mcol">
+    ${svg}</div><div class="mlado">
+    <div class="grh"><span>Eventos pelo estado</span></div><div class="mtot"><b>${nf(L.length)}</b> eventos em <b>${nf(ord.length)}</b> municípios</div>
+    <div class="mfil"><div class="mseg mmodo">${[["qtd", "Quantidade"], ["com", "Por comissão"]].map(([k, t]) => `<button data-mm="${k}" class="${MM_ === k ? "on" : ""}">${t}</button>`).join("")}</div></div>
+    <div class="mfil"><div class="mseg">${Object.entries(nm).map(([k, t]) => `<button data-mt="${k}" class="${MT_ === k ? "on" : ""}">${t}</button>`).join("")}</div>
+      ${MM_ === "com" ? "" : `<div class="dd"><button class="mpl" id="bMcom">${MC_ ? e(nomeGk(MC_)) : "Todas as comissões"} ▾</button>${MDD ? `<div class="ddp mdd"><button data-mc="" class="${!MC_ ? "on" : ""}">Todas as comissões<small>${nf(L0.length)}</small></button>${coms.map(([k, n]) => `<button data-mc="${e(k)}" class="${MC_ === k ? "on" : ""}">${e(nomeGk(k))}<small>${nf(n)}</small></button>`).join("")}</div>` : ""}</div>`}</div>
+    ${leg}
     <div class="mtip" id="mtip" hidden></div>
-    ${sel ? `<div class="msel"><div class="mselh"><b>${e(MSEL)}</b><span>${nf(sel.length)} evento${sel.length > 1 ? "s" : ""}${sel[0].km ? ` · ${nf(Math.round(sel[0].km / 2))} km da ALESC` : ""}</span><button class="mx" data-mx="1" title="Fechar">✕</button></div>
+    ${sel ? `<div class="msel"><div class="mselh"><b>${e(MS_)}</b><span>${nf(sel.length)} evento${sel.length > 1 ? "s" : ""}${sel[0].km ? ` · ${nf(Math.round(sel[0].km / 2))} km da ALESC` : ""}</span><button class="mx" data-mx="1" title="Fechar">✕</button></div>
       ${sel.slice(0, 5).map((x) => `<div class="msl"><b>${br(x.d).slice(0, 5)}/${x.d.slice(2, 4)}</b><span><i style="background:${(TIPOS.find(([, f]) => f(x)) || TIPOS[2])[2]}"></i>${e(x.assunto.length > 90 ? x.assunto.slice(0, 88) + "…" : x.assunto)}</span></div>`).join("")}
-      ${sel.length > 5 ? `<button class="mver" data-mv="${e(MSEL)}">ver os ${nf(sel.length)} eventos na lista ↓</button>` : ""}</div>`
+      ${sel.length > 5 ? `<button class="mver" data-mv="${e(MS_)}">ver os ${nf(sel.length)} eventos na lista ↓</button>` : ""}</div>`
     : `<div class="mreg"><div class="grh"><span>Por região</span></div>${meso.map(([m, n]) => `<div class="mrl"><span>${e(m)}</span><div class="bb"><i style="width:${Math.round(100 * n / mxM)}%"></i></div><b>${nf(n)}</b></div>`).join("")}</div>`}
   </div></div>`;
 }
@@ -1110,16 +1131,16 @@ function propsCom(k) { const P = PROPC[k];
       : `${LV.length ? cabC : ""}<div class="pp-l">${ordP(LV).map(item).join("") || `<p class="dr-nt">Nenhuma proposição neste recorte.</p>`}</div>`}
     <p class="dr-nt">Fonte: e-Legis (Comissões Permanentes), proposições em tramitação e arquivadas desta legislatura, pela data de distribuição ao relator. O resumo de uma linha existe só para as proposições em tramitação; nas arquivadas fica a ementa.</p></section>`; }
 // relatório completo de uma comissão (?doc=c-<chave>): mesmo padrão, só o que a comissão fez
-function docCom() { const T = dadosDest(), k = DOCD.slice(2), x = T.com.find((y) => y.c.chave === k);
+function docCom(k0, emb) { const T = dadosDest(), k = k0 || DOCD.slice(2), x = T.com.find((y) => y.c.chave === k);   // emb: dentro do relatório geral (sem seletor, cabeçalho e botões)
   if (!x) return `<div class="vz">Relatório não encontrado.</div>`;
   const { c, r } = x, per = rotulo(), bloco = (t, h) => h ? `<section class="dr-b"><h3>${t}</h3>${h}</section>` : "";
   const tab = (cab, L, cl = "") => `<table class="dr-t ${cl}"><thead><tr>${cab.map((h, i) => `<th${i ? ' class="n"' : ""}>${h}</th>`).join("")}</tr></thead><tbody>${L.join("")}</tbody></table>`;
   const td = (v) => `<tr>${v.map((z, i) => `<td${i ? ' class="n"' : ""}>${z}</td>`).join("")}</tr>`;
   const ev = evReal().filter((y) => y.chave === k).sort((a, b) => a.d.localeCompare(b.d));
   const tipos = RTIP.filter(([t]) => r.tipos[t]).map(([t, n]) => [n, r.tipos[t]]);
-  return `<div class="dr">${seletorPer()}
+  return `<div class="dr">${emb ? "" : `${seletorPer()}
   <div class="dr-cab"><div><div class="dr-org">Coordenadoria das Comissões</div></div>
-    <div class="dr-meta"><b>Assembleia Legislativa de Santa Catarina</b><br>${e(per)} · dados até ${br(D.periodo.ate)}</div></div><div class="dr-regra"></div>
+    <div class="dr-meta"><b>Assembleia Legislativa de Santa Catarina</b><br>${e(per)} · dados até ${br(D.periodo.ate)}</div></div><div class="dr-regra"></div>`}
   ${capaDoc(fotoCom(k), prepCom(c.nome), restoCom(c.nome), `Relatório de atividades · ${e(perFrase())}`)}
   <div class="dr-tot">${[[r.reun, "Reuniões"], [x.min >= 120 ? Math.round(x.min / 60) : 0, "Horas de reunião"], [r.des, "Designadas"], [r.par, "Pareceres votados"], [x.ev, "Eventos"]].filter(([n]) => n).map(([n, t], i) => `<div${!i ? ' class="ok"' : ""}><b>${nf(n)}</b><span>${t}</span></div>`).join("")}</div>
 
@@ -1129,10 +1150,123 @@ function docCom() { const T = dadosDest(), k = DOCD.slice(2), x = T.com.find((y)
   ${propsCom(k)}
   ${bloco("Eventos promovidos", ev.length ? tab(["Data", "Evento", "Cidade"], ev.map((y) => td([br(y.d), `<b>${e(y.tipo)}</b><small>${e(y.assunto)}</small>`, e((y.cidade || "").replace(/ - (SC|Sul)$/, ""))])), "ev") + (x.km ? `<p class="dr-nt">${nf(x.km)} km de estrada ida e volta a partir da ALESC (estimativa), o mesmo que ${kmFrase(x.km)}.</p>` : "") : "")}
   <div class="dr-rod"><b>Como os números são contados.</b> Reuniões: lista de presença das comissões no e-Legis; horas pela duração média estimada (Constituição e Justiça 1h45; Finanças e Tributação 1h; Trabalho e Educação 45 min; demais 30 min). Proposições e pareceres: e-Legis, em tramitação e arquivadas desde 2023. Relatores: pautas das reuniões. Eventos: planilha de eventos da ALESC. ${fotoCom(k) ? `Foto da capa: ${e(fotoCom(k).cred)}, acervo da Agência Alesc.` : ""}</div>
-  <div class="dr-fpr">${PREDIO}</div>
+  ${emb ? "" : `<div class="dr-fpr">${PREDIO}</div>
   <div class="dr-pe"><span>Coordenadoria das Comissões · Relatório de atividades · ${e(c.nome)}</span><span>gerado em ${new Date().toLocaleDateString("pt-BR")}</span></div>
-  <div class="dr-acao"><button onclick="window.print()">Baixar em PDF</button></div>
+  <div class="dr-acao"><button onclick="window.print()">Baixar em PDF</button></div>`}
 </div>`; }
+
+// relatório geral da Coordenadoria das Comissões no biênio (14/12/2026, pedido do usuário): ?doc=geral — capa, contracapa
+// (Mesa Diretora, direção e composição das comissões), panorama analítico, os relatórios das 24 comissões permanentes (e as
+// comissões mistas), eventos (com as variações do mapa e os eventos de cada comissão, da que mais fez para a que menos fez),
+// frentes e fóruns, desempenho parlamentar pela quantidade de presenças e o agradecimento aos servidores. Mesmo padrão dos
+// relatórios impressos; sem botões no papel e sem menção ao sistema.
+const GR_DIR = [["Diretor Legislativo", "Evandro Carlos dos Santos"], ["Coordenador das Comissões", "Valdemar Machado Neto"]];
+function docGeral() {
+  const anos = anosSel(), bi = anos.length === 2 ? `${anos[0]}/${anos[1].slice(2)}` : rotulo(), T = dadosDest();
+  const hoje = new Date(), mesAno = `${MESN[hoje.getMonth()]} de ${hoje.getFullYear()}`;
+  const sess = anos.map((a) => `${+a - 2022}ª`), sessTxt = sess.length > 1 ? `${sess.slice(0, -1).join(", ")} e ${sess.at(-1)} Sessões Legislativas` : `${sess[0]} Sessão Legislativa`;
+  const tab = (cab, L, cl = "") => `<table class="dr-t ${cl}"><thead><tr>${cab.map((h, i) => `<th${i ? ' class="n"' : ""}>${h}</th>`).join("")}</tr></thead><tbody>${L.join("")}</tbody></table>`;
+  const td = (v) => `<tr>${v.map((z, i) => `<td${i ? ' class="n"' : ""}>${z}</td>`).join("")}</tr>`;
+  const evTab = (L) => tab(["Data", "Evento", "Cidade"], L.map((y) => td([br(y.d), `<b>${e(y.tipo)}</b><small>${e(y.assunto)}</small>`, e((y.cidade || "").replace(/ - (SC|Sul)$/, ""))])), "ev");
+  const subcapa = (num, kick, tit, sub) => `<section class="gr-sub"><div class="gr-num">Parte ${num}</div>${tipoTit(kick, tit)}<div class="dr-sub c">${sub}</div><img class="gr-spr" src="${PREDIO_PNG}" alt=""></section>`;
+  const h1 = (t, s = "") => `<div class="gr-h1"><b>${t}</b>${s ? `<span>${s}</span>` : ""}</div>`;
+  const nota = (t) => t ? `<div class="dr-rod">${t}</div>` : "";
+  const porNome = (a, b) => restoCom(a.nome).localeCompare(restoCom(b.nome), "pt-BR");
+  const C = [...D.comissoes].sort(porNome);
+
+  // números do biênio para o texto analítico
+  const S = T.com.reduce((s, x) => { s.reun += x.r.reun; s.des += x.r.des; s.par += x.r.par; s.fav += x.r.fav; s.min += x.min; return s; }, { reun: 0, des: 0, par: 0, fav: 0, min: 0 });
+  const EVC = evCom(), nAud = EVC.filter(ehAud).length, nSem = EVC.filter(ehSem).length, cidades = new Set(EVC.filter((x) => x.cidade).map((x) => x.cidade)).size;
+  const FFP = FF.filter((x) => ANOS.has(fAno(x))), topR = [...T.com].sort((a, b) => b.r.reun - a.r.reun)[0], topP = [...T.com].sort((a, b) => b.r.par - a.r.par)[0];
+  const grupos = somaPor(EVC, gkEv);
+
+  // capa
+  const capa = `<section class="gr-capa">
+    <div class="dr-org">Assembleia Legislativa do Estado de Santa Catarina</div>
+    ${tipoTit("Coordenadoria das Comissões", `Relatório · Biênio ${bi}`)}
+    <div class="dr-sub c">Atividades das comissões permanentes, eventos, frentes e fóruns parlamentares · 20ª Legislatura</div>
+    <img class="gr-cpr" src="${PREDIO_PNG}" alt="">
+    <div class="gr-ass">${GR_DIR.map(([c, n]) => `<div><small>${c}</small><b>${n}</b></div>`).join("")}</div>
+    <div class="gr-loc">Florianópolis · ${mesAno}</div></section>`;
+
+  // contracapa: Mesa, direção e composição das comissões (só texto)
+  const mesa = MESA && anos.some((a) => MESA.bienio.includes(a)) ? MESA.membros : [];
+  const nomes = (L) => L.length > 1 ? L.slice(0, -1).join(", ") + " e " + L.at(-1) : L[0] || "";
+  const contra = `<section class="gr-pg gr-cc">
+    <div class="dr-org c">Assembleia Legislativa do Estado de Santa Catarina</div><div class="gr-cc-s">20ª Legislatura · ${sessTxt} · ${anos.join("–")}</div>
+    ${mesa.length ? `<h3 class="gr-h3">Mesa Diretora · Biênio ${bi}</h3><div class="gr-kv">${mesa.map(([c, n]) => `<span>${e(c)}</span><b>${TRAT[n] || "Deputado"} ${e(n)}</b>`).join("")}</div>` : ""}
+    <h3 class="gr-h3">Diretoria Legislativa</h3><div class="gr-kv">${GR_DIR.map(([c, n]) => `<span>${c}</span><b>${n}</b>`).join("")}</div>
+    <h3 class="gr-h3">Composição das comissões permanentes</h3>
+    <div class="gr-comp">${C.map((c) => `<p><b>${e(c.nome)}</b><br>Presidente: ${e(c.presidente || "—")}${c.vice && c.vice !== "—" ? `<br>Vice-Presidente: ${e(c.vice)}` : ""}${(c.membros || []).length ? `<br>Membros: ${e(nomes(c.membros))}` : ""}</p>`).join("")}</div>
+    <p class="dr-nt">Composição em ${mesAno}, conforme o e-Legis. Total de ${nf(C.length)} comissões permanentes.</p></section>`;
+
+  // panorama analítico (a aba Comissões do painel)
+  const AC = abaCom("");
+  const pano = `<section class="gr-pg">${h1("Panorama das atividades", `Comissões permanentes · biênio ${bi}`)}
+    <p class="dr-p">No biênio ${bi}, as ${nf(C.length)} comissões permanentes da Assembleia Legislativa de Santa Catarina realizaram <b>${nf(S.reun)} reuniões</b>, cerca de ${nf(Math.round(S.min / 60))} horas de trabalho. Foram <b>${nf(S.des)} proposições</b> distribuídas a relatores e <b>${nf(S.par)} pareceres</b> votados, ${Math.round(100 * S.fav / Math.max(1, S.par))}% deles favoráveis. A ${e(topR.c.nome)} foi a que mais se reuniu (${nf(topR.r.reun)} reuniões)${topP.c.chave === topR.c.chave ? ` e também a que mais votou pareceres (${nf(topP.r.par)})` : `, e a ${e(topP.c.nome)} a que mais votou pareceres (${nf(topP.r.par)})`}.</p>
+    <p class="dr-p">Fora das reuniões deliberativas, as comissões promoveram <b>${nf(EVC.length)} eventos</b>, entre eles ${nf(nAud)} audiências públicas e ${nf(nSem)} seminários, fóruns e palestras, em ${nf(cidades)} municípios catarinenses. No mesmo período foram criadas ${nf(FFP.length)} frentes e fóruns parlamentares. As páginas seguintes reúnem os números consolidados, o relatório de cada comissão, os eventos, as frentes e fóruns e a participação dos parlamentares.</p>
+    <div class="resumo">${AC.topo}</div>
+    <section class="dr-b"><h3>As comissões no biênio</h3>${tab(["Comissão", "Reuniões", "Designadas", "Pareceres", "Favoráveis", "Eventos"], [...T.com].sort((a, b) => b.r.reun - a.r.reun).map((x) => td([e(x.c.nome), nf(x.r.reun), nf(x.r.des), nf(x.r.par), x.r.par ? Math.round(100 * x.r.fav / x.r.par) + "%" : "—", nf(x.ev)])).concat([td(["<b>Total</b>", `<b>${nf(S.reun)}</b>`, `<b>${nf(S.des)}</b>`, `<b>${nf(S.par)}</b>`, `<b>${Math.round(100 * S.fav / Math.max(1, S.par))}%</b>`, `<b>${nf(T.com.reduce((s, x) => s + x.ev, 0))}</b>`])]))}</section>
+    <div class="comp">${AC.comp || ""}</div>${nota(AC.avia)}</section>`;
+
+  // I · comissões permanentes (o relatório de cada uma) e comissões mistas
+  const mistas = EVC.filter((x) => gkEv(x) === "Comissões mistas").sort((a, b) => a.d.localeCompare(b.d));
+  const parte1 = subcapa("I", "Comissões permanentes", `Atividades das comissões permanentes ${bi}`, `Relatório de cada uma das ${nf(C.length)} comissões permanentes: reuniões, proposições, relatorias dos membros, proposições que passaram pela comissão e eventos promovidos.`)
+    + C.map((c) => `<section class="gr-com">${docCom(c.chave, true)}</section>`).join("")
+    + (mistas.length ? `<section class="gr-com"><div class="dr">${capaDoc(null, "Comissões", "Mistas", `Atividades · ${e(perFrase())}`)}
+      <p class="dr-p">Além das comissões permanentes, a Coordenadoria das Comissões apoiou os trabalhos de comissões mistas, que reúnem membros de mais de uma comissão para tratar de um tema específico. No período, foram ${nf(mistas.length)} ${mistas.length === 1 ? "audiência pública" : "audiências públicas"}:</p>
+      <section class="dr-b"><h3>Eventos promovidos</h3>${evTab(mistas)}</section></div></section>` : "");
+
+  // II · eventos: o painel, as variações do mapa e os eventos de cada comissão (da que mais fez para a que menos fez)
+  const AE = abaEve(""), mapas = [["aud", "qtd", "Audiências públicas"], ["sem", "qtd", "Seminários, fóruns e palestras"], ["out", "qtd", "Outros eventos"], ["", "com", "Por comissão · as três que mais promoveram"]];
+  const G = {}; EVC.forEach((x) => { (G[gkEv(x)] = G[gkEv(x)] || []).push(x); });
+  const GL = Object.entries(G).sort((a, b) => b[1].length - a[1].length || nomeGk(a[0]).localeCompare(nomeGk(b[0]), "pt-BR"));
+  const parte2 = subcapa("II", "Eventos", `Eventos das comissões ${bi}`, "Audiências públicas, seminários, fóruns e demais eventos promovidos pelas comissões, na Assembleia e pelo estado.")
+    + `<section class="gr-pg">${h1("Eventos pelo estado", `Panorama · biênio ${bi}`)}<div class="resumo">${AE.topo.replace(/ · veja a aba Frentes e fóruns/g, "")}</div></section>
+    <section class="gr-pg">${h1("O mapa dos eventos", "Variações por tipo de evento e por comissão")}
+    <p class="dr-p">Os mapas abaixo repetem o mapa geral para cada tipo de evento: em verde, quanto mais escuro, mais eventos no município. O último mapa pinta cada município com a cor da comissão que mais promoveu eventos nele, entre as três que mais promoveram eventos no período.</p>
+    <div class="gmaps">${mapas.map(([t, m, tit]) => mapaEv(EVC, { tipo: t, modo: m, com: "", mini: true, tit })).join("")}</div></section>
+    <section class="gr-pg">${h1("Eventos de cada comissão", "da comissão que mais promoveu eventos para a que menos promoveu")}
+    ${tab(["Comissão", "Eventos", "Audiências", "Seminários", "Fora da sede", "Km"], GL.map(([k, v]) => td([e(COMN[k] ? COMN[k].nome : k), `<b>${nf(v.length)}</b>`, nf(v.filter(ehAud).length), nf(v.filter(ehSem).length), nf(v.filter((x) => !x.sede).length), nf(v.reduce((s, x) => s + (x.km || 0), 0))])))}</section>
+    ${GL.map(([k, v]) => { const L = [...v].sort((a, b) => a.d.localeCompare(b.d)), rq = somaPor(L, (x) => x.req), km = L.reduce((s, x) => s + (x.km || 0), 0);
+      return `<section class="dr-b gr-evc"><h3>${e(COMN[k] ? COMN[k].nome : k)} · ${nf(L.length)} ${L.length === 1 ? "evento" : "eventos"}</h3>
+        <p class="dr-p">${[[L.filter(ehAud).length, "audiência pública", "audiências públicas"], [L.filter(ehSem).length, "seminário, fórum ou palestra", "seminários, fóruns e palestras"], [L.length - L.filter(ehAud).length - L.filter(ehSem).length, "outro evento", "outros eventos"]].filter(([q]) => q).map(([q, a, b]) => `${nf(q)} ${q === 1 ? a : b}`).join(", ").replace(/, ([^,]*)$/, " e $1")}; ${(() => { const f = L.filter((x) => !x.sede).length; return f ? `${nf(f)} fora da sede da Assembleia` : "todos na sede da Assembleia"; })()}${km ? `, com ${nf(km)} km de estrada ida e volta` : ""}${rq[0] ? `. Mais requeridos por ${e(rq[0][0])} (${nf(rq[0][1])})` : ""}.</p>${evTab(L)}</section>`; }).join("")}
+    ${nota(AE.avia)}`;
+
+  // III · frentes e fóruns (a lista das frentes e a dos deputados)
+  const AF = abaFre(""), SITN = (x) => (SIT[x.status] || [x.status || "—"])[0];
+  const FP = {}; FFP.forEach((x) => [[x.coord, "c"], ...(x.membros || []).map((m) => [m, "m"])].forEach(([d, t]) => { if (!d) return; const o = FP[d] = FP[d] || { d, c: 0, m: 0 }; o[t]++; }));
+  const FPL = Object.values(FP).sort((a, b) => (b.c + b.m) - (a.c + a.m) || b.c - a.c || a.d.localeCompare(b.d, "pt-BR"));
+  const parte3 = subcapa("III", "Frentes e fóruns", `Frentes e fóruns parlamentares ${bi}`, "Frentes e fóruns parlamentares criados no período, quem coordena, quem participa e os encontros registrados.")
+    + `<section class="gr-pg">${h1("Frentes e fóruns parlamentares", `Criados no biênio ${bi}`)}<div class="resumo">${AF.topo}</div>
+    <section class="dr-b"><h3>Frentes e fóruns criados</h3>${tab(["Frente ou fórum", "Coordenação", "Criação", "Deputados", "Situação"], [...FFP].sort((a, b) => dtI(a.dt).localeCompare(dtI(b.dt))).map((x) => td([`<b>${e(x.nome)}</b>${(x.membros || []).length ? `<small>Membros: ${e(nomes(x.membros))}</small>` : ""}`, e(x.coord || "—"), e(x.dt || "—"), nf((x.membros || []).length + 1), e(SITN(x))])), "ev")}</section></section>
+    <section class="gr-pg">${h1("Participação dos deputados", "coordenação e participação nas frentes e fóruns criados no biênio")}
+    ${tab(["Deputado", "Coordena", "Membro", "Total"], FPL.map((o, i) => td([`${i + 1}. ${e(o.d)}`, nf(o.c), nf(o.m), `<b>${nf(o.c + o.m)}</b>`])))}${nota(AF.avia)}</section>`;
+
+  // IV · desempenho parlamentar, pela quantidade nominal de presenças
+  const AD = abaDes(""), PD = D.presenca?.por_deputado || {}, RE = D.relatorias_elegis || {}, PT = D.deputados_exercicio || {};
+  const DL = [...new Set([...Object.keys(PD), ...Object.keys(RE)])].map((d) => { const o = { d, P: 0, n: 0, rel: 0, com: new Set() };
+    for (const [k, Y] of Object.entries(PD[d] || {})) for (const a of anos) { const v = Y[a]; if (v) { o.P += v.P; o.n += v.P + v.J + v.A; if (v.P) o.com.add(k); } }
+    for (const Y of Object.values(RE[d] || {})) for (const a of anos) o.rel += Y[a] || 0; return o; }).filter((o) => o.P || o.rel).sort((a, b) => b.P - a.P || b.rel - a.rel || a.d.localeCompare(b.d, "pt-BR"));
+  const parte4 = subcapa("IV", "Desempenho parlamentar", `Presença e relatorias ${bi}`, "Presença dos deputados nas reuniões das comissões permanentes e relatorias recebidas, em ordem decrescente de presenças registradas.")
+    + `<section class="gr-pg">${h1("Desempenho parlamentar", "em ordem decrescente de presenças registradas")}<div class="resumo">${AD.topo}</div>
+    <section class="dr-b"><h3>Presenças nas reuniões das comissões</h3>${tab(["Deputado", "Partido", "Comissões", "Presenças", "Presença", "Relatorias"], DL.map((o, i) => td([`${i + 1}. <b>${e(o.d)}</b>`, e(String(PT[o.d] || "—").replace(/\*$/, "")), nf(o.com.size), `<b>${nf(o.P)}</b>`, o.n ? Math.round(100 * o.P / o.n) + "%" : "—", nf(o.rel)])))}
+    <p class="dr-nt">Presenças: reuniões das comissões permanentes em que o deputado consta como presente na lista do e-Legis. Presença: presenças ÷ reuniões em que constava na lista. Relatorias: proposições distribuídas como relator.</p></section>${nota(AD.avia)}</section>`;
+
+  // agradecimento
+  const fim = `<section class="gr-pg gr-fim">${tipoTit("Coordenadoria das Comissões", "Agradecimento")}
+    <p class="dr-p">Os números reunidos neste relatório são fruto do trabalho diário de muitas pessoas. A Coordenadoria das Comissões registra o seu agradecimento e o seu reconhecimento a todo o corpo de servidores das comissões, efetivos, comissionados, terceirizados e estagiários, que, com dedicação, competência e espírito público, prepararam as pautas, secretariaram as reuniões, organizaram as audiências públicas e os eventos pelo estado, acompanharam a tramitação de cada proposição e mantiveram os registros que tornaram possível este volume de trabalho e de atividade no âmbito da Coordenadoria das Comissões da Assembleia Legislativa de Santa Catarina.</p>
+    <p class="dr-p">Estende-se o agradecimento às deputadas e aos deputados que presidiram e integraram as comissões, aos gabinetes parlamentares e às demais unidades da Casa que apoiaram essas atividades ao longo do biênio ${bi}.</p>
+    <div class="gr-loc">Florianópolis, ${mesAno}.</div>
+    <div class="gr-ass">${GR_DIR.map(([c, n]) => `<div><b>${n}</b><small>${c}</small></div>`).join("")}</div>
+    <div class="dr-fpr">${PREDIO}</div></section>`;
+
+  const html = `<div class="dr gr">${capa}${contra}${pano}${parte1}${parte2}${parte3}${parte4}${fim}
+    <div class="dr-pe"><span>Coordenadoria das Comissões · Relatório do biênio ${bi}</span><span>dados até ${br(D.periodo.ate)} · gerado em ${hoje.toLocaleDateString("pt-BR")}</span></div>
+    <div class="dr-acao"><button onclick="window.print()">Baixar em PDF</button></div></div>`;
+  // sem menção ao sistema e sem as dicas de toque da tela
+  return html.replace(/\s*Esta aba e a presença[^.]*\./g, "").replace(/<span[^>]*>\s*(toque|barra:)[^<]*<\/span>/g, "").replace(/toque num ano para ver o painel dele/g, "").replace(/\s*\+LEGIS/g, "");
+}
 
 // a retrospectiva em telas (toque à direita avança, à esquerda volta; setas do teclado; Esc fecha)
 function abrirRetro(id, el) { const T = dadosDest(), k = id.slice(2);
@@ -1536,7 +1670,7 @@ let CONF = false;   // ?conferir=1: a tela da conferência não é redesenhada p
 function desenhar() { if (CONF) return;
   if (PAGD && !VIDD && !DOCD) { document.body.classList.add("dr-modo"); document.getElementById("doc").innerHTML = pagDep(); return; }
   if (VIDD) { document.body.classList.add("dr-modo"); document.getElementById("doc").innerHTML = telaVideo(); setTimeout(prevVideo, 50); return; }
-  if (DOCD) { document.body.classList.add("dr-modo"); document.getElementById("doc").innerHTML = DOCD.startsWith("c-") ? docCom() : docDep(); return; }
+  if (DOCD) { document.body.classList.add("dr-modo"); document.getElementById("doc").innerHTML = DOCD === "geral" ? docGeral() : DOCD.startsWith("c-") ? docCom() : docDep(); return; }
   const qn = Q.trim().toLowerCase();
   const miolo = PRN === "tudo" ? ["com", "eve", "fre"].map((s) => corpo(s, "", false)).join(`<div class="quebra"></div>`) : corpo(SEC, qn, true);
   document.getElementById("doc").innerHTML = `${EMB ? "" : `<div class="agua"><span>+LEGIS</span></div>
@@ -1652,7 +1786,7 @@ document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && !RETRO
     js("../dados/painel/deputados-emendas.json").then((x) => { FOTO = {}; for (const [n, i] of Object.entries(x.nomes || {})) { const f = x.dp?.[i]?.[2]; if (f) FOTO[nk(n)] = f; } (x.dp || []).forEach(([n, , f]) => { if (f) FOTO[nk(n)] = f; });
       // correções feitas à mão (foto errada ou que faltava) vencem a lista automática
       return js("../dados/painel/fotos-correcoes.json").then((c) => { for (const [n, f] of Object.entries(c)) if (!n.startsWith("_")) FOTO[nk(n)] = f; }).catch(() => {}); }).then(() => { desenhar(); if (RETRO) retro(); }).catch(() => {});
-    js("../dados/painel/sc-base.json").then((x) => { SCB = x; if (SEC === "eve") desenhar(); }).catch(() => {}); }
+    js("../dados/painel/sc-base.json").then((x) => { SCB = x; if (SEC === "eve" || DOCD === "geral") desenhar(); }).catch(() => {}); }
   catch (x) { document.getElementById("doc").innerHTML = `<div class="vz">Não foi possível carregar os dados das comissões.</div>`; return; }
   D.comissoes.forEach((c) => { COMN[c.chave] = c; });
   EANOS = [...new Set(EV.map((x) => x.d.slice(0, 4)))].sort(); FANOS = [...new Set(FF.map(fAno).filter((a) => /^\d{4}$/.test(a)))].sort();
