@@ -976,7 +976,7 @@ const perMsg = () => ehBienio() || (anosSel().length === 2 && +anosSel()[1] === 
 const convite = (n) => { const p = D.comissoes.find((c) => c.presidente === n), R = p ? "s relatórios" : " relatório";
   return [`Olá, ${TRAT[n] || "Deputado"} ${n}!`, "",
     `Em nome da Coordenadoria das Comissões, agradeço pela parceria e pelo trabalho realizado${p ? "" : " nas comissões"} ${perMsg()}${p ? `, em especial na condução da ${p.nome}` : ""}.`, "",
-    "Fiz questão de preparar os relatórios e uma breve retrospectiva sobre esse período.", "",
+    "Fiz questão de preparar os relatórios e uma breve retrospectiva animada desse período.", "",
     `• Retrospectiva: ${linkDep(n)}`, "",
     "• Painel dos relatórios:", ...(p ? [`- ${p.nome}: ${linkRelCom(p.chave)}`] : []), `- Sua atuação nas comissões: ${linkRel(n)}`, "",
     `${p ? "Seguem" : "Segue"} também, em anexo, o${R} em PDF. No painel, dá para ver o detalhamento de cada ano ou do biênio completo.`, "",
