@@ -52,7 +52,7 @@ if (!R.length) { log("agenda da ALESC veio vazia: arquivo anterior mantido, nada
 // nova (14/12/2026, pedido do usuário): reunião que não está na agenda (as outras combinações do calendário de tramitação
 // conjunta da Coordenadoria) entra como reunião própria, com dia, hora e local do arquivo — se a ALESC publicar uma igual, vale a dela.
 for (const m of ((ler("dados/painel/pautas-manuais.json") || {}).M || [])) { if (m.nova && m.d >= dia(desde) && !R.some((x) => x.d === m.d && x.h === m.h && x.t === m.t)) R.push({ d: m.d, h: m.h, t: m.t, local: m.local || null, com: [], pauta: null, nova: 1 });
-  const r = R.find((x) => x.d === m.d && x.h === m.h && x.t === m.t && !x.pauta); if (r) { r.pauta = m.pauta; r.manual = m.reuniao || 1; if (m.so_admin) r.soAdm = 1; } }
+  const r = R.find((x) => x.d === m.d && x.h === m.h && x.t === m.t && !x.pauta); if (r) { r.pauta = m.pauta; r.manual = m.reuniao || 1; if (m.pdf) r.pdfLocal = m.pdf; if (m.so) r.so = m.so; if (m.so_admin) r.soAdm = 1; } }
 
 // desativada (14/12/2026, pedido do usuário: "desativar a extraordinária"): a reunião sai do arquivo (não é lida nem montada)
 // e fica na lista desat, que as telas usam para escondê-la também da leitura ao vivo e das pautas já montadas
@@ -64,13 +64,15 @@ const AG = ler("dados/painel/agenda-alesc.json"), CONH = [...new Set(Object.valu
 const RES = (ler("dados/painel/alesc-comissoes-resumos.json") || {}).R || {}, semResumo = new Set(), semMini = new Set();  // semMini (07/12/2026): tem resumo, mas sem o mini resumo w (regra nova do RESUMOS.md)
 for (const r of R) { if (!r.pauta) continue;
   const k = r.pauta.u.split("/").pop().replace(/[^\w-]/g, ""), pdf = path.join(CACHE, k + ".pdf");
-  try { if (!fs.existsSync(pdf)) { fs.writeFileSync(pdf, await pegar(r.pauta.u, true)); await espera(700); }
+  try { if (r.pdfLocal && fs.existsSync(path.join(RAIZ, r.pdfLocal))) fs.copyFileSync(path.join(RAIZ, r.pdfLocal), pdf);   // cópia guardada no site (14/12/2026)
+    if (!fs.existsSync(pdf)) { fs.writeFileSync(pdf, await pegar(r.pauta.u, true)); await espera(700); }
     const txt = JSON.parse(execFileSync("swift", [path.join(RAIZ, "ferramentas/comissoes/pdftexto.swift"), pdf], { encoding: "utf8", maxBuffer: 64 << 20 }))[k] || "";
     const P = globalThis.lerPautaTexto(txt, CONH);
     r.reuniao = (r.manual ? (typeof r.manual === "string" ? r.manual : null) : P.reuniao) || null; r.grupos = P.grupos;
     r.itens = P.itens.map((x) => { const id = IDX.get(`${x.tipo}|${+x.num}|${x.ano}`) || null; if (id && !RES[id]) semResumo.add(id); else if (id && !RES[id].w && r.d >= dia(new Date())) semMini.add(id);
       return { n: x.n, id, g: x.g || "", ...(x.dv ? { dv: 1 } : {}), ...(x.outro ? { outro: 1 } : {}), ...(id ? {} : { autor: x.autor, ementa: x.ementa.slice(0, 600) }) }; });
-    if (!r.itens.length) r.semItens = 1; }
+    if (r.so) r.itens = r.itens.filter((x) => x.outro || r.so.includes(x.n));   // só as proposições que ficaram nesta reunião
+    delete r.so; delete r.pdfLocal; if (!r.itens.length) r.semItens = 1; }
   catch (e) { r.erro = String(e.message).slice(0, 120); log(`falha na pauta de ${r.d} (${r.t.slice(0, 60)}): ${r.erro}`); } }
 // limpa do cache os PDFs que já não estão na janela
 const vivos = new Set(R.filter((r) => r.pauta).map((r) => r.pauta.u.split("/").pop().replace(/[^\w-]/g, "") + ".pdf"));
