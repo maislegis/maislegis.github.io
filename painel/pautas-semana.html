@@ -436,7 +436,9 @@ function documento() { let I = R.filter((r) => ST.rs.has(chave(r))), todos = fal
     <div class="dpe"><span>+LEGIS · ${titulo} · dados da agenda e das pautas da ALESC</span><span>gerado em ${new Date().toLocaleDateString("pt-BR")}</span></div>
     <div class="noprint" style="display:flex;gap:8px;justify-content:center;margin-top:20px"><button class="bt k" onclick="window.print()">Baixar em PDF</button><button class="bt" data-link="2">🔗 Copiar o link desta pauta</button><button class="bt" data-editar="1">‹ Voltar e editar</button></div></div>`; }
 
-function desenhar() { urlAtual(false); const app = document.getElementById("app"); GL = document.getElementById("gl2")?.scrollTop || 0;
+// reunião desativada (14/12/2026): lista desat do arquivo do site; vale também para a leitura ao vivo guardada
+let DESAT = [];
+function desenhar() { if (DESAT.length) R = R.filter((r) => r.plen || r.usr || !DESAT.some((y) => y.d === r.d && (y.h || "") === (r.h || "") && y.t === r.t)); urlAtual(false); const app = document.getElementById("app"); GL = document.getElementById("gl2")?.scrollTop || 0;
   app.innerHTML = `<div class="top"><div><div class="wm">+<span>LEGIS</span></div><div class="wms">Pautas das comissões · ALESC</div>${ATU ? `<div class="atu">Atualizada em ${new Date(ATU).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).replace(",", " às")}</div>` : ""}</div>
 ${ST.doc ? "" : `<div class="ttw"><div class="tt tt2"><div class="tt-k">Monte a sua</div><i class="tt-r"></i><div class="tt-n">Pauta da semana</div></div><div class="acs"><span class="calw"><button class="ar" data-cal="1" title="Ir para uma data">${IC.cal}</button><input type="date" class="cdt" id="irdata" value="${ST.foco}" tabindex="-1" aria-hidden="true"></span>${UID ? `<button data-sair="1" class="on" title="${ADM ? "Conectado como administrador" : "Conectado"} · toque para sair" aria-label="Sair"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17"/><path d="M5 3l8 2.5V21"/><circle cx="10.5" cy="12.5" r=".9" fill="currentColor"/></svg></button>` : `<button data-entrar="1" title="Entrar" aria-label="Entrar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17"/><path d="M3 21h18"/><circle cx="15" cy="12" r=".9" fill="currentColor"/></svg></button>`}</div></div>`}</div>
     ${ST.doc ? documento() : tela()}`;
@@ -628,7 +630,7 @@ const CARREGOU = Date.now(); addEventListener("pageshow", (ev) => { if (ev.persi
 // Antes, a chave por hora fazia o navegador reaproveitar a leitura das 11h a noite toda e as pautas novas "sumiam".
 (async () => { const js = (u) => fetch(u, { cache: "no-cache" }).then((r) => r.json());
   try { const [P, TR, A, OD] = await Promise.all([js("../dados/painel/pautas-previstas.json"), js("../dados/painel/alesc-comissoes-tram.json").catch(() => ({ L: [] })), js("../dados/painel/alesc-comissoes-anual.json").catch(() => ({})), js("../dados/painel/ordem-do-dia.json").catch(() => ({ S: [] }))]);
-    R = (P.R || []).filter((r) => r.d); ATU = P.gerado || ""; ODG = OD;
+    R = (P.R || []).filter((r) => r.d); ATU = P.gerado || ""; ODG = OD; DESAT = P.desat || [];
     // 08/12/2026: a leitura do botão Atualizar fica guardada neste aparelho e vale enquanto for mais nova que o arquivo do site
     // (antes ela sumia ao sair e voltar: a página recarregava o arquivo da última rotina, sem as pautas divulgadas depois)
     // 14/12/2026: a pauta enviada pela Coordenadoria (manual, do arquivo do site) entra também sobre a leitura guardada neste

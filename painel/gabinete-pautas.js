@@ -189,7 +189,9 @@ const ptrN = (x) => `${x.tipo} ${String(x.num).padStart(4, "0")}/${x.ano}`;
 const ptrAtuHtml = () => `<div class="ptratu"><span>Agenda da ALESC lida em <b>${PTR.prev ? new Date(PTR.prev.gerado).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "—"}</b>${PTR.prev && PTR.prev.aoVivo ? " (atualizada agora)" : " (rotina da meia-noite)"}</span><button data-ptratu${PTR.lendo ? " disabled" : ""}>${PTR.lendo ? "Lendo a agenda da ALESC…" : "↻ Atualizar agora"}</button></div>`;
 // 14/12/2026: a leitura ao vivo do e-Legis não conhece as pautas enviadas pela Coordenadoria (dados/painel/pautas-manuais.json,
 // que a rotina põe no arquivo do site): elas entram na reunião ainda sem pauta, como na Pauta da semana
-function ptrComManuais(viva, arq) { const man = ((arq && arq.R) || []).filter((r) => r.manual);
+// reunião desativada (14/12/2026): lista desat do arquivo; some das previstas, da leitura ao vivo e das pautas montadas
+const ptrDesat = (x) => (((PTR.prev && PTR.prev.desat) || [])).some((y) => y.d === x.d && (y.h || "") === (x.h || "") && y.t === x.t);
+function ptrComManuais(viva, arq) { const man = ((arq && arq.R) || []).filter((r) => r.manual); if (arq && arq.desat) { viva.desat = arq.desat; viva.R = (viva.R || []).filter((v) => !arq.desat.some((y) => y.d === v.d && (y.h || "") === (v.h || "") && y.t === v.t)); }
   viva.R = (viva.R || []).map((v) => (!v.pauta && man.find((m) => m.d === v.d && m.h === v.h && m.t === v.t)) || v);
   // reunião nova da Coordenadoria (não está na agenda da ALESC): entra junto com a leitura ao vivo
   viva.R = viva.R.concat(man.filter((m) => m.nova && (!viva.de || m.d >= viva.de) && !viva.R.some((v) => v.d === m.d && v.h === m.h && v.t === m.t))); return viva; }
@@ -278,7 +280,7 @@ async function ptrGrupo(k, ac, btn) { const refs = ((PTR.GRP || {})[k] || []).fi
     PTR.M = null; ptrDesenhar(); ptAviso(`${ok} ${ok === 1 ? "pauta montada" : "pautas montadas"}`); } }
 function ptrDesenhar() { const R = document.getElementById("ptrC"); if (!R) return;
   if (PTR.aba === "prev") PTR.aba = "pau";
-  const P = PTS.L.filter((p) => p.tipo === "pauta" && !ptrEhOD(p)), POD = PTS.L.filter((p) => p.tipo === "pauta" && ptrEhOD(p)), Li = PTS.L.filter((p) => p.tipo === "lista"), V = ((PTR.prev && PTR.prev.R) || []).filter((r) => r.d >= new Date().toISOString().slice(0, 10) || r.pauta);
+  const P = PTS.L.filter((p) => p.tipo === "pauta" && !ptrEhOD(p) && !(p.reuniao && ptrDesat(p.reuniao))), POD = PTS.L.filter((p) => p.tipo === "pauta" && ptrEhOD(p)), Li = PTS.L.filter((p) => p.tipo === "lista"), V = ((PTR.prev && PTR.prev.R) || []).filter((r) => (r.d >= new Date().toISOString().slice(0, 10) || r.pauta) && !ptrDesat(r));
   const ab = (k, t, n) => `<button class="ptra${PTR.aba === k ? " on" : ""}" data-ptraba="${k}">${t}<small>${n}</small></button>`;
   // cartão (02/12/2026, 3ª versão): situação em selo colorido · nome forte e data embaixo · andamento (Ordem do Dia) · Abrir + menu Links
   const card = (p) => { const od = ptrEhOD(p), cons = ptrEhCons(p), conf = od && /conferida/.test(p.subtitulo || ""), pa = p.tipo === "pauta", d = diaDe(p), hj = ptrHoje();

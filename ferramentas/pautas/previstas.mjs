@@ -54,6 +54,10 @@ if (!R.length) { log("agenda da ALESC veio vazia: arquivo anterior mantido, nada
 for (const m of ((ler("dados/painel/pautas-manuais.json") || {}).M || [])) { if (m.nova && m.d >= dia(desde) && !R.some((x) => x.d === m.d && x.h === m.h && x.t === m.t)) R.push({ d: m.d, h: m.h, t: m.t, local: m.local || null, com: [], pauta: null, nova: 1 });
   const r = R.find((x) => x.d === m.d && x.h === m.h && x.t === m.t && !x.pauta); if (r) { r.pauta = m.pauta; r.manual = m.reuniao || 1; if (m.so_admin) r.soAdm = 1; } }
 
+// desativada (14/12/2026, pedido do usuário: "desativar a extraordinária"): a reunião sai do arquivo (não é lida nem montada)
+// e fica na lista desat, que as telas usam para escondê-la também da leitura ao vivo e das pautas já montadas
+const DESAT = ((ler("dados/painel/pautas-manuais.json") || {}).M || []).filter((m) => m.desativada).map((m) => ({ d: m.d, h: m.h, t: m.t }));
+for (const x of DESAT) for (let i = R.length - 1; i >= 0; i--) if (R[i].d === x.d && R[i].h === x.h && R[i].t === x.t) R.splice(i, 1);
 // 2) cada pauta: PDF → texto → relatores e matérias → ligação com o banco do painel
 const T = ler("dados/painel/alesc-comissoes-tram.json") || { L: [] }, IDX = new Map(T.L.map((x) => [`${x.tipo}|${+x.num}|${x.ano}`, x.id]));
 const AG = ler("dados/painel/agenda-alesc.json"), CONH = [...new Set(Object.values((AG && AG.comissoes) || {}).flatMap((c) => [c.presidente, c.vice, ...(c.membros || [])]).filter(Boolean))];
@@ -83,7 +87,7 @@ if ((semResumo.size || semMini.size) && !process.argv.includes("--sem-ia")) {
 // 4) grava e publica se mudou (ignora a hora)
 // pauta manual só do administrador (14/12/2026): fica em pautaAdm/itensAdm; a capa só a mostra para quem é admin
 for (const r of R) if (r.soAdm && r.pauta) { r.pautaAdm = r.pauta; r.itensAdm = r.itens || []; r.pauta = null; delete r.itens; delete r.soAdm; }
-const D = { fonte: "ALESC — agenda das comissões permanentes (portalelegis.alesc.sc.gov.br) e PDF de cada pauta", gerado: new Date().toISOString(), de: dia(desde), ate: dia(ate), R };
+const D = { fonte: "ALESC — agenda das comissões permanentes (portalelegis.alesc.sc.gov.br) e PDF de cada pauta", gerado: new Date().toISOString(), de: dia(desde), ate: dia(ate), R, ...(DESAT.length ? { desat: DESAT } : {}) };
 const antes = (() => { const a = ler(SAIDA); return a ? JSON.stringify({ ...a, gerado: 0, de: 0 }) : ""; })();
 fs.writeFileSync(path.join(RAIZ, SAIDA), JSON.stringify(D));
 // 3a) Ordem do Dia do Plenário (09/12/2026): sessões dos próximos dias com Ordem do Dia publicada entram no arquivo antes das
