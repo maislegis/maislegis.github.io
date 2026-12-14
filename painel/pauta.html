@@ -300,7 +300,7 @@ let EMD = null;
 // reunião cancelada (14/12/2026, pedido do usuário): a agenda do e-Legis marca "Cancelado"; a rotina guarda canc nas previstas
 let CANC = [], DES = [];   // DES: reuniões desativadas pela equipe (14/12/2026)
 function ehDesat() { const u = P && P.reuniao; return !!u && DES.some((x) => x.d === u.d && (x.h || "") === (u.h || "") && x.t === u.t); }
-fetch("../dados/painel/pautas-previstas.json?h=" + Math.floor(Date.now() / 6e5)).then((r) => (r.ok ? r.json() : null)).then((j) => { CANC = ((j && j.R) || []).filter((x) => x.canc); DES = (j && j.desat) || []; if ((CANC.length || DES.length) && P && document.querySelector(".tit")) desenhar(); }).catch(() => {});
+fetch("../dados/painel/pautas-previstas.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((j) => { CANC = ((j && j.R) || []).filter((x) => x.canc); DES = (j && j.desat) || []; if ((CANC.length || DES.length) && P && document.querySelector(".tit")) desenhar(); }).catch(() => {});
 function ehCanc() { const u = P && P.reuniao; return CANC.some((x) => (P.fonte && x.pauta && x.pauta.u === P.fonte) || (u && x.d === u.d && (x.h || "") === (u.h || "") && x.t === u.t)); }
 fetch("../dados/painel/alesc-emendas.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((j) => { EMD = j; if (j && document.querySelector(".pj")) desenhar(); }).catch(() => {});
 function emDe(c) { const v = EMD && c.id && EMD.P[c.id]; if (!v) return undefined;
