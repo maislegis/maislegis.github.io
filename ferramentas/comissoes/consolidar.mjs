@@ -276,6 +276,10 @@ try { const TR = JSON.parse(readFileSync(join(RAIZ, "dados/painel/alesc-tramitac
           const it = PC[k].at(-1); if (!it.vi.length) delete it.vi; } }
     const dirP = join(RAIZ, "dados/painel/comissoes-props"); mkdirSync(dirP, { recursive: true });
     for (const [k, L] of Object.entries(PC)) { L.sort((x, y) => String(y.d || "").localeCompare(String(x.d || ""))); writeFileSync(join(dirP, k + ".json"), JSON.stringify({ gerado: new Date().toISOString(), n: L.length, L })); }
+    // 14/12/2026 (retrospectiva geral): proposições distintas que passaram pelas comissões, por ano da 1ª distribuição, e quantas
+    // foram aprovadas (lei, resolução ou emenda constitucional) — sem baixar as listas de cada comissão
+    { const U = {}; Object.values(PC).flat().forEach((x) => { const d = String(x.d || ""); if (!d) return; const q = U[x.id || x.cod]; if (!q || d < q[0]) U[x.id || x.cod] = [d, !!x.lei]; });
+      const pa = {}; Object.values(U).forEach(([d, l]) => { const o = pa[d.slice(0, 4)] = pa[d.slice(0, 4)] || [0, 0]; o[0]++; if (l) o[1]++; }); anual.props_resumo = pa; }
     gerarAutoria(RAIZ); }   // 12/12/2026: autoria de cada deputado (retrospectiva › Suas proposições)
    // 10/12/2026: projeto de autoria em destaque (homenagem › Causas que abraçou)
   anual.estoque = { gerado: CT.gerado, comissoes: Object.fromEntries([...new Set([...Object.keys(E), ...Object.keys(VA), ...Object.keys(DA)])].map((k) => { const o = E[k] || { total: 0, mais90: 0, dias: [], por_ano: {} }; return [k, { total: o.total, mais90: o.mais90, mediana_dias: med(o.dias), por_ano: o.por_ano, vistas_ativas: VA[k] || 0, diligencias_ativas: DA[k] || 0 }]; })) };
