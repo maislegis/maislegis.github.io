@@ -44,6 +44,10 @@ log(`${R.length} reuniões (2 semanas passadas e 2 próximas), ${R.filter((r) =>
 // trava (07/12/2026): a agenda da ALESC às vezes volta vazia (site fora do ar ou atualizando, visto à 0h de 07/12). Nesse
 // caso NÃO grava nem publica: mantém o arquivo anterior, para a capa e o Gabinete não ficarem sem as reuniões.
 if (!R.length) { log("agenda da ALESC veio vazia: arquivo anterior mantido, nada publicado"); process.exit(0); }
+// pautas manuais (14/12/2026, pedido do usuário): pauta enviada pela Coordenadoria antes de a ALESC publicar na agenda
+// (dados/painel/pautas-manuais.json, PDF guardado no site). Só entra na reunião da agenda (mesmo dia, hora e título) que
+// ainda está sem pauta; quando a ALESC publicar a dela, a da agenda vale.
+for (const m of ((ler("dados/painel/pautas-manuais.json") || {}).M || [])) { const r = R.find((x) => x.d === m.d && x.h === m.h && x.t === m.t && !x.pauta); if (r) { r.pauta = m.pauta; r.manual = 1; } }
 
 // 2) cada pauta: PDF → texto → relatores e matérias → ligação com o banco do painel
 const T = ler("dados/painel/alesc-comissoes-tram.json") || { L: [] }, IDX = new Map(T.L.map((x) => [`${x.tipo}|${+x.num}|${x.ano}`, x.id]));
@@ -54,7 +58,7 @@ for (const r of R) { if (!r.pauta) continue;
   try { if (!fs.existsSync(pdf)) { fs.writeFileSync(pdf, await pegar(r.pauta.u, true)); await espera(700); }
     const txt = JSON.parse(execFileSync("swift", [path.join(RAIZ, "ferramentas/comissoes/pdftexto.swift"), pdf], { encoding: "utf8", maxBuffer: 64 << 20 }))[k] || "";
     const P = globalThis.lerPautaTexto(txt, CONH);
-    r.reuniao = P.reuniao || null; r.grupos = P.grupos;
+    r.reuniao = (!r.manual && P.reuniao) || null; r.grupos = P.grupos;
     r.itens = P.itens.map((x) => { const id = IDX.get(`${x.tipo}|${+x.num}|${x.ano}`) || null; if (id && !RES[id]) semResumo.add(id); else if (id && !RES[id].w && r.d >= dia(new Date())) semMini.add(id);
       return { n: x.n, id, g: x.g || "", ...(x.dv ? { dv: 1 } : {}), ...(x.outro ? { outro: 1 } : {}), ...(id ? {} : { autor: x.autor, ementa: x.ementa.slice(0, 600) }) }; });
     if (!r.itens.length) r.semItens = 1; }
