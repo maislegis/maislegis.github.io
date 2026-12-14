@@ -472,7 +472,8 @@ function cmpVertente(R, vt) { try { localStorage.setItem("cmp_vert", vt); } catc
   R.querySelectorAll("[data-vt]").forEach((b) => b.classList.toggle("on", b.dataset.vt === vt));
   R.querySelector("#cmpNor").hidden = vt !== "nor"; const P = R.querySelector("#cmpPai"); P.hidden = vt !== "pai";
   if (vt === "pai" && !P.firstChild) { // presença dos membros (aba Desempenho e quadro na comissão): só para o administrador logado (06/12/2026)
-    P.innerHTML = `<iframe src="comissoes-relatorio.html?embed=1${typeof ADM !== "undefined" && ADM ? "&adm=1" : ""}" title="Painel das comissões" style="width:100%;height:1400px;border:0;border-radius:16px;background:#fff;display:block"></iframe>`;
+    // 13/12/2026: &v= muda a cada 10 min, para o navegador não mostrar uma versão antiga do painel guardada em cache
+    P.innerHTML = `<iframe src="comissoes-relatorio.html?embed=1&v=${Math.floor(Date.now() / 6e5)}${typeof ADM !== "undefined" && ADM ? "&adm=1" : ""}" title="Painel das comissões" style="width:100%;height:1400px;border:0;border-radius:16px;background:#fff;display:block"></iframe>`;
     const f = P.firstChild; window.addEventListener("message", (ev) => { if (ev.source === f.contentWindow && ev.data && ev.data.cpAltura) f.style.height = (ev.data.cpAltura + 4) + "px"; }); } }
 function cmpIniciar(D, R, RES) {
 
