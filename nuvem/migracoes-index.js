@@ -3168,5 +3168,16 @@ const MIGRACOES_INDEX = [
     "pauta_abrir"
    ]
   ]
+ },
+ {
+  "num": 154,
+  "arquivo": "migracao-154-recursos-justificativa.sql",
+  "descricao": "Migração 154 (14/12/2026): justificação de cada emenda no Controle de Recursos (pedido do usuário: \"no item de",
+  "objetos": [
+   [
+    "column",
+    "gab_recursos.justificativa"
+   ]
+  ]
  }
 ];
