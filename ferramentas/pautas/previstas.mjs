@@ -47,7 +47,7 @@ if (!R.length) { log("agenda da ALESC veio vazia: arquivo anterior mantido, nada
 // pautas manuais (14/12/2026, pedido do usuário): pauta enviada pela Coordenadoria antes de a ALESC publicar na agenda
 // (dados/painel/pautas-manuais.json, PDF guardado no site). Só entra na reunião da agenda (mesmo dia, hora e título) que
 // ainda está sem pauta; quando a ALESC publicar a dela, a da agenda vale.
-for (const m of ((ler("dados/painel/pautas-manuais.json") || {}).M || [])) { const r = R.find((x) => x.d === m.d && x.h === m.h && x.t === m.t && !x.pauta); if (r) { r.pauta = m.pauta; r.manual = 1; } }
+for (const m of ((ler("dados/painel/pautas-manuais.json") || {}).M || [])) { const r = R.find((x) => x.d === m.d && x.h === m.h && x.t === m.t && !x.pauta); if (r) { r.pauta = m.pauta; r.manual = m.reuniao || 1; } }
 
 // 2) cada pauta: PDF → texto → relatores e matérias → ligação com o banco do painel
 const T = ler("dados/painel/alesc-comissoes-tram.json") || { L: [] }, IDX = new Map(T.L.map((x) => [`${x.tipo}|${+x.num}|${x.ano}`, x.id]));
@@ -58,7 +58,7 @@ for (const r of R) { if (!r.pauta) continue;
   try { if (!fs.existsSync(pdf)) { fs.writeFileSync(pdf, await pegar(r.pauta.u, true)); await espera(700); }
     const txt = JSON.parse(execFileSync("swift", [path.join(RAIZ, "ferramentas/comissoes/pdftexto.swift"), pdf], { encoding: "utf8", maxBuffer: 64 << 20 }))[k] || "";
     const P = globalThis.lerPautaTexto(txt, CONH);
-    r.reuniao = (!r.manual && P.reuniao) || null; r.grupos = P.grupos;
+    r.reuniao = (r.manual ? (typeof r.manual === "string" ? r.manual : null) : P.reuniao) || null; r.grupos = P.grupos;
     r.itens = P.itens.map((x) => { const id = IDX.get(`${x.tipo}|${+x.num}|${x.ano}`) || null; if (id && !RES[id]) semResumo.add(id); else if (id && !RES[id].w && r.d >= dia(new Date())) semMini.add(id);
       return { n: x.n, id, g: x.g || "", ...(x.dv ? { dv: 1 } : {}), ...(x.outro ? { outro: 1 } : {}), ...(id ? {} : { autor: x.autor, ementa: x.ementa.slice(0, 600) }) }; });
     if (!r.itens.length) r.semItens = 1; }
