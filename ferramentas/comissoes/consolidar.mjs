@@ -57,9 +57,21 @@ const conta1 = (k, tp, d) => { const ano = d.slice(0, 4), R = COM[k].reunioes; R
 const PRESD = {};   // presença por deputado, comissão e ano (para o Desempenho)
 if (PRES) { const vp = new Set(), TP = { "ordinária": "ordinaria", "extraordinária": "extraordinaria", "conjunta": "conjunta", "preparatória": "instalacao" };
   // 06/12/2026 (pedido do usuário): a reunião de instalação (preparatória) não entra na contagem nem na presença
+  // 14/12/2026 (achado do usuário): a Pessoa com Deficiência (e, antes, a Pessoa Idosa) aparece no e-Legis com DOIS nomes
+  // ("Comissão de Defesa dos Direitos…" e "Comissão dos Direitos…") para a MESMA reunião, às vezes com hora ou dia diferente
+  // e uma das listas em branco. Antes só juntava se dia e hora batessem e ficava com a primeira cópia: perdia a presença
+  // (5 reuniões de 2025) e contava a reunião duas vezes. Agora junta pelo número da reunião no ano (comissão + ano + tipo +
+  // nº), fica com a data da cópia que tem presença lançada e soma as listas (P vence J, que vence A).
+  const GR = new Map();
   for (const r of PRES) { if (r.d > B.gerado.slice(0, 10) || r.tipo === "preparatória") continue;
-    for (const k of chaveDe(r.com).filter((k) => COM[k])) { const id = k + r.d + r.h; if (vp.has(id)) continue; vp.add(id);   // a Pessoa Idosa e a Pessoa com Deficiência aparecem com dois nomes na mesma reunião
-      conta1(k, TP[r.tipo] || "outra", r.d); if (!visto.has(r.d + r.h)) { visto.add(r.d + r.h); reun++; }
+    for (const k of chaveDe(r.com).filter((k) => COM[k])) { const cheia = r.m.some(([, st]) => st === "P"), dd = (a, b) => Math.abs(new Date(a) - new Date(b)) / 864e5;
+      // a mesma reunião: mesma data e hora, ou (com o OUTRO nome da comissão) mesmo tipo e nº, até 2 dias de diferença.
+      // Mesmo nome e mesmo nº em datas diferentes são reuniões diferentes (o e-Legis repete números)
+      const g = GR.get(k + r.d + r.h) || [...GR.values()].find((x) => x.k === k && r.n && x.r.n === r.n && x.r.tipo === r.tipo && !x.nomes.has(r.com) && dd(x.r.d, r.d) <= 2);
+      if (!g) GR.set(k + r.d + r.h, { k, r, m: cheia ? [...r.m] : [], cheia, nomes: new Set([r.com]) });
+      else { g.nomes.add(r.com); if (cheia) { g.m.push(...r.m); if (!g.cheia) { g.r = r; g.cheia = true; } } } } }
+  for (const { k, r: r0, m: mJ } of GR.values()) { const r = { ...r0, m: mJ };
+    { conta1(k, TP[r.tipo] || "outra", r.d); if (!visto.has(r.d + r.h)) { visto.add(r.d + r.h); reun++; }
       const ano = r.d.slice(0, 4), comLista = r.m.some(([, st]) => st === "P");   // lista sem nenhum presente: presença não lançada, não entra no Desempenho
       // 14/12/2026 (conferência lógica): uma situação por deputado em cada reunião (P vence J, que vence A). Nas conjuntas a lista
       // do e-Legis vem com os blocos das comissões colados ("Comissão de X Membro da Comissão Frequência Justificativa NOME") e o
