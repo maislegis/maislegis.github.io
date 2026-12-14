@@ -400,7 +400,8 @@ const IC_ESTRELA = '<svg viewBox="0 0 24 24" width="13" height="13" fill="curren
 // ---- membros da comissão (migração 137): legenda com todos os membros, ausência e substituição (encaminhamentos._membros)
 let MEMB = [], DEPS = [], BLOCOS = [];
 // modos de ver a pauta (02/12/2026): 1 Normal · 2 Votação (faixa de votos e comentário logo abaixo de cada item). Cada toque no botão troca.
-const MODOS = [["normal", "Assessor"], ["votacao", "Votação"]]; let MODO = (() => { try { return localStorage.getItem("pautaModo") || "normal"; } catch (_) { return "normal"; } })();
+// 14/12/2026 (usuário): o modo normal fica sem nome (só o ícone); o aberto continua "Votação"
+const MODOS = [["normal", ""], ["votacao", "Votação"]]; let MODO = (() => { try { return localStorage.getItem("pautaModo") || "normal"; } catch (_) { return "normal"; } })();
 const VCOM = new Set();
 // camadas (02/12/2026): um botão só; a seta para baixo vai abrindo (0 só relatores · 1 itens · 2 painéis abaixo dos itens · 3 tudo aberto)
 // e, na última, vira seta para cima e vai fechando. Primeiro acesso: tudo fechado; depois guarda a camada no aparelho.
@@ -662,7 +663,7 @@ function barra() { const x = document.getElementById("acoes"); if (!x) return; c
   const ult = SALVO || Object.values(ENC).map((v) => v.em).filter(Boolean).sort().pop();
   const st = PODE ? `<span class="sv">✓ Salvo na pauta${ult ? " · " + hora(ult) : ""}</span>` : MINHA && !LOC ? `<span class="sv">✓ Sua versão salva na conta${MINHA.em ? " · " + hora(MINHA.em) : ""}</span>` : LIMPA ? `<span class="sv lc">Versão original (limpa)</span>` : VT ? `<span class="sv lc">Versão compartilhada</span>` : "";
   const ab = BOPEN || !!BUSCA, bs = so ? "" : b("buscar", ab ? "Fechar a busca" : "Buscar em tudo (número, ementa, autor, resumo)", IC.bus, ab ? "bon" : "");
-  const md = MODOS.find((m) => m[0] === MODO) || MODOS[0], modoBt = so || !EDITA ? "" : `<button class="ab ztx modo${MODO !== "normal" ? " on" : ""}" data-acao="modo" title="Modo de ver a pauta: ${md[1]} · toque para trocar">${IC_V.modo}<span>${md[1]}</span></button>`;
+  const md = MODOS.find((m) => m[0] === MODO) || MODOS[0], modoBt = so || !EDITA ? "" : `<button class="ab ztx modo${MODO !== "normal" ? " on" : ""}" data-acao="modo" title="${MODO === "votacao" ? "Modo Votação · toque para voltar" : "Toque para o modo Votação"}">${IC_V.modo}${md[1] ? `<span>${md[1]}</span>` : ""}</button>`;
   const g1 = bs + modoBt + b("imp", "Imprimir ou salvar em PDF", IC.imp) + `<button class="ab ztx lks" data-acao="links" title="Links: Zoom, YouTube e links do documento" aria-label="Links">${IC.lnk}▾</button>` +
     b("salvar", PODE ? "Salvar: o que você marca já fica salvo na pauta" : SBC ? "Salvar a sua versão na sua conta" : "Salvar a sua versão (pede o login; cadastro gratuito)", IC.sal, PODE || (MINHA && !LOC) || SBC ? "" : "lock") +
       b("limpar", "Borracha: apagar todas as seleções", IC.bor) + b("reset", "Reset: voltar a pauta à versão original", IC.res, P.ordem ? "" : "lock");
@@ -858,11 +859,11 @@ function ligar() { const doc = document.getElementById("doc"), bar = doc;
   // Só aparecem enquanto a tela se mexe e apagam devagar 2 s depois de ela parar.
   const fl = document.createElement("div"); fl.id = "flut"; document.body.appendChild(fl); let tfl = null;
   const flDesenha = () => { const md = MODOS.find((m) => m[0] === MODO) || MODOS[0], prox = MODOS[(MODOS.indexOf(md) + 1) % MODOS.length];
-    fl.innerHTML = `${EDITA && P.tipo !== "resumo" ? `<button data-fl="modo" title="Módulo: ${md[1]} · toque para ${prox[1]}" aria-label="Trocar para ${prox[1]}" class="${MODO !== "normal" ? "on" : ""}">${IC_V.modo}</button>` : ""}<button data-fl="topo" title="Voltar ao topo" aria-label="Voltar ao topo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>`; };
+    fl.innerHTML = `${EDITA && P.tipo !== "resumo" ? `<button data-fl="modo" title="${MODO === "votacao" ? "Modo Votação · toque para voltar" : "Toque para o modo Votação"}" aria-label="Trocar o modo" class="${MODO !== "normal" ? "on" : ""}">${IC_V.modo}</button>` : ""}<button data-fl="topo" title="Voltar ao topo" aria-label="Voltar ao topo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>`; };
   addEventListener("scroll", () => { if (scrollY < 200) { fl.classList.remove("vis"); return; } if (!fl.classList.contains("vis")) flDesenha(); fl.classList.add("vis"); clearTimeout(tfl); tfl = setTimeout(() => fl.classList.remove("vis"), 2000); }, { passive: true });
   fl.addEventListener("click", (ev) => { const b = ev.target.closest("[data-fl]"); if (!b) return;
     if (b.dataset.fl === "topo") scrollTo({ top: 0, behavior: "smooth" });
-    else { const i = MODOS.findIndex((m) => m[0] === MODO); MODO = MODOS[(i + 1) % MODOS.length][0]; try { localStorage.setItem("pautaModo", MODO); } catch (_) {} desenhar(); flDesenha(); aviso("Módulo " + MODOS.find((m) => m[0] === MODO)[1]); }
+    else { const i = MODOS.findIndex((m) => m[0] === MODO); MODO = MODOS[(i + 1) % MODOS.length][0]; try { localStorage.setItem("pautaModo", MODO); } catch (_) {} desenhar(); flDesenha(); aviso(MODO === "votacao" ? "Modo Votação" : "Modo Votação desligado"); }
     clearTimeout(tfl); tfl = setTimeout(() => fl.classList.remove("vis"), 2000); });
   // alças: arrastar para mudar a posição do item (dentro do relator) ou do bloco do relator (mouse e toque)
   let DR = null;
