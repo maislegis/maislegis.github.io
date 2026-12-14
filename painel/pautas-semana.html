@@ -224,6 +224,8 @@ html,body{overflow-x:hidden}@supports (overflow:clip){html,body{overflow-x:clip}
 @media (max-width:640px){.nvgr{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}.nvgr .l2,.nvgr .lr{grid-column:1/-1}}
 /* 14/12/2026: painel abaixo de "Monte a sua · Pauta da semana" com o calendário e a porta (entrar/sair), botões redondos */
 .ttw{display:flex;flex-direction:column;align-items:flex-end;gap:10px}.acs{display:flex;gap:8px;align-items:center}.acs button[data-entrar],.acs button[data-sair]{all:unset;box-sizing:border-box;cursor:pointer;width:40px;height:40px;border-radius:50%;border:1px solid var(--lin);background:#fff;color:#6B7178;display:inline-flex;align-items:center;justify-content:center}.acs button[data-entrar]:hover,.acs button[data-sair]:hover{color:#1D2226;border-color:#A9AEB3}.acs button.on{color:#1FA83A;border-color:#1FA83A}@media print{.acs{display:none}}@media (max-width:760px){.ttw{align-items:flex-start}}
+.cq{position:relative}#qsug{position:absolute;left:0;top:calc(100% + 6px);z-index:40;min-width:260px;max-width:340px;background:#fff;border:1px solid var(--lin);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.12);padding:6px;display:flex;flex-direction:column;color:var(--ink)}
+#qsug button{all:unset;cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding:8px 10px;border-radius:9px;font:600 13px Inter,sans-serif}#qsug button:hover{background:#F1F3F4}#qsug small{color:#8A9096;font-size:11px;font-weight:600}#qsug .qsd{padding:6px 10px 4px;border-top:1px solid #EEF0F1;margin-top:4px}
 </style></head><body>
 <div id="app"><div class="vz">Carregando a pauta da semana…</div></div>
 <script src="zoom-salas.js?cb=5"></script>
@@ -263,11 +265,21 @@ const doDep = (inf) => papeis(inf).join(" · ");
 const semA = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const numVar = (n) => { const m = String(n || "").match(/^(\S+)\s+0*(\d+)\/(\d{4})/); return m ? `${n} ${m[1]} ${m[2]}/${m[3]} ${m[1]} ${m[2]} ${m[2]}/${m[3]}` : String(n || ""); };
 const termosQ = () => semA(ST.q).replace(/[^\p{L}\p{N}\/]+/gu, " ").trim().split(/\s+/).filter((t) => t.length > 1 || /\d/.test(t));
+// mais de um nome (14/12/2026, pedido do usuário): separados por vírgula, vale a matéria que casar com QUALQUER um deles
+const gruposQ = () => String(ST.q || "").split(/[,;]/).map((g) => semA(g).replace(/[^\p{L}\p{N}\/]+/gu, " ").trim().split(/\s+/).filter((t) => t.length > 1 || /\d/.test(t))).filter((g) => g.length);
+// sugestões ao digitar (14/12/2026): deputados e comissões que casam com o trecho depois da última vírgula; tocar completa
+function mostraSug() { document.getElementById("qsug")?.remove(); const q = document.getElementById("q"); if (!q || document.activeElement !== q) return;
+  const v = q.value, fr = v.split(/[,;]/).pop().trim(), nf = semA(fr); if (nf.length < 2) return;
+  const ja = new Set(v.split(/[,;]/).slice(0, -1).map((x) => semA(x.trim())));
+  const L = [...DEPS.map((n) => [n, "deputado"]), ...COMS.map((c) => [String(c.nome || c).replace(/^Comiss[ãa]o (de |da |do |dos |das )/i, ""), "comissão"])]
+    .filter(([n]) => semA(n).includes(nf) && semA(n) !== nf && !ja.has(semA(n))).slice(0, 8); if (!L.length) return;
+  const lb = q.closest("label"); lb.insertAdjacentHTML("beforeend", `<div id="qsug">${L.map(([n, k]) => `<button type="button" data-qsug="${e(n)}"><b>${e(n)}</b><small>${k}</small></button>`).join("")}<small class="qsd">Para mais de um nome, separe por vírgula</small></div>`); }
+function escolheSug(n) { const q = document.getElementById("q"); if (!q) return; const P = q.value.split(/[,;]/); P[P.length - 1] = " " + n; ST.q = P.map((x) => x.trim()).filter(Boolean).join(", ") + ", "; q.value = ST.q; aplicaQ(); }
 // os resumos do sistema (manchete, mini resumo, o que faz, temas) vêm de alesc-comissoes-resumos.json, baixado só na 1ª pesquisa
 let RSQ = null, RSQP = null; const carregaRSQ = () => RSQP || (RSQP = fetch("../dados/painel/alesc-comissoes-resumos.json", { cache: "no-cache" }).then((r) => r.json()).then((j) => { RSQ = j.R || {}; if (termosQ().length) aplicaQ(); }).catch(() => { RSQP = null; }));
 const casaQ = (inf) => { const Q = termosQ(); if (!Q.length) return false; const id = /^P\w{5}$/.test(inf.id || "") ? inf.id.slice(1) : inf.id, x = id ? T.get(id) : null, z = (RSQ && id && RSQ[id]) || {};   // no Plenário o id vem com "P" na frente
   const h = " " + semA([numVar(inf.n), inf.ementa, inf.txt, x && x.resumo, x && JSON.stringify(x.tema || ""), inf.autor, inf.rel, z.m, z.w, z.f, JSON.stringify(z.t || "")].join(" ")).replace(/[^\p{L}\p{N}\/]+/gu, " ");
-  return Q.every((t) => h.includes(t)); };
+  return gruposQ().some((g) => g.every((t) => h.includes(t))); };
 const destaca = (inf) => { const q = termosQ().length > 0; return (!!ST.dep || q) && (!ST.dep || !!doDep(inf)) && (!q || casaQ(inf)); };
 const rotuloDestaque = () => [ST.dep ? "de " + ST.dep.split(" ")[0] : "", termosQ().length ? `com “${ST.q.trim()}”` : ""].filter(Boolean).join(" ");
 
@@ -448,10 +460,12 @@ document.addEventListener("change", () => { const ws = document.getElementById("
 // voltar do navegador (08/12/2026): o documento aberto entra no histórico; voltar retorna à semana
 addEventListener("popstate", () => { const P = new URLSearchParams(location.search); ST.doc = P.get("ver") === "doc"; ST.um = P.get("um") || ""; ST.dia = P.get("dia") || ""; if (P.get("sem")) ST.foco = P.get("sem"); desenhar(); scrollTo(0, 0); });
 // lupa: aplica 350 ms depois da última tecla (ou no Enter) e devolve o cursor ao campo, já que a tela é redesenhada
-let QT = 0; const focoQ = () => { const q = document.getElementById("q"); if (q) { q.focus(); const n = q.value.length; q.setSelectionRange(n, n); } };
+let QT = 0; const focoQ = () => { const q = document.getElementById("q"); if (q) { q.focus(); const n = q.value.length; q.setSelectionRange(n, n); mostraSug(); } };
 function aplicaQ() { clearTimeout(QT); if (termosQ().length && !RSQ) carregaRSQ(); if (!ST.dep && !termosQ().length) { ST.rs.clear(); ST.ms.clear(); } aplicaDep(); marcaDep(); desenhar(); focoQ(); }
 function limpaQ() { ST.q = ""; ST.qa = false; aplicaQ(); document.getElementById("q")?.blur(); }
-document.addEventListener("input", (ev) => { if (ev.target.id !== "q") return; ST.q = ev.target.value; clearTimeout(QT); QT = setTimeout(aplicaQ, 350); });
+document.addEventListener("input", (ev) => { if (ev.target.id !== "q") return; ST.q = ev.target.value; mostraSug(); clearTimeout(QT); QT = setTimeout(aplicaQ, 350); });
+document.addEventListener("mousedown", (ev) => { const b = ev.target.closest && ev.target.closest("[data-qsug]"); if (b) { ev.preventDefault(); escolheSug(b.dataset.qsug); } }, true);
+document.addEventListener("focusout", (ev) => { if (ev.target.id === "q") setTimeout(() => { if (document.activeElement?.id !== "q") document.getElementById("qsug")?.remove(); }, 150); });
 document.addEventListener("keydown", (ev) => { if (ev.target.id !== "q") return; if (ev.key === "Enter") { ev.preventDefault(); ST.q = ev.target.value; aplicaQ(); } else if (ev.key === "Escape") { ev.stopPropagation(); limpaQ(); } }, true);
 document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && NV) { ev.preventDefault(); nvFechar(); return; } if (ev.key === "Escape" && (ST.od || ST.menu)) { ST.od = ""; ST.menu = false; desenhar(); } });
 document.addEventListener("click", async (ev) => { const t = ev.target;
