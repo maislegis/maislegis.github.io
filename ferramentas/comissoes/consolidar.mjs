@@ -187,11 +187,25 @@ try { const TR = JSON.parse(readFileSync(join(RAIZ, "dados/painel/alesc-tramitac
   { const SIGN = { agricultura: "CAG", idoso: "CDPI", relacoes: "CRI", ...Object.fromEntries((CT.coms || []).map(([n, sg]) => [chaveDe(n)[0], sg])) };   // 14/12/2026: a lista de siglas do estoque só traz as comissões com matéria parada hoje
     let RSM = {}; try { RSM = JSON.parse(readFileSync(join(RAIZ, "dados/painel/alesc-comissoes-resumos.json"), "utf8")).R || {}; } catch (e) {}
     // 13/12/2026: número da norma (a observação do trâmite "Transformado em Lei" traz "Lei nº 20.118, de 01/12/2026"), para a etiqueta do relatório impresso
-    const normaDe = (t) => { const m = String(t.obs || "").match(/(Lei Complementar|Lei|Emenda Constitucional)\s*n?[º°o.]*\s*([\d.]+)/i); return m ? `${m[1]} nº ${m[2]}` : undefined; };
+    const normaDe = (t) => { const m = String(t.obs || "").match(/(Lei Complementar|Lei|Emenda Constitucional|Resolução)\s*n?[º°o.]*\s*([\d.]+)/i); return m ? `${m[1]} nº ${m[2]}` : undefined; };
+    // 14/12/2026 (conferência por amostra, pedido do usuário): o que aconteceu DEPOIS das comissões — norma gerada (lei, resolução,
+    // emenda constitucional), veto (total/parcial, a mensagem MSV e se foi mantido) e a fase atual de quem segue em tramitação
+    const NORMA = /Transformad[oa] em Lei|Promulgad|Resultou na Resolu|Resultou em Emenda Constitucional/i;
+    const vetoDe = (tr) => { const v = tr.find((t) => /^Veto (total|parcial)/i.test(t.sit || "")); if (!v) return undefined;
+      const m = tr.map((t) => String(t.obs || "")).join(" ").match(/MSV\/0*(\d+)\/(\d{4})|Mensagem n?[º°o.]*\s*0*(\d+),? de (\d{4})/i);
+      const r = tr.some((t) => /^Mantido o Veto/i.test(t.sit || "")) ? "mantido" : tr.some((t) => /Rejeitado o Veto|Veto rejeitado|Derrubad/i.test(t.sit || "")) ? "rejeitado" : undefined;
+      return { t: /parcial/i.test(v.sit) ? "parcial" : "total", m: m ? `MSV ${m[1] || m[3]}/${m[2] || m[4]}` : undefined, r }; };
+    const GEN = /assinatura de setor|providências|Publica|Publicad|ofício|Ofício|^Encaminhado|Documentos Anexados|Devolução|Aguardando resposta|leitura no Expediente|Lido no Expediente|Processo físico|Fez Juntada|Anexado|Aguardando geração/i;
+    const FASES = [[/autorização para entrar na Ordem do Dia/i, "aguardando entrar na Ordem do Dia"], [/Discussão e Votação|Comunicado.*(Ordem do Dia|Plenário)|Aguardando Comunicado|Deixou de ser apreciado|Retirado - Recebeu Emenda/i, "na Ordem do Dia (Plenário)"],
+      [/Votação da Redação Final|Redação Final - Providencie|Expedição do Autógrafo|^Aprovado$/i, "aguardando autógrafo"], [/Autógrafo expedido/i, "autógrafo submetido à análise do Governador"],
+      [/^Veto|^Transformado$|do Veto/i, "vetado, veto em análise"], [/Fim de Dilig|Expirou o Prazo da Dilig/i, "diligência (decurso de prazo)"], [/Respondida a Dilig|Cumprida a Dilig|Diligência devolvida/i, "diligência respondida"],
+      [/Dilig/i, "em diligência"], [/Aguardando encaminhamento às Comissões|Definidas as comissões/i, "aguardando distribuição às comissões"], [/Apensado ao|foi Apensado|^Apensado/i, "apensada a outro processo"],
+      [/apreciação pela Comissão|Distribu[íi]do ao Relator|Vista|vista|Votação do Parecer|Parecer|Audiência|Requerimento/i, ""]];
+    const faseDe = (tr) => { for (let i = tr.length - 1; i >= 0; i--) { const x = tr[i].sit || ""; if (GEN.test(x)) continue; const f = FASES.find(([re]) => re.test(x)); if (f) return f[1] || undefined; } return undefined; };
     const codF = (c) => { const m = String(c || "").match(/^(\w+)\.?\/0*(\d+)\/(\d{4})$/); return m ? `${m[1]} ${m[2]}/${m[3]}` : String(c || ""); };
     const PC = {};
     for (const p of TR.proposicoes) { const cs = (p.comissoes || []).map((c) => ({ c, k: chaveDe(c.nome)[0] })).filter((x) => x.k); if (!cs.length) continue;
-      const arq = !!p.arquivada && p.arquivada !== "0", leiT = /^(PL|PLC|PEC)\b/.test(p.cod || "") && (p.tram || []).find((t) => /Transformad[oa] em Lei|Promulgad/i.test(t.sit || ""));
+      const arq = !!p.arquivada && p.arquivada !== "0", leiT = (p.tram || []).find((t) => NORMA.test(t.sit || "")), vt = vetoDe(p.tram || []), fs = !arq && !leiT ? faseDe(p.tram || []) : undefined;
       const rl = (c) => (c.relatores || []).filter((r) => !r.v), feito = (c) => !!(c.parecer || rl(c).some((r) => r.voto || r.concl));
       const cam = cs.map(({ c, k }) => [SIGN[k] || k, feito(c) ? "ok" : !arq && rl(c).length ? "atual" : "falta"]);
       for (const { c, k } of cs) { const R = rl(c), d = R.map((r) => r.dist).filter((x) => x && x >= "2023-02-01").sort()[0] || (R.some((r) => r.dist) ? "0" : null);   // 14/12/2026: matéria que veio da legislatura anterior e foi redistribuída nesta também entra
@@ -201,7 +215,9 @@ try { const TR = JSON.parse(readFileSync(join(RAIZ, "dados/painel/alesc-tramitac
           v: r0?.voto || c.parecer?.res || undefined, d: d || p.entrada || undefined,
           // 14/12/2026 (conferência lógica): TODOS os relatores que receberam a matéria nesta comissão [nome, data da distribuição, voto] —
           // antes só ficava um (o que votou), e quem recebeu e foi substituído sumia da lista do relatório do membro, mas contava no quadro
-          rs: R.filter((r) => r.dist && r.dist >= "2023-02-01").map((r) => [quem(r.relator) || r.relator, r.dist, r.voto || (r.concl ? c.parecer?.res || "Parecer dado" : undefined)].filter((x, i) => i < 2 || x)), lei: leiT ? leiT.d || true : undefined, ln: leiT ? normaDe(leiT) : undefined, arq: arq ? 1 : undefined, sit: arq ? undefined : p.situacao || undefined }); } }
+          rs: R.filter((r) => r.dist && r.dist >= "2023-02-01").map((r) => [quem(r.relator) || r.relator, r.dist, r.voto || (r.concl ? c.parecer?.res || "Parecer dado" : undefined)].filter((x, i) => i < 2 || x)), lei: leiT ? leiT.d || true : undefined, ln: leiT ? normaDe(leiT) : undefined, arq: arq ? 1 : undefined, sit: arq ? undefined : p.situacao || undefined,
+          vt, fs, vi: (c.relatores || []).filter((r) => r.v).map((r) => quem(r.relator) || r.relator), ch: (() => { const A = (p.tram || []).filter((t) => /apreciação pela Comissão/i.test(t.sit || "")).at(-1); return !arq && !leiT && !fs && A && A.para === c.nome ? A.d : undefined; })() });   // na comissão desde (só se ela está nesta comissão agora)
+          const it = PC[k].at(-1); if (!it.vi.length) delete it.vi; } }
     const dirP = join(RAIZ, "dados/painel/comissoes-props"); mkdirSync(dirP, { recursive: true });
     for (const [k, L] of Object.entries(PC)) { L.sort((x, y) => String(y.d || "").localeCompare(String(x.d || ""))); writeFileSync(join(dirP, k + ".json"), JSON.stringify({ gerado: new Date().toISOString(), n: L.length, L })); }
     gerarAutoria(RAIZ); }   // 12/12/2026: autoria de cada deputado (retrospectiva › Suas proposições)

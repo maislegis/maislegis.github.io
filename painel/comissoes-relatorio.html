@@ -1084,19 +1084,19 @@ function propsCom(k) { const P = PROPC[k];
   if (!P) return `<section class="dr-pl"><h3>Proposições que passaram pela comissão</h3><p class="dr-nt">Carregando a lista…</p></section>`;
   const anos = anosSel(), L = P.filter((x) => !x.d || anos.includes(String(x.d).slice(0, 4)));
   const ehLei = (x) => !!x.lei, trm = (x) => !x.arq && !x.lei, arq = (x) => x.arq && !x.lei;
-  const F = { todas: [L, "Todas"], lei: [L.filter(ehLei), "Viraram lei"], tram: [L.filter(trm), "Em tramitação"], arq: [L.filter(arq), "Arquivadas"] }, V = F[PFIL] ? PFIL : "todas", LV = F[V][0];
+  const F = { todas: [L, "Todas"], lei: [L.filter(ehLei), "Aprovadas"], tram: [L.filter(trm), "Em tramitação"], arq: [L.filter(arq), "Arquivadas"] }, V = F[PFIL] ? PFIL : "todas", LV = F[V][0];
   const aut = (a) => String(a || "").replace(/^(Deputad[oa]|Senhora?|Sr\.?|Sra\.?)\s+/i, "");
   const chipC = (cam) => cam.map(([sg, st]) => `<span class="pp-cm${st === "ok" ? " ok" : st === "atual" ? " at" : ""}" title="${st === "ok" ? "deu parecer" : st === "atual" ? "está nesta comissão" : "não passou ou ainda vai"}">${e(sg)}${st === "ok" ? " ✓" : ""}</span>`).join("");
   // etiqueta da situação (13/12/2026, pedido do usuário): "Aprovado · Lei nº 20.118" — no impresso não há os filtros, então a
   // lista sai separada pelas etiquetas (aprovadas, em tramitação, arquivadas)
-  const etq = (x) => x.lei ? `<span class="pp-s lei"${typeof x.lei === "string" ? ` title="publicada em ${br(x.lei)}"` : ""}>Aprovado · ${e(x.ln || "virou lei")}</span>` : x.arq ? `<span class="pp-s arq">Arquivado</span>` : `<span class="pp-s tr">Em tramitação</span>`;
+  const etq = pagEtq;
   const item = (x) => `<div class="pp"><div class="pp-h"><span class="pp-c">${e(x.cod)}</span><span class="pp-a">${e(aut(x.a))}</span>${etq(x)}</div>
       ${x.w ? `<div class="pp-w">${e(x.w)}</div>` : ""}<div class="pp-e"><b>Ementa</b>${e(x.e)}</div>
-      <div class="pp-f"><span class="pp-k">Comissões</span>${chipC(x.cam || [])}${x.rel ? `<span class="pp-r">Relator nesta comissão: <b>${e(x.rel)}</b>${x.v ? ` · ${e(x.v)}` : ""}</span>` : ""}</div></div>`;
+      <div class="pp-f"><span class="pp-k">Comissões</span>${chipC(x.cam || [])}${x.rel ? `<span class="pp-r">Relator nesta comissão: <b>${e(x.rel)}</b>${x.v ? ` · ${e(x.v)}` : ""}${(x.vi || []).length ? ` · pedido de vista: ${x.vi.map((n) => "Dep. " + e(n)).join(", ")}` : ""}</span>` : ""}</div></div>`;
   return `<section class="dr-pl"><h3>Proposições que passaram pela comissão</h3>
-    <p class="dr-p">${nf(L.length)} proposições ${anos.length > 1 ? "no período" : "em " + anos[0]}: <b>${nf(F.lei[0].length)}</b> ${F.lei[0].length === 1 ? "virou" : "viraram"} lei, <b>${nf(F.tram[0].length)}</b> ${F.tram[0].length === 1 ? "segue" : "seguem"} em tramitação e <b>${nf(F.arq[0].length)}</b> ${F.arq[0].length === 1 ? "foi arquivada" : "foram arquivadas"} sem virar lei.</p>
+    <p class="dr-p">${nf(L.length)} proposições ${anos.length > 1 ? "no período" : "em " + anos[0]}: <b>${nf(F.lei[0].length)}</b> ${F.lei[0].length === 1 ? "foi aprovada" : "foram aprovadas"} (lei, resolução ou emenda constitucional), <b>${nf(F.tram[0].length)}</b> ${F.tram[0].length === 1 ? "segue" : "seguem"} em tramitação e <b>${nf(F.arq[0].length)}</b> ${F.arq[0].length === 1 ? "foi arquivada" : "foram arquivadas"} (inclui as vetadas com o veto mantido).</p>
     <div class="pp-fil">${Object.entries(F).map(([kk, [X, t]]) => `<button data-pf="${kk}" class="${kk === V ? "on" : ""}">${t} <small>${nf(X.length)}</small></button>`).join("")}</div>
-    ${V === "todas" ? [["lei", "Aprovadas · viraram lei"], ["tram", "Em tramitação"], ["arq", "Arquivadas"]].filter(([kk]) => F[kk][0].length).map(([kk, t]) => `<h4 class="pp-g">${t} <small>${nf(F[kk][0].length)}</small></h4><div class="pp-l">${F[kk][0].map(item).join("")}</div>`).join("") || `<p class="dr-nt">Nenhuma proposição neste recorte.</p>`
+    ${V === "todas" ? [["lei", "Aprovadas · viraram lei, resolução ou emenda"], ["tram", "Em tramitação"], ["arq", "Arquivadas"]].filter(([kk]) => F[kk][0].length).map(([kk, t]) => `<h4 class="pp-g">${t} <small>${nf(F[kk][0].length)}</small></h4><div class="pp-l">${F[kk][0].map(item).join("")}</div>`).join("") || `<p class="dr-nt">Nenhuma proposição neste recorte.</p>`
       : `<div class="pp-l">${LV.map(item).join("") || `<p class="dr-nt">Nenhuma proposição neste recorte.</p>`}</div>`}
     <p class="dr-nt">Fonte: e-Legis (Comissões Permanentes), proposições em tramitação e arquivadas desta legislatura, pela data de distribuição ao relator. O resumo de uma linha existe só para as proposições em tramitação; nas arquivadas fica a ementa.</p></section>`; }
 // relatório completo de uma comissão (?doc=c-<chave>): mesmo padrão, só o que a comissão fez
@@ -1456,7 +1456,19 @@ function corpo(sec, qn, ferramentas) {
 let PAGD = null, VPAG = null;
 const pagProps = (k) => { if (PROPC[k] === undefined) { PROPC[k] = null; fetch(`../dados/painel/comissoes-props/${k}.json?h=${Math.floor(Date.now() / 36e5)}`).then((r) => r.ok ? r.json() : { L: [] }).then((j) => { PROPC[k] = j.L || []; desenhar(); }).catch(() => { PROPC[k] = []; desenhar(); }); } return PROPC[k]; };
 const pagPer = () => { const cur = anosSel().join(","), B = BIENIO(); return `<div class="dr-per"><span>Período</span>${[[B[0], B[0]], [B[1], B[1]], [B.join(","), `Biênio ${B[0]}–${B[1].slice(2)}`]].map(([k, t]) => `<button data-per="${k}" class="${cur === k ? "on" : ""}">${t}</button>`).join("")}</div>`; };
-const pagEtq = (x) => x.lei ? `<span class="pp-s lei">Aprovado · ${e(x.ln || "virou lei")}</span>` : x.arq ? `<span class="pp-s arq">Arquivado</span>` : `<span class="pp-s tr">Em tramitação</span>`;
+// 14/12/2026 (conferência por amostra): a etiqueta diz o desfecho de fato — a norma gerada (lei, resolução, emenda constitucional),
+// o veto e se foi mantido, e a fase de quem segue em tramitação (Ordem do Dia, autógrafo, sanção, diligência)
+const vetoTxt = (v) => v ? `veto ${v.t}${v.r ? " " + v.r : ""}${v.m ? " (" + v.m + ")" : ""}` : "";
+const pagEtq = (x) => x.lei ? `<span class="pp-s lei"${typeof x.lei === "string" ? ` title="em ${br(x.lei)}"` : ""}>Aprovado · ${e(x.ln || "virou lei")}${x.vt?.t === "parcial" ? " · " + e(vetoTxt(x.vt)) : ""}</span>`
+  : x.vt && x.arq ? `<span class="pp-s arq">Aprovado · ${e(vetoTxt(x.vt))}</span>` : x.arq ? `<span class="pp-s arq">Arquivado</span>`
+  : `<span class="pp-s tr">Em tramitação${x.fs ? " · " + e(x.fs) : ""}</span>`;
+// o que o relator fez nesta comissão: voto, pedido de vista, relatoria redistribuída (com a data) ou desde quando ela aguarda na comissão
+const votoP = (y, dep) => { const vi = (y.vi || []).length ? ` · pedido de vista: ${y.vi.map((n) => "Dep. " + e(n)).join(", ")}` : "";
+  if (y.v) return `<span class="pp-a">${e(y.v)}${vi}</span>`;
+  if (y.sub) { const meu = (y.rs || []).filter(([n]) => mesmo(n, dep)).map((r) => r[1]).sort()[0] || "", o = (y.rs || []).filter(([n, , vv]) => vv && !mesmo(n, dep)).sort((a, b) => String(a[1]).localeCompare(String(b[1])))[0];
+    return `<span class="pp-a">relatoria redistribuída${o && o[1] > meu ? " em " + br(o[1]) : ""}${o ? ` · parecer do Dep. ${e(o[0])}` : ""}</span>`; }
+  if (!y.lei && !y.arq) return `<span class="pp-a">aguardando o parecer${y.ch ? " · na comissão desde " + br(y.ch) : ""}${vi}</span>`;
+  return vi ? `<span class="pp-a">${vi.slice(3)}</span>` : ""; };
 const pagTab = (cab, L) => `<table class="dr-t"><thead><tr>${cab.map((h, i) => `<th${i ? ' class="n"' : ""}>${h}</th>`).join("")}</tr></thead><tbody>${L.join("")}</tbody></table>`;
 const pagTd = (v) => `<tr>${v.map((z, i) => `<td${i ? ' class="n"' : ""}>${z}</td>`).join("")}</tr>`;
 function pagPres(x) { const { c, r } = x, k = c.chave, per = rotulo(), ev = evReal().filter((y) => y.chave === k).sort((a, b) => a.d.localeCompare(b.d)), tipos = RTIP.filter(([t]) => r.tipos[t]).map(([t, n]) => [n, r.tipos[t]]);
@@ -1484,7 +1496,7 @@ function quadrosMembro(o) { const anos = anosSel(), PD = D.presenca?.por_deputad
     const m = relMembros(x.c).find((y) => y.d === o.d) || { rc: minhas ? minhas.length : (o.relC[k] || 0), rl: minhas ? minhas.filter((y) => y.v).length : 0 };
     const pres = anos.reduce((s, a) => s + (PD[k]?.[a]?.P || 0), 0);
     return { x, cg, m, pres, minhas }; }).sort((a, b) => (b.cg === "presidente") - (a.cg === "presidente") || !!b.cg - !!a.cg || b.m.rc - a.m.rc);
-  const it = (y) => `<div class="pp"><div class="pp-h"><span class="pp-c">${e(y.cod)}</span>${pagEtq(y)}${y.v ? `<span class="pp-a">${e(y.v)}</span>` : y.sub ? `<span class="pp-a">relatoria redistribuída</span>` : !y.lei && !y.arq ? `<span class="pp-a">aguardando o parecer</span>` : ""}</div>${y.w ? `<div class="pp-w">${e(y.w)}</div>` : `<div class="pp-e">${e(y.e)}</div>`}</div>`;
+  const it = (y) => `<div class="pp"><div class="pp-h"><span class="pp-c">${e(y.cod)}</span>${pagEtq(y)}${votoP(y, o.d)}</div>${y.w ? `<div class="pp-w">${e(y.w)}</div>` : `<div class="pp-e">${e(y.e)}</div>`}</div>`;
   const html = Q.map(({ x, cg, m, pres, minhas }) => { const lei = minhas ? minhas.filter((y) => y.lei).length : 0;
     return `<section class="pg-c"><div class="pg-ch"><b>${e(x.c.nome)}</b><span class="pg-cg${cg === "presidente" ? " p" : ""}">${cg || "relatorias"}</span></div>
     <div class="pg-n"><div><b>${nf(x.r.reun)}</b><span>reuniões da comissão</span></div>${pres ? `<div><b>${nf(pres)}</b><span>reuniões com a sua presença</span></div>` : ""}<div><b>${nf(m.rc)}</b><span>relatorias recebidas</span></div><div><b>${nf(m.rl)}</b><span>pareceres dados</span></div>${lei ? `<div><b>${nf(lei)}</b><span>já viraram lei</span></div>` : ""}</div>
