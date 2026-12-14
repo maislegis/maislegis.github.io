@@ -299,8 +299,8 @@ function regua(w) { return `<span class="rg">${[0, 1, 2, 3, 4, 5, 6].map((k) => 
   return `<i class="${m ? "m" : ""}${d === hojeS ? " h" : ""}${k > 4 ? " f" : ""}">${m ? `<em>${new Date(d + "T12:00:00").toLocaleDateString("pt-BR", { month: "short" }).replace(".", "")}</em>` : ""}</i>`; }).join("")}</span>`; }
 function semanas() { const W = new Map(); R.forEach((r) => { const w = seg(r.d); if (!W.has(w)) W.set(w, []); W.get(w).push(r); }); return W; }
 // calendário da ALESC (07/12/2026): todas as semanas do ano legislativo, de fevereiro a dezembro (sessão legislativa de
-// 2 de fevereiro a 22 de dezembro, com recesso na segunda quinzena de julho); as que têm reuniões lidas mostram o número
-function calendario(W) { const cur = seg(hojeS), Y = +hojeS.slice(0, 4), ini = seg(`${Y}-02-02`), fim = seg(`${Y}-12-22`), L = [];
+// 2 de fevereiro a 22 de dezembro, com recesso — mas a semana de 22/12 já conta como recesso, pedido do usuário em 14/12/2026 — na segunda quinzena de julho); as que têm reuniões lidas mostram o número
+function calendario(W) { const cur = seg(hojeS), Y = +hojeS.slice(0, 4), ini = seg(`${Y}-02-02`), fim = seg(`${Y}-12-20`), L = [];
   for (let w = soma(ini, -28); w <= soma(fim, 28); w = soma(w, 7)) L.push(w);   // 4 semanas de recesso de cada lado, para a faixa ficar cheia nas pontas do ano
   [...W.keys()].forEach((w) => { if (!L.includes(w)) L.push(w); }); L.sort();
   return L.map((w) => { const f = soma(w, 6), rec = w < ini || w > fim || w >= `${Y}-07-18` && f <= `${Y}-07-31` || (w <= `${Y}-07-18` && f >= `${Y}-07-24`);
