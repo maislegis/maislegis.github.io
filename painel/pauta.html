@@ -976,6 +976,9 @@ function decorarEspera() { const doc = document.getElementById("doc"), { r, cont
       P = await r.json(); if (!r.ok) P = null; }
     if (!P) throw new Error("não encontrada");
   } catch (err) { document.getElementById("doc").innerHTML = '<div class="vazio">Esta pauta não foi encontrada. Confira o link com quem enviou.</div>'; return; }
+  // 14/12/2026 (migração 153): pauta guardada só para o administrador — quem não é admin vê "aguardando", sem as matérias
+  if (P.aguardando) { const dt = P.data_reuniao ? new Date(P.data_reuniao).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).replace(",", " às") : "";
+    document.getElementById("doc").innerHTML = `<div class="vazio"><b>${(P.reuniao && P.reuniao.t) || "Reunião"}</b><br>${dt}${P.reuniao && P.reuniao.local ? " · " + P.reuniao.local : ""}<br><br>Pauta aguardando publicação.</div>`; return; }
   // ponto de partida: original limpa (?limpa=1), versão pessoal de alguém (?v=…), a sua cópia na conta, ou a cópia oficial da equipe
   const base = (d) => { ENC = d.enc || {}; P.ordem = d.ordem ?? null; P.notas = d.notas ?? null; P.extras = d.extras ?? null; };
   if (VT) { try { const r = await fetch(`${SB}/rest/v1/rpc/pauta_copia_abrir`, { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_token: VT }) }); COPIA = r.ok ? await r.json() : null; } catch (_) {} }

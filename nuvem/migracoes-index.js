@@ -3157,5 +3157,16 @@ const MIGRACOES_INDEX = [
     "retro_trilhas.inicio"
    ]
   ]
+ },
+ {
+  "num": 153,
+  "arquivo": "migracao-153-pauta-so-admin.sql",
+  "descricao": "Migração 153 (14/12/2026): pauta guardada só para o administrador.",
+  "objetos": [
+   [
+    "function",
+    "pauta_abrir"
+   ]
+  ]
  }
 ];
