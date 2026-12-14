@@ -66,10 +66,18 @@ if (PRES) { const vp = new Set(), TP = { "ordinária": "ordinaria", "extraordin�
       // mesmo deputado aparecia várias vezes; o titular "(substituído por ...)" não conta presença; e na conjunta a presença só
       // conta para as comissões de que o deputado é membro (ou em que substituiu um membro)
       if (comLista) { const U = {}, rk = { P: 3, J: 2, A: 1 }, Ck = COM[k], memb = new Set([Ck.presidente, Ck.vice, ...Ck.membros].filter(Boolean));
-        for (const [nm0, st] of r.m) { if (/subst[ií]tu[ií]do por/i.test(nm0)) continue; const nm = String(nm0).split(/Justificativa\s+/).pop(), sub = (nm.match(/substituindo ([^)]+)\)/i) || [])[1];
+        // 14/12/2026 (regra do usuário): quem SUBSTITUI só lê o voto — não ganha presença na comissão nem vira relator; o membro
+        // substituído fica com a falta JUSTIFICADA ("X (substituído por Y)" e "Y (substituindo X)": X recebe J, Y não conta)
+        const marca = (d, st) => { if (d && (!U[d] || rk[st] > rk[U[d]])) U[d] = st; };
+        // a lista do e-Legis às vezes cola linhas: "A (substituído por B) Substituído - C" = A com a situação "Substituído" e,
+        // depois, C com a situação que vem no fim (st); cada pedaço é tratado como uma linha
+        const linhas = []; for (const [nm0, st] of r.m) { const ps = String(nm0).split(/Justificativa\s+/).pop().split(/\s+Substitu[ií]do\s*-\s*/); ps.forEach((x, i) => linhas.push([x, i === ps.length - 1 ? st : "J"])); }
+        for (const [nm, st] of linhas) {
+          if (/subst[ií]tu[ií]do por/i.test(nm)) { const t = quem(nm.replace(/\s*\(.*$/, "")); if (t && (r.tipo !== "conjunta" || memb.has(t))) marca(t, "J"); continue; }
+          const sub = (nm.match(/substituindo ([^)]+)\)/i) || [])[1]; if (sub) { const t = quem(sub); if (t && (r.tipo !== "conjunta" || memb.has(t))) marca(t, "J"); continue; }
           const d = quem(nm.replace(/\s*\(.*$/, "")); if (!d) continue;
-          if (r.tipo === "conjunta" && !memb.has(d) && !(sub && memb.has(quem(sub)))) continue;
-          if (!U[d] || rk[st] > rk[U[d]]) U[d] = st; }
+          if (r.tipo === "conjunta" && !memb.has(d)) continue;
+          marca(d, st); }
         for (const [d, st] of Object.entries(U)) { const o = (((PRESD[d] = PRESD[d] || {})[k] = PRESD[d][k] || {})[ano] = PRESD[d][k][ano] || { P: 0, A: 0, J: 0 }); o[st]++; } } } } }
 for (const a of B.agenda) { if (a.cancelado || !/comiss/i.test(a.t) || /^reservad/i.test(a.t)) continue;
   if ((a.d || "") > B.gerado.slice(0, 10)) continue;   // agendadas para depois da coleta: ainda não aconteceram (04/12/2026)
@@ -138,13 +146,40 @@ try { const TR = JSON.parse(readFileSync(join(RAIZ, "dados/painel/alesc-tramitac
     ["Tributos e finanças", /tribut|imposto|icms|ipva|fiscal|or[çc]ament|cr[ée]dito suplementar|fundo/i], ["Servidores", /servidor|cargo|carreira|remunera|vencimento|quadro de pessoal/i], ["Meio ambiente", /ambient|clim|res[íi]duo|[áa]gua|florest/i],
     ["Pessoas com deficiência", /defici[êe]ncia|autis|tea\b/i], ["Mulheres e família", /mulher|fam[íi]lia|g[êe]nero|gestant|m[ãa]es?\b/i], ["Trânsito e transporte", /tr[âa]nsito|rodovi|transporte|ve[íi]culo/i]];
   const temaDe = (e) => (TEMAS.find(([, re]) => re.test(e)) || ["Outros"])[0], DTEMA = {};
+    // 14/12/2026 (pedido do usuário, caso Ivan Naatz): "Parecer dado" sozinho não diz nada — o parecer do relator é sempre
+    // votado na comissão (aprovado ou rejeitado; com voto vista, voto vencedor de outro deputado, diligência ou encaminhamento).
+    // O resultado vem do andamento do e-Legis (a linha da própria comissão: "Parecer FAVORÁVEL Aprovado", "Voto vista
+    // CONTRÁRIO Aprovado", "Requerimento de Diligência solicitado"...) e da observação, que diz de quem era o parecer votado.
+    const RES = /^(Parecer (FAVORÁVEL|CONTRÁRIO|PRELIMINAR) (Aprovado|Rejeitado)|Parecer pela (MANUTENÇÃO|REJEIÇÃO) do Veto - (Aprovado|Rejeitado)|Voto vista (FAVORÁVEL|CONTRÁRIO) (Aprovado|Rejeitado)|Requerimento de Diligência solicitado|Requerimento à Comissão (APROVADO|REJEITADO)|Requerimento de Encaminhamento Solicitado|Aprovado|Rejeitado)$/i;
+    const minus = (x) => String(x || "").toLowerCase();
+    const rotRes = (t) => { const s = t.sit || "", o = t.obs || "", m = s.match(RES); if (!m) return null;
+      const res = minus(m[3] || m[5] || m[7] || m[8] || (/aprovad/i.test(o) ? "aprovado" : /rejeitad/i.test(o) ? "rejeitado" : s)).replace(/o$/, "o");
+      if (m[2]) return `Parecer ${minus(m[2])} · ${res}`;
+      if (m[4]) return `Parecer pela ${minus(m[4])} do veto · ${res}`;
+      if (m[6]) return `Voto vista ${minus(m[6])} · ${res}`;
+      if (/Dilig/i.test(s)) return "Diligência solicitada";
+      if (/Encaminhamento/i.test(s) || /encaminhamento/i.test(o)) return `Parecer pelo encaminhamento · ${/rejeitad/i.test(o) ? "rejeitado" : "aprovado"}`;
+      if (/Requerimento/i.test(s)) return `Requerimento · ${res}`;
+      return `Parecer · ${res}`; };
+    const deQuem = (o) => { const m = String(o || "").match(/(?:Dep\.?|Deputad[oa])\s+(.+?)\s+(?:aprovad|rejeitad|pelo|pela|por)\b/i); return m ? quem(m[1]) || null : null; };
+    // resultado da relatoria r na comissão c: a votação da comissão entre a distribuição e a conclusão (a que cita o relator, se houver)
+    const resultado = (p, c, r) => { const E = (p.tram || []).filter((t) => t.de === c.nome && RES.test(t.sit || "") && (t.d || "") >= (r.dist || ""));
+      // sem nenhuma votação da comissão depois da distribuição: a relatoria foi encerrada por despacho (redistribuição a outra
+      // comissão, apensação, arquivamento) — não houve parecer votado
+      if (!E.length) return r.concl && !r.voto ? "Relatoria encerrada sem votação na comissão" : null; const fim = r.concl || "9999", dentro = E.filter((t) => t.d <= fim), eu = quem(r.relator) || r.relator;
+      if (r.concl && !dentro.length) return "Relatoria redistribuída";   // concluída sem votação na comissão: passou a outro relator
+      const t = dentro.find((x) => deQuem(x.obs) === eu) || dentro.find((x) => x.d === r.concl) || dentro.at(-1) || E.find((x) => deQuem(x.obs) === eu) || E[0];
+      const rt = rotRes(t), dq = deQuem(t.obs); return rt && dq && dq !== eu ? `${rt} · parecer do Dep. ${dq}` : rt; };
+    // parecer de fato votado pela comissão (não conta a relatoria que passou a outro relator ou foi encerrada por despacho)
+    const rotRel = (p, c, r) => r.voto || r.concl ? resultado(p, c, r) || r.voto || c.parecer?.res || "Parecer dado" : undefined;
+    const votou = (p, c, r) => { const x = rotRel(p, c, r); return !!x && !/^Relatoria (redistribuída|encerrada)/.test(x); };
   // relatorias dos membros (10/12/2026): por comissão e relator, as recebidas (distribuídas a ele) e as relatadas (com voto)
   const RM = {};
   const DES = {}, DESD = {}; for (const p of TR.proposicoes) for (const c of p.comissoes || []) { const k = chaveDe(c.nome)[0]; if (!k) continue; const vistoP = new Set();
     // 10/12/2026: a linha com "v" é pedido de vista, não relatoria (antes contava como relatoria do deputado)
     // 14/12/2026 (conferência lógica): a matéria conta para o relator UMA vez, no ano da PRIMEIRA distribuição a ele nesta
     // comissão (antes contava em cada ano em que foi redistribuída a ele, e o biênio somava a mesma matéria duas vezes)
-    const prim = {}; for (const r of c.relatores || []) { if (!r.dist || r.dist < "2023-02-01" || r.v) continue; const d0 = quem(r.relator); prim[d0] = prim[d0] && prim[d0].dist <= r.dist ? prim[d0] : r; if (r.voto || r.concl) prim["#v" + d0] = 1; }
+    const prim = {}; for (const r of c.relatores || []) { if (!r.dist || r.dist < "2023-02-01" || r.v) continue; const d0 = quem(r.relator); prim[d0] = prim[d0] && prim[d0].dist <= r.dist ? prim[d0] : r; if (votou(p, c, r)) prim["#v" + d0] = 1; }
     for (const r of c.relatores || []) { if (!r.dist || r.dist < "2023-02-01" || r.v) continue; const ano = r.dist.slice(0, 4), id = ano + p.id;
       if (prim[quem(r.relator)] === r) { const d0 = quem(r.relator), M = ((RM[k] = RM[k] || {})[d0] = RM[k][d0] || {}), Y = M[ano] = M[ano] || [new Set(), new Set()]; Y[0].add(p.id); if (prim["#v" + d0]) Y[1].add(p.id); }
       if (!vistoP.has(id)) { vistoP.add(id); ((DES[k] = DES[k] || {})[ano] = DES[k][ano] || new Set()).add(p.id); }
@@ -211,12 +246,12 @@ try { const TR = JSON.parse(readFileSync(join(RAIZ, "dados/painel/alesc-tramitac
       const cam = cs.map(({ c, k }) => [SIGN[k] || k, feito(c) ? "ok" : !arq && rl(c).length ? "atual" : "falta"]);
       for (const { c, k } of cs) { const R = rl(c), d = R.map((r) => r.dist).filter((x) => x && x >= "2023-02-01").sort()[0] || (R.some((r) => r.dist) ? "0" : null);   // 14/12/2026: matéria que veio da legislatura anterior e foi redistribuída nesta também entra
         if (!((d && d >= "2023-02-01") || (!d && (p.entrada || "") >= "2023-02-01"))) continue;
-        const r0 = R.find((r) => r.voto || r.concl) || R[0];
+        const r0 = R.find((r) => votou(p, c, r)) || R.find((r) => r.voto || r.concl) || R[0];
         (PC[k] = PC[k] || []).push({ id: p.id, cod: codF(p.cod), e: p.ementa || "", w: RSM[p.id]?.w || RSM[p.id]?.m || undefined, a: p.autoria || "", cam, rel: r0 ? quem(r0.relator) || r0.relator : undefined,
-          v: r0?.voto || c.parecer?.res || undefined, d: d || p.entrada || undefined,
+          v: r0 && (r0.voto || r0.concl) ? resultado(p, c, r0) || r0.voto || c.parecer?.res || undefined : r0?.voto || c.parecer?.res || undefined, d: d || p.entrada || undefined,
           // 14/12/2026 (conferência lógica): TODOS os relatores que receberam a matéria nesta comissão [nome, data da distribuição, voto] —
           // antes só ficava um (o que votou), e quem recebeu e foi substituído sumia da lista do relatório do membro, mas contava no quadro
-          rs: R.filter((r) => r.dist && r.dist >= "2023-02-01").map((r) => [quem(r.relator) || r.relator, r.dist, r.voto || (r.concl ? c.parecer?.res || "Parecer dado" : undefined)].filter((x, i) => i < 2 || x)), lei: leiT ? leiT.d || true : undefined, ln: leiT ? normaDe(leiT) : undefined, arq: arq ? 1 : undefined, sit: arq ? undefined : p.situacao || undefined,
+          rs: R.filter((r) => r.dist && r.dist >= "2023-02-01").map((r) => [quem(r.relator) || r.relator, r.dist, rotRel(p, c, r)].filter((x, i) => i < 2 || x)), lei: leiT ? leiT.d || true : undefined, ln: leiT ? normaDe(leiT) : undefined, arq: arq ? 1 : undefined, sit: arq ? undefined : p.situacao || undefined,
           vt, fs, vi: (c.relatores || []).filter((r) => r.v).map((r) => quem(r.relator) || r.relator), ch: (() => { const A = (p.tram || []).filter((t) => /apreciação pela Comissão/i.test(t.sit || "")).at(-1); return !arq && !leiT && !fs && A && A.para === c.nome ? A.d : undefined; })() });   // na comissão desde (só se ela está nesta comissão agora)
           const it = PC[k].at(-1); if (!it.vi.length) delete it.vi; } }
     const dirP = join(RAIZ, "dados/painel/comissoes-props"); mkdirSync(dirP, { recursive: true });

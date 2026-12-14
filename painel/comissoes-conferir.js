@@ -23,13 +23,13 @@ async function conferirRelatorios() {
         if (q.pres > q.x.r.reun) add("ERRO", "Presença maior que as reuniões da comissão", nm, `${q.pres} presenças > ${q.x.r.reun} reuniões`);
         const lei = L.filter((y) => y.lei).length; if (lei > L.length) add("ERRO", "Leis maior que as proposições relatadas", nm, `${lei} > ${L.length}`);
         if (q.m.rc !== L.length) add("AVISO", "Quadro 'relatorias recebidas' diferente da lista embaixo dele", nm, `quadro ${q.m.rc} · lista ${L.length}`);
-        const lv = L.filter((y) => y.v).length; if (q.m.rl !== lv) add("AVISO", "Quadro 'pareceres dados' diferente das proposições da lista com voto", nm, `quadro ${q.m.rl} · com voto na lista ${lv}`);
+        const lv = L.filter((y) => y.pv).length; if (q.m.rl !== lv) add("AVISO", "Quadro 'pareceres dados' diferente das proposições da lista com voto", nm, `quadro ${q.m.rl} · com voto na lista ${lv}`);
         const re = an.reduce((s, a) => s + (RE[k]?.[a] || 0), 0); if (re !== q.m.rc) add("AVISO", "Tabela 'Relatorias por comissão' diferente do quadro da comissão", nm, `tabela ${re} · quadro ${q.m.rc}`);
         const vis = new Map(); L.forEach((y) => vis.set(y.cod, (vis.get(y.cod) || 0) + 1)); [...vis].filter(([, n]) => n > 1).forEach(([c, n]) => add("ERRO", "Proposição repetida na lista", nm, `${c} aparece ${n} vezes`));
         L.forEach((y) => { const p = `${nm} · ${y.cod}`;
           if (y.lei && !y.ln) add("AVISO", "Virou lei sem o número da lei", p, "etiqueta sai 'Aprovado · virou lei'");
-          if (y.lei && !y.v && !y.sub) add("CASO", "Virou lei sem parecer deste relator na comissão", p, "a lei saiu sem voto dele registrado nesta comissão (parecer em plenário? avocada?)");
-          if (y.arq && !y.v && !y.sub) add("CASO", "Arquivada antes do parecer deste relator", p, ""); });
+          if (y.lei && !y.pv && !y.sub) add("CASO", "Virou lei sem parecer deste relator na comissão", p, "a lei saiu sem voto dele registrado nesta comissão (parecer em plenário? avocada?)");
+          if (y.arq && !y.pv && !y.sub) add("CASO", "Arquivada antes do parecer deste relator", p, ""); });
         if (q.x.r.reun && !q.pres && q.x.c && (q.x.c.membros || []).concat([q.x.c.presidente, q.x.c.vice]).includes(o.d)) add("CASO", "Membro sem nenhuma presença registrada", nm, `${q.x.r.reun} reuniões da comissão e nenhuma presença (entrou depois? suplente? licença?)`);
       }
       if (R.Q.filter((q) => q.cg).length !== o.cargos.length) add("ERRO", "Comissões em que atua diferente dos quadros de membro", `${o.d} · ${lab}`, `${o.cargos.length} na tabela · ${R.Q.filter((q) => q.cg).length} quadros`);

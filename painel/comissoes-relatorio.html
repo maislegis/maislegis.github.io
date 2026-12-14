@@ -1607,9 +1607,12 @@ const pagEtq = (x) => x.lei ? `<span class="pp-s lei"${typeof x.lei === "string"
   : x.vt && x.arq ? `<span class="pp-s arq">Aprovado · ${e(vetoTxt(x.vt))}</span>` : x.arq ? `<span class="pp-s arq">Arquivado</span>`
   : `<span class="pp-s tr">Em tramitação${x.fs ? " · " + e(x.fs) : ""}</span>`;
 // o que o relator fez nesta comissão: voto, pedido de vista, relatoria redistribuída (com a data) ou desde quando ela aguarda na comissão
+// 14/12/2026: o rótulo do relator vem com o resultado da votação na comissão (consolidar.mjs); "Relatoria redistribuída" e
+// "Relatoria encerrada sem votação na comissão" não são parecer dado
+const ehParecer = (v) => !!v && !/^Relatoria (redistribuída|encerrada)/.test(v);
 const votoP = (y, dep) => { const vi = (y.vi || []).length ? ` · pedido de vista: ${y.vi.map((n) => "Dep. " + e(n)).join(", ")}` : "";
-  if (y.v) return `<span class="pp-a">${e(y.v)}${vi}</span>`;
-  if (y.sub) { const meu = (y.rs || []).filter(([n]) => mesmo(n, dep)).map((r) => r[1]).sort()[0] || "", o = (y.rs || []).filter(([n, , vv]) => vv && !mesmo(n, dep)).sort((a, b) => String(a[1]).localeCompare(String(b[1])))[0];
+  if (y.v && (y.pv ?? ehParecer(y.v)) || y.v && !y.sub) return `<span class="pp-a">${e(y.v)}${vi}</span>`;
+  if (y.sub) { const meu = (y.rs || []).filter(([n]) => mesmo(n, dep)).map((r) => r[1]).sort()[0] || "", o = (y.rs || []).filter(([n, , vv]) => ehParecer(vv) && !mesmo(n, dep)).sort((a, b) => String(a[1]).localeCompare(String(b[1])))[0];
     return `<span class="pp-a">relatoria redistribuída${o && o[1] > meu ? " em " + br(o[1]) : ""}${o ? ` · parecer do Dep. ${e(o[0])}` : ""}</span>`; }
   if (!y.lei && !y.arq) return `<span class="pp-a">aguardando o parecer${y.ch ? " · na comissão desde " + br(y.ch) : ""}${vi}</span>`;
   return vi ? `<span class="pp-a">${vi.slice(3)}</span>` : ""; };
@@ -1640,9 +1643,9 @@ function quadrosMembro(o) { const anos = anosSel(), PD = D.presenca?.por_deputad
     // conta no ano da PRIMEIRA distribuição a ele (mesma regra do consolidar.mjs); o voto é o dele em qualquer data
     const meu = (y) => { const r = (y.rs || (y.rel ? [[y.rel, y.d, y.v]] : [])).filter(([n]) => mesmo(n, o.d)); if (!r.length) return [];
       const d1 = r.map((x) => x[1]).filter(Boolean).sort()[0]; return !d1 || anos.includes(String(d1).slice(0, 4)) ? r : []; };
-    const minhas = P ? P.map((y) => { const r = meu(y); if (!r.length) return null; const v = r.map((x) => x[2]).find(Boolean);
-      return { ...y, v, sub: !v && (y.rs || []).some(([n, , vv]) => vv && !mesmo(n, o.d)) }; }).filter(Boolean) : null;
-    const m = relMembros(x.c).find((y) => y.d === o.d) || { rc: minhas ? minhas.length : (o.relC[k] || 0), rl: minhas ? minhas.filter((y) => y.v).length : 0 };
+    const minhas = P ? P.map((y) => { const r = meu(y); if (!r.length) return null; const v = r.map((x) => x[2]).find(ehParecer) || r.map((x) => x[2]).find(Boolean), pv = ehParecer(v);
+      return { ...y, v, pv, sub: !pv && (y.rs || []).some(([n, , vv]) => ehParecer(vv) && !mesmo(n, o.d)) }; }).filter(Boolean) : null;
+    const m = relMembros(x.c).find((y) => y.d === o.d) || { rc: minhas ? minhas.length : (o.relC[k] || 0), rl: minhas ? minhas.filter((y) => y.pv).length : 0 };
     // 14/12/2026: presença lançada no e-Legis (ver listasCom)
     const pres = anos.reduce((s, a) => s + (PD[k]?.[a]?.P || 0), 0), lis = listasCom(k, anos);
     return { x, cg, m, pres, lis, minhas }; }).sort((a, b) => (b.cg === "presidente") - (a.cg === "presidente") || !!b.cg - !!a.cg || b.m.rc - a.m.rc);
