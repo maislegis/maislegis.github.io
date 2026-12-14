@@ -222,7 +222,7 @@ html,body{overflow-x:hidden}@supports (overflow:clip){html,body{overflow-x:clip}
 .nvb{display:flex;align-items:center;gap:8px;margin-top:18px;padding-top:14px;border-top:1px solid var(--lin2)}.nvb .bt{white-space:nowrap}.nvb>span{margin-right:auto;color:var(--ter);font-size:12.5px}.nvb .ok{background:#1D2226;border-color:#1D2226;color:#fff}.nvb .ok[disabled]{opacity:.45;cursor:default}
 .nvok{text-align:center;padding:10px 0 4px}.nvok .big{font:800 19px Inter,sans-serif;margin:6px 0}.nvok p{color:var(--sec);font-size:13px;margin:4px 0 14px}.nvok code{display:block;word-break:break-all;background:#F4F6F5;border-radius:10px;padding:10px 12px;font:600 12px ui-monospace,Menlo,monospace;color:var(--sec);margin:0 0 14px}.nvok .bt{white-space:nowrap}.nvok .bt svg{width:15px;height:15px}.nvok .ok{background:#1D2226;border-color:#1D2226;color:#fff}.nvok .nvbt{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 @media (max-width:640px){.nvgr{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}.nvgr .l2,.nvgr .lr{grid-column:1/-1}}
-.ctl{font-size:12px;color:#6B7178;margin-top:4px}.ctl button{all:unset;cursor:pointer;font-weight:700;color:#1D2226;text-decoration:underline;text-underline-offset:2px}
+.ctl{margin-top:6px;line-height:0}.ctl button{all:unset;cursor:pointer;color:#A3A9AF;padding:4px;margin-left:-4px;border-radius:6px;display:inline-flex}.ctl button:hover{color:#1D2226;background:#EEF0F1}.ctl button.on{color:#1FA83A}
 </style></head><body>
 <div id="app"><div class="vz">Carregando a pauta da semana…</div></div>
 <script src="zoom-salas.js?cb=5"></script>
@@ -273,7 +273,11 @@ const rotuloDestaque = () => [ST.dep ? "de " + ST.dep.split(" ")[0] : "", termos
 // as do deputado já marcadas: a reunião entra e só as matérias dele ficam marcadas
 function marcaDep() { if (!ST.dep && !termosQ().length) return; R.forEach((r) => { if ((r.itens || []).some((i) => i.id && destaca(itemInfo(i)))) ST.ab.add(chave(r)); }); }   // abre as reuniões com matérias dele
 
-function lerUrl() { const P = new URLSearchParams(location.search); ST.foco = P.get("sem"); ST.doc = P.get("ver") === "doc"; ST.dia = P.get("dia") || ""; ST.papel = P.get("pap") || "todos"; ST.um = P.get("um") || "";
+function lerUrl() { const P = new URLSearchParams(location.search); ST.foco = P.get("sem");
+  // 14/12/2026 (usuário: "novamente não está sendo cumprida a regra"): um link ou favorito com uma semana JÁ PASSADA
+  // (?sem=) não prende mais a capa nela; abre na semana padrão (sexta 0h vira para a próxima). Continua valendo ao voltar
+  // de uma pauta (referrer pauta.html) e nos links de documento (ver/um/dia).
+  if (ST.foco && ST.foco < FOCO0() && !P.get("ver") && !P.get("um") && !P.get("dia") && !/\/pauta\.html/.test(document.referrer || "")) ST.foco = null; ST.doc = P.get("ver") === "doc"; ST.dia = P.get("dia") || ""; ST.papel = P.get("pap") || "todos"; ST.um = P.get("um") || "";
   let d = P.get("dep"); if (!d) { try { const v = (sessionStorage.getItem("psDep") || "").split("|"); if (v[0]) { d = v[0]; if (!P.get("pap") && v[1]) ST.papel = v[1]; } } catch (x) {} }
   if (d) ST.dep = (DEPS.find((n) => slug(n) === d) || "");
   ST.q = P.get("q") || ""; if (!ST.q) { try { ST.q = sessionStorage.getItem("psQ") || ""; } catch (x) {} } ST.qa = !!ST.q; if (ST.q) carregaRSQ();
@@ -415,7 +419,7 @@ function documento() { let I = R.filter((r) => ST.rs.has(chave(r))), todos = fal
     <div class="noprint" style="display:flex;gap:8px;justify-content:center;margin-top:20px"><button class="bt k" onclick="window.print()">Baixar em PDF</button><button class="bt" data-link="2">🔗 Copiar o link desta pauta</button><button class="bt" data-editar="1">‹ Voltar e editar</button></div></div>`; }
 
 function desenhar() { urlAtual(false); const app = document.getElementById("app"); GL = document.getElementById("gl2")?.scrollTop || 0;
-  app.innerHTML = `<div class="top"><div><div class="wm">+<span>LEGIS</span></div><div class="wms">Pautas das comissões · ALESC</div>${ATU ? `<div class="atu">Atualizada em ${new Date(ATU).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).replace(",", " às")}</div>` : ""}${ST.doc ? "" : `<div class="ctl">${UID ? `${ADM ? "Administrador · " : "Conectado · "}<button data-sair="1">Sair</button>` : `<button data-entrar="1">Entrar</button>`}</div>`}</div>
+  app.innerHTML = `<div class="top"><div><div class="wm">+<span>LEGIS</span></div><div class="wms">Pautas das comissões · ALESC</div>${ATU ? `<div class="atu">Atualizada em ${new Date(ATU).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).replace(",", " às")}</div>` : ""}${ST.doc ? "" : `<div class="ctl">${UID ? `<button data-sair="1" class="on" title="${ADM ? "Conectado como administrador" : "Conectado"} · toque para sair" aria-label="Sair"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17"/><path d="M5 3l8 2.5V21"/><circle cx="10.5" cy="12.5" r=".9" fill="currentColor"/></svg></button>` : `<button data-entrar="1" title="Entrar" aria-label="Entrar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17"/><path d="M3 21h18"/><circle cx="15" cy="12" r=".9" fill="currentColor"/></svg></button>`}</div>`}</div>
 ${ST.doc ? "" : `<div class="tt tt2"><div class="tt-k">Monte a sua</div><i class="tt-r"></i><div class="tt-n">Pauta da semana</div></div>`}</div>
     ${ST.doc ? documento() : tela()}`;
   // rolagem do seletor (07/12/2026): cada clique redesenha a tela; antes o seletor voltava ao início e girava até a semana
