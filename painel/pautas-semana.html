@@ -290,7 +290,11 @@ function lerUrl() { const P = new URLSearchParams(location.search); ST.foco = P.
   // 14/12/2026 (usuário: "novamente não está sendo cumprida a regra"): um link ou favorito com uma semana JÁ PASSADA
   // (?sem=) não prende mais a capa nela; abre na semana padrão (sexta 0h vira para a próxima). Continua valendo ao voltar
   // de uma pauta (referrer pauta.html) e nos links de documento (ver/um/dia).
-  if (ST.foco && ST.foco < FOCO0() && !P.get("ver") && !P.get("um") && !P.get("dia") && !/\/pauta\.html/.test(document.referrer || "")) ST.foco = null; ST.doc = P.get("ver") === "doc"; ST.dia = P.get("dia") || ""; ST.papel = P.get("pap") || "todos"; ST.um = P.get("um") || "";
+  // 14/12/2026 (2ª vez): a seta de volta de uma pauta (pauta.html) abre a capa na semana DA REUNIÃO; quem chegava por um link de
+  // pauta da semana anterior (WhatsApp) e tocava na seta caía na semana passada. Agora a semana passada só é mantida se a
+  // pessoa estava nela nesta mesma aba (psFoco, gravado em tela()); senão vale a regra (sexta 0h vira para a próxima)
+  let fo = ""; try { fo = sessionStorage.getItem("psFoco") || ""; } catch (_) {}
+  if (ST.foco && ST.foco < FOCO0() && !P.get("ver") && !P.get("um") && !P.get("dia") && fo !== ST.foco) ST.foco = null; ST.doc = P.get("ver") === "doc"; ST.dia = P.get("dia") || ""; ST.papel = P.get("pap") || "todos"; ST.um = P.get("um") || "";
   let d = P.get("dep"); if (!d) { try { const v = (sessionStorage.getItem("psDep") || "").split("|"); if (v[0]) { d = v[0]; if (!P.get("pap") && v[1]) ST.papel = v[1]; } } catch (x) {} }
   if (d) ST.dep = (DEPS.find((n) => slug(n) === d) || "");
   ST.q = P.get("q") || ""; if (!ST.q) { try { ST.q = sessionStorage.getItem("psQ") || ""; } catch (x) {} } ST.qa = !!ST.q; if (ST.q) carregaRSQ();
@@ -408,6 +412,7 @@ function tela() { const W = semanas(), cur = seg(hojeS), CAL = calendario(W), se
   if (!sem.length) return `<div class="vz">Ainda não há reuniões de comissão na agenda das próximas semanas.</div>`;
   const base = FOCO0();
   if (!ST.foco || !sem.includes(ST.foco)) ST.foco = sem.includes(base) ? base : sem[sem.length - 1];
+  try { sessionStorage.setItem("psFoco", ST.foco); } catch (_) {}
   const iw = sem.indexOf(ST.foco), dist = (w) => Math.min(4, Math.abs(sem.indexOf(w) - iw)), viz = [ST.foco];
   return `<div class="wrap">
     <div class="sel"><button class="ar" data-foco="${sem[iw - 1] || ST.foco}"${iw > 0 ? "" : " disabled"} title="Semana anterior">‹</button><div class="ws" id="ws">${CAL.map((c) => `<div class="wc d${dist(c.w)}"><button class="w${c.w === ST.foco ? " on" : ""}${c.cur ? " cur" : ""}${c.rec ? " rec" : ""}${c.passada ? " pas" : ""}${c.n ? " tem" : ""} d${dist(c.w)}" data-foco="${c.w}"><b>${dmes(c.w)}</b><small>${c.rec ? "recesso" : c.n ? `${c.n} ${c.n === 1 ? "reunião" : "reuniões"}` : c.passada || c.cur ? "—" : "a publicar"}</small></button>${regua(c.w)}</div>`).join("")}</div><button class="ar" data-foco="${sem[iw + 1] || ST.foco}"${iw < sem.length - 1 ? "" : " disabled"} title="Próxima semana">›</button></div>
