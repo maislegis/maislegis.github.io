@@ -315,6 +315,17 @@ body.emb{background:transparent}body.emb .doc{margin:0 auto;box-shadow:none}
 /* 13/12/2026: lista separada pelas etiquetas; no papel, mais enxuta (sem a ementa quando há o resumo e sem o caminho pelas comissões) */
 .pp-g{font:800 12px Montserrat,Inter,sans-serif;color:#1D2226;margin:16px 0 4px;padding-bottom:4px;border-bottom:1px solid #DCDFE2;break-after:avoid-page}.pp-g small{color:#6B7178;font-weight:700}
 @media print{.pp:has(.pp-w) .pp-e{display:none}.pp-f .pp-k,.pp-f .pp-cm{display:none}.pp{padding:6px 0}.pp-w{margin:3px 0 2px}}
+/* página do parlamentar (13/12/2026) */
+.pg-cap{display:flex;gap:18px;align-items:center;margin:18px 0 6px}.pg-cap .tt{text-align:left;margin:0}.pg-cap .dr-sub{text-align:left;margin-top:6px;font-size:12px;color:#3F454B}
+.pg-bar{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;margin:16px 0 6px}.pg-bar .dr-per{margin:0}
+.pg-tit{margin:18px 0 12px}.pg-tit small{display:block;font-size:9.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#6B7178}.pg-tit b{font:800 19px Montserrat,Inter,sans-serif;color:#1D2226}
+.pg-play{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:8px 0 10px}.pg-play button,.pg-play a{font:800 15px Inter,system-ui,sans-serif;border:0;border-radius:999px;padding:14px 24px;cursor:pointer;background:#FF4FA3;color:#1B0B2E;text-decoration:none}.pg-play a{background:#fff;color:#111;box-shadow:inset 0 0 0 1px #DCDFE2;font-size:13px;padding:14px 18px}
+.pg-c{border:1px solid #E3E6E8;border-radius:14px;padding:14px 16px;margin:12px 0}.pg-ch{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.pg-ch b{font:800 15px Montserrat,Inter,sans-serif}
+.pg-cg{font:700 11px Inter,sans-serif;border-radius:999px;padding:3px 9px;background:#F1F3F4;color:#3F454B;white-space:nowrap}.pg-cg.p{background:#1D2226;color:#fff}
+.pg-n{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}.pg-n div{background:#F7F8F9;border-radius:10px;padding:9px 10px}.pg-n b{display:block;font:800 20px Montserrat,Inter,sans-serif;color:#1F8A3B}.pg-n span{font-size:11px;color:#6B7178}
+.pg-d summary{cursor:pointer;font:700 12.5px Inter,sans-serif;color:#3F454B;margin:4px 0 8px}.pg-d summary small{color:#9AA0A4}
+@media(max-width:560px){.pg-n{grid-template-columns:repeat(2,1fr)}.pg-cap{flex-direction:column;text-align:center}.pg-cap .tt,.pg-cap .dr-sub{text-align:center}}
+@media print{.pg-bar,.pg-play{display:none}.pg-d summary{list-style:none}.pg-c{break-inside:auto}}
 </style>
 <script src="../marca/logo.js?cb=2"></script>
 </head><body><script>if (new URLSearchParams(location.search).has("embed")) document.body.classList.add("emb");</script>
@@ -1413,7 +1424,54 @@ function corpo(sec, qn, ferramentas) {
   ${A.avia ? `<div class="avia">${A.avia}</div>` : ""}`;
 }
 
+// ── página do parlamentar (13/12/2026, pedido do usuário): o link da retrospectiva (d/<nome>/ → ?retro=<nome>) abre uma página
+// só dele, e não mais o painel geral: a retrospectiva animada abre por cima ao chegar e, ao fechar, fica a página com três
+// partes em pílula — Retrospectiva, Presidência (só para quem preside: o relatório da comissão) e Como membro (um quadro por
+// comissão, com as relatorias dele nela) — e o período 2025, 2026 ou o biênio (padrão).
+let PAGD = null, VPAG = "ret";
+const pagProps = (k) => { if (PROPC[k] === undefined) { PROPC[k] = null; fetch(`../dados/painel/comissoes-props/${k}.json?h=${Math.floor(Date.now() / 36e5)}`).then((r) => r.ok ? r.json() : { L: [] }).then((j) => { PROPC[k] = j.L || []; desenhar(); }).catch(() => { PROPC[k] = []; desenhar(); }); } return PROPC[k]; };
+const pagPer = () => { const cur = anosSel().join(","), B = BIENIO(); return `<div class="dr-per"><span>Período</span>${[[B[0], B[0]], [B[1], B[1]], [B.join(","), `Biênio ${B[0]}–${B[1].slice(2)}`]].map(([k, t]) => `<button data-per="${k}" class="${cur === k ? "on" : ""}">${t}</button>`).join("")}</div>`; };
+const pagEtq = (x) => x.lei ? `<span class="pp-s lei">Aprovado · ${e(x.ln || "virou lei")}</span>` : x.arq ? `<span class="pp-s arq">Arquivado</span>` : `<span class="pp-s tr">Em tramitação</span>`;
+const pagTab = (cab, L) => `<table class="dr-t"><thead><tr>${cab.map((h, i) => `<th${i ? ' class="n"' : ""}>${h}</th>`).join("")}</tr></thead><tbody>${L.join("")}</tbody></table>`;
+const pagTd = (v) => `<tr>${v.map((z, i) => `<td${i ? ' class="n"' : ""}>${z}</td>`).join("")}</tr>`;
+function pagRet(o) { return `<div class="pg-tit"><small>Retrospectiva animada</small><b>A sua jornada nas comissões</b></div>
+  <div class="pg-play"><button data-rt="d:${e(o.d)}">▶ Assistir à retrospectiva</button><a href="${e(linkVid(o.d))}">🎬 Vídeo para postar</a></div>
+  ${o.mus ? `<p class="dr-nt" style="text-align:center">Trilha: <b>${e(o.mus[0])}</b> · ${e(o.mus[1])}</p>` : ""}
+  ${o.C.length ? `<section class="dr-b"><h3>Em destaque</h3><div class="dr-dst">${o.C.slice(0, 4).map((c) => `<div><b>${e(c[1])}</b><p>${e(c[2])}</p></div>`).join("")}</div></section>` : ""}
+  <div class="dr-tot">${[[o.rel, "Relatorias"], [o.cargos.length, "Comissões"], [o.presR, "Reuniões presididas"], [o.ev.length, "Eventos requeridos"]].filter(([n]) => n).map(([n, t], i) => `<div${!i ? ' class="ok"' : ""}><b>${nf(n)}</b><span>${t}</span></div>`).join("")}</div>`; }
+function pagPres(x) { const { c, r } = x, k = c.chave, per = rotulo(), ev = evReal().filter((y) => y.chave === k).sort((a, b) => a.d.localeCompare(b.d)), tipos = RTIP.filter(([t]) => r.tipos[t]).map(([t, n]) => [n, r.tipos[t]]);
+  return `<div class="pg-tit"><small>Presidência · relatório de atividades</small><b>${e(c.nome)}</b></div>
+  <div class="dr-tot">${[[r.reun, "Reuniões conduzidas"], [x.min >= 120 ? Math.round(x.min / 60) : 0, "Horas de reunião"], [r.des, "Designadas"], [r.par, "Pareceres votados"], [x.ev, "Eventos"]].filter(([n]) => n).map(([n, t], i) => `<div${!i ? ' class="ok"' : ""}><b>${nf(n)}</b><span>${t}</span></div>`).join("")}</div>
+  ${r.reun ? `<section class="dr-b"><h3>Reuniões</h3><p class="dr-p">${nf(r.reun)} reuniões em ${e(per)}${tipos.length ? ` (${tipos.map(([n, q]) => `${nf(q)} ${n}`).join(", ")})` : ""}, cerca de ${horas(x.min)} de trabalho, pela duração média estimada para a comissão.</p></section>` : ""}
+  ${r.des || r.par ? `<section class="dr-b"><h3>Proposições</h3><p class="dr-p">${nf(r.des)} proposições designadas a relatores e ${nf(r.par)} pareceres votados${r.par ? `, ${Math.round(100 * r.fav / Math.max(1, r.par))}% favoráveis` : ""}${r.dias != null ? `. Em média, ${nf(r.dias)} dias entre a chegada da proposição e o parecer votado` : ""}.</p></section>` : ""}
+  <section class="dr-b"><h3>Relatorias dos membros</h3>${pagTab(["Membro", "Partido", "Recebidas", "Relatadas", "Em análise"], relMembros(c).map((m) => pagTd([`${e(m.d)}${m.cg ? ` <small>${m.cg}</small>` : ""}`, e(m.p), nf(m.rc), nf(m.rl), nf(m.rc - m.rl)])))}</section>
+  ${propsCom(k)}
+  ${ev.length ? `<section class="dr-b"><h3>Eventos promovidos</h3>${pagTab(["Data", "Evento", "Cidade"], ev.map((y) => pagTd([br(y.d), `<b>${e(y.tipo)}</b><small>${e(y.assunto)}</small>`, e((y.cidade || "").replace(/ - (SC|Sul)$/, ""))])))}</section>` : ""}`; }
+function pagMemb(o) { const anos = anosSel();
+  const Q = o.cargos.map(([x, cg]) => { const m = relMembros(x.c).find((y) => y.d === o.d) || { rc: 0, rl: 0 }, P = pagProps(x.c.chave);
+    return { x, cg, m, minhas: P ? P.filter((y) => y.rel && mesmo(y.rel, o.d) && (!y.d || anos.includes(String(y.d).slice(0, 4)))) : null }; })
+    .sort((a, b) => (b.cg === "presidente") - (a.cg === "presidente") || b.m.rc - a.m.rc);
+  const rc = Q.reduce((s, q) => s + q.m.rc, 0), rl = Q.reduce((s, q) => s + q.m.rl, 0);
+  return `<div class="pg-tit"><small>Atuação como membro</small><b>${nf(Q.length)} ${Q.length === 1 ? "comissão permanente" : "comissões permanentes"}</b></div>
+  <div class="dr-tot">${[[Q.length, "Comissões"], [rc, "Relatorias recebidas"], [rl, "Relatadas"], [o.ev.length, "Eventos requeridos"]].filter(([n], i) => n || i < 3).map(([n, t], i) => `<div${!i ? ' class="ok"' : ""}><b>${nf(n)}</b><span>${t}</span></div>`).join("")}</div>
+  ${Q.map(({ x, cg, m, minhas }) => `<section class="pg-c"><div class="pg-ch"><b>${e(x.c.nome)}</b><span class="pg-cg${cg === "presidente" ? " p" : ""}">${cg}</span></div>
+    <div class="pg-n"><div><b>${nf(x.r.reun)}</b><span>reuniões da comissão</span></div><div><b>${nf(m.rc)}</b><span>relatorias recebidas</span></div><div><b>${nf(m.rl)}</b><span>relatadas</span></div><div><b>${nf(Math.max(0, m.rc - m.rl))}</b><span>em análise</span></div></div>
+    ${minhas === null ? `<p class="dr-nt">Carregando as proposições…</p>` : minhas.length ? `<details class="pg-d" open><summary>Proposições que relatou nesta comissão <small>${nf(minhas.length)}</small></summary><div class="pp-l">${minhas.map((y) => `<div class="pp"><div class="pp-h"><span class="pp-c">${e(y.cod)}</span>${pagEtq(y)}${y.v ? `<span class="pp-a">${e(y.v)}</span>` : ""}</div>${y.w ? `<div class="pp-w">${e(y.w)}</div>` : `<div class="pp-e">${e(y.e)}</div>`}</div>`).join("")}</div></details>` : `<p class="dr-nt">Nenhuma relatoria nesta comissão no período.</p>`}</section>`).join("")}
+  <p class="dr-nt">Composição atual das comissões permanentes. Recebidas: proposições distribuídas como relator no período; relatadas: as que já têm o voto. Pedidos de vista não entram.</p>`; }
+function pagDep() { const T = dadosDest(), o = T.dep.find((x) => slug(x.d) === PAGD); if (!o) return `<div class="vz">Parlamentar não encontrado.</div>`;
+  const pres = o.pres[0]; if (VPAG === "pres" && !pres) VPAG = "ret";
+  const ab = [["ret", "Retrospectiva"], ...(pres ? [["pres", `Presidência · ${curto(pres.c.nome)}`]] : []), ["memb", "Como membro"]];
+  return `<div class="dr">
+  <div class="dr-cab"><div><div class="dr-wm">+<span>LEGIS</span></div><div class="dr-wms">Coordenadoria das Comissões</div></div>
+    <div class="dr-meta"><b>Assembleia Legislativa de Santa Catarina</b><br>${e(rotulo())} · dados até ${br(D.periodo.ate)}</div></div><div class="dr-regra"></div>
+  <div class="pg-cap">${fotoDe(o.d, "xl")}<div>${tipoTit("Relatório de atividades nas comissões", o.d)}<div class="dr-sub">${o.p ? e(o.p) + " · " : ""}${e(perFrase())}${pres ? ` · presidente da ${e(pres.c.nome)}` : ""}</div></div></div>
+  <div class="pg-bar"><div class="dr-per pg-sw">${ab.map(([k, t]) => `<button data-vp="${k}" class="${VPAG === k ? "on" : ""}">${e(t)}</button>`).join("")}</div>${pagPer()}</div>
+  ${VPAG === "pres" ? pagPres(pres) : VPAG === "memb" ? pagMemb(o) : pagRet(o)}
+  <div class="dr-pe"><span>+LEGIS · Coordenadoria das Comissões · ${e(o.d)}</span><span>gerado em ${new Date().toLocaleDateString("pt-BR")}</span></div>
+  <div class="dr-acao"><button onclick="window.print()">Baixar em PDF</button></div></div>`; }
+
 function desenhar() {
+  if (PAGD && !VIDD && !DOCD) { document.body.classList.add("dr-modo"); document.getElementById("doc").innerHTML = pagDep(); return; }
   if (VIDD) { document.body.classList.add("dr-modo"); document.getElementById("doc").innerHTML = telaVideo(); setTimeout(prevVideo, 50); return; }
   if (DOCD) { document.body.classList.add("dr-modo"); document.getElementById("doc").innerHTML = DOCD.startsWith("c-") ? docCom() : docDep(); return; }
   const qn = Q.trim().toLowerCase();
@@ -1490,6 +1548,7 @@ document.addEventListener("click", (ev) => {
   if (RETRO && t.closest("[data-rcomeca]") && !t.closest("[data-rx]")) { RETRO.espera = false; if (somQuer()) musicaLigar(); retro(); return; }
   if (RETRO && t.closest("[data-rsom]")) { SOM.on ? musicaDesligar() : musicaLigar(); retro(); return; }
   if (RETRO && t.closest("[data-rpz]")) { RETRO.pausa = !RETRO.pausa; retro(); return; }
+  const vp = t.closest("[data-vp]"); if (vp) { VPAG = vp.dataset.vp; desenhar(); window.scrollTo(0, 0); return; }
   const pe = t.closest("[data-per]"); if (pe) { const v = pe.dataset.per; ANOS = new Set(v === "leg" ? D.anos : v.split(","));
     const u = new URL(location.href); u.searchParams.set("ano", v); history.replaceState(null, "", u.href.replace(/%2C/g, ",")); desenhar(); return; }
   if (RETRO) { if (t.closest("[data-rx]") || t.id === "retro") { clearTimeout(RETRO.tm); RETRO = null; musicaDesligar(false); retro(); return; }
@@ -1531,7 +1590,7 @@ document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && !RETRO
   D.comissoes.forEach((c) => { COMN[c.chave] = c; });
   EANOS = [...new Set(EV.map((x) => x.d.slice(0, 4)))].sort(); FANOS = [...new Set(FF.map(fAno).filter((a) => /^\d{4}$/.test(a)))].sort();
   let s = {}; try { s = JSON.parse(localStorage.getItem("cp_estado") || "{}"); } catch (x) {}
-  const P = new URLSearchParams(location.search), q = P.get("ano"), sc = P.get("aba"), rs = P.get("retro"); DOCD = P.get("doc"); VIDD = P.get("video");
+  const P = new URLSearchParams(location.search), q = P.get("ano"), sc = P.get("aba"), rs = P.get("retro"); DOCD = P.get("doc"); VIDD = P.get("video"); if (rs && !EMB) PAGD = rs;
   const lista = (v) => v === LEG ? D.anos : (Array.isArray(v) ? v : String(v || "").split(",")).filter((a) => D.anos.includes(a));
   const ini = [lista(q), lista(s.ANOS), lista(s.ANO)].find((l) => l.length) || [D.anos.at(-1)];
   ANOS = new Set(ini); VIS = s.VIS === "dep" ? "dep" : "com";
