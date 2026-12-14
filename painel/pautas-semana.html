@@ -630,7 +630,9 @@ const CARREGOU = Date.now(); addEventListener("pageshow", (ev) => { if (ev.persi
     R = (P.R || []).filter((r) => r.d); ATU = P.gerado || ""; ODG = OD;
     // 08/12/2026: a leitura do botão Atualizar fica guardada neste aparelho e vale enquanto for mais nova que o arquivo do site
     // (antes ela sumia ao sair e voltar: a página recarregava o arquivo da última rotina, sem as pautas divulgadas depois)
-    try { const L = JSON.parse(localStorage.getItem("psAtu") || "null"); if (L && L.de && L.g > ATU && Date.now() - new Date(L.g) < 2 * 864e5) { R = R.filter((r) => r.d < L.de).concat(L.R); ATU = L.g; } else if (L) localStorage.removeItem("psAtu"); } catch (_) {} R = R.concat(montaPlenario(OD)); (TR.L || []).concat(TR.F || []).forEach((x) => T.set(x.id, x)); TRJ = TR; COMS = A.comissoes || [];
+    // 14/12/2026: a pauta enviada pela Coordenadoria (manual, do arquivo do site) entra também sobre a leitura guardada neste
+    // aparelho — antes, quem tinha tocado em Atualizar antes de ela ser lançada continuava vendo a reunião "aguardando"
+    try { const L = JSON.parse(localStorage.getItem("psAtu") || "null"); if (L && L.de && L.g > ATU && Date.now() - new Date(L.g) < 2 * 864e5) { const man = R.filter((r) => r.manual); R = R.filter((r) => r.d < L.de).concat(L.R.map((v) => (!v.pauta && man.find((m) => m.d === v.d && m.h === v.h && m.t === v.t)) || v)); ATU = L.g; } else if (L) localStorage.removeItem("psAtu"); } catch (_) {} R = R.concat(montaPlenario(OD)); (TR.L || []).concat(TR.F || []).forEach((x) => T.set(x.id, x)); TRJ = TR; COMS = A.comissoes || [];
     DEPS = Object.keys(A.deputados_exercicio || {}).sort((a, b) => a.localeCompare(b, "pt-BR"));
     const F = [...new Set(R.filter((r) => (r.pauta || r.pautaAdm || {}).u).map((r) => (r.pauta || r.pautaAdm).u))].slice(0, 200);
     try { const q = await fetch(SB + "/rest/v1/rpc/pautas_links", { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_fontes: F }) }); if (q.ok) LK = (await q.json()) || {}; } catch (x) {} }

@@ -150,7 +150,7 @@ const ptrTitulo = (est, d, h) => [est, [d ? d.split("-").reverse().join("/") : "
 async function ptrDados() { const v = new Date().toISOString().slice(0, 10), j = (u) => fetch(u + "?v=" + v).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   if (!CMP_D) { CMP_D = await j("../dados/painel/alesc-comissoes-tram.json"); CMP_R = (await j("../dados/painel/alesc-comissoes-resumos.json")) || { R: {} }; }
   [PTR.prev, PTR.ag, PTR.odj] = await Promise.all([j("../dados/painel/pautas-previstas.json"), j("../dados/painel/agenda-alesc.json"), j("../dados/painel/ordem-do-dia.json")]);
-  try { const L = JSON.parse(localStorage.getItem("ptrPrev") || "null"); if (L && L.gerado && (!PTR.prev || L.gerado > PTR.prev.gerado) && Date.now() - new Date(L.gerado) < 864e5) PTR.prev = L; } catch (_) {}
+  try { const L = JSON.parse(localStorage.getItem("ptrPrev") || "null"); if (L && L.gerado && (!PTR.prev || L.gerado > PTR.prev.gerado) && Date.now() - new Date(L.gerado) < 864e5) PTR.prev = ptrComManuais(L, PTR.prev); } catch (_) {}
   try { await ptCarregar(); } catch (e) {} }
 // todas as proposições: o painel de Comissões, ao abrir, separa as que estão fora das comissões em CMP_D.F (02/12/2026: a
 // Ordem do Dia, que só tem proposições fora das comissões, aparecia vazia quando Comissões era aberto antes)
@@ -187,12 +187,16 @@ const ptrN = (x) => `${x.tipo} ${String(x.num).padStart(4, "0")}/${x.ano}`;
 // --- tela ---
 // "Atualizar agora" (Edge Function pautas-atualizar): relê a agenda e as pautas da ALESC na hora, sem esperar a rotina da meia-noite
 const ptrAtuHtml = () => `<div class="ptratu"><span>Agenda da ALESC lida em <b>${PTR.prev ? new Date(PTR.prev.gerado).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "—"}</b>${PTR.prev && PTR.prev.aoVivo ? " (atualizada agora)" : " (rotina da meia-noite)"}</span><button data-ptratu${PTR.lendo ? " disabled" : ""}>${PTR.lendo ? "Lendo a agenda da ALESC…" : "↻ Atualizar agora"}</button></div>`;
+// 14/12/2026: a leitura ao vivo do e-Legis não conhece as pautas enviadas pela Coordenadoria (dados/painel/pautas-manuais.json,
+// que a rotina põe no arquivo do site): elas entram na reunião ainda sem pauta, como na Pauta da semana
+function ptrComManuais(viva, arq) { const man = ((arq && arq.R) || []).filter((r) => r.manual);
+  viva.R = (viva.R || []).map((v) => (!v.pauta && man.find((m) => m.d === v.d && m.h === v.h && m.t === v.t)) || v); return viva; }
 async function ptrAtualizar() { if (PTR.lendo) return; PTR.lendo = true; ptrDesenhar();
   try { const { data, error } = await supabaseClient.functions.invoke("pautas-atualizar", { body: { parlamentar: PARL.n } });
     if (error || !data || data.erro) { let msg = (data && data.erro) || (error && error.message) || "sem resposta"; try { const c = error && error.context && (await error.context.json()); if (c && c.erro) msg = c.erro; } catch (_) {} throw new Error(msg); }
     const idx = new Map(ptrL().map((x) => [`${x.tipo}|${+x.num}|${x.ano}`, x.id]));
     (data.R || []).forEach((r) => (r.itens || []).forEach((x) => { const m = String(x.n).match(/^(\S+)\s+0*(\d+)\/(\d{4})/) || []; x.id = idx.get(`${m[1]}|${+m[2]}|${m[3]}`) || null; if (x.id) { delete x.autor; delete x.ementa; } }));
-    PTR.prev = data; try { localStorage.setItem("ptrPrev", JSON.stringify(data)); } catch (_) {}
+    ptrComManuais(data, PTR.prev); PTR.prev = data; try { localStorage.setItem("ptrPrev", JSON.stringify(data)); } catch (_) {}
     const n = (data.R || []).filter((r) => (r.itens || []).length).length; ptAviso(`Agenda atualizada: ${n} ${n === 1 ? "reunião" : "reuniões"} com pauta divulgada`); }
   catch (e) { alert("Não foi possível atualizar agora: " + (e.message || e) + "\nA rotina da meia-noite continua valendo."); }
   finally { PTR.lendo = false; ptrDesenhar(); } }
