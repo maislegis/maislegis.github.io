@@ -191,10 +191,10 @@ const ptrAtuHtml = () => `<div class="ptratu"><span>Agenda da ALESC lida em <b>$
 // que a rotina põe no arquivo do site): elas entram na reunião ainda sem pauta, como na Pauta da semana
 // reunião desativada (14/12/2026): lista desat do arquivo; some das previstas, da leitura ao vivo e das pautas montadas
 const ptrDesat = (x) => (((PTR.prev && PTR.prev.desat) || [])).some((y) => y.d === x.d && (y.h || "") === (x.h || "") && y.t === x.t);
-function ptrComManuais(viva, arq) { const man = ((arq && arq.R) || []).filter((r) => r.manual); if (arq && arq.desat) { viva.desat = arq.desat; viva.R = (viva.R || []).filter((v) => !arq.desat.some((y) => y.d === v.d && (y.h || "") === (v.h || "") && y.t === v.t)); }
+function ptrComManuais(viva, arq) { const man = ((arq && arq.R) || []).filter((r) => r.manual || r.nova);   // 15/12/2026: nova sem pauta (ex.: Ética) também if (arq && arq.desat) { viva.desat = arq.desat; viva.R = (viva.R || []).filter((v) => !arq.desat.some((y) => y.d === v.d && (y.h || "") === (v.h || "") && y.t === v.t)); }
   viva.R = (viva.R || []).map((v) => (!v.pauta && man.find((m) => m.d === v.d && m.h === v.h && m.t === v.t)) || v);
   // adiada (15/12/2026): o novo horário vem do arquivo do site
-  viva.R.forEach((v) => { const a = ((arq && arq.R) || []).find((x) => x.adiada && x.d === v.d && x.h === v.h && x.t === v.t); if (a) v.adiada = a.adiada; const c = ((arq && arq.R) || []).find((x) => x.continua && x.d === v.d && x.h === v.h && x.t === v.t); if (c) { v.continua = c.continua; v.continuaLocal = c.continuaLocal; } const l = ((arq && arq.R) || []).find((x) => x.d === v.d && x.h === v.h && x.t === v.t); if (l && l.local) v.local = l.local; });
+  viva.R.forEach((v) => { const a = ((arq && arq.R) || []).find((x) => x.adiada && x.d === v.d && x.h === v.h && x.t === v.t); if (a) v.adiada = a.adiada; const c = ((arq && arq.R) || []).find((x) => x.continua && x.d === v.d && x.h === v.h && x.t === v.t); if (c) { v.continua = c.continua; v.continuaLocal = c.continuaLocal; } const l = ((arq && arq.R) || []).find((x) => x.localMan && x.d === v.d && x.h === v.h && x.t === v.t); if (l) v.local = l.local; });
   // reunião nova da Coordenadoria (não está na agenda da ALESC): entra junto com a leitura ao vivo
   viva.R = viva.R.concat(man.filter((m) => m.nova && (!viva.de || m.d >= viva.de) && !viva.R.some((v) => v.d === m.d && v.h === m.h && v.t === m.t))); return viva; }
 async function ptrAtualizar() { if (PTR.lendo) return; PTR.lendo = true; ptrDesenhar();

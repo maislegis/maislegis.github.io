@@ -63,7 +63,7 @@ for (const m of ((ler("dados/painel/pautas-manuais.json") || {}).M || []).filter
 // continua (15/12/2026, pedido do usuário: Direitos Humanos continua às 13h45): segundo horário embaixo, com a etiqueta "continuação"
 for (const m of ((ler("dados/painel/pautas-manuais.json") || {}).M || []).filter((m) => m.continua)) for (const r of R) if (r.d === m.d && r.h === m.h && r.t === m.t) { r.continua = m.continua; if (m.continuaLocal) r.continuaLocal = m.continuaLocal; }
 // local (15/12/2026, pedido do usuário: Assuntos Municipais na sala 2): a Coordenadoria troca a sala da agenda
-for (const m of ((ler("dados/painel/pautas-manuais.json") || {}).M || []).filter((m) => m.local && !m.nova)) for (const r of R) if (r.d === m.d && r.h === m.h && r.t === m.t) r.local = m.local;
+for (const m of ((ler("dados/painel/pautas-manuais.json") || {}).M || []).filter((m) => m.local && !m.nova)) for (const r of R) if (r.d === m.d && r.h === m.h && r.t === m.t) { r.local = m.local; r.localMan = 1; }
 for (const x of DESAT) for (let i = R.length - 1; i >= 0; i--) if (R[i].d === x.d && R[i].h === x.h && R[i].t === x.t) R.splice(i, 1);
 // 2) cada pauta: PDF → texto → relatores e matérias → ligação com o banco do painel
 const T = ler("dados/painel/alesc-comissoes-tram.json") || { L: [] }, IDX = new Map(T.L.map((x) => [`${x.tipo}|${+x.num}|${x.ano}`, x.id]));
