@@ -278,6 +278,7 @@ span.pb{cursor:default}.pb.lkel{width:auto;height:auto;display:inline-flex;place
 .colh{grid-template-columns:62px minmax(0,1fr) auto!important;border-bottom:0!important;border-top:1.5px solid #A9AEB3;margin:12px 0 2px!important;padding:8px 8px 4px!important}
 .colh>span:first-child{grid-column:auto!important;justify-self:start;white-space:nowrap}.colh .cf{padding:4px 0!important}.colh>span:first-child .cf{letter-spacing:.05em}
 .colh .cfe{gap:6px}.colh .cfs{justify-content:flex-end}
+.cxl.adi{background:#B45309}.cxl.cont{background:#E6EEF8;color:#1F4E8C}.tit s{opacity:.55;font-weight:500}
 .cxl{display:inline-block;margin:0 0 8px;padding:3px 12px;border-radius:999px;background:#7A1F2B;color:#fff;font:700 12px Inter,system-ui,sans-serif;letter-spacing:.02em}
 </style></head>
 <body>
@@ -298,9 +299,10 @@ function chips(c) { const fl = Object.fromEntries((c.fluxo || []).map(([s, st]) 
 // vale a leitura noturna do e-Legis (ferramentas/pautas/emendas.mjs → dados/painel/alesc-emendas.json), pelo id da proposição.
 let EMD = null;
 // reunião cancelada (14/12/2026, pedido do usuário): a agenda do e-Legis marca "Cancelado"; a rotina guarda canc nas previstas
-let CANC = [], DES = [];   // DES: reuniões desativadas pela equipe (14/12/2026)
+let CANC = [], DES = [], ADI = null, CONT = null;   // CONT (15/12/2026): continuação em outro horário   // ADI (15/12/2026): reunião adiada — novo horário   // DES: reuniões desativadas pela equipe (14/12/2026)
 function ehDesat() { const u = P && P.reuniao; return !!u && DES.some((x) => x.d === u.d && (x.h || "") === (u.h || "") && x.t === u.t); }
-fetch("../dados/painel/pautas-previstas.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((j) => { CANC = ((j && j.R) || []).filter((x) => x.canc); DES = (j && j.desat) || []; if ((CANC.length || DES.length) && P && document.querySelector(".tit")) desenhar(); }).catch(() => {});
+fetch("../dados/painel/pautas-previstas.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((j) => { CANC = ((j && j.R) || []).filter((x) => x.canc); DES = (j && j.desat) || []; const u = P && P.reuniao; ADI = ((j && j.R) || []).find((x) => x.adiada && ((P && P.fonte && x.pauta && x.pauta.u === P.fonte) || (u && x.d === u.d && (x.h || "") === (u.h || "") && x.t === u.t))) || null; CONT = ((j && j.R) || []).find((x) => x.continua && ((P && P.fonte && x.pauta && x.pauta.u === P.fonte) || (u && x.d === u.d && (x.h || "") === (u.h || "") && x.t === u.t))) || null; if ((CANC.length || DES.length || ADI || CONT) && P && document.querySelector(".tit")) desenhar(); }).catch(() => {});
+const hAdi = (h) => { const m = String(h || "").match(/^(\d{1,2}):(\d{2})/); return m ? `${+m[1]}h${m[2] === "00" ? "" : m[2]}` : ""; };
 function ehCanc() { const u = P && P.reuniao; return CANC.some((x) => (P.fonte && x.pauta && x.pauta.u === P.fonte) || (u && x.d === u.d && (x.h || "") === (u.h || "") && x.t === u.t)); }
 fetch("../dados/painel/alesc-emendas.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((j) => { EMD = j; if (j && document.querySelector(".pj")) desenhar(); }).catch(() => {});
 function emDe(c) { const v = EMD && c.id && EMD.P[c.id]; if (!v) return undefined;
@@ -631,7 +633,7 @@ function desenhar() { const C00 = todos(), C0 = C00.filter((c) => flPassa(c)), s
   const sub0 = String(P.subtitulo || "").split(/(?<=\.)\s/)[0], sub = sub0.length <= 90 ? sub0 : ""; // só a identificação curta da reunião
   document.getElementById("doc").innerHTML = `<div class="agua"><span>+LEGIS</span></div>
   <div class="cab"><div class="cabl">${voltaSemana()}<div><div class="wm">${LOGO_ML}</div><div class="wms">Gabinete · Processo legislativo</div></div></div><div class="meta">gerado em ${br(P.gerado)} · fonte: e-Legis (ALESC)</div></div><div class="regra"></div>
-  ${ehCanc() ? `<div class="cxl">Reunião cancelada</div>` : ehDesat() ? `<div class="cxl">Pauta desativada</div>` : ""}<div class="tit">${e(P.titulo)}</div>${sub ? `<div class="sub">${e(sub)}</div>` : ""}
+  ${ehCanc() ? `<div class="cxl">Reunião cancelada</div>` : ehDesat() ? `<div class="cxl">Pauta desativada</div>` : ADI ? `<div class="cxl adi">Reunião adiada</div>` : ""}${CONT ? `<div class="cxl cont">Continuação às ${hAdi(CONT.continua)}</div>` : ""}<div class="tit">${ADI ? e(P.titulo).replace(hAdi(ADI.h), `<s>${hAdi(ADI.h)}</s> ${hAdi(ADI.adiada)}`) : e(P.titulo)}</div>${sub ? `<div class="sub">${e(sub)}</div>` : ""}
   ${so ? `<div class="sec1">Resumo</div>` : `<div class="topo"><span class="tgl"></span></div>`}${so ? "" : progresso(semAbertura(C0), true)}<div id="acoes" class="acoes"></div>${so ? "" : colCab(C00)}${cards}${notasHtml()}${so ? "" : `<div class="legf"><b>Legenda das comissões</b><span><span class="cm ok">CCJ ✓</span> já deu parecer</span><span><span class="cm at">CCJ</span> está nesta comissão</span><span><span class="cm">CCJ</span> ainda vai</span></div>`}
   <div class="pagfoot"><span><b>+LEGIS</b> · documento gerado pelo app · fonte: e-Legis (ALESC), exposições de motivos e emendas apresentadas</span><span>${br(P.gerado)}</span></div>
   <p class="avia"><b>Aviso legal.</b> Os resumos e as análises deste documento foram elaborados com o auxílio de inteligência artificial, a partir de informações públicas da Assembleia Legislativa, e têm caráter exclusivamente informativo e auxiliar. Não substituem a leitura dos textos oficiais, não constituem parecer técnico ou jurídico e podem conter imprecisões. A conferência, a revisão e o uso das informações são de inteira responsabilidade de quem utilizar este documento, não cabendo ao +LEGIS nem ao Gabinete responsabilidade por decisões ou atos praticados com base em seu conteúdo.</p>`;

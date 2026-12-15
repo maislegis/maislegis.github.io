@@ -52,11 +52,16 @@ if (!R.length) { log("agenda da ALESC veio vazia: arquivo anterior mantido, nada
 // nova (14/12/2026, pedido do usuário): reunião que não está na agenda (as outras combinações do calendário de tramitação
 // conjunta da Coordenadoria) entra como reunião própria, com dia, hora e local do arquivo — se a ALESC publicar uma igual, vale a dela.
 for (const m of ((ler("dados/painel/pautas-manuais.json") || {}).M || [])) { if (m.nova && m.d >= dia(desde) && !R.some((x) => x.d === m.d && x.h === m.h && x.t === m.t)) R.push({ d: m.d, h: m.h, t: m.t, local: m.local || null, com: [], pauta: null, nova: 1 });
-  const r = R.find((x) => x.d === m.d && x.h === m.h && x.t === m.t && !x.pauta); if (r) { r.pauta = m.pauta; r.manual = m.reuniao || 1; if (m.pdf) r.pdfLocal = m.pdf; if (m.so) r.so = m.so; if (m.so_admin) r.soAdm = 1; } }
+  const r = m.pauta && R.find((x) => x.d === m.d && x.h === m.h && x.t === m.t && !x.pauta); if (r) { r.pauta = m.pauta; r.manual = m.reuniao || 1; if (m.pdf) r.pdfLocal = m.pdf; if (m.so) r.so = m.so; if (m.so_admin) r.soAdm = 1; } }
 
 // desativada (14/12/2026, pedido do usuário: "desativar a extraordinária"): a reunião sai do arquivo (não é lida nem montada)
 // e fica na lista desat, que as telas usam para escondê-la também da leitura ao vivo e das pautas já montadas
 const DESAT = ((ler("dados/painel/pautas-manuais.json") || {}).M || []).filter((m) => m.desativada).map((m) => ({ d: m.d, h: m.h, t: m.t }));
+// adiada (15/12/2026, pedido do usuário: "CCJ das 10h adiada para 12h"): a reunião continua com a chave da agenda (d, h, t)
+// e ganha adiada = novo horário; as telas riscam o horário antigo, mostram o novo e a etiqueta "adiada"
+for (const m of ((ler("dados/painel/pautas-manuais.json") || {}).M || []).filter((m) => m.adiada)) for (const r of R) if (r.d === m.d && r.h === m.h && r.t === m.t) r.adiada = m.adiada;
+// continua (15/12/2026, pedido do usuário: Direitos Humanos continua às 13h45): segundo horário embaixo, com a etiqueta "continuação"
+for (const m of ((ler("dados/painel/pautas-manuais.json") || {}).M || []).filter((m) => m.continua)) for (const r of R) if (r.d === m.d && r.h === m.h && r.t === m.t) r.continua = m.continua;
 for (const x of DESAT) for (let i = R.length - 1; i >= 0; i--) if (R[i].d === x.d && R[i].h === x.h && R[i].t === x.t) R.splice(i, 1);
 // 2) cada pauta: PDF → texto → relatores e matérias → ligação com o banco do painel
 const T = ler("dados/painel/alesc-comissoes-tram.json") || { L: [] }, IDX = new Map(T.L.map((x) => [`${x.tipo}|${+x.num}|${x.ano}`, x.id]));
