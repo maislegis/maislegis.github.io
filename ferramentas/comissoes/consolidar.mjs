@@ -101,6 +101,15 @@ for (const a of B.agenda) { if (a.cancelado || !/comiss/i.test(a.t) || /^reserva
   ks.forEach((k) => { const R = COM[k].reunioes; R.total++; R[tp]++; R.por_ano[ano] = (R.por_ano[ano] || 0) + 1;
     const Y = anoDe(k, ano); Y.reun.total++; Y.reun[tp]++; Y.datas.push(a.d); const mes = (a.d || "").slice(0, 7); (MES[mes] = MES[mes] || {})[k] = (MES[mes][k] || 0) + 1; }); a._ks = ks; }
 
+// 15/12/2026 (pedido do usuário): reunião criada pela Coordenadoria que não está na agenda da ALESC (pautas-manuais.json,
+// "nova" e não desativada; ex.: Ética de 15/12, 13h30) conta como as da agenda enquanto a presença não for lançada
+try { for (const m of JSON.parse(readFileSync(join(RAIZ, "dados/painel/pautas-manuais.json"), "utf8")).M || []) {
+  if (!m.nova || m.desativada || !(m.d > ULTPRES) || m.d > B.gerado.slice(0, 10)) continue;
+  const ks = chaveDe(m.t).filter((k) => COM[k]); if (!ks.length) continue; const id = m.d + m.h + m.t; if (visto.has(id)) continue; visto.add(id); reun++;
+  const tp = TIPO(m.t), ano = m.d.slice(0, 4);
+  ks.forEach((k) => { const R = COM[k].reunioes; R.total++; R[tp]++; R.por_ano[ano] = (R.por_ano[ano] || 0) + 1;
+    const Y = anoDe(k, ano); Y.reun.total++; Y.reun[tp]++; Y.datas.push(m.d); const mes = m.d.slice(0, 7); (MES[mes] = MES[mes] || {})[k] = (MES[mes][k] || 0) + 1; }); } } catch (e) {}
+
 // audiências públicas (04/12/2026): na agenda o título quase nunca traz o nome da comissão, então o filtro acima as perde.
 // Aqui contam todas por ano (o relatório usa a planilha de eventos, que diz a comissão, a partir de 2025).
 const AUD = {}, vistoAud = new Set(); for (const a of B.agenda) { if (a.cancelado || !/audi[eê]ncia p[uú]blica/i.test(a.t) || (a.d || "") > B.gerado.slice(0, 10)) continue;
