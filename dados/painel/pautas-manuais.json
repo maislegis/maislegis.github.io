@@ -1,19 +1,16 @@
 {
- "_nota": "Pautas enviadas pela Coordenadoria antes de a ALESC publicar na agenda (14/12/2026). A rotina da meia-noite (ferramentas/pautas/previstas.mjs) usa a pauta daqui só enquanto a reunião da agenda estiver sem pauta; a hora é sempre a da agenda. so_admin: a capa só mostra a pauta ao administrador (até ele liberar). nova: a reunião não está na agenda da ALESC (ex.: as outras combinações do calendário de tramitação conjunta) e entra como reunião própria, com o dia, a hora e o local daqui. desativada: a reunião sai da Pauta da semana e do Gabinete (as pautas montadas continuam no banco; o link mostra 'Pauta desativada'). pdf: cópia local do PDF da pauta (quando a ALESC tira o anexo da agenda). so: só essas proposições ficam na reunião (as demais foram levadas a outras reuniões; 14/12/2026: na 1ª Conjunta CCJ·CFT·CTASP·CEC fica só o PLC 32/2026, as outras estão nas conjuntas do calendário).",
+ "_nota": "Pautas enviadas pela Coordenadoria antes de a ALESC publicar na agenda (14/12/2026). A rotina da meia-noite (ferramentas/pautas/previstas.mjs) usa a pauta daqui só enquanto a reunião da agenda estiver sem pauta; a hora é sempre a da agenda. so_admin: a capa só mostra a pauta ao administrador (até ele liberar). nova: a reunião não está na agenda da ALESC (ex.: as outras combinações do calendário de tramitação conjunta) e entra como reunião própria, com o dia, a hora e o local daqui. desativada: a reunião sai da Pauta da semana e do Gabinete (as pautas montadas continuam no banco; o link mostra 'Pauta desativada'). pdf: cópia local do PDF da pauta (quando a ALESC tira o anexo da agenda). so: só essas proposições ficam na reunião (as demais foram levadas a outras reuniões; 14/12/2026: na 1ª Conjunta CCJ·CFT·CTASP·CEC fica só o PLC 32/2026, as outras estão nas conjuntas do calendário). 15/12/2026: a ALESC republicou a 1ª Conjunta com as 35 matérias de todas as combinações; as 3 conjuntas do calendário ficaram desativadas.",
  "M": [
   {
    "d": "2026-12-15",
    "h": "09:30",
    "t": "Reunião Conjunta das Comissões de Constituição e Justiça; Finanças e Tributação; Trabalho, Administração e Serviço Público e Educação e Cultura",
    "pauta": {
-    "t": "Pauta da 1ª Reunião Conjunta CCJ CFT CTASP CEC",
-    "u": "https://portalelegis.alesc.sc.gov.br/comissoes-permanentes/agenda/anexo/c31963a3-012b-4feb-8d1e-4acdad292f11"
+    "t": "Pauta da 1ª Reunião Conjunta",
+    "u": "https://portalelegis.alesc.sc.gov.br/comissoes-permanentes/agenda/anexo/ac06f180-4638-4cd8-a4a0-26dfddc6d194"
    },
    "reuniao": "1ª REUNIÃO CONJUNTA",
-   "pdf": "dados/painel/pautas-manuais/conjunta-alesc-1a-2026-12-15.pdf",
-   "so": [
-    "PLC 0032/2026"
-   ]
+   "pdf": "dados/painel/pautas-manuais/conjunta-alesc-1a-2026-12-15.pdf"
   },
   {
    "d": "2026-12-15",
@@ -35,7 +32,8 @@
     "u": "https://maislegis.github.io/dados/painel/pautas-manuais/conjunta-ccj-cft-ctasp-2026-12-15.pdf"
    },
    "reuniao": "REUNIÃO CONJUNTA",
-   "nova": true
+   "nova": true,
+   "desativada": true
   },
   {
    "d": "2026-12-15",
@@ -47,7 +45,8 @@
     "u": "https://maislegis.github.io/dados/painel/pautas-manuais/conjunta-cft-ctasp-cec-2026-12-15.pdf"
    },
    "reuniao": "REUNIÃO CONJUNTA",
-   "nova": true
+   "nova": true,
+   "desativada": true
   },
   {
    "d": "2026-12-15",
@@ -59,7 +58,8 @@
     "u": "https://maislegis.github.io/dados/painel/pautas-manuais/conjunta-cft-ctasp-2026-12-15.pdf"
    },
    "reuniao": "REUNIÃO CONJUNTA",
-   "nova": true
+   "nova": true,
+   "desativada": true
   }
  ]
 }
