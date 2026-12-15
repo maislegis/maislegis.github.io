@@ -89,7 +89,13 @@
    "h": "13:45",
    "t": "Reunião Extraordinária Presencial/Virtual da Comissão de Assuntos Municipais",
    "local": "Coordenadoria das Comissões - sala nº 02",
-   "_obs": "sala 2 (aviso da Coordenadoria, 15/12/2026; a agenda diz sala 1)"
+   "_obs": "sala 2 (aviso da Coordenadoria, 15/12/2026; a agenda diz sala 1)",
+   "pauta": {
+    "t": "Pauta da 2ª Reunião Extraordinária",
+    "u": "https://maislegis.github.io/dados/painel/pautas-manuais/municipais-extraordinaria-2026-12-15.pdf"
+   },
+   "pdf": "dados/painel/pautas-manuais/municipais-extraordinaria-2026-12-15.pdf",
+   "reuniao": "2ª REUNIÃO EXTRAORDINÁRIA"
   }
  ]
 }
