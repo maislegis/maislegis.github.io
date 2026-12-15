@@ -91,9 +91,12 @@ if (PRES) { const vp = new Set(), TP = { "ordinária": "ordinaria", "extraordin�
           if (r.tipo === "conjunta" && !memb.has(d)) continue;
           marca(d, st); }
         for (const [d, st] of Object.entries(U)) { const o = (((PRESD[d] = PRESD[d] || {})[k] = PRESD[d][k] || {})[ano] = PRESD[d][k][ano] || { P: 0, A: 0, J: 0 }); o[st]++; } } } } }
+const ULTPRES = PRES ? PRES.reduce((m, r) => (r.d > m ? r.d : m), "") : "";
 for (const a of B.agenda) { if (a.cancelado || !/comiss/i.test(a.t) || /^reservad/i.test(a.t)) continue;
   if ((a.d || "") > B.gerado.slice(0, 10)) continue;   // agendadas para depois da coleta: ainda não aconteceram (04/12/2026)
-  const ks = chaveDe(a.t).filter((k) => COM[k]); if (!ks.length) continue; a._ks = ks; if (PRES) continue;
+  // 15/12/2026 (pedido do usuário: contar as reuniões de hoje): a Coordenadoria lança a presença no e-Legis dias depois da
+  // reunião; enquanto isso, as reuniões da agenda posteriores à última data da lista de presença contam pela agenda
+  const ks = chaveDe(a.t).filter((k) => COM[k]); if (!ks.length) continue; a._ks = ks; if (PRES && (a.d || "") <= ULTPRES) continue;
   const id = a.d + a.h + a.t; if (visto.has(id)) continue; visto.add(id); reun++; const tp = TIPO(a.t), ano = (a.d || "").slice(0, 4);
   ks.forEach((k) => { const R = COM[k].reunioes; R.total++; R[tp]++; R.por_ano[ano] = (R.por_ano[ano] || 0) + 1;
     const Y = anoDe(k, ano); Y.reun.total++; Y.reun[tp]++; Y.datas.push(a.d); const mes = (a.d || "").slice(0, 7); (MES[mes] = MES[mes] || {})[k] = (MES[mes][k] || 0) + 1; }); a._ks = ks; }
