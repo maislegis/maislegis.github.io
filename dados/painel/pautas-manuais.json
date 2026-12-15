@@ -73,7 +73,8 @@
    "h": "09:00",
    "t": "Reunião Ordinária Presencial/Virtual da Comissão de Direitos Humanos e Família",
    "continua": "13:45",
-   "_obs": "continuação às 13h45 (aviso da Coordenadoria, 15/12/2026)"
+   "_obs": "continuação às 13h45 (aviso da Coordenadoria, 15/12/2026)",
+   "continuaLocal": "Coordenadoria das Comissões - sala nº 01"
   },
   {
    "d": "2026-12-15",
@@ -82,6 +83,13 @@
    "local": "Coordenadoria das Comissões - sala nº 02",
    "nova": true,
    "_obs": "criada a pedido do usuário em 15/12/2026 (não está na agenda da ALESC)"
+  },
+  {
+   "d": "2026-12-15",
+   "h": "13:45",
+   "t": "Reunião Extraordinária Presencial/Virtual da Comissão de Assuntos Municipais",
+   "local": "Coordenadoria das Comissões - sala nº 02",
+   "_obs": "sala 2 (aviso da Coordenadoria, 15/12/2026; a agenda diz sala 1)"
   }
  ]
 }
