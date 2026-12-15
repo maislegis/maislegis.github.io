@@ -598,17 +598,18 @@ function renderTelaCadastro() {
   // pulou a capa direto pra cá — esse aviso é o único sinal visual de que
   // ela veio de um link de amigo, já que o código em si fica silencioso
   // no localStorage até o cadastro terminar (_resolverConvidadoPor).
-  const veioDeConvite = !!localStorage.getItem("sl_convite_pendente");
+  const doPautas = SIMULADOR_INATIVO && origemPautas();   // 15/12/2026: cadastro de quem vem das pautas
+  const veioDeConvite = !doPautas && !!localStorage.getItem("sl_convite_pendente");
   el.innerHTML = `${heroAcesso(`
     <div class="pc-acesso" style="max-width:460px;">
       ${cascaAcessoTopo("pcBtnVoltarCadastro")}
       <div class="pc-acesso-h2">Crie sua conta</div>
       ${veioDeConvite ? `<div class="pc-aviso-card" style="margin-bottom:14px;"><div class="pc-aviso-corpo">Você entrou por um convite de amigo — crie sua conta grátis e cravem os palpites de 2026.</div></div>` : ""}
-      <div class="pc-acesso-sub">Grátis. Deposite sua cédula, entre em grupos e dispute o ranking.</div>
+      <div class="pc-acesso-sub">${doPautas ? "Grátis. Com a conta você salva as suas anotações e monta as suas pautas das comissões." : "Grátis. Deposite sua cédula, entre em grupos e dispute o ranking."}</div>
       <button class="ghost pc-acesso-ghost" id="pcBtnCadastrarGoogle">${GOOGLE_G_SVG}Continuar com Google</button>
       <div class="pc-acesso-divisor">ou</div>
       <div class="field-row"><label>Nome</label><input class="cell" id="pcCadNome" value="${escaparAtributoHtml(r.nome || "")}"></div>
-      <div style="font-size:11px; color:var(--pc-ink-dim); margin:-10px 0 14px;">Você pode divulgar seu palpite de forma anônima — essa escolha é feita depois, na hora de depositar cada cédula, não aqui.</div>
+      ${doPautas ? "" : `<div style="font-size:11px; color:var(--pc-ink-dim); margin:-10px 0 14px;">Você pode divulgar seu palpite de forma anônima — essa escolha é feita depois, na hora de depositar cada cédula, não aqui.</div>`}
       <div class="field-row"><label>E-mail</label><input class="cell" id="pcCadEmail" type="email" value="${escaparAtributoHtml(r.email || "")}"></div>
       <div class="field-row"><label>Senha</label><input class="cell" id="pcCadSenha" type="password"></div>
       <div style="font-size:11px; color:var(--pc-ink-dim); margin:-10px 0 14px;">Pelo menos 8 caracteres, com letra, número e caractere especial.</div>
@@ -627,7 +628,7 @@ function renderTelaCadastro() {
       <div class="pc-acesso-links">Já tenho conta — <button type="button" class="pc-acesso-link destaque" id="pcBtnIrLogin">entrar</button></div>
     </div>`)}`;
 
-  document.getElementById("pcBtnVoltarCadastro").addEventListener("click", voltarDeLoginOuCadastro);
+  document.getElementById("pcBtnVoltarCadastro")?.addEventListener("click", voltarDeLoginOuCadastro);
   document.getElementById("pcBtnIrLogin").addEventListener("click", () => {
     pcState.erro = "";
     pcState.cadRascunho = null;
