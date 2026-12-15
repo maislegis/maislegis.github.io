@@ -25,7 +25,10 @@ try { window._primeiraEntrada = !sessionStorage.getItem("sl_entrou"); sessionSto
 // Falha de rede ou token vencido não trava (a página segue e o supabase-js renova a sessão).
 function travaEquipe(tok) {
   try {
-    if (!tok || !/\/painel\/(novos|index|mesa)\.html$|\/painel\/$/.test(location.pathname)) return;
+    // 15/12/2026: conta das pautas (user_metadata.origem = "pautas", gravado no 1º login feito a partir das pautas) só usa
+    // as pautas — no Gabinete também confere e, se não for da equipe, vai para o painel das pautas
+    var pt = false; try { var pl = JSON.parse(decodeURIComponent(escape(atob(tok.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))))); pt = !!(pl.user_metadata && pl.user_metadata.origem === "pautas"); } catch (e) {}
+    if (!tok || !(pt ? /\/painel\/(novos|index|mesa|gabinete)\.html$|\/painel\/$/ : /\/painel\/(novos|index|mesa)\.html$|\/painel\/$/).test(location.pathname)) return;
     if (sessionStorage.getItem("sl_eq") === "1") return;
     var h = document.documentElement; h.style.visibility = "hidden";
     var mostra = function () { h.style.visibility = ""; }, t = setTimeout(mostra, 5000);
@@ -35,7 +38,7 @@ function travaEquipe(tok) {
       .then(function (i) {
         clearTimeout(t);
         if (i && (i.adm || i.ativo)) { try { sessionStorage.setItem("sl_eq", "1"); } catch (e) {} mostra(); }
-        else if (i) location.replace(location.pathname.replace(/\/painel\/.*$/, "/"));
+        else if (i) location.replace(pt ? location.pathname.replace(/\/painel\/.*$/, "/painel/pautas-semana.html") : location.pathname.replace(/\/painel\/.*$/, "/"));
         else mostra();
       }, function () { clearTimeout(t); mostra(); });
   } catch (e) {}

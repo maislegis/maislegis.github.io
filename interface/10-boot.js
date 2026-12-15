@@ -32,6 +32,19 @@ async function initColaborativo() {
     try { if (pcState.souAdmin) { if (localStorage.getItem("sl_adm") !== "1") { localStorage.setItem("sl_adm", "1"); if (SIMULADOR_INATIVO) { location.reload(); return; } } } else localStorage.removeItem("sl_adm"); } catch (e) {}
     // todo cadastro vira pedido de acesso à página Parlamentares (migração 68); idempotente
     if (!pcState.souAdmin) supabaseClient.rpc("solicitar_acesso_parlamentares").then(() => {}, () => {});
+    // Usuário das pautas (15/12/2026, pedido do usuário): conta nova (não é administrador nem membro ativo de equipe e
+    // não respondeu o 1º acesso do Gabinete) que entrou a partir das pautas fica marcada (user_metadata.origem =
+    // "pautas") e passa a usar só as pautas: toda entrada abre no painel das pautas (painel/pautas-semana.html). Se o
+    // login começou numa pauta (Salvar / Entrar dentro de pauta.html), volta para essa pauta para terminar o que fazia.
+    if (!pcState.souAdmin) { try {
+      const u = (await supabaseClient.auth.getUser()).data.user, meta = (u && u.user_metadata) || {};
+      if (meta.origem === "pautas" || origemPautas()) {
+        const ini = (await supabaseClient.rpc("gab_inicio")).data;
+        if (ini && !ini.adm && !ini.ativo && (meta.origem === "pautas" || !ini.pergunta)) {
+          if (meta.origem !== "pautas") { try { await supabaseClient.auth.updateUser({ data: { origem: "pautas" } }); } catch (e) {} }
+          let v = null; try { v = localStorage.getItem("sl_volta"); ["sl_volta", "sl_volta_em", "sl_origem"].forEach((k) => localStorage.removeItem(k)); } catch (e) {}
+          location.replace(v && /\/painel\/pauta\.html/.test(v) ? v.replace(/#.*access_token=.*$/, "") : "painel/pautas-semana.html"); return; } } } catch (e) {} }
+    try { localStorage.removeItem("sl_origem"); } catch (e) {}
     // Volta para a página de onde a pessoa saiu para entrar (ex.: Corrida da Mesa,
     // painel/mesa.html grava "sl_volta" antes de mandar pro login) — 08/10/2026
     try { const v = localStorage.getItem("sl_volta"), fresco = (() => { try { const t = +localStorage.getItem("sl_volta_em") || 0; return !t || Date.now() - t < 15 * 60e3; } catch (_) { return true; } })(); if (v && !fresco) { localStorage.removeItem("sl_volta"); localStorage.removeItem("sl_volta_em"); } if (v && fresco) { localStorage.removeItem("sl_volta"); localStorage.removeItem("sl_volta_em"); location.href = v.replace(/#.*access_token=.*$/, ""); return; } } catch (e) {}
@@ -796,7 +809,7 @@ function renderColaborativo() {
   if (pcState.tela === "login") return renderTelaLogin();
   if (pcState.tela === "recuperar-senha") return renderTelaRecuperarSenha();
   if (pcState.tela === "nova-senha") return renderTelaNovaSenha();
-  if (pcState.tela === "cadastro") return SIMULADOR_INATIVO ? renderTelaLogin() : renderTelaCadastro();
+  if (pcState.tela === "cadastro") return SIMULADOR_INATIVO && !origemPautas() ? renderTelaLogin() : renderTelaCadastro();   // 15/12/2026: quem vem das pautas pode criar conta
   if (pcState.tela === "restrito") return renderTelaAcessoRestrito();
   if (pcState.tela === "completar-perfil") return renderTelaCompletarPerfil();
   if (pcState.tela === "onboarding") return renderTelaOnboarding();

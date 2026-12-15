@@ -491,7 +491,7 @@ document.addEventListener("click", async (ev) => { const t = ev.target;
   if (t.closest("[data-fecha]")) { ST.od = ""; desenhar(); return; }
   const f = t.closest("[data-foco]"); if (f && !f.disabled && !t.closest(".pn.on")) { ST.foco = f.dataset.foco; desenhar(); return; }
   const ab = t.closest("[data-ab]"); if (ab) { const k = ab.dataset.ab; ST.ab.has(k) ? ST.ab.delete(k) : ST.ab.add(k); desenhar(); return; }
-  if (t.closest("[data-entrar]")) { try { localStorage.setItem("sl_volta", location.href); localStorage.setItem("sl_volta_em", String(Date.now())); } catch (_) {} location.href = location.pathname.replace(/\/painel\/.*$/, "/") + "?entrar=1"; return; }
+  if (t.closest("[data-entrar]")) { try { localStorage.setItem("sl_origem", "pautas"); localStorage.setItem("sl_volta", location.href); localStorage.setItem("sl_volta_em", String(Date.now())); } catch (_) {} location.href = location.pathname.replace(/\/painel\/.*$/, "/") + "?entrar=1"; return; }
   if (t.closest("[data-sair]")) { (async () => { try { if (SBC) await SBC.auth.signOut(); } catch (_) {} location.reload(); })(); return; }
   if (t.closest("[data-todas]") || t.closest("[data-nenhuma]")) { const marca = !!t.closest("[data-todas]"); R.filter((r) => seg(r.d) === ST.foco).forEach((r) => { const k = chave(r); (r.itens || []).filter((i) => i.id).forEach((i) => marca ? ST.ms.add(i.id) : ST.ms.delete(i.id)); marca ? ST.rs.add(k) : ST.rs.delete(k); }); desenhar(); return; }
   if (t.closest("[data-semdep]")) { ST.dep = ""; ST.papel = "todos"; ST.rs.clear(); ST.ms.clear(); aplicaDep(); desenhar(); return; }

@@ -243,7 +243,7 @@ function renderTelaLogin() {
     <div class="pc-acesso">
       ${cascaAcessoTopo("pcBtnVoltarLogin")}
       <div class="pc-acesso-h2">Que bom te ver de novo</div>
-      <div class="pc-acesso-sub">${SIMULADOR_INATIVO ? "Entre com a conta da equipe do gabinete." : "Entre pra continuar seus palpites de onde parou."}</div>
+      <div class="pc-acesso-sub">${SIMULADOR_INATIVO && origemPautas() ? "Entre ou crie a sua conta para salvar e montar as suas pautas." : SIMULADOR_INATIVO ? "Entre com a conta da equipe do gabinete." : "Entre pra continuar seus palpites de onde parou."}</div>
       <div class="field-row"><label>E-mail</label><input class="cell" id="pcLoginEmail" type="email"></div>
       <div class="field-row"><label>Senha</label><input class="cell" id="pcLoginSenha" type="password"></div>
       <div class="pc-erro" id="pcLoginErro">${pcState.erro || ""}</div>
@@ -251,7 +251,7 @@ function renderTelaLogin() {
       <div class="pc-acesso-divisor">ou</div>
       <button class="ghost pc-acesso-ghost" id="pcBtnEntrarGoogle">${GOOGLE_G_SVG}Entrar com Google</button>
       <div class="pc-acesso-links">
-        <button type="button" class="pc-acesso-link" id="pcLinkEsqueciSenha">Esqueci minha senha</button>${SIMULADOR_INATIVO ? "" : ` ·
+        <button type="button" class="pc-acesso-link" id="pcLinkEsqueciSenha">Esqueci minha senha</button>${SIMULADOR_INATIVO && !origemPautas() ? "" : ` ·
         <button type="button" class="pc-acesso-link destaque" id="pcBtnIrCadastro">Criar conta</button>`}
       </div>
     </div>`)}`;

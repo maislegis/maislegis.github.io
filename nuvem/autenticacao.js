@@ -68,7 +68,9 @@ async function cadastrar({ nome, email, senha, modoPreenchimento, lgpdAceito }) 
   if (!senhaForte(senha)) return { error: { message: "A senha precisa ter pelo menos 8 caracteres, com letra, número e caractere especial." } };
   if (!lgpdAceito) return { error: { message: "Precisa marcar a concordância com o uso dos dados pra continuar." } };
 
-  const { data, error } = await supabaseClient.auth.signUp({ email, password: senha });
+  // 15/12/2026: conta criada a partir das pautas já nasce marcada (só usa as pautas; ver interface/10-boot.js)
+  const pautas = typeof origemPautas === "function" && origemPautas();
+  const { data, error } = await supabaseClient.auth.signUp({ email, password: senha, ...(pautas ? { options: { data: { origem: "pautas" } } } : {}) });
   if (error) return { error };
   if (!data.session) {
     // Confirmação de e-mail ainda ligada no painel do Supabase — ver PROJETO.md.

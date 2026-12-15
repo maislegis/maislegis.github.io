@@ -17,6 +17,9 @@
 // restrito". Os dados dos 26 outros estados só são baixados no navegador do administrador (index.html, sl_adm).
 // Para reativar: mudar para false e voltar o carregamento dos estados no index.html. Nada foi apagado.
 const SIMULADOR_INATIVO = true;
+// Login que começou nas pautas (15/12/2026, pedido do usuário): painel/pautas-semana.html e painel/pauta.html gravam
+// sl_origem = "pautas" (junto com sl_volta e sl_volta_em) antes de mandar para a tela de entrar. Vale por 15 min.
+function origemPautas() { try { const t = +localStorage.getItem("sl_volta_em") || 0; return localStorage.getItem("sl_origem") === "pautas" && (!t || Date.now() - t < 15 * 60e3); } catch (e) { return false; } }
 // Chegou pelo link de "nova senha" (lido na carga, antes do supabase-js limpar o endereço): não desvia para o Gabinete.
 const _CHEGOU_RECUPERACAO = /type=recovery/.test(location.hash);
 
