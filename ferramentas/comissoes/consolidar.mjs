@@ -92,20 +92,30 @@ if (PRES) { const vp = new Set(), TP = { "ordinária": "ordinaria", "extraordin�
           marca(d, st); }
         for (const [d, st] of Object.entries(U)) { const o = (((PRESD[d] = PRESD[d] || {})[k] = PRESD[d][k] || {})[ano] = PRESD[d][k][ano] || { P: 0, A: 0, J: 0 }); o[st]++; } } } } }
 const ULTPRES = PRES ? PRES.reduce((m, r) => (r.d > m ? r.d : m), "") : "";
+// 16-17/12/2026 (achado na atualização da tarde): a Coordenadoria lança a presença aos poucos e às vezes não lança a de
+// uma reunião (ex.: Pessoa com Deficiência de 09/12). Antes a agenda só valia DEPOIS do último dia com presença, e as
+// reuniões daquele dia (e dos anteriores) ainda sem presença sumiam da contagem. Agora, nas 3 semanas até o último dia
+// lançado, a reunião da agenda conta se a comissão ainda não tem presença do MESMO tipo naquele dia; antes disso vale só
+// a presença; depois do último dia, só a agenda.
+const TPP = { "ordinária": "ordinaria", "extraordinária": "extraordinaria", "conjunta": "conjunta", "preparatória": "instalacao" };
+const PDIA = new Set(); if (PRES) for (const r of PRES) for (const k of chaveDe(r.com)) PDIA.add(k + "|" + r.d + "|" + (TPP[r.tipo] || r.tipo));
+const JANELA = ULTPRES ? new Date(new Date(ULTPRES).getTime() - 21 * 864e5).toISOString().slice(0, 10) : "";
+const AGK = new Set();   // comissão|dia|tipo já contados pela agenda (a reunião criada pela Coordenadoria não conta de novo)
+const semPres = (ks, d, tp) => (!PRES || d > ULTPRES) ? ks : d < JANELA ? [] : ks.filter((k) => !PDIA.has(k + "|" + d + "|" + tp));
 for (const a of B.agenda) { if (a.cancelado || !/comiss/i.test(a.t) || /^reservad/i.test(a.t)) continue;
   if ((a.d || "") > B.gerado.slice(0, 10)) continue;   // agendadas para depois da coleta: ainda não aconteceram (04/12/2026)
   // 15/12/2026 (pedido do usuário: contar as reuniões de hoje): a Coordenadoria lança a presença no e-Legis dias depois da
   // reunião; enquanto isso, as reuniões da agenda posteriores à última data da lista de presença contam pela agenda
-  const ks = chaveDe(a.t).filter((k) => COM[k]); if (!ks.length) continue; a._ks = ks; if (PRES && (a.d || "") <= ULTPRES) continue;
+  const ks0 = chaveDe(a.t).filter((k) => COM[k]); if (!ks0.length) continue; a._ks = ks0; const ks = semPres(ks0, a.d || "", TIPO(a.t)); if (!ks.length) continue; ks.forEach((k) => AGK.add(k + "|" + a.d + "|" + TIPO(a.t)));
   const id = a.d + a.h + a.t; if (visto.has(id)) continue; visto.add(id); reun++; const tp = TIPO(a.t), ano = (a.d || "").slice(0, 4);
   ks.forEach((k) => { const R = COM[k].reunioes; R.total++; R[tp]++; R.por_ano[ano] = (R.por_ano[ano] || 0) + 1;
-    const Y = anoDe(k, ano); Y.reun.total++; Y.reun[tp]++; Y.datas.push(a.d); const mes = (a.d || "").slice(0, 7); (MES[mes] = MES[mes] || {})[k] = (MES[mes][k] || 0) + 1; }); a._ks = ks; }
+    const Y = anoDe(k, ano); Y.reun.total++; Y.reun[tp]++; Y.datas.push(a.d); const mes = (a.d || "").slice(0, 7); (MES[mes] = MES[mes] || {})[k] = (MES[mes][k] || 0) + 1; }); }
 
 // 15/12/2026 (pedido do usuário): reunião criada pela Coordenadoria que não está na agenda da ALESC (pautas-manuais.json,
 // "nova" e não desativada; ex.: Ética de 15/12, 13h30) conta como as da agenda enquanto a presença não for lançada
 try { for (const m of JSON.parse(readFileSync(join(RAIZ, "dados/painel/pautas-manuais.json"), "utf8")).M || []) {
-  if (!m.nova || m.desativada || !(m.d > ULTPRES) || m.d > B.gerado.slice(0, 10)) continue;
-  const ks = chaveDe(m.t).filter((k) => COM[k]); if (!ks.length) continue; const id = m.d + m.h + m.t; if (visto.has(id)) continue; visto.add(id); reun++;
+  if (!m.nova || m.desativada || m.d > B.gerado.slice(0, 10)) continue;
+  const ks = semPres(chaveDe(m.t).filter((k) => COM[k]), m.d, TIPO(m.t)).filter((k) => !AGK.has(k + "|" + m.d + "|" + TIPO(m.t))); if (!ks.length) continue; const id = m.d + m.h + m.t; if (visto.has(id)) continue; visto.add(id); reun++;
   const tp = TIPO(m.t), ano = m.d.slice(0, 4);
   ks.forEach((k) => { const R = COM[k].reunioes; R.total++; R[tp]++; R.por_ano[ano] = (R.por_ano[ano] || 0) + 1;
     const Y = anoDe(k, ano); Y.reun.total++; Y.reun[tp]++; Y.datas.push(m.d); const mes = m.d.slice(0, 7); (MES[mes] = MES[mes] || {})[k] = (MES[mes][k] || 0) + 1; }); } } catch (e) {}
