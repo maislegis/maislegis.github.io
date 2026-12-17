@@ -173,6 +173,12 @@ try { const TR = JSON.parse(readFileSync(join(RAIZ, "dados/painel/alesc-tramitac
   // elas, o que virou lei ou foi arquivado não contava como parecer, distribuição, vista ou diligência
   const PA = join(CACHE, "prop-arq"), jaTem = new Set(TR.proposicoes.map((p) => p.id)); let nArq = 0;
   if (existsSync(PA)) for (const f of readdirSync(PA)) { if (!/^\w{5}\.json$/.test(f)) continue; const p = JSON.parse(readFileSync(join(PA, f), "utf8")); if (jaTem.has(p.id)) continue; TR.proposicoes.push(p); nArq++; }
+  // 17/12/2026 (achado na atualização): a proposição que sai da lista diária (arquivada ou virou lei) só entrava de novo
+  // depois de uma nova coleta das arquivadas, e até lá os pareceres dela sumiam do relatório (16→17/12: −32 proposições,
+  // −35 pareceres na legislatura). Agora a última leitura dela, guardada em _cache/prop pela coleta diária, continua valendo.
+  { const PC = join(CACHE, "prop"); for (const p of TR.proposicoes) jaTem.add(p.id);
+    if (existsSync(PC)) for (const f of readdirSync(PC)) { if (!/^\w{5}\.json$/.test(f) || jaTem.has(f.slice(0, 5))) continue;
+      try { const p = JSON.parse(readFileSync(join(PC, f), "utf8")); if ((p.entrada || "") < "2023-02-01" && !(p.tram || []).some((x) => (x.d || "") >= "2023-02-01")) continue; TR.proposicoes.push({ ...p, arquivada: 1 }); jaTem.add(p.id); nArq++; } catch (e) {} } }
   // designadas: proposições distribuídas a relator na comissão, pela data de distribuição (aba Comissões a tramitar)
   // temas das relatorias (06/12/2026, aba Destaques): mesmo classificador de temas do painel do Gabinete (painel-comissoes.mjs)
   const TEMAS = [["Utilidade pública", /utilidade p[úu]blica/i], ["Patrimônio e datas", /patrim[ôo]nio cultural|calend[áa]rio|dia estadual|semana estadual|m[êe]s estadual|denomina/i], ["Saúde", /sa[úu]de|hospital|m[ée]dic|doen[çc]a|c[âa]ncer|vacina|sus\b/i],
