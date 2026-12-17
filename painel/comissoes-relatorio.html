@@ -215,6 +215,8 @@ button.rdl{border:0;font-family:inherit;cursor:pointer}
 /* relatório completo do deputado (?doc=), padrão dos documentos impressos do +LEGIS */
 body.dr-modo .doc{max-width:860px}
 .dr{font-size:12px;color:#111}.dr *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+/* 17/12/2026 (pedido do usuário): QR code discreto só na versão impressa, levando à mesma página no site */
+.qrimp{display:none}@media print{.qrimp{display:flex;align-items:center;gap:5px;flex:none;margin-left:10px;font:600 7px/1.3 Inter,system-ui,sans-serif;color:#8A9097;text-align:right;letter-spacing:.02em}.qrimp svg{width:14mm;height:14mm;display:block}.qrimp svg path,.qrimp svg rect[fill="#000000"]{fill:#3F454B}}
 .dr-cab{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}.dr-wm{font-size:22px;font-weight:800;line-height:1}.dr-wm span{color:#1FA83A}.dr-wms{font-size:8.5px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#6B7178;margin-top:4px}
 .dr-meta{text-align:right;font-size:10.5px;color:#3F454B;line-height:1.5}.dr-regra{margin:12px 0 18px;height:2px;background:#A9AEB3;position:relative}.dr-regra:after{content:"";position:absolute;left:0;right:0;top:4px;height:1px;background:#D3D6D8}
 .dr-id{display:flex;gap:16px;align-items:center;margin-bottom:14px}.dr-tit{font-size:24px;font-weight:800}.dr-sub{font-size:12px;color:#3F454B;margin-top:2px}
@@ -365,6 +367,16 @@ body.emb{background:transparent}body.emb .doc{margin:0 auto;box-shadow:none}
 .dr-org{font:800 13px Montserrat,Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#1D2226;line-height:1.2}
 </style>
 <script src="../marca/logo.js?cb=2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+// QR da versão impressa (17/12/2026): preenchido na hora de imprimir com o endereço da página aberta (comissão, deputado,
+// anos escolhidos), para quem lê o papel abrir a mesma tela no celular
+function qrImprimir() { if (typeof qrcode === "undefined") return; const u = location.href.split("#")[0]; let svg = "";
+  try { const q = qrcode(0, "M"); q.addData(u); q.make(); svg = q.createSvgTag({ cellSize: 2, margin: 0, scalable: true }); } catch (e) { return; }
+  document.querySelectorAll(".qrimp").forEach((el) => { if (el.dataset.u !== u) { el.innerHTML = `<span>versão digital<br>no site</span>${svg}`; el.dataset.u = u; } }); }
+addEventListener("beforeprint", qrImprimir); matchMedia("print").addEventListener("change", (m) => { if (m.matches) qrImprimir(); });
+new MutationObserver(() => { if (document.querySelector(".qrimp:empty")) qrImprimir(); }).observe(document.documentElement, { childList: true, subtree: true });
+</script>
 </head><body><script>if (new URLSearchParams(location.search).has("embed")) document.body.classList.add("emb");</script>
 <div class="doc" id="doc"><div class="vz">Carregando o painel…</div></div>
 <script>
@@ -1119,7 +1131,7 @@ function docDep() { const T = dadosDest(), o = T.dep.find((x) => slug(x.d) === D
   return `<div class="dr">
   ${seletorPer()}
   <div class="dr-cab"><div><div class="dr-org">Coordenadoria das Comissões</div></div>
-    <div class="dr-meta"><b>Assembleia Legislativa de Santa Catarina</b><br>${e(per)} · dados até ${br(D.periodo.ate)}</div></div><div class="dr-regra"></div>
+    <div class="dr-meta"><b>Assembleia Legislativa de Santa Catarina</b><br>${e(per)} · dados até ${br(D.periodo.ate)}</div><div class="qrimp"></div></div><div class="dr-regra"></div>
   ${capaDoc(fotoDocDep(o), "Relatório de atuação nas comissões", o.d, `${o.p ? e(o.p) + " · " : ""}deputado(a) estadual · ${e(perFrase())}`, fotoDe(o.d, "xl"))}
   ${o.tit.length ? `<div class="dr-selos c">${o.tit.slice(0, 5).map((t) => `<span>★ ${e(t)}</span>`).join("")}</div>` : ""}
   <div class="dr-tot">${[[o.rel, "Relatorias"], [o.cargos.length, "Comissões"], [o.presR, "Reuniões presididas"], [o.ev.length, "Eventos requeridos"], [o.fc.length + o.fm.length, "Frentes e fóruns"]].filter(([n]) => n).map(([n, t], i) => `<div${!i ? ' class="ok"' : ""}><b>${nf(n)}</b><span>${t}</span></div>`).join("")}</div>
@@ -1181,7 +1193,7 @@ function docCom(k0, emb) { const T = dadosDest(), k = k0 || DOCD.slice(2), x = T
   const tipos = RTIP.filter(([t]) => r.tipos[t]).map(([t, n]) => [n, r.tipos[t]]);
   return `<div class="dr">${emb ? "" : `${seletorPer()}
   <div class="dr-cab"><div><div class="dr-org">Coordenadoria das Comissões</div></div>
-    <div class="dr-meta"><b>Assembleia Legislativa de Santa Catarina</b><br>${e(per)} · dados até ${br(D.periodo.ate)}</div></div><div class="dr-regra"></div>`}
+    <div class="dr-meta"><b>Assembleia Legislativa de Santa Catarina</b><br>${e(per)} · dados até ${br(D.periodo.ate)}</div><div class="qrimp"></div></div><div class="dr-regra"></div>`}
   ${capaDoc(fotoCom(k), prepCom(c.nome), restoCom(c.nome), `Relatório de atividades · ${e(perFrase())}`)}
   <div class="dr-tot">${[[r.reun, "Reuniões"], [x.min >= H_MIN ? Math.round(x.min / 60) : 0, "Horas de reunião"], [r.des, "Designadas"], [r.par, "Pareceres votados"], [x.ev, "Eventos"]].filter(([n]) => n).map(([n, t], i) => `<div${!i ? ' class="ok"' : ""}><b>${nf(n)}</b><span>${t}</span></div>`).join("")}</div>
 
@@ -1475,7 +1487,7 @@ async function compartilhaVideo() { if (!VBLOB) return; const f = new File([VBLO
 let VIDD = null;
 function telaVideo() { const T = dadosDest(), o = oDep(VIDD, true); if (!o) return `<div class="vz">Deputado não encontrado.</div>`;
   const m0v = (() => { const m = telasDe(o, T)[0]?.[6]; return m && ITM[m[0]] ? m : null; })();
-  return `<div class="dr vd"><a class="vd-volta" href="${e(o.geral ? "comissoes-relatorio.html?retro=geral" : linkPag(o.d))}">‹ ${o.geral ? "Voltar à retrospectiva" : `Voltar ao painel ${o.d.length > 22 ? "" : "de " + e(o.d)}`}</a>${seletorPer()}<div class="dr-cab"><div><div class="dr-org">Coordenadoria das Comissões</div></div><div class="dr-meta"><b>Assembleia Legislativa de Santa Catarina</b><br>${e(rotulo())}</div></div><div class="dr-regra"></div>
+  return `<div class="dr vd"><a class="vd-volta" href="${e(o.geral ? "comissoes-relatorio.html?retro=geral" : linkPag(o.d))}">‹ ${o.geral ? "Voltar à retrospectiva" : `Voltar ao painel ${o.d.length > 22 ? "" : "de " + e(o.d)}`}</a>${seletorPer()}<div class="dr-cab"><div><div class="dr-org">Coordenadoria das Comissões</div></div><div class="dr-meta"><b>Assembleia Legislativa de Santa Catarina</b><br>${e(rotulo())}</div><div class="qrimp"></div></div><div class="dr-regra"></div>
   ${tipoTit("Baixar vídeo", o.d)}<p class="dr-p c">${o.geral ? "A retrospectiva das comissões" : "A sua retrospectiva nas comissões"} em vídeo vertical, no formato de story. ${m0v ? `Pode sair com a trilha ${o.geral ? "da retrospectiva" : "do seu biênio"} (<b>${e(m0v[0])}</b> · ${e(m0v[1])}) ou sem música, para você escolher a música na própria rede social.` : "Sai sem som, para você escolher a música na própria rede social."} O vídeo é gravado agora, no seu aparelho: leva cerca de ${Math.round(telasDe(o, T).length * VT / 1000)} segundos.</p>
   <div class="vd-prev"><canvas id="vprev" width="${VW}" height="${VH}"></canvas></div>
   <div class="dr-acao vd-ac">${m0v ? `<button id="bVid" data-som="1">🎵 Baixar com a música</button><button id="bVid0" class="b2" data-som="0">Baixar sem música</button>` : `<button id="bVid" data-som="0">Baixar o vídeo</button>`}</div><p class="dr-nt c" id="vst"></p>
@@ -1731,7 +1743,7 @@ function pagDep() { const T = dadosDest(), o = T.dep.find((x) => slug(x.d) === P
   const pres = o.pres[0]; if (!pres || !["pres", "memb"].includes(VPAG)) VPAG = pres ? "pres" : "memb";
   return `<div class="dr">
   <div class="dr-cab"><div><div class="dr-org">Coordenadoria das Comissões</div></div>
-    <div class="dr-meta"><b>Assembleia Legislativa de Santa Catarina</b><br>${e(rotulo())} · dados até ${br(D.periodo.ate)}</div></div><div class="dr-regra"></div>
+    <div class="dr-meta"><b>Assembleia Legislativa de Santa Catarina</b><br>${e(rotulo())} · dados até ${br(D.periodo.ate)}</div><div class="qrimp"></div></div><div class="dr-regra"></div>
   <div class="pg-cap">${fotoDe(o.d, "xl")}<div class="pg-cn">${tipoTit("Relatório de atividades nas comissões", o.d)}<div class="dr-sub">${o.p ? e(o.p) + " · " : ""}${e(perFrase())}${pres ? ` · presidente da ${e(pres.c.nome)}` : ""}</div></div>
     <button class="pg-rt" data-rt="d:${e(o.d)}" title="Assistir à retrospectiva (dá para baixar o vídeo por ela)">▶ Retrospectiva</button></div>
   <div class="pg-bar">${pagPer()}</div>
@@ -1749,7 +1761,7 @@ function desenhar() { if (CONF) return;
   const miolo = PRN === "tudo" ? ["com", "eve", "fre"].map((s) => corpo(s, "", false)).join(`<div class="quebra"></div>`) : corpo(SEC, qn, true);
   document.getElementById("doc").innerHTML = `${EMB ? "" : `<div class="agua"><span>+LEGIS</span></div>
   <div class="cab"><div class="cab-pr">${PREDIO}</div><div class="ctit"><b>Coordenadoria das Comissões</b><span>Relatório de atividades (2022/26)</span></div>
-    <div class="meta"><b>Assembleia Legislativa de Santa Catarina</b><br>dados até ${br(D.periodo.ate)} · fonte: e-Legis, relatórios anuais e planilhas da ALESC</div></div><div class="regra"></div>`}
+    <div class="meta"><b>Assembleia Legislativa de Santa Catarina</b><br>dados até ${br(D.periodo.ate)} · fonte: e-Legis, relatórios anuais e planilhas da ALESC</div><div class="qrimp"></div></div><div class="regra"></div>`}
   <div class="abas">${[["com", "Comissões"], ["eve", "Eventos"], ["fre", "Frentes e fóruns parlamentares"], ["des", "Desempenho"], ["dst", "Retrospectiva"]].filter(([k]) => SECS.includes(k)).map(([k, t]) => `<button data-s="${k}" class="${SEC === k ? "on" : ""}">${t}</button>`).join("")}</div>
   <div class="anos"><span>${IC.cal}Anos</span>${D.anos.map((a) => `<button data-y="${a}" class="${ANOS.has(a) ? "on" : ""}">${ANOS.has(a) ? "✓ " : ""}${a}</button>`).join("")}<button data-y="leg" class="lg2${TODOS() ? " on" : ""}">Legislatura</button></div>
   ${miolo}
