@@ -216,7 +216,8 @@ button.rdl{border:0;font-family:inherit;cursor:pointer}
 body.dr-modo .doc{max-width:860px}
 .dr{font-size:12px;color:#111}.dr *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 /* 17/12/2026 (pedido do usuário): QR code discreto só na versão impressa, levando à mesma página no site */
-.qrimp{display:none}@media print{.gr-qr{position:absolute;top:0;right:0;margin:0}.qrimp{display:flex;align-items:center;gap:5px;flex:none;margin-left:10px;font:600 7px/1.3 Inter,system-ui,sans-serif;color:#8A9097;text-align:right;letter-spacing:.02em}.qrimp svg{width:14mm;height:14mm;display:block}.qrimp svg path,.qrimp svg rect[fill="#000000"]{fill:#3F454B}}
+.gr-baixar{position:fixed;top:14px;right:18px;z-index:50}.gr-baixar button{font:700 13px Inter,system-ui,sans-serif;border:0;border-radius:999px;padding:10px 18px;cursor:pointer;background:#1D2226;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.qrimp{display:none}@media print{.gr-baixar{display:none!important}.gr-qr{position:absolute;top:0;right:0;margin:0}.qrimp{display:flex;align-items:center;gap:5px;flex:none;margin-left:10px;font:600 7px/1.3 Inter,system-ui,sans-serif;color:#8A9097;text-align:right;letter-spacing:.02em}.qrimp svg{width:14mm;height:14mm;display:block}.qrimp svg path,.qrimp svg rect[fill="#000000"]{fill:#3F454B}}
 .dr-cab{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}.dr-wm{font-size:22px;font-weight:800;line-height:1}.dr-wm span{color:#1FA83A}.dr-wms{font-size:8.5px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#6B7178;margin-top:4px}
 .dr-meta{text-align:right;font-size:10.5px;color:#3F454B;line-height:1.5}.dr-regra{margin:12px 0 18px;height:2px;background:#A9AEB3;position:relative}.dr-regra:after{content:"";position:absolute;left:0;right:0;top:4px;height:1px;background:#D3D6D8}
 .dr-id{display:flex;gap:16px;align-items:center;margin-bottom:14px}.dr-tit{font-size:24px;font-weight:800}.dr-sub{font-size:12px;color:#3F454B;margin-top:2px}
@@ -1163,9 +1164,9 @@ const ppNum = (c) => { const m = String(c || "").match(/^(\S+)\s+(\d+)\/(\d+)/);
 const PPK = { d: (x) => x.d || "", cod: (x) => { const [t, a, n] = ppNum(x.cod); return t + String(a).padStart(4, "0") + String(n).padStart(6, "0"); }, a: (x) => String(x.a || "").replace(/^(Deputad[oa]|Senhora?|Sr\.?|Sra\.?)\s+/i, "").toLowerCase(), sit: (x) => pagEtq(x).replace(/<[^>]+>/g, "").trim().toLowerCase() };
 const ordP = (L) => { const [k, s] = PORD, f = PPK[k] || PPK.d; return [...L].sort((a, b) => (f(a) > f(b) ? 1 : f(a) < f(b) ? -1 : 0) * s || String(a.d || "").localeCompare(String(b.d || ""))); };
 const ppCab = (cols) => `<div class="pp-o">${cols.map(([k, t]) => `<button data-po="${k}" class="${PORD[0] === k ? "on" : ""}" title="Ordenar por ${t.toLowerCase()}">${t}<i>${PORD[0] === k ? (PORD[1] > 0 ? "↑" : "↓") : "↕"}</i></button>`).join("")}</div>`;
-function propsCom(k) { const P = PROPC[k];
+function propsCom(k, tit = "Proposições que passaram pela comissão") { const P = PROPC[k];
   if (P === undefined) { PROPC[k] = null; fetch(`../dados/painel/comissoes-props/${k}.json?h=${Math.floor(Date.now() / 36e5)}`).then((r) => r.ok ? r.json() : { L: [] }).then((j) => { PROPC[k] = j.L || []; desenhar(); }).catch(() => { PROPC[k] = []; desenhar(); }); }
-  if (!P) return `<section class="dr-pl"><h3>Proposições que passaram pela comissão</h3><p class="dr-nt">Carregando a lista…</p></section>`;
+  if (!P) return `<section class="dr-pl"><h3>${tit}</h3><p class="dr-nt">Carregando a lista…</p></section>`;
   const anos = anosSel(), L = P.filter((x) => !x.d || anos.includes(String(x.d).slice(0, 4)));
   const ehLei = (x) => !!x.lei, trm = (x) => !x.arq && !x.lei, arq = (x) => x.arq && !x.lei;
   const F = { todas: [L, "Todas"], lei: [L.filter(ehLei), "Aprovadas"], tram: [L.filter(trm), "Em tramitação"], arq: [L.filter(arq), "Arquivadas"] }, V = F[PFIL] ? PFIL : "todas", LV = F[V][0];
@@ -1177,12 +1178,16 @@ function propsCom(k) { const P = PROPC[k];
   const item = (x) => `<div class="pp"><div class="pp-h">${x.d ? `<span class="pp-dt">${br(x.d)}</span>` : ""}<span class="pp-c">${e(x.cod)}</span><span class="pp-a">${e(aut(x.a))}</span>${etq(x)}</div>
       ${x.w ? `<div class="pp-w">${e(x.w)}</div>` : ""}<div class="pp-e"><b>Ementa</b>${e(x.e)}</div>
       <div class="pp-f"><span class="pp-k">Comissões</span>${chipC(x.cam || [])}${x.rel ? `<span class="pp-r">Relator nesta comissão: <b>${e(x.rel)}</b>${x.v ? ` · ${e(x.v)}` : ""}${(x.vi || []).length ? ` · pedido de vista: ${x.vi.map((n) => "Dep. " + e(n)).join(", ")}` : ""}</span>` : ""}</div></div>`;
-  return `<section class="dr-pl"><h3>Proposições que passaram pela comissão</h3>
+  return `<section class="dr-pl"><h3>${tit}</h3>
     <p class="dr-p">${nf(L.length)} proposições ${anos.length > 1 ? "no período" : "em " + anos[0]}: <b>${nf(F.lei[0].length)}</b> ${F.lei[0].length === 1 ? "foi aprovada" : "foram aprovadas"} (lei, resolução ou emenda constitucional), <b>${nf(F.tram[0].length)}</b> ${F.tram[0].length === 1 ? "segue" : "seguem"} em tramitação e <b>${nf(F.arq[0].length)}</b> ${F.arq[0].length === 1 ? "foi arquivada" : "foram arquivadas"} (inclui as vetadas com o veto mantido).</p>
     <div class="pp-fil">${Object.entries(F).map(([kk, [X, t]]) => `<button data-pf="${kk}" class="${kk === V ? "on" : ""}">${t} <small>${nf(X.length)}</small></button>`).join("")}</div>
     ${V === "todas" ? [["lei", "Aprovadas · viraram lei, resolução ou emenda"], ["tram", "Em tramitação"], ["arq", "Arquivadas"]].filter(([kk]) => F[kk][0].length).map(([kk, t]) => `<h4 class="pp-g">${t} <small>${nf(F[kk][0].length)}</small></h4>${cabC}<div class="pp-l">${ordP(F[kk][0]).map(item).join("")}</div>`).join("") || `<p class="dr-nt">Nenhuma proposição neste recorte.</p>`
       : `${LV.length ? cabC : ""}<div class="pp-l">${ordP(LV).map(item).join("") || `<p class="dr-nt">Nenhuma proposição neste recorte.</p>`}</div>`}
     <p class="dr-nt">Fonte: e-Legis (Comissões Permanentes), proposições em tramitação e arquivadas desta legislatura, pela data de distribuição ao relator. O resumo de uma linha existe só para as proposições em tramitação; nas arquivadas fica a ementa.</p></section>`; }
+// 17/12/2026 (pedido do usuário): no relatório geral, a lista "Proposições que passaram pela comissão" de cada comissão
+// vai para um Anexo no fim do documento; no lugar dela fica só a contagem e a indicação do Anexo
+function notaAnexo(k) { const P = PROPC[k]; if (P === undefined) propsCom(k); const anos = anosSel(), L = (P || []).filter((x) => !x.d || anos.includes(String(x.d).slice(0, 4)));
+  return `<section class="dr-b"><h3>Proposições que passaram pela comissão</h3><p class="dr-p">${P ? `${nf(L.length)} proposições no período: <b>${nf(L.filter((x) => x.lei).length)}</b> aprovadas, <b>${nf(L.filter((x) => !x.arq && !x.lei).length)}</b> em tramitação e <b>${nf(L.filter((x) => x.arq && !x.lei).length)}</b> arquivadas. ` : ""}A lista completa, com ementa, caminho pelas comissões e relator, está no <b>Anexo</b>, ao final deste relatório.</p></section>`; }
 // relatório completo de uma comissão (?doc=c-<chave>): mesmo padrão, só o que a comissão fez
 function docCom(k0, emb) { const T = dadosDest(), k = k0 || DOCD.slice(2), x = T.com.find((y) => y.c.chave === k);   // emb: dentro do relatório geral (sem seletor, cabeçalho e botões)
   if (!x) return `<div class="vz">Relatório não encontrado.</div>`;
@@ -1200,7 +1205,7 @@ function docCom(k0, emb) { const T = dadosDest(), k = k0 || DOCD.slice(2), x = T
   ${bloco("Reuniões", r.reun ? `<p class="dr-p">${nf(r.reun)} reuniões em ${e(per)}${tipos.length ? ` (${tipos.map(([n, q]) => `${nf(q)} ${q === 1 ? n.replace(/s$/, "") : n}`).join(", ")})` : ""}${x.min >= H_MIN ? `, cerca de ${horas(x.min)} de trabalho, pela duração média estimada para a comissão` : ""}.</p>` : "")}
   ${bloco("Proposições", r.des || r.par ? `<p class="dr-p">${nf(r.des)} proposições designadas a relatores e ${nf(r.par)} pareceres votados${r.par ? `, ${Math.round(100 * r.fav / Math.max(1, r.par))}% favoráveis` : ""}${r.veto ? `; ${nf(r.veto)} análises de veto` : ""}${r.dias != null ? `. Em média, ${nf(r.dias)} dias entre a chegada da proposição e o parecer votado` : ""}.</p>` : "")}
   ${bloco("Relatorias dos membros", tab(["Membro", "Partido", "Recebidas para relatar", "Relatadas", "Em análise"], relMembros(c).map((o) => td([`${e(o.d)}${o.cg ? ` <small>${o.cg}</small>` : ""}`, e(o.p), nf(o.rc), nf(o.rl), nf(o.rc - o.rl)]))) + `<p class="dr-nt">Composição atual da comissão. Recebidas: proposições distribuídas ao membro como relator no período; relatadas: as que já têm o voto dele. Pedidos de vista não entram.</p>`)}
-  ${propsCom(k)}
+  ${emb ? notaAnexo(k) : propsCom(k)}
   ${bloco("Eventos promovidos", ev.length ? tab(["Data", "Evento", "Cidade"], ev.map((y) => td([br(y.d), `<b>${e(y.tipo)}</b><small>${e(y.assunto)}</small>`, e((y.cidade || "").replace(/ - (SC|Sul)$/, ""))])), "ev") + (x.km ? `<p class="dr-nt">${nf(x.km)} km de estrada ida e volta a partir da ALESC (estimativa), o mesmo que ${kmFrase(x.km)}.</p>` : "") : "")}
   <div class="dr-rod"><b>Como os números são contados.</b> Reuniões: lista de presença das comissões no e-Legis (as mais recentes, ainda sem presença lançada, pela agenda das comissões); horas pela duração média estimada (Constituição e Justiça 1h45; Finanças e Tributação 1h; Trabalho e Educação 45 min; demais 30 min). Proposições e pareceres: e-Legis, em tramitação e arquivadas desde 2023. Relatores: pautas das reuniões. Eventos: planilha de eventos da ALESC. ${fotoCom(k) ? `Foto da capa: ${e(fotoCom(k).cred)}, acervo da Agência Alesc.` : ""}</div>
   ${emb ? "" : `<div class="dr-fpr">${PREDIO}</div>
@@ -1266,7 +1271,7 @@ function docGeral() {
 
   // I · comissões permanentes (o relatório de cada uma) e comissões mistas
   const mistas = EVC.filter((x) => gkEv(x) === "Comissões mistas").sort((a, b) => a.d.localeCompare(b.d));
-  const parte1 = subcapa("I", "Comissões permanentes", `Atividades das comissões permanentes ${bi}`, `Relatório de cada uma das ${nf(C.length)} comissões permanentes: reuniões, proposições, relatorias dos membros, proposições que passaram pela comissão e eventos promovidos.`)
+  const parte1 = subcapa("I", "Comissões permanentes", `Atividades das comissões permanentes ${bi}`, `Relatório de cada uma das ${nf(C.length)} comissões permanentes: reuniões, proposições, relatorias dos membros e eventos promovidos. As proposições que passaram por cada comissão estão no Anexo, ao final.`)
     + [...T.com].sort((a, b) => b.r.reun - a.r.reun || a.c.nome.localeCompare(b.c.nome)).map((x) => `<section class="gr-com">${docCom(x.c.chave, true)}</section>`).join("")
     + (mistas.length ? `<section class="gr-com"><div class="dr">${capaDoc(null, "Comissões", "Mistas", `Atividades · ${e(perFrase())}`)}
       <p class="dr-p">Além das comissões permanentes, a Coordenadoria das Comissões apoiou os trabalhos de comissões mistas, que reúnem membros de mais de uma comissão para tratar de um tema específico. No período, foram ${nf(mistas.length)} ${mistas.length === 1 ? "audiência pública" : "audiências públicas"}:</p>
@@ -1316,7 +1321,11 @@ function docGeral() {
     <div class="gr-ass">${GR_DIR.map(([c, n]) => `<div><b>${n}</b><small>${c}</small></div>`).join("")}</div>
     <div class="dr-fpr">${PREDIO}</div></section>`;
 
-  const html = `<div class="dr gr">${capa}${contra}${pano}${parte1}${parte2}${parte3}${parte4}${fim}
+  // Anexo (17/12/2026, pedido do usuário): as listas de proposições de todas as comissões, na mesma ordem da Parte I
+  const anexo = `<section class="gr-sub"><div class="gr-num">Anexo</div>${tipoTit("Comissões permanentes", `Proposições que passaram pelas comissões ${bi}`)}<div class="dr-sub c">Lista completa, por comissão, das proposições distribuídas no período: número, autor, situação, ementa, caminho pelas comissões e relator, separadas em aprovadas, em tramitação e arquivadas.</div><img class="gr-spr" src="${PREDIO_PNG}" alt=""></section>`
+    + [...T.com].sort((a, b) => b.r.reun - a.r.reun || a.c.nome.localeCompare(b.c.nome)).map((x) => `<section class="gr-com gr-anx"><div class="dr">${h1(e(x.c.nome), "Anexo · proposições que passaram pela comissão")}${propsCom(x.c.chave, "Proposições")}</div></section>`).join("");
+
+  const html = `<div class="dr gr"><div class="gr-baixar"><button onclick="window.print()" title="Abre a janela de impressão; escolha “Salvar como PDF”. O documento é longo e pode levar alguns segundos.">⤓ Baixar em PDF</button></div>${capa}${contra}${pano}${parte1}${parte2}${parte3}${parte4}${fim}${anexo}
     <div class="dr-pe"><span>Coordenadoria das Comissões · Relatório do biênio ${bi}</span><span>dados até ${br(D.periodo.ate)} · gerado em ${hoje.toLocaleDateString("pt-BR")}</span></div>
     <div class="dr-acao"><button onclick="window.print()">Baixar em PDF</button></div></div>`;
   // sem menção ao sistema e sem as dicas de toque da tela
