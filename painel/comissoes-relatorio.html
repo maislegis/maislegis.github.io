@@ -365,6 +365,9 @@ body.emb{background:transparent}body.emb .doc{margin:0 auto;box-shadow:none}
 .gr .ano button{pointer-events:none}.gr .gb{cursor:default}.gr .hd{display:none}
 .gmaps{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}.gmap{border:1px solid #E3E6E8;border-radius:12px;padding:10px 12px;break-inside:avoid}
 .gmh{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:6px}.gmh b{font:800 12.5px Montserrat,Inter,sans-serif}.gmh span{font-size:10.5px;color:#6B7178}.gmap .msvg{width:100%;height:auto}.gmap .mleg{margin-top:6px}
+.gr-fecho{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:900px;position:relative}.gr-fecho>.dr-pe{position:absolute;left:0;right:0;bottom:0}.gr-fecho-c{max-width:520px;text-align:center}.gr-fecho-k{font:800 10px Montserrat,Inter,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#1FA83A;margin-bottom:18px}
+.gr-fecho p{font-size:12.5px;line-height:1.75;color:#3F454B;margin:0 0 12px;text-align:center}.gr-fecho-a{margin-top:26px;padding-top:12px;border-top:1px solid #C3C9CE;font:700 11.5px Inter,system-ui,sans-serif;color:#1D2226;display:block;width:280px;margin-left:auto;margin-right:auto;text-align:center}.gr-fecho-a span{font-weight:500;color:#6B7178}.gr-fecho-p{width:220px;opacity:.55;margin-top:34px}
+@media print{.gr-fecho{min-height:255mm;break-before:page;break-after:avoid;padding:0}}
 .gr-evc{margin-top:22px}.gr-fim .tt{margin:0 auto 16px;text-align:center}.gr-fim .gr-ass{margin:30px auto 0}
 @media print{.gr-capa{min-height:262mm;break-after:page;padding:0}.gr-sub{min-height:262mm;margin:0;border:0;break-before:page;break-after:page}.gr-pg,.gr-com{break-before:page;margin:0;padding:0;border:0}.gr-evc{break-inside:auto}.gr .lst .it{break-inside:avoid}}
 /* 13/12/2026 (regra do usuário): relatórios impressos sem a logo e sem a marca-d'água do +LEGIS */
@@ -1329,8 +1332,17 @@ function docGeral() {
   const anexo = `<section class="gr-sub"><div class="gr-num">Anexo</div>${tipoTit("Comissões permanentes", `Proposições que passaram pelas comissões ${bi}`)}<div class="dr-sub c">Lista completa, por comissão, das proposições distribuídas no período: número, autor, situação, ementa, caminho pelas comissões e relator, separadas em aprovadas, em tramitação e arquivadas.</div><img class="gr-spr" src="${PREDIO_PNG}" alt=""></section>`
     + [...T.com].sort((a, b) => b.r.reun - a.r.reun || a.c.nome.localeCompare(b.c.nome)).map((x) => `<section class="gr-com gr-anx"><div class="dr">${h1(e(x.c.nome), "Anexo · proposições que passaram pela comissão")}${propsCom(x.c.chave, "Proposições")}</div></section>`).join("");
 
-  const html = `<div class="dr gr"><div class="gr-baixar"><button onclick="window.print()" title="Abre a janela de impressão; escolha “Salvar como PDF”. O documento é longo e pode levar alguns segundos.">⤓ Baixar em PDF</button></div>${capa}${contra}${pano}${parte1}${parte2}${parte3}${parte4}${fim}${anexo}
-    <div class="dr-pe"><span>Coordenadoria das Comissões · Relatório do biênio ${bi}</span><span>dados até ${br(D.periodo.ate)} · gerado em ${hoje.toLocaleDateString("pt-BR")}</span></div>
+  // fechamento (17/12/2026, pedido do usuário): última página, curta e sóbria, com um agradecimento sutil aos servidores
+  // e à administração superior da ALESC
+  const fecho = `<section class="gr-pg gr-fecho"><div class="gr-fecho-c">
+    <div class="gr-fecho-k">Encerramento</div>
+    <p>Este relatório reúne o trabalho das comissões permanentes no biênio ${bi}: as reuniões, os pareceres, os eventos e o caminho de cada proposição até a decisão do Plenário.</p>
+    <p>Registramos o reconhecimento aos servidores que, no dia a dia das comissões, tornaram esse trabalho possível, e à administração superior da Assembleia Legislativa, pelo apoio e pela confiança ao longo do biênio.</p>
+    <div class="gr-fecho-a">Coordenadoria das Comissões<br><span>Florianópolis, ${mesAno}</span></div>
+    </div>
+    <div class="dr-pe"><span>Coordenadoria das Comissões · Relatório do biênio ${bi}</span><span>dados até ${br(D.periodo.ate)} · gerado em ${hoje.toLocaleDateString("pt-BR")}</span></div></section>`;
+
+  const html = `<div class="dr gr"><div class="gr-baixar"><button onclick="window.print()" title="Abre a janela de impressão; escolha “Salvar como PDF”. O documento é longo e pode levar alguns segundos.">⤓ Baixar em PDF</button></div>${capa}${contra}${pano}${parte1}${parte2}${parte3}${parte4}${fim}${anexo}${fecho}
     <div class="dr-acao"><button onclick="window.print()">Baixar em PDF</button></div></div>`;
   // sem menção ao sistema e sem as dicas de toque da tela
   return html.replace(/\s*Esta aba e a presença[^.]*\./g, "").replace(/<span[^>]*>\s*(toque|barra:)[^<]*<\/span>/g, "").replace(/toque num ano para ver o painel dele/g, "").replace(/\s*\+LEGIS/g, "");
