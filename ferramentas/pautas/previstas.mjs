@@ -109,9 +109,16 @@ const EMA = "dados/painel/alesc-emendas.json", emSo = (a) => (a ? JSON.stringify
 try { execFileSync("node", [path.join(RAIZ, "ferramentas/pautas/emendas.mjs")], { cwd: RAIZ, stdio: "inherit", timeout: 40 * 60e3 }); } catch (e) { log("emendas: " + String(e.message).slice(0, 120)); }
 const emMudou = emSo(ler(EMA)) !== emAntes;
 
+// 3c) histórico (21/12/2026, pedido do usuário: guardar todas as pautas desde jan/2026): as reuniões que já passaram vão para
+// dados/painel/pautas-historico-<ano>.json, que nunca apaga, com o resultado de cada matéria (ferramentas/pautas/historico.mjs)
+const histArqs = () => fs.readdirSync(path.join(RAIZ, "dados/painel")).filter((f) => /^pautas-historico-\d{4}\.json$/.test(f)).map((f) => "dados/painel/" + f);
+const histSo = () => histArqs().map((f) => { const h = ler(f); return h ? JSON.stringify({ ...h, gerado: 0 }) : ""; }).join("|"), histAntes = histSo();
+try { execFileSync("node", [path.join(RAIZ, "ferramentas/pautas/historico.mjs")], { cwd: RAIZ, stdio: "inherit", timeout: 5 * 60e3 }); } catch (e) { log("histórico: " + String(e.message).slice(0, 120)); }
+const histMudou = histSo() !== histAntes;
+
 const mudou = JSON.stringify({ ...D, gerado: 0, de: 0 }) !== antes;
 log(`${R.filter((r) => r.itens).length} pautas lidas, ${R.reduce((n, r) => n + (r.itens || []).length, 0)} matérias${mudou ? "" : " (sem mudança)"}`);
-if ((mudou || emMudou || odMudou) && !process.argv.includes("--sem-publicar")) {
-  try { const g = (a) => execFileSync("git", a, { cwd: RAIZ, encoding: "utf8" }); const arqs = [SAIDA, "dados/painel/alesc-comissoes-resumos.json", ...(emMudou ? [EMA] : []), ...(odMudou ? [ODA] : [])];
+if ((mudou || emMudou || odMudou || histMudou) && !process.argv.includes("--sem-publicar")) {
+  try { const g = (a) => execFileSync("git", a, { cwd: RAIZ, encoding: "utf8" }); const arqs = [SAIDA, "dados/painel/alesc-comissoes-resumos.json", ...(emMudou ? [EMA] : []), ...(odMudou ? [ODA] : []), ...(histMudou ? histArqs() : [])];
     g(["add", ...arqs]); g(["commit", "-m", "Pautas previstas das comissões (rotina da meia-noite)", "--", ...arqs]); g(["push", "-q", "origin", "HEAD:main"]); log("publicado"); }
   catch (e) { log("publicação: " + String(e.message).slice(0, 160)); } }
