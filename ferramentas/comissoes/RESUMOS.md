@@ -23,7 +23,7 @@ Gemma) em `prototipos/comissoes-tramitacao/comparacao-resumos.html`.
 ```json
 {
   "m": "Manchete: o que a proposição faz, verbo no presente, até ~80 caracteres",
-  "w": "Mini resumo (WhatsApp/pauta): 1 frase de 120 a 300 caracteres que revela a FINALIDADE (ver regras abaixo)",
+  "w": "Resumo da pauta (WhatsApp/pauta): 2 a 4 frases, de 250 a 600 caracteres, suficientes para entender a proposição (ver regras abaixo)",
   "f": "Uma ou duas frases com o efeito prático (até ~280 caracteres)",
   "t": [["Tema de 1º nível", "2º nível", "3º nível opcional"], ["outro tema, se houver"]],
   "muda": [["+", "o que muda (curto)", "detalhe opcional"]],
@@ -56,10 +56,20 @@ Gemma) em `prototipos/comissoes-tramitacao/comparacao-resumos.html`.
 - Vetos (MSV): `m` = "Veto total/parcial a …(o que o projeto fazia)", `pq` = razões do veto.
 - Omitir campos vazios.
 
-## Mini resumo `w` (desde 07/12/2026)
+## Resumo da pauta `w` (desde 07/12/2026; ampliado em 21/12/2026)
+
+**21/12/2026 (pedido do usuário):** "o resumo não pode mais ser de uma linha, ele precisa ser suficiente para o usuário
+entender a informação". O `w` deixa de ser uma frase só: são **2 a 4 frases curtas, de 250 a 600 caracteres**, nesta ordem,
+cada uma só se o texto trouxer a informação:
+1. **Para que serve**: o objetivo ou o problema que resolve (a intenção, nunca o dispositivo).
+2. **Como é hoje e o que muda**: a regra atual e a nova, ou o que passa a existir.
+3. **Quem é atingido e quanto**: pessoas, municípios, entidades, valores, prazos, área, custo (ou "o texto não informa o valor").
+4. **Detalhe que o leitor vai perguntar**: condição, exceção, vigência, vantagem concreta (convênio, consórcio, doação).
+Quem lê deve conseguir explicar a proposição a outra pessoa sem abrir o projeto. Frases curtas, sem repetir a manchete.
+As regras abaixo continuam valendo.
 
 É o texto que vai no **Mini resumo (WhatsApp)** da pauta, depois de `• *PL 752/2026* (GOV)`. Quem lê é deputado ou
-assessor no celular, sem tempo de abrir o projeto: precisa entender **para que serve** em uma frase. Críticas do usuário
+assessor no celular, sem tempo de abrir o projeto: precisa entender **para que serve** e o que muda. Críticas do usuário
 que deram origem à regra (pauta de 08/12/2026): "nunca podemos entregar apenas resumo dispositivo, ele precisa revelar a
 intenção"; "como é hoje?"; "qual o valor, impacto financeiro, quantos servidores?"; "qual a vantagem?"; "qual era a anterior?".
 
