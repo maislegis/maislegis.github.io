@@ -50,6 +50,8 @@ if (process.argv.includes("--preencher")) {
           if (!r.itens.length) r.semItens = 1; } }
       delete r._id; M.set(chave(r), r); nPre++; } } }
 
+// comissões da reunião pelo título (mesma regra da rotina das pautas): a pauta montada usa a comissão como título
+for (const r of M.values()) if (!(r.com || []).length) r.com = [...String(r.t).matchAll(/Comiss[ãa]o (?:de |da |do |dos |das )[A-ZÁÉÍÓÚÂÊÔÃÕÇ][^,;·]*?(?=,|;| e Comiss| ·|$)/g)].map((x) => x[0].trim());
 // 3) resultado de cada matéria, pela tramitação: registro do e-Legis no MESMO dia da reunião
 const nrm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const codK = (c) => { const m = String(c || "").replace(/\./g, "").match(/^([A-Za-z]+)\/?\s*0*(\d+)\/(\d{4})/); return m ? `${m[1].toUpperCase()}|${+m[2]}|${m[3]}` : null; };
