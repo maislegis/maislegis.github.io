@@ -3179,5 +3179,16 @@ const MIGRACOES_INDEX = [
     "gab_recursos.justificativa"
    ]
   ]
+ },
+ {
+  "num": 155,
+  "arquivo": "migracao-155-pauta-resultado-elegis-publico.sql",
+  "descricao": "Migração 155 (22/12/2026, pedido do usuário: \"Sim, mostrar\"): o resultado das pautas de comissão que veio do e",
+  "objetos": [
+   [
+    "function",
+    "pauta_abrir"
+   ]
+  ]
  }
 ];
