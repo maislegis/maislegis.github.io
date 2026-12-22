@@ -68,6 +68,37 @@ cada uma só se o texto trouxer a informação:
 Quem lê deve conseguir explicar a proposição a outra pessoa sem abrir o projeto. Frases curtas, sem repetir a manchete.
 As regras abaixo continuam valendo.
 
+### Resumo por natureza da proposição (21/12/2026, pedido do usuário)
+
+"Os resultados devem ser relacionados com a natureza da proposta, origem e outros. Ex.: doação de imóvel padrão, não é
+necessário um resumo complexo, a ideia é entender qual o imóvel, o valor da avaliação e a finalidade." Antes dos 4 passos,
+identifique a natureza e diga SÓ o que ela pede. Naturezas marcadas com *curto*: **1 ou 2 frases, no máximo 250
+caracteres** (o mínimo de 250 não vale). As demais: **no máximo 600 caracteres** — se passar, corte a frase menos importante:
+
+| Natureza | O resumo diz |
+|---|---|
+| Utilidade pública (*curto*) | entidade, cidade e área de atuação |
+| Doação, cessão, permuta, concessão de uso de imóvel (*curto*) | qual imóvel (município, local, área), **valor da avaliação** (está no processo; se não estiver no texto, "o texto não informa a avaliação"), para quem, finalidade, prazo e cláusula de reversão |
+| Denominação, data comemorativa, patrimônio cultural, título (*curto*) | o que recebe o nome/título/data e por quê, em uma ou duas frases |
+| Tributo (ICMS, IPVA, taxa, isenção) | quem paga ou deixa de pagar, quanto, desde quando; renúncia de receita (ver regra fiscal) |
+| Servidores e carreira | quais cargos, quantas pessoas, o que muda na remuneração ou na carreira (ver regra fiscal) |
+| Consórcio, convênio, empréstimo, operação de crédito | com quem, valor, para quê, vantagem concreta |
+| Orçamento, crédito adicional, LDO, LOA | valor, de onde sai o dinheiro, para onde vai |
+| Veto | o que o projeto fazia, por que foi vetado, o que acontece se o veto for mantido ou derrubado |
+| Política, programa, proibição, obrigação, alteração de lei | os 4 passos acima |
+
+**Origem.** Proposição de deputado: a intenção e o problema que o projeto resolve. Do Governador, do TJ, do MP, do TCE ou
+da Mesa: a finalidade declarada na mensagem ou na justificativa. (O valor só é obrigatório na doação de imóvel, que tem a
+avaliação no processo.)
+
+**Regra fiscal — LDO e Lei de Responsabilidade Fiscal (qualquer origem, qualquer natureza).** Toda proposição que cria ou
+aumenta despesa (ou concede benefício tributário com renúncia de receita) tem uma frase sobre o enquadramento fiscal, só com
+o que o texto e a justificativa trazem: se há estimativa do impacto orçamentário-financeiro no exercício e nos dois seguintes
+(LRF arts. 16 e 17; renúncia, art. 14), declaração de adequação ao orçamento e compatibilidade com a LDO, fonte de custeio ou
+compensação. Quando o texto não traz, dizer: "o texto não traz a estimativa de impacto exigida pela LRF". Nunca concluir que
+o projeto é ilegal ou inconstitucional; só registrar o que está ou não está no texto. Proposição sem despesa não ganha essa
+frase.
+
 É o texto que vai no **Mini resumo (WhatsApp)** da pauta, depois de `• *PL 752/2026* (GOV)`. Quem lê é deputado ou
 assessor no celular, sem tempo de abrir o projeto: precisa entender **para que serve** e o que muda. Críticas do usuário
 que deram origem à regra (pauta de 08/12/2026): "nunca podemos entregar apenas resumo dispositivo, ele precisa revelar a

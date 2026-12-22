@@ -46,7 +46,7 @@ const SYS = `Você escreve o resumo de UMA proposição legislativa da ALESC (Sa
 const limpa = (t) => t.replace(/Documento assinado[\s\S]{0,400}?\d{2}:\d{2}[.:]?\d*\.?/g, "").replace(/Pág\. \d+ de \d+ - Documento assinado digitalmente[^\n]*\n?/g, "").replace(/Assinaturas do documento[\s\S]*?realizar a conferência\./g, "").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n");
 const confere = (z) => { const e = []; if (!z || typeof z !== "object") return ["não é objeto"]; if (!z.m || !z.f) e.push("sem manchete/frase");
   if (!Array.isArray(z.t) || !z.t.length) e.push("sem tema"); else { z.t = z.t.filter((q) => Array.isArray(q) && TOP.includes(q[0])); if (!z.t.length) e.push("tema fora da lista"); }
-  if (z.muda && !Array.isArray(z.muda)) delete z.muda; if (z.w && z.w.length > 650) z.w = z.w.slice(0, 648).replace(/\s+\S*$/, "") + "…"; if (z.m && z.m.length > 120) z.m = z.m.slice(0, 118).replace(/\s+\S*$/, "") + "…"; return e; };
+  if (z.muda && !Array.isArray(z.muda)) delete z.muda; if (z.w && z.w.length > 600) z.w = cortaFrase(z.w); if (z.m && z.m.length > 120) z.m = z.m.slice(0, 118).replace(/\s+\S*$/, "") + "…"; return e; };
 async function resumir(x) { const t = JSON.parse(readFileSync(join(TX, x.id + ".json"), "utf8")), txt = limpa(t.texto || "").trim();
   const user = `${x.tipo} ${x.num}/${x.ano} · autor: ${x.autor}\nEmenta: ${x.ementa}\n\n${txt.length > 200 ? "Texto do projeto (PDF):\n" + txt.slice(0, 30000) : "O texto do PDF veio vazio: escreva só a partir da ementa e marque \"base\": \"ementa\"."}`;
   const ctx = Math.min(Math.max(CTX, Math.ceil(((SYS.length + user.length) / 2.8 + 2800) / 2048) * 2048), 16384);   // tokens ≈ caracteres ÷ 2,8 + resposta
@@ -59,18 +59,20 @@ async function resumir(x) { const t = JSON.parse(readFileSync(join(TX, x.id + ".
 }
 const publicar = () => { try { execFileSync("node", [join(AQUI, "juntar-resumos.mjs"), "--publicar"], { cwd: RAIZ, stdio: "inherit" }); } catch (e) { log("publicação falhou: " + String(e.message).slice(0, 100)); } };
 // mini resumo das matérias de pauta que já têm resumo (antes da fila: é o que a equipe usa no dia seguinte)
+// passou de 600 caracteres: fica até a última frase inteira que cabe (22/12/2026: antes cortava no meio com "…")
+function cortaFrase(s) { const c = s.slice(0, 600), i = c.lastIndexOf(". "); return i > 200 ? c.slice(0, i + 1) : c.replace(/\s+\S*$/, "") + "…"; }
 // --refazer (21/12/2026): com --mini, reescreve o "w" antigo (de uma frase) no padrão novo de 2 a 4 frases
 const REFAZ = process.argv.includes("--refazer");
 const MINI = (arg("--mini", "") || "").split(",").filter((i) => i && existsSync(join(RS, i + ".json")) && existsSync(join(TX, i + ".json")));
 async function miniW(x) { const z = JSON.parse(readFileSync(join(RS, x.id + ".json"), "utf8")); if (z.w && !(REFAZ && !z.w21)) return null;
   const txt = limpa(JSON.parse(readFileSync(join(TX, x.id + ".json"), "utf8")).texto || "").trim().slice(0, 20000);
-  const user = `Escreva SÓ o campo "w" (resumo da pauta, seção "Resumo da pauta w" das regras: 2 a 4 frases, de 250 a 600 caracteres) desta proposição. Responda {"w": "..."}.\n\n${x.tipo} ${x.num}/${x.ano} · autor: ${x.autor}\nEmenta: ${x.ementa}\nResumo já feito: ${JSON.stringify({ m: z.m, f: z.f, pq: z.pq, fis: z.fis, muda: z.muda })}\n\nTexto do projeto (PDF):\n${txt}`;
+  const user = `Escreva SÓ o campo "w" (resumo da pauta, seção "Resumo da pauta w" das regras: 2 a 4 frases, NUNCA mais de 600 caracteres; nas naturezas marcadas como curto — utilidade pública, imóvel, denominação, data, patrimônio, título — 1 ou 2 frases, até 250 caracteres) desta proposição. Siga a natureza da proposição (tabela "Resumo por natureza") e a regra fiscal (LDO e LRF) quando houver despesa ou renúncia de receita. Responda {"w": "..."}.\n\n${x.tipo} ${x.num}/${x.ano} · autor: ${x.autor}\nEmenta: ${x.ementa}\nResumo já feito: ${JSON.stringify({ m: z.m, f: z.f, pq: z.pq, fis: z.fis, muda: z.muda })}\n\nTexto do projeto (PDF):\n${txt}`;
   const ctx = Math.min(Math.max(CTX, Math.ceil(((SYS.length + user.length) / 2.8 + 800) / 2048) * 2048), 16384);
   for (let k = 1; k <= 2; k++) { const r = await fetch(OL + "/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(5 * 60e3),
       body: JSON.stringify({ model: MODELO, stream: false, format: "json", think: false, keep_alive: "1m", options: { num_ctx: ctx, temperature: 0.2, num_predict: 400 }, messages: [{ role: "system", content: SYS }, { role: "user", content: user }] }) });
     const j = await r.json(); if (!r.ok) throw new Error(r.status + " " + JSON.stringify(j).slice(0, 160));
     let w = ""; try { w = String(JSON.parse(String(j.message.content).trim().replace(/^```(json)?\s*|\s*```$/g, "")).w || "").trim(); } catch (e) {}
-    if (w.length >= 200 && !/^(altera|modifica|d[áa] nova reda)/i.test(w)) { if (w.length > 650) w = w.slice(0, 648).replace(/\s+\S*$/, "") + "…";
+    if (w.length >= 80 && !/^(altera|modifica|d[áa] nova reda)/i.test(w)) { if (w.length > 600) w = cortaFrase(w);
       const { m, w: _antigo, w21: _x, ...resto } = z; writeFileSync(join(RS, x.id + ".json"), JSON.stringify({ m, w, w21: 1, ...resto, w_ia: MODELO })); return w; } }
   throw new Error("mini resumo fora do padrão"); }
 if (MINI.length) { const L = new Map(D.L.map((x) => [x.id, x])); let mo = 0;
