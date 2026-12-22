@@ -720,6 +720,13 @@ async function moverGrupo(g, d) { const C = ordenados(), B = []; C.forEach((c) =
   document.querySelector(`.gr[data-g="${CSS.escape(g)}"]`)?.scrollIntoView({ block: "nearest" });
   try { await rpc("pauta_ordenar", { p_token: TOKEN, p_ordem: O }); } catch (_) { P.ordem = antes; desenhar(); } }
 const REU = () => zoomReuniao(P.reuniao, P.titulo, P.data_reuniao);
+// 22/12/2026 (pedido do usuário): a pauta mostra o resultado para todos, mas marcar, votar, anotar, favoritar, mover ou
+// editar é só para quem entrou com um perfil do +LEGIS; sem login, o toque mostra o aviso e nada muda
+const SO_PERFIL = ["enc", "vv", "vb", "vsel", "vtag", "vqx", "vsem", "npb", "np", "nota", "obs", "fav", "vco", "cnovo", "det", "detx", "edt", "eds", "edo", "eddel", "edc", "edadd", "xadd", "xdel", "xman", "xpick", "xok", "xq", "mov", "gmov", "ordem", "imp"].map((k) => `[data-${k}]`).concat(["salvar", "limpar", "reset", "modo"].map((k) => `[data-acao="${k}"]`)).join(",");
+function semPerfil(ev) { if (SBC || !ev.target.closest) return; const x = ev.target.closest(SO_PERFIL); if (!x) return;
+  ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation(); if (ev.type === "focusin" && x.blur) x.blur();
+  if (ev.type !== "pointerdown") aviso("Função disponível apenas para usuários com perfil no +LEGIS. Toque em Entrar para usar."); }
+["pointerdown", "click", "focusin"].forEach((tp) => document.addEventListener(tp, semPerfil, true));
 function aviso(t) { document.getElementById("avs")?.remove(); const d = document.createElement("div"); d.id = "avs"; d.textContent = t;
   d.style.cssText = "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:300;background:#1D2226;color:#fff;font:600 13px Inter,system-ui,sans-serif;border-radius:999px;padding:10px 18px;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:90vw;text-align:center";
   document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
