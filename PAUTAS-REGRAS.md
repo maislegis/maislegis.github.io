@@ -42,7 +42,8 @@ Conferir resumo, blocos por relator, favoritar, mover, imprimir, voltar, e o avi
 | Banco sem cópia de segurança recente | **Aberto**: a última é de 18/10/2026 (`nuvem/backup/`); o plano gratuito não oferece cópia para baixar |
 | Rotinas dependem do Mac ligado e do aplicativo aberto | **Aberto**: sem ele, as pautas já montadas abrem, mas as novas não são montadas |
 | Volta das rotinas em 25/01/2027, 7h | Agendada; pode pedir confirmação do usuário na hora |
-| ALESC publica pauta em Word ou imagem, não em PDF | **Aberto**: 8 pautas de 2026 sem leitura (7 em Word, 1 escaneada) |
+| ALESC publica pauta em Word, não em PDF | Resolvido nas rotinas (`pdftexto.swift` lê os dois). O botão "Atualizar" da tela ainda só lê PDF: a pauta em Word aparece na rotina seguinte |
+| ALESC publica pauta escaneada (imagem) | **Aberto**: CCJ de 15/04/2026 sem leitura; usar o PDF original no e-Legis |
 | e-Legis muda o formato das páginas | A rotina mantém o arquivo anterior se a agenda vier vazia |
 | Biblioteca de planilhas antiga (xlsx 0.18.5) | **Aberto**: falha conhecida ao abrir planilha maliciosa; só a equipe usa, com arquivos próprios |
 | Chave de carga dos servidores | Vence em 04/11/2027 |

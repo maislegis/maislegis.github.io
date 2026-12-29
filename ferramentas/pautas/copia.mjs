@@ -10,7 +10,7 @@
 // Uso: node ferramentas/pautas/copia.mjs [--tudo] [--publicar]
 import fs from "node:fs"; import path from "node:path"; import { execFileSync } from "node:child_process";
 const RAIZ = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../.."), DIR = path.join(RAIZ, "dados/painel/pautas-copia");
-const SB = "https://uxqxhvzeptuedyggwguh.supabase.co", KEY = "sb_publishable_51xruPXb33u2lkXFuw1jjQ_fK4N-wph", TUDO = process.argv.includes("--tudo");
+const SB = "https://uxqxhvzeptuedyggwguh.supabase.co", KEY = "sb_publishable_51xruPXb33u2lkXFuw1jjQ_fK4N-wph", TUDO = process.argv.includes("--tudo") || new Date().getDay() === 0;   // aos domingos relê todas (~3 MB): pega mudança em pauta antiga
 const ler = (f) => { try { return JSON.parse(fs.readFileSync(path.join(RAIZ, f), "utf8")); } catch (e) { return null; } };
 const rpc = async (f, a) => { for (let t = 1; ; t++) { try { const r = await fetch(`${SB}/rest/v1/rpc/${f}`, { method: "POST", signal: AbortSignal.timeout(20000), headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" }, body: JSON.stringify(a) }); if (!r.ok) throw new Error(`${f}: ${r.status}`); return await r.json(); } catch (e) { if (t === 3) throw e; await new Promise((ok) => setTimeout(ok, 2000 * t)); } } };
 fs.mkdirSync(DIR, { recursive: true });
