@@ -1,0 +1,43 @@
+# Vigia das pautas (29/12/2026, pedido do usuário: "estabelecer a regra do banco para não desativar").
+# O plano gratuito do Supabase pausa o projeto com pouco uso em 7 dias; no recesso, com as rotinas paradas, o banco foi
+# pausado. Este vigia roda no GitHub (não depende do Mac ligado), 3 vezes por dia:
+#  1) faz consultas de verdade ao banco (o link de uma pauta e a abertura dela), o que também conta como uso;
+#  2) confere se as telas e a cópia das pautas estão no ar.
+# Se algo falhar, a execução fica vermelha e o GitHub avisa por e-mail o dono do repositório.
+# Capacidade: ~12 consultas por dia, ~8 MB por mês de tráfego do banco (0,2% dos 5 GB). Só leitura; sem senha nenhuma (usa a
+# chave pública do site) e sem código de terceiros.
+name: Vigia das pautas
+
+on:
+  schedule:
+    - cron: "17 10,16,23 * * *"   # 07h17, 13h17 e 20h17 de Brasília
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  vigia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SB: https://uxqxhvzeptuedyggwguh.supabase.co
+      KEY: sb_publishable_51xruPXb33u2lkXFuw1jjQ_fK4N-wph
+      SITE: https://maislegis.github.io
+    steps:
+      - name: Telas e cópia das pautas no ar
+        run: |
+          set -euo pipefail
+          for p in painel/pautas-semana.html painel/pauta.html dados/painel/pautas-previstas.json; do
+            curl -fsS --retry 3 --retry-delay 20 --retry-all-errors -m 60 -o /dev/null "$SITE/$p"; echo "ok $p"
+          done
+          curl -fsS --retry 3 --retry-delay 20 --retry-all-errors -m 60 "$SITE/dados/painel/pautas-copia/indice.json" -o indice.json
+          test "$(jq '.L | length' indice.json)" -ge 100
+      - name: Banco respondendo
+        run: |
+          set -euo pipefail
+          pede() { curl -fsS --retry 4 --retry-delay 30 --retry-all-errors -m 60 -X POST "$SB/rest/v1/rpc/$1" -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" -d "$2"; }
+          jq -c '{p_fontes: ([.L | keys[]] | .[0:5])}' indice.json > f.json
+          test "$(pede pautas_links @f.json | jq 'length')" -ge 1
+          for t in $(jq -r '.L | to_entries | .[-3:][] | .value' indice.json); do
+            pede pauta_abrir "{\"p_token\":\"$t\"}" | jq -e '.titulo' > /dev/null; echo "ok pauta"
+          done

@@ -3190,5 +3190,20 @@ const MIGRACOES_INDEX = [
     "pauta_abrir"
    ]
   ]
+ },
+ {
+  "num": 156,
+  "arquivo": "migracao-156-pautas-seguranca.sql",
+  "descricao": "Migração 156 (29/12/2026, pedido do usuário: pesquisar fragilidades de segurança abertas pelas funções novas).",
+  "objetos": [
+   [
+    "function",
+    "pauta_abrir"
+   ],
+   [
+    "function",
+    "pauta_encaminhar"
+   ]
+  ]
  }
 ];

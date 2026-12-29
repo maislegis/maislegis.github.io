@@ -706,8 +706,13 @@ const linkMinha = () => location.origin + location.pathname + "?c=" + encodeURIC
 function abrirFechar(el, v) { el.classList.toggle("fx", !v); ABERTOS[v ? "add" : "delete"](el.dataset.k); }
 async function salvarDet(k, d0) { const a0 = ENC[k] || {}, d = { ema: a0.ema, vq: a0.vq, dl: a0.dl, ap: a0.ap, ...d0 }; const lim = { ema: Array.isArray(d.ema) && !d.ema.length ? undefined : d.ema, vq: d.vq && d.vq.length ? d.vq : undefined, dl: d.dl && (d.dl.org || d.dl.r || d.dl.res) ? d.dl : undefined, ap: d.ap || undefined };
   try { ENC = (await rpc("pauta_detalhe", { p_token: TOKEN, p_item: k, p_det: JSON.parse(JSON.stringify(lim)) })) || ENC; } catch (_) {} desenhar(); }
+// o resultado que veio do e-Legis é da pauta, não do aparelho: entra sempre, por cima da cópia local ou pessoal (antes, quem
+// já tinha alguma anotação guardada no aparelho ficava sem ver os resultados). Quem tem perfil pode ter a sua marcação.
+function comResultado() { if (PODE || LIMPA || VT) return; for (const [k, v] of Object.entries((P && P.encaminhamentos) || {})) { if (!v || v.por !== "e-Legis" || !v.s) continue;
+    const m = ENC[k] || {}; if (SBC && m.s) continue; ENC[k] = { ...m, s: v.s, em: v.em, por: v.por, ...(m.obs || v.obs ? { obs: m.obs || v.obs } : {}) }; } }
 async function rpc(f, a) {
-  if (!PODE) { let r = null; if (f === "pauta_limpar") { ENC = {}; r = {}; } else if (f === "pauta_ordenar") P.ordem = a.p_ordem; else if (f === "pauta_notas") P.notas = a.p_notas; else if (f === "pauta_extras") P.extras = a.p_extras; else { r = opLocal(f, a); ENC = r; } locGravar(); return r; }
+  if (!SBC && SO_RESULTADO.has(f)) { aviso(MSG_PERFIL); return ENC; }
+  if (!PODE) { let r = null; if (f === "pauta_limpar") { ENC = {}; comResultado(); r = ENC; } else if (f === "pauta_ordenar") P.ordem = a.p_ordem; else if (f === "pauta_notas") P.notas = a.p_notas; else if (f === "pauta_extras") P.extras = a.p_extras; else { r = opLocal(f, a); ENC = r; } locGravar(); return r; }
   const { data, error } = await SBC.rpc(f, a); if (error) { alert("Não foi possível salvar: " + error.message); throw error; } SALVO = new Date(); barra(); return data; }
 async function mover(k, d) { const C = ordenados(), i = C.findIndex((c) => chave(c) === k), j = i + d;
   if (j < 0 || j >= C.length || (C[i].grupo || "") !== (C[j].grupo || "")) return; // move dentro do mesmo relator
@@ -720,12 +725,15 @@ async function moverGrupo(g, d) { const C = ordenados(), B = []; C.forEach((c) =
   document.querySelector(`.gr[data-g="${CSS.escape(g)}"]`)?.scrollIntoView({ block: "nearest" });
   try { await rpc("pauta_ordenar", { p_token: TOKEN, p_ordem: O }); } catch (_) { P.ordem = antes; desenhar(); } }
 const REU = () => zoomReuniao(P.reuniao, P.titulo, P.data_reuniao);
-// 22/12/2026 (pedido do usuário): a pauta mostra o resultado para todos, mas marcar, votar, anotar, favoritar, mover ou
-// editar é só para quem entrou com um perfil do +LEGIS; sem login, o toque mostra o aviso e nada muda
-const SO_PERFIL = ["enc", "vv", "vb", "vsel", "vtag", "vqx", "vsem", "npb", "np", "nota", "obs", "fav", "vco", "cnovo", "det", "detx", "edt", "eds", "edo", "eddel", "edc", "edadd", "xadd", "xdel", "xman", "xpick", "xok", "xq", "mov", "gmov", "ordem", "imp"].map((k) => `[data-${k}]`).concat(["salvar", "limpar", "reset", "modo"].map((k) => `[data-acao="${k}"]`)).join(",");
+// REGRA (22/12/2026, corrigida em 29/12/2026): sem login a pauta funciona inteira (abrir, buscar, organizar, favoritar,
+// anotar, imprimir, modo votação, borracha, reset, voltar); SÓ marcar o RESULTADO de um item pede perfil. A trava que vale
+// é a de rpc() (SO_RESULTADO); esta lista só antecipa o aviso no primeiro toque. Não acrescentar outras funções aqui:
+// testes/pautas.test.js confere.
+const SO_RESULTADO = new Set(["pauta_encaminhar", "pauta_detalhe"]), MSG_PERFIL = "Marcar o resultado é só para usuários com perfil no +LEGIS. Toque em Entrar para usar.";
+const SO_PERFIL = "[data-enc],[data-vv],[data-vb],[data-vsel],[data-vqx],[data-det],[data-detx]";
 function semPerfil(ev) { if (SBC || !ev.target.closest) return; const x = ev.target.closest(SO_PERFIL); if (!x) return;
   ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation(); if (ev.type === "focusin" && x.blur) x.blur();
-  if (ev.type !== "pointerdown") aviso("Função disponível apenas para usuários com perfil no +LEGIS. Toque em Entrar para usar."); }
+  if (ev.type !== "pointerdown") aviso(MSG_PERFIL); }
 ["pointerdown", "click", "focusin"].forEach((tp) => document.addEventListener(tp, semPerfil, true));
 function aviso(t) { document.getElementById("avs")?.remove(); const d = document.createElement("div"); d.id = "avs"; d.textContent = t;
   d.style.cssText = "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:300;background:#1D2226;color:#fff;font:600 13px Inter,system-ui,sans-serif;border-radius:999px;padding:10px 18px;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:90vw;text-align:center";
@@ -962,8 +970,10 @@ function siglasDe(t) { const x = sem(t); return SIGLAS.map(([s, n]) => [s, x.ind
 let ESPERA = null;
 async function porReuniao(k) { const doc = document.getElementById("doc");
   let R = []; try { R = (await (await fetch("../dados/painel/pautas-previstas.json?h=" + Math.floor(Date.now() / 6e5))).json()).R || []; } catch (_) {}
+  try { R = R.concat((await (await fetch(`../dados/painel/pautas-historico-${/^\d{4}/.exec(k)[0]}.json`, { cache: "no-cache" })).json()).R || []); } catch (_) {}
   const sl = k.replace(/^\d{4}-\d{2}-\d{2}-\d*-/, ""), d = k.slice(0, 10), r = R.find((x) => reuChave(x) === k) || R.filter((x) => x.d === d && reuChave(x).endsWith("-" + sl)).sort((a, b) => (a.h || "") < (b.h || "") ? -1 : 1)[0];
-  if (r && r.pauta && r.pauta.u) { try { const q = await fetch(`${SB}/rest/v1/rpc/pautas_links`, { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_fontes: [r.pauta.u] }) });
+  if (r && r.pauta && r.pauta.u) { try { const tk = ((await (await fetch("../dados/painel/pautas-copia/indice.json", { cache: "no-cache" })).json()).L || {})[r.pauta.u]; if (tk) { location.replace(location.pathname + "?c=" + encodeURIComponent(tk)); return; } } catch (_) {}
+    try { const q = await fetch(`${SB}/rest/v1/rpc/pautas_links`, { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_fontes: [r.pauta.u] }) });
       const tk = q.ok && (await q.json() || {})[r.pauta.u]; if (tk) { location.replace(location.pathname + "?c=" + encodeURIComponent(tk)); return; } } catch (_) {} }
   if (!r) { doc.innerHTML = `<div class="agp"><div class="agpk">Pautas das comissões · ALESC</div><h1>Reunião de comissão</h1><div class="agpm"><b>Aguardando a publicação da pauta</b><span>Este link continua valendo: assim que a ALESC publicar a pauta, ele abre a pauta completa.</span></div></div>`; return; }
   const coms = r.com && r.com.length ? r.com : [r.t], nome = coms.join(" e "), hr = r.h ? r.h.replace(":", "h").replace(/h00$/, "h") : "";
@@ -991,13 +1001,15 @@ function decorarEspera() { const doc = document.getElementById("doc"), { r, cont
   if (!TOKEN && Q.get("r")) return porReuniao(Q.get("r"));
   if (!TOKEN) { document.getElementById("doc").innerHTML = '<div class="vazio">Link incompleto.</div>'; return; }
   let logado = false; try { for (let i = 0; i < localStorage.length; i++) if (/^sb-.*-auth-token$/.test(localStorage.key(i))) logado = true; } catch (_) {}
-  try {
-    if (logado) { await new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }).catch(() => {});
-      if (window.supabase) { SBC = window.supabase.createClient(SB, KEY); const { data, error } = await SBC.rpc("pauta_abrir", { p_token: TOKEN }); if (!error) P = data; } }
-    if (!P) { const r = await fetch(`${SB}/rest/v1/rpc/pauta_abrir`, { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_token: TOKEN }) });
-      P = await r.json(); if (!r.ok) P = null; }
-    if (!P) throw new Error("não encontrada");
-  } catch (err) { document.getElementById("doc").innerHTML = '<div class="vazio">Esta pauta não foi encontrada. Confira o link com quem enviou.</div>'; return; }
+  // REGRA (29/12/2026): a pauta não pode depender só do banco. Ordem: banco com login → banco sem login → cópia do site
+  // (dados/painel/pautas-copia/<token>.json, ferramentas/pautas/copia.mjs). Em 29/12 o banco foi pausado e nenhuma pauta abria.
+  let achou = false;
+  if (logado) { await new Promise((ok, no) => { const sc = document.createElement("script"); sc.integrity = "sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o"; sc.crossOrigin = "anonymous"; sc.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }).catch(() => {});
+    if (window.supabase) try { const cli = window.supabase.createClient(SB, KEY), r = await Promise.race([cli.rpc("pauta_abrir", { p_token: TOKEN }), new Promise((ok) => setTimeout(() => ok({ error: 1 }), 9000))]); if (!r.error) { SBC = cli; P = r.data; achou = true; } } catch (_) {} }
+  if (!P) try { const r = await fetch(`${SB}/rest/v1/rpc/pauta_abrir`, { method: "POST", signal: AbortSignal.timeout(9000), headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_token: TOKEN }) });
+    if (r.ok) { P = await r.json(); achou = true; } } catch (_) {}
+  if (!achou) try { const r = await fetch(`../dados/painel/pautas-copia/${encodeURIComponent(TOKEN)}.json`, { cache: "no-cache" }); if (r.ok) { P = await r.json(); setTimeout(() => aviso("Pauta aberta pela cópia do site. O login e o salvamento voltam assim que o sistema responder."), 900); } } catch (_) {}
+  if (!P) { document.getElementById("doc").innerHTML = achou ? '<div class="vazio">Esta pauta não foi encontrada. Confira o link com quem enviou.</div>' : '<div class="vazio">O sistema não respondeu agora. Tente de novo em alguns minutos; o link continua valendo.</div>'; return; }
   // 14/12/2026 (migração 153): pauta guardada só para o administrador — quem não é admin vê "aguardando", sem as matérias
   if (P.aguardando) { const dt = P.data_reuniao ? new Date(P.data_reuniao).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).replace(",", " às") : "";
     document.getElementById("doc").innerHTML = `<div class="vazio"><b>${(P.reuniao && P.reuniao.t) || "Reunião"}</b><br>${dt}${P.reuniao && P.reuniao.local ? " · " + P.reuniao.local : ""}<br><br>Pauta aguardando publicação.</div>`; return; }
@@ -1011,7 +1023,7 @@ function decorarEspera() { const doc = document.getElementById("doc"), { r, cont
   if (PODE && LOC && !LIMPA && !VT) { if (pedir || confirm("Há anotações feitas sem login neste aparelho. Salvar na pauta?")) { try { await subirLocal(); } catch (_) {} } else { try { localStorage.removeItem(LK); } catch (_) {} LOC = null; } }
   else if (LOC) { base(LOC); if (SBC && !PODE && pedir) { await salvarCopia(); setTimeout(() => alert("Sua versão foi salva na sua conta. Use o botão de link para compartilhar."), 300); } }
   else if (SBC && !PODE && pedir) { try { localStorage.removeItem(SUBIR); } catch (_) {} }
-  completarResumos();
+  comResultado(); completarResumos();
   fetch(`${SB}/rest/v1/rpc/pauta_vistas_anteriores`, { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_token: TOKEN }) }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j && Object.keys(j).length) { VANT = j; desenhar(); } }).catch(() => {});
   if (!TODOS) aplicarNivel(); barra(); desenhar(); ligar(); carregarMembros(); setTimeout(guia, 700); if ((P.extras || []).length) carregarBase();
 })();

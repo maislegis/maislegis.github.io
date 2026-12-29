@@ -33,6 +33,10 @@ if (mudou && !process.argv.includes("--sem-publicar")) {
   try { g(["push", "-q", "origin", "HEAD:main"]); log("publicado"); } catch (e) { log("commit feito, push falhou (" + String(e.message).slice(0, 120) + ")"); }
 }
 
+// cópia das pautas no site (29/12/2026, PAUTAS-REGRAS.md): roda toda noite, inclusive no recesso. Deixa as pautas abrindo mesmo
+// com o banco fora do ar e, junto com o vigia do GitHub, mantém o banco em uso (sem uso por 7 dias ele é desligado)
+if (!process.argv.includes("--sem-publicar")) try { log(execFileSync("node", [join(RAIZ, "ferramentas/pautas/copia.mjs"), "--publicar"], { cwd: RAIZ, encoding: "utf8", timeout: 15 * 60e3 }).trim().replace(/\n/g, " · ")); } catch (e) { log("ATENÇÃO cópia das pautas falhou (banco fora do ar?): " + String(e.stderr || e.message).slice(0, 200)); }
+
 // situação para o título "Processo legislativo" do Gabinete (22/11/2026): arquivo pequeno com a data da última coleta,
 // da última verificação e dos resumos — o site lê este, sem baixar os 2,4 MB de dados
 function gravaStatus(raiz, o) { const f = raiz + "/dados/painel/alesc-comissoes-status.json"; let s = {}; try { s = JSON.parse(readFileSync(f, "utf8")); } catch (e) {} writeFileSync(f, JSON.stringify({ ...s, ...o })); return f; }

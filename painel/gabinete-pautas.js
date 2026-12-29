@@ -466,9 +466,9 @@ async function ptrCriar() { const M = PTR.M, RES = ptrRES(), D = new Map(ptrL().
   if (error) throw error; PTS.L.unshift(data); return data; }
 // PDF da pauta lido no próprio navegador (pdf.js) com o mesmo leitor da rotina da meia-noite
 async function ptrLerPdf(file) {
-  if (!window.pdfjsLib) await new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  if (!window.pdfjsLib) await new Promise((ok, no) => { const sc = document.createElement("script"); sc.integrity = "sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e"; sc.crossOrigin = "anonymous"; sc.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-  const doc = await window.pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise; let t = "";
+  const doc = await window.pdfjsLib.getDocument({ data: await file.arrayBuffer(), isEvalSupported: false }).promise; let t = "";
   for (let i = 1; i <= doc.numPages; i++) { const c = await (await doc.getPage(i)).getTextContent(); t += c.items.map((x) => x.str + (x.hasEOL ? "\n" : "")).join("") + "\n"; }
   return window.lerPautaTexto(t, ptrConh()); }
 async function ptrAbrir() { const R = document.getElementById("ptrC"); if (!R || R.dataset.ok) return; R.dataset.ok = "1";

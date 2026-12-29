@@ -56,11 +56,6 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-u
 .re.esc{border-color:var(--ver);box-shadow:inset 0 0 0 1px var(--ver);background:#FBFEFB}
 .rh{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start}.ck{width:22px;height:22px;accent-color:var(--ver);margin:2px 0 0;cursor:pointer}
 .rt b{font-size:14.5px;line-height:1.25;display:block}.rt small{display:block;color:var(--ter);font-size:12px;margin-top:2px}.hr{font-weight:800;color:var(--ink)}
-/* resultado das matérias (21/12/2026, pedido do usuário): seletor em pílula "Pauta original · Com resultado" nas semanas passadas */
-/* 21/12/2026 (usuário): o resultado fica DENTRO da pauta (gaveta da reunião e documento), num botão que liga e desliga */
-.rlig{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--lin);background:#fff;border-radius:999px;padding:5px 12px 5px 6px;font:700 12px Inter,system-ui,sans-serif;color:var(--sec);cursor:pointer;white-space:nowrap}.rlig i{width:30px;height:18px;border-radius:999px;background:#C9CED3;position:relative;transition:background .15s}.rlig i::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .15s}.rlig.on{color:#16722F;border-color:#BFE3C9}.rlig.on i{background:var(--ver)}.rlig.on i::after{left:14px}
-.rs{display:inline-block;font-size:10.5px;font-weight:700;border-radius:999px;padding:2px 8px;margin-left:4px;vertical-align:1px;background:#F1F3F4;color:#6B7178}.rs.aprovado{background:#E6F6EA;color:#16722F}.rs.contrario,.rs.veto_derrubado{background:#FDECEC;color:#A12C2C}.rs.veto_mantido{background:#EEF0F1;color:#3F454B}.rs.diligencia,.rs.vista,.rs.retirado{background:#FFF1D2;color:#8A5A00}
-.rres{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}.rres .rs{margin-left:0}
 .rf{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}.tag{font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px;background:#F1F3F4;color:var(--sec)}.tag.v{background:var(--verc);color:#16722F}
 .it{margin-top:10px;border-top:1px dashed var(--lin);padding-top:8px;display:flex;flex-direction:column;gap:2px}
 .ir{display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px;padding:6px 4px;border-radius:8px;cursor:pointer}.ir:hover{background:#F6F8F7}.ir input{width:18px;height:18px;accent-color:var(--ver);margin:2px 0 0}
@@ -140,8 +135,7 @@ html,body{overflow-x:hidden}@supports (overflow:clip){html,body{overflow-x:clip}
 .re.plen{background:#F7F9F8}
 
 .w{transition:background .2s,filter .2s,opacity .2s,border-color .2s!important}
-.re[data-um]{cursor:pointer}.re[data-tk]{cursor:pointer;transition:box-shadow .15s,transform .15s}.re[data-tk]:hover{box-shadow:0 6px 18px rgba(0,0,0,.08);transform:translateY(-1px)}
-.re.esc[data-um]:hover{box-shadow:inset 0 0 0 1px var(--ver),0 6px 18px rgba(0,0,0,.08)}
+.re[data-tk]{cursor:pointer;transition:box-shadow .15s,transform .15s}.re[data-tk]:hover{box-shadow:0 6px 18px rgba(0,0,0,.08);transform:translateY(-1px)}
 /* pauta publicada (08/12/2026): cartão em outro tom de cinza e clicável, abre a pauta no padrão do +LEGIS */
 .re.plen{background:#fff}.re.pub{background:#EEF1F0;border-color:#D5DAD8}.re.pub.esc{background:#E6F2E8}
 /* cabeçalho da semana numa linha só (08/12/2026): nada quebra; o texto da semana encolhe com reticências, o nome do
@@ -254,13 +248,8 @@ const nomeRe = (r) => r.plen ? r.t : r.com && r.com.length ? r.com.join(" e ") :
 const chave = (r) => `${r.usr ? "u" : ""}${r.d}_${(r.h || "").replace(":", "")}_${slug(nomeRe(r)).slice(0, 24)}`;
 const mesmo = (a, b) => { const x = nk(a), y = nk(b); return !!x && !!y && (x === y || (Math.min(x.length, y.length) >= 6 && (x.startsWith(y + " ") || y.startsWith(x + " ") || x.endsWith(" " + y) || y.endsWith(" " + x)))); };
 const SB = "https://uxqxhvzeptuedyggwguh.supabase.co", KEY = "sb_publishable_51xruPXb33u2lkXFuw1jjQ_fK4N-wph"; let LK = {};
-let PLEN = [], R = [], DEPS = [], T = new Map(), ST = { foco: null, dep: "", rs: new Set(), ms: new Set(), ab: new Set(), doc: false, dia: "", od: "", menu: false, papel: "todos", um: "", gtipo: "msg", q: "", qa: false, res: false };
+let PLEN = [], R = [], DEPS = [], T = new Map(), ST = { foco: null, dep: "", rs: new Set(), ms: new Set(), ab: new Set(), doc: false, dia: "", od: "", menu: false, papel: "todos", um: "", gtipo: "msg", q: "", qa: false };
 
-// resultado de uma matéria (histórico das pautas): [código, texto]; sem registro do e-Legis no dia, "sem registro"
-const RSN = { aprovado: "aprovado", contrario: "contrário", veto_mantido: "veto mantido", veto_derrubado: "veto derrubado", diligencia: "diligência", vista: "vista", retirado: "retirado" };
-const resTag = (i) => i.res ? `<span class="rs ${i.res[0]}" title="${e(i.res[1])}">${e(i.res[1])}</span>` : `<span class="rs" title="o e-Legis não registrou resultado para esta matéria no dia da reunião">sem registro</span>`;
-const temRes = (L) => L.some((r) => r.d < hojeS && (r.itens || []).some((i) => i.res));
-const botaoRes = (L) => temRes(L) ? `<button type="button" class="rlig${ST.res ? " on" : ""}" data-rlig="1" title="Mostrar o resultado de cada matéria (registro do e-Legis no dia da reunião)"><i></i>Resultado</button>` : "";
 function itemInfo(i) { const x = i.id ? T.get(i.id) : null; return { n: i.n, id: i.id, rel: i.g || "", autor: (x && x.autor) || i.autor || "", txt: (x && (x.resumo || x.ementa)) || i.ementa || "", ementa: (x && x.ementa) || i.ementa || "" }; }
 // destaque do parlamentar escolhido (07/12/2026): não marca nada sozinho; só sinaliza na pauta as matérias em que ele é
 // relator, autor ou pediu vista (devolução de vista), com borda e etiqueta de outra cor
@@ -307,13 +296,13 @@ function lerUrl() { const P = new URLSearchParams(location.search); ST.foco = P.
   if (ST.foco && ST.foco < FOCO0() && !P.get("ver") && !P.get("um") && !P.get("dia") && fo !== ST.foco) ST.foco = null; ST.doc = P.get("ver") === "doc"; ST.dia = P.get("dia") || ""; ST.papel = P.get("pap") || "todos"; ST.um = P.get("um") || "";
   let d = P.get("dep"); if (!d) { try { const v = (sessionStorage.getItem("psDep") || "").split("|"); if (v[0]) { d = v[0]; if (!P.get("pap") && v[1]) ST.papel = v[1]; } } catch (x) {} }
   if (d) ST.dep = (DEPS.find((n) => slug(n) === d) || "");
-  ST.res = P.get("res") === "1"; ST.q = P.get("q") || ""; if (!ST.q) { try { ST.q = sessionStorage.getItem("psQ") || ""; } catch (x) {} } ST.qa = !!ST.q; if (ST.q) carregaRSQ();
+  ST.q = P.get("q") || ""; if (!ST.q) { try { ST.q = sessionStorage.getItem("psQ") || ""; } catch (x) {} } ST.qa = !!ST.q; if (ST.q) carregaRSQ();
   if (P.get("dep") || P.get("pap") || P.get("q")) { const u = new URL(location.href); u.searchParams.delete("dep"); u.searchParams.delete("pap"); u.searchParams.delete("q"); history.replaceState(history.state, "", u.href); }
   if (P.get("r") || P.get("m")) { (P.get("r") || "").split(".").filter(Boolean).forEach((k) => ST.rs.add(k)); (P.get("m") || "").split(".").filter(Boolean).forEach((k) => ST.ms.add(k)); } else aplicaDep(); }
 // parlamentar (07/12/2026): por padrão nenhum; só vale o que a pessoa escolhe. Fica na aba (sessionStorage) para o vai e
 // volta das pautas, e só entra no link quando ela COPIA o link (para quem recebe ver o mesmo destaque) — a barra de endereço
 // não guarda, para a capa não reabrir com um parlamentar de outra vez.
-function urlAtual(doc, compartilhar) { const u = new URL(location.pathname, location.href); if (ST.foco && ST.foco !== FOCO0()) u.searchParams.set("sem", ST.foco); if (ST.res) u.searchParams.set("res", "1"); try { ST.dep ? sessionStorage.setItem("psDep", slug(ST.dep) + "|" + ST.papel) : sessionStorage.removeItem("psDep"); ST.q.trim() ? sessionStorage.setItem("psQ", ST.q.trim()) : sessionStorage.removeItem("psQ"); } catch (x) {}
+function urlAtual(doc, compartilhar) { const u = new URL(location.pathname, location.href); if (ST.foco && ST.foco !== FOCO0()) u.searchParams.set("sem", ST.foco); try { ST.dep ? sessionStorage.setItem("psDep", slug(ST.dep) + "|" + ST.papel) : sessionStorage.removeItem("psDep"); ST.q.trim() ? sessionStorage.setItem("psQ", ST.q.trim()) : sessionStorage.removeItem("psQ"); } catch (x) {}
   if (compartilhar && ST.q.trim()) u.searchParams.set("q", ST.q.trim());
   if (compartilhar && ST.dep) u.searchParams.set("dep", slug(ST.dep)); if (compartilhar && ST.dep && ST.papel !== "todos") u.searchParams.set("pap", ST.papel);
   if (ST.rs.size && !(doc && ST.um)) u.searchParams.set("r", [...ST.rs].join(".")); if (ST.ms.size && !(doc && ST.um)) u.searchParams.set("m", [...ST.ms].join(".")); if (doc) u.searchParams.set("ver", "doc"); if (doc && ST.dia) u.searchParams.set("dia", ST.dia); if (doc && ST.um) u.searchParams.set("um", ST.um); return u.href; }
@@ -364,7 +353,7 @@ function cartao(r) { const k = chave(r), sel = ST.rs.has(k), I = (r.itens || [])
   const st = (r.adiada && !r.canc ? `<span class="st ad">adiada</span>` : "") + (r.canc ? `<span class="st cx">cancelada</span>` : r.usr ? `<span class="st us">${IC.pessoa}criada pelo usuário</span>` : tk ? `<span class="st ok"><i></i>disponível</span>` : r.d < hojeS ? `<span class="st">realizada</span>` : `<span class="st">${IC.relogio}aguardando</span>`);
   const qt = pub ? `<span class="nmt" title="${I.length} ${I.length === 1 ? "matéria" : "matérias"} na pauta${sel && nm < I.length ? ` · ${nm} marcadas` : ""}">${IC.doc}${sel && nm < I.length ? `${nm}/` : ""}${I.length}</span>` : "";
   const rod = (meus ? `<div class="rq"><b>${meus} ${meus === 1 ? "matéria" : "matérias"} ${e(rotuloDestaque())}</b></div>` : "");
-  return `<div class="re${r.canc ? " canc" : ""}${sel ? " esc" : ""}${meus ? " dpz" : ""}${tk ? " pub" : ""}${r.plen ? " plen" : ""}${r.usr ? " usr" : ""}"${tk ? ` data-tk="${e(tk)}" title="Abrir a pauta desta reunião"` : pub && r.d < hojeS ? ` data-um="${e(k)}" title="Abrir a pauta desta reunião"` : ""}><div class="pc">${pub ? `<input type="checkbox" class="ck" data-r="${e(k)}"${sel ? " checked" : ""} aria-label="Incluir na pauta">` : `<span class="ck0" title="Pauta ainda não publicada"></span>`}<div><div class="pk"><span>${e(curtoRe(r))}</span>${st}</div><div class="pm"><b class="hr">${horaRe(r)}</b> · ${e(tipoRe(r))}${r.plen ? "" : ` · ${e(localCurto(r))}`}${qt}</div>${r.continua ? `<div class="pm"><b class="hr">${hora(r.continua)}</b>${r.continuaLocal ? ` · ${e(localCurto({ local: r.continuaLocal }))}` : ""} <span class="st co">continuação</span></div>` : ""}${rod}</div></div></div>`; }
+  return `<div class="re${r.canc ? " canc" : ""}${sel ? " esc" : ""}${meus ? " dpz" : ""}${tk ? " pub" : ""}${r.plen ? " plen" : ""}${r.usr ? " usr" : ""}"${tk ? ` data-tk="${e(tk)}" title="Abrir a pauta desta reunião"` : ""}><div class="pc">${pub ? `<input type="checkbox" class="ck" data-r="${e(k)}"${sel ? " checked" : ""} aria-label="Incluir na pauta">` : `<span class="ck0" title="Pauta ainda não publicada"></span>`}<div><div class="pk"><span>${e(curtoRe(r))}</span>${st}</div><div class="pm"><b class="hr">${horaRe(r)}</b> · ${e(tipoRe(r))}${r.plen ? "" : ` · ${e(localCurto(r))}`}${qt}</div>${r.continua ? `<div class="pm"><b class="hr">${hora(r.continua)}</b>${r.continuaLocal ? ` · ${e(localCurto({ local: r.continuaLocal }))}` : ""} <span class="st co">continuação</span></div>` : ""}${rod}</div></div></div>`; }
 // ordem do dia numa gaveta lateral, agrupada por relator como no PDF da ALESC; marcar/desmarcar matérias aqui
 function gaveta() { const r = R.find((x) => chave(x) === ST.od); if (!r) return ""; const k = ST.od, sel = ST.rs.has(k), I = (r.itens || []).filter((i) => i.id), rel = [...new Set(I.map((i) => i.g).filter(Boolean))];
   const ord = [...(r.grupos || []).filter((g) => rel.includes(g)), ...rel.filter((g) => !(r.grupos || []).includes(g))], semRel = I.filter((i) => !i.g), nm = I.filter((i) => ST.ms.has(i.id)).length;
@@ -513,8 +502,6 @@ document.addEventListener("click", async (ev) => { const t = ev.target;
   if (t.closest("[data-semq]")) { limpaQ(); return; }
   const gg = t.closest("[data-gerar]"); if (gg && !gg.disabled) { ST.dia = gg.dataset.gerar === "sel" ? "" : gg.dataset.gerar; ST.um = ""; ST.menu = false; ST.od = ""; ST.doc = true; history.pushState({ doc: 1 }, "", urlAtual(false)); desenhar(); scrollTo(0, 0); return; }
   const ct = t.closest("[data-tk]"); if (ct && !t.closest("input,button,a,label")) { location.href = "pauta.html?c=" + encodeURIComponent(ct.dataset.tk); return; }
-  const cu = t.closest("[data-um]"); if (cu && !t.closest("input,button,a,label")) { const x = R.find((y) => chave(y) === cu.dataset.um); if (!x || !x.pauta || !(x.itens || []).some((i) => i.id)) { aviso(x && x.pauta ? "As matérias desta pauta ainda não foram lidas" : "Pauta ainda não publicada pela ALESC"); return; }
-    ST.um = cu.dataset.um; ST.dia = ""; ST.od = ""; ST.doc = true; history.pushState({ doc: 1 }, "", urlAtual(false)); desenhar(); scrollTo(0, 0); return; }
   if (t.closest("[data-editar]")) { if (history.state && history.state.doc) { history.back(); return; } ST.doc = false; ST.dia = ""; ST.um = ""; history.replaceState(null, "", urlAtual(false)); desenhar(); scrollTo(0, 0); return; }
   if (t.closest("[data-link]")) { const u = urlAtual(ST.doc, true); try { await navigator.clipboard.writeText(u); aviso("✓ Link copiado · abre sem login"); } catch (x) { prompt("Copie o link:", u); } return; } });
 document.addEventListener("change", (ev) => { const t = ev.target;
@@ -603,7 +590,7 @@ let GABP = null; const carregaGab = () => GABP || (GABP = (async () => {
   const RZ = await fetch("../dados/painel/alesc-comissoes-resumos.json", { cache: "no-cache" }).then((r) => r.json()).catch(() => ({ R: {} }));
   let nome = ""; try { const { data } = await SBC.from("perfis").select("nome").eq("id", UID).single(); nome = (data && data.nome) || ""; } catch (_) {}
   Object.assign(window, { CMP_D: TRJ, CMP_R: RZ, PARL: { n: "u:" + UID, u: nome || "Pauta criada pelo usuário" }, supabaseClient: SBC });
-  await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "gabinete-pautas.js?cb=44"; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); })().catch((x) => { GABP = null; throw x; }));
+  await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "gabinete-pautas.js?cb=45"; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); })().catch((x) => { GABP = null; throw x; }));
 async function nvCriar() { if (!nvPronto() || NV.salvando) return; NV.salvando = true; nvDesenhar();
   try { await carregaGab(); const cj = NV.coms.length > 1, ls = NV.coms.map(curtaCom), est = cj ? "Reunião Conjunta das Comissões de " + ls.join("; ") : NV.coms[0], reu = cj ? est : `Reunião ${NV.tipo} da ${NV.coms[0]}`, nome = nvNome().toUpperCase();
     PTR.M = { tipo: "pauta", estrutura: est, data: NV.d, hora: NV.h, titulo: "", tituloEd: false, sub: [nvNome(), nvLocal()].filter(Boolean).join(" · "), fonte: null, origem: "manual",
@@ -616,7 +603,7 @@ async function nvCriar() { if (!nvPronto() || NV.salvando) return; NV.salvando =
 // e não muda a página de quem mais estiver vendo. Só aparece para administrador logado (sou_admin); a biblioteca do Supabase
 // só é baixada quando há sessão guardada neste navegador.
 async function verAdmin() { try { if (!Object.keys(localStorage).some((k) => /^sb-.*-auth-token$/.test(k))) return;
-    await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+    await new Promise((ok, no) => { const s = document.createElement("script"); s.integrity = "sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o"; s.crossOrigin = "anonymous"; s.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
     SBC = window.supabase.createClient(SB, KEY); const { data: ss } = await SBC.auth.getSession(); if (!ss || !ss.session) return;
     UID = ss.session.user.id; desenhar(); carregaMinhas();
     const { data } = await SBC.rpc("sou_admin"); if (data === true) { ADM = true; liberaAdm(); desenhar(); } } catch (x) {} }
@@ -653,11 +640,21 @@ const CARREGOU = Date.now(); addEventListener("pageshow", (ev) => { if (ev.persi
     // aparelho — antes, quem tinha tocado em Atualizar antes de ela ser lançada continuava vendo a reunião "aguardando"
     try { const L = JSON.parse(localStorage.getItem("psAtu") || "null"); if (L && L.de && L.g > ATU && Date.now() - new Date(L.g) < 2 * 864e5) { const man = R.filter((r) => r.manual || r.nova); const LV = L.R.map((v) => (!v.pauta && man.find((m) => m.d === v.d && m.h === v.h && m.t === v.t)) || v); LV.push(...man.filter((m) => m.nova && m.d >= L.de && !LV.some((v) => v.d === m.d && v.h === m.h && v.t === m.t))); ajustesCoord(LV, R); R = R.filter((r) => r.d < L.de).concat(LV); ATU = L.g; } else if (L) localStorage.removeItem("psAtu"); } catch (_) {} R = R.concat(montaPlenario(OD)); (TR.L || []).concat(TR.F || []).forEach((x) => T.set(x.id, x)); TRJ = TR; COMS = A.comissoes || [];
     DEPS = Object.keys(A.deputados_exercicio || {}).sort((a, b) => a.localeCompare(b, "pt-BR"));
-    const F = [...new Set(R.filter((r) => (r.pauta || r.pautaAdm || {}).u).map((r) => (r.pauta || r.pautaAdm).u))].slice(0, 200);
-    try { const q = await fetch(SB + "/rest/v1/rpc/pautas_links", { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_fontes: F }) }); if (q.ok) LK = (await q.json()) || {}; } catch (x) {} }
+    await buscaLinks(R); }
   catch (x) { document.getElementById("app").innerHTML = `<div class="vz">Não foi possível carregar a agenda das comissões.</div>`; return; }
-  lerUrl(); desenhar(); verAdmin(); carregaHistorico(JDE || hojeS); })();
+  lerUrl(); if (vaiParaCompleta()) return; desenhar(); verAdmin(); carregaHistorico(JDE || hojeS); })();
 var JDE = "";
+// REGRAS BASE DA PAUTA (29/12/2026, pedido do usuário: "termos sempre o sistema de pautas fixo, padrão e confiável").
+// Conferidas por testes/pautas.test.js; ver PAUTAS-REGRAS.md antes de mexer.
+//  1. Tela de pauta só existe UMA: pauta.html. O cartão abre a pauta completa ou não abre nada; nunca uma versão simples.
+//  2. TODA reunião que entra na tela (janela, histórico, leitura ao vivo) passa por buscaLinks antes de ser desenhada.
+//  3. O link vem primeiro do índice do site (pautas-copia/indice.json) e depois do banco; sem banco, tudo continua abrindo.
+var IDX = null;
+async function buscaLinks(L) { if (!IDX) { IDX = {}; try { const q = await fetch("../dados/painel/pautas-copia/indice.json", { cache: "no-cache" }); if (q.ok) IDX = (await q.json()).L || {}; } catch (_) {} for (const u in IDX) if (!LK[u]) LK[u] = IDX[u]; }
+  const F = [...new Set(L.map((r) => (r.pauta || r.pautaAdm || {}).u).filter((u) => u && !LK[u]))];
+  for (let i = 0; i < F.length; i += 200) try { const q = await fetch(SB + "/rest/v1/rpc/pautas_links", { method: "POST", signal: AbortSignal.timeout(6000), headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_fontes: F.slice(i, i + 200) }) }); if (q.ok) Object.assign(LK, (await q.json()) || {}); else break; } catch (_) { break; } }
+// link antigo para a versão simples de uma reunião (?um=): leva à pauta completa
+function vaiParaCompleta() { if (!ST.um) return false; const r = R.find((x) => chave(x) === ST.um), tk = r && r.pauta && LK[r.pauta.u]; if (!tk) return false; location.replace("pauta.html?c=" + encodeURIComponent(tk)); return true; }
 // histórico das pautas (21/12/2026, pedido do usuário: guardar todas as pautas desde jan/2026): pautas-historico-<ano>.json,
 // gravado pela rotina das pautas (ferramentas/pautas/historico.mjs), traz as reuniões que já saíram da janela de 4 semanas,
 // com o resultado de cada matéria. Carrega depois do primeiro desenho, para a tela abrir rápido.
@@ -667,7 +664,7 @@ async function carregaHistorico(de) { const anos = []; for (let a = 2026; a <= +
   // o resultado também vale para as reuniões passadas que ainda estão na janela da rotina
   const RH = new Map(L.flatMap((h) => h.R || []).map((r) => [chave(r), r]));
   R.forEach((r) => { const h = RH.get(chave(r)); if (!h || !r.itens) return; const M = new Map((h.itens || []).map((i) => [i.n, i])); r.itens.forEach((i) => { const x = M.get(i.n); if (x && x.res) i.res = x.res; if (!i.id && x && x.id) { i.id = x.id; i.autor = i.autor || x.autor; i.ementa = i.ementa || x.ementa; } }); });
-  if (!velhas.length && !RH.size) return; R = velhas.concat(R); desenhar(); }
+  if (!velhas.length && !RH.size) return; await buscaLinks(velhas); R = velhas.concat(R); if (vaiParaCompleta()) return; desenhar(); }
 }
 </script>
 </body></html>

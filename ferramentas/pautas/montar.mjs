@@ -66,4 +66,6 @@ import("node:child_process").then(async ({ execFileSync }) => {
   const res = await f.json().catch(() => ({}));
   if (!f.ok || res.erro) { console.error("montar: a função pautas-montar falhou: " + (res.erro || f.status)); process.exit(1); }
   console.log(`montar: gravadas ${res.montadas.length} (já existiam ${res.ja_montadas})` + (res.montadas.length ? ": " + res.montadas.join("; ") : ""));
+  // a pauta nova entra já na cópia do site (PAUTAS-REGRAS.md, regra 5)
+  try { console.log(execFileSync("node", [path.join(RAIZ, "ferramentas/pautas/copia.mjs"), "--publicar"], { cwd: RAIZ, encoding: "utf8" }).trim()); } catch (e) { console.error("cópia das pautas: " + String(e.stderr || e.message).slice(0, 200)); }
 });

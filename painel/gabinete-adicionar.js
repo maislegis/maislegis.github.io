@@ -192,7 +192,7 @@ function imprimir(L, tipo) {
 
 // ---------- exportação no modelo do setor de Orçamento (mesmas colunas da planilha oficial) ----------
 async function exportarOrcamento(L) {
-  if (!window.XLSX) await new Promise((ok, er) => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"; s.onload = ok; s.onerror = er; document.head.appendChild(s); });
+  if (!window.XLSX) await new Promise((ok, er) => { const s = document.createElement("script"); s.integrity = "sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw"; s.crossOrigin = "anonymous"; s.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"; s.onload = ok; s.onerror = er; document.head.appendChild(s); });
   const it = AD.itens.filter((x) => x.lista_id === L.id), r = L.regras || {}, c = checar(L, it);
   const rows = [[L.origem], [], ["Gabinete", "GAB DEP " + norm(PARL.u)], ["Valor disponível", r.disp || ""], ["Saldo", c.saldo != null ? c.saldo : ""], [],
     ["Emenda", "Objeto", "Subação deduzida", "Valor", "Modalidade", "Município", "Órgão", "Unidade orçamentária", "CNPJ", "Razão Social"],
