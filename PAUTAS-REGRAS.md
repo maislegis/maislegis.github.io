@@ -33,3 +33,16 @@ Combinadas com o usuário em 29/12/2026 ("termos sempre o sistema de pautas fixo
 
 Abrir **sem login**, no site publicado: uma pauta da semana, uma de meses atrás e uma do Plenário, clicando no cartão.
 Conferir resumo, blocos por relator, favoritar, mover, imprimir, voltar, e o aviso ao tentar marcar um resultado.
+
+## Riscos conhecidos (levantados em 29/12/2026)
+
+| Risco | Situação |
+|---|---|
+| Banco pausado por falta de uso | Resolvido: vigia + cópia no site. Só o plano pago garante que nunca pausa |
+| Banco sem cópia de segurança recente | **Aberto**: a última é de 18/10/2026 (`nuvem/backup/`); o plano gratuito não oferece cópia para baixar |
+| Rotinas dependem do Mac ligado e do aplicativo aberto | **Aberto**: sem ele, as pautas já montadas abrem, mas as novas não são montadas |
+| Volta das rotinas em 25/01/2027, 7h | Agendada; pode pedir confirmação do usuário na hora |
+| ALESC publica pauta em Word ou imagem, não em PDF | **Aberto**: 8 pautas de 2026 sem leitura (7 em Word, 1 escaneada) |
+| e-Legis muda o formato das páginas | A rotina mantém o arquivo anterior se a agenda vier vazia |
+| Biblioteca de planilhas antiga (xlsx 0.18.5) | **Aberto**: falha conhecida ao abrir planilha maliciosa; só a equipe usa, com arquivos próprios |
+| Chave de carga dos servidores | Vence em 04/11/2027 |

@@ -169,6 +169,13 @@ O usuário se perde com facilidade na estrutura do site. A lista oficial do que 
   https://claude.ai/artifact/9k3sdg92LdhCCQ72LU9TdG).
 - Protótipos e versões de teste vão para `prototipos/` (fora do git), nunca na raiz nem em `painel/`.
 
+## Sistema de pautas — regras base (desde 29/12/2026)
+
+Antes de mexer em `painel/pautas-semana.html`, `painel/pauta.html` ou `ferramentas/pautas/`, ler `PAUTAS-REGRAS.md`; antes de
+publicar, rodar `node testes/pautas.test.js` e abrir **sem login, no site publicado**, uma pauta clicando no cartão.
+Nunca pausar o vigia (`.github/workflows/vigia-pautas.yml`) nem a cópia das pautas: sem uso por 7 dias o banco gratuito é
+desligado (aconteceu em 29/12/2026). Antes de pausar qualquer rotina, ver o que ela sustenta e avisar o usuário.
+
 ## Padrão visual do Gabinete — capa com mapa 3D (desde 16/11/2026)
 
 A nova capa do Gabinete (mapa 3D + vidro) tem padrão próprio, documentado em `DESIGN-GABINETE.md`: tokens, componentes,
