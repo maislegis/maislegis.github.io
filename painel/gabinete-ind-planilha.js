@@ -32,7 +32,7 @@ const piUniq = (a) => [...new Set(a.filter((x) => x != null && x !== ""))];
 function piAreaHist(e) { const r = typeof PRIV !== "undefined" && PRIV && e.k && PRIV[e.k], f = r && r.funcao ? FUN_I.find(([re]) => re.test(r.funcao)) : null;
   if (f) { const a = f[1].replace(/ \(.*\)/, ""); return { Infraestrutura: "Infraestrutura e Mobilidade", "Segurança": "Segurança Pública", Social: "Fundo Social" }[a] || a; } return piArea(e.obj, e.tben); }
 
-async function piExcel() { if (!window.ExcelJS) await new Promise((ok, er) => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"; s.onload = ok; s.onerror = er; document.head.appendChild(s); }); }
+async function piExcel() { if (!window.ExcelJS) await new Promise((ok, er) => { const s = document.createElement("script"); s.integrity = "sha384-Pqp51FUN2/qzfxZxBCtF0stpc9ONI6MYZpVqmo8m20SoaQCzf+arZvACkLkirlPz"; s.crossOrigin = "anonymous"; s.src = "https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"; s.onload = ok; s.onerror = er; document.head.appendChild(s); }); }
 
 // ---------- montagem da planilha ----------
 async function montarPlanilhaInd(T) {

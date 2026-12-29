@@ -45,5 +45,5 @@ Conferir resumo, blocos por relator, favoritar, mover, imprimir, voltar, e o avi
 | ALESC publica pauta em Word, não em PDF | Resolvido nas rotinas (`pdftexto.swift` lê os dois). O botão "Atualizar" da tela ainda só lê PDF: a pauta em Word aparece na rotina seguinte |
 | ALESC publica pauta escaneada (imagem) | **Aberto**: CCJ de 15/04/2026 sem leitura; usar o PDF original no e-Legis |
 | e-Legis muda o formato das páginas | A rotina mantém o arquivo anterior se a agenda vier vazia |
-| Biblioteca de planilhas antiga (xlsx 0.18.5) | **Aberto**: falha conhecida ao abrir planilha maliciosa; só a equipe usa, com arquivos próprios |
+| Biblioteca de planilhas antiga (xlsx 0.18.5) | Resolvido em 29/12/2026: versão 0.20.3 oficial, guardada no próprio site (`painel/lib/`) |
 | Chave de carga dos servidores | Vence em 04/11/2027 |

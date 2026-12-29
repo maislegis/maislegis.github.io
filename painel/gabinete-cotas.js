@@ -195,7 +195,7 @@ const PC_FMT = [["bullet", "Bullet", "Desvio · meta", "Cada ano bateu a quota? 
 const PC_DIM = [["ori", "Tipo de cota"], ["area", "Área"], ["instr", "Instrumento"], ["reg", "Região"], ["mun", "Município"]];
 const PC_VERDE = "#34E84A", PC_Q = "#E8705A";
 const pcMi = (v) => v >= 1e6 ? nf(v / 1e6, v >= 1e7 ? 1 : 2) + " mi" : v >= 1e3 ? nf(v / 1e3, 0) + " mil" : nf(v, 0);
-async function pcD3() { if (window.d3) return true; if (pcD3.p) return pcD3.p; pcD3.p = new Promise((ok) => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"; s.onload = () => ok(true); s.onerror = () => ok(false); document.head.appendChild(s); }); return pcD3.p; }
+async function pcD3() { if (window.d3) return true; if (pcD3.p) return pcD3.p; pcD3.p = new Promise((ok) => { const s = document.createElement("script"); s.integrity = "sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i"; s.crossOrigin = "anonymous"; s.src = "https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"; s.onload = () => ok(true); s.onerror = () => ok(false); document.head.appendChild(s); }); return pcD3.p; }
 // os números do quadro: por ano, por parte (dimensão escolhida) e o que conta para a quota (LOA + adicional)
 function pcDados(anos, I) {
   const L = I.filter((x) => (S.ctipo === "TODOS" || x.t === S.ctipo) && S.cfil.every(([d, v]) => x[d] === v)), dim = S.ctipo !== "TODOS" && S.cdim === "ori" ? "area" : S.cdim;

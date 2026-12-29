@@ -18,7 +18,7 @@ const SOE_TG = { Capital: "obra ou compra (Investimento)", Custeio: "gasto do di
 const SOE_PEND = "❌PENDÊNCIA ";
 const soeR = (v) => "R$ " + (+v || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-async function soeZip() { if (!window.JSZip) await new Promise((ok, er) => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"; s.onload = ok; s.onerror = er; document.head.appendChild(s); }); }
+async function soeZip() { if (!window.JSZip) await new Promise((ok, er) => { const s = document.createElement("script"); s.integrity = "sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG"; s.crossOrigin = "anonymous"; s.src = "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"; s.onload = ok; s.onerror = er; document.head.appendChild(s); }); }
 const soeX = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const soeN = (s) => String(s || "").normalize("NFC").replace(/\s+/g, " ").trim().toLowerCase();
 function soeSerial(iso) { // data do Excel no horário de Brasília
