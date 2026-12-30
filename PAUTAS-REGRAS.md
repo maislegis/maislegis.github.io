@@ -39,7 +39,7 @@ Conferir resumo, blocos por relator, favoritar, mover, imprimir, voltar, e o avi
 | Risco | Situação |
 |---|---|
 | Banco pausado por falta de uso | Resolvido: vigia + cópia no site. Só o plano pago garante que nunca pausa |
-| Banco sem cópia de segurança recente | **Aberto**: a última é de 18/10/2026 (`nuvem/backup/`); o plano gratuito não oferece cópia para baixar |
+| Banco sem cópia de segurança recente | Gabinete e pautas copiados em 29/12/2026 (`nuvem/backup/gabinete-20261229/`, só no Mac). **Aberto**: não é automática; o restante do banco só tem a cópia de 18/10/2026 |
 | Rotinas dependem do Mac ligado e do aplicativo aberto | **Aberto**: sem ele, as pautas já montadas abrem, mas as novas não são montadas |
 | Volta das rotinas em 25/01/2027, 7h | Agendada; pode pedir confirmação do usuário na hora |
 | ALESC publica pauta em Word, não em PDF | Resolvido nas rotinas (`pdftexto.swift` lê os dois). O botão "Atualizar" da tela ainda só lê PDF: a pauta em Word aparece na rotina seguinte |

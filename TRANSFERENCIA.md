@@ -141,6 +141,10 @@ depois que estiver dentro do backup criptografado.
 
 ## 5. Supabase — estado atual e o que está desligado
 
+> **Não rodar `copiar-supabase.command` nem `restaurar-no-novo.command`:** não são cópia de segurança. Os dois **gravam**
+> dados de outubro no banco atual. A cópia de segurança do gabinete e das pautas é a pasta `nuvem/backup/gabinete-AAAAMMDD/`
+> (a de 29/12/2026 foi conferida registro por registro; o `LEIA-ME.txt` dela diz como recuperar). Não precisa da senha do banco.
+
 Em 18/10/2026 o banco foi copiado do projeto antigo (bloqueado) para o novo
 com `copiar-supabase.command` / `restaurar-no-novo.command`. Essa cópia levou
 **só o schema `public` e as contas**. Por isso:
